@@ -43,7 +43,7 @@ func _init(p_target: int, p_tilt: bool, p_stake: String) -> void:
 	target = p_target; tilt = p_tilt; stake = p_stake
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = ThemeDB.fallback_font
 	Sfx.music("truco")
@@ -81,6 +81,12 @@ func _ready() -> void:
 	resp_box.offset_top = 30
 	add_child(resp_box)
 	resp_box.hide()
+	var pt := TextureRect.new()
+	pt.texture = load("res://assets/portraits/firmino.png")
+	pt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pt.position = Vector2(18, 16); pt.size = Vector2(60, 60)
+	add_child(pt)
 	_run()
 
 # ------------------------------------------------------------ REGRAS
@@ -383,15 +389,13 @@ func _draw() -> void:
 		draw_line(Vector2(0, i * 10), Vector2(W, i * 10 + 6), Color(0, 0, 0, 0.05), 1.0)
 	draw_rect(Rect2(8, 8, W - 16, H - 16), Color("6b4a2b"), false, 6.0)
 	# placar
-	_text("VOCÊ %d  x  %d FIRMINO" % [score[0], score[1]], Vector2(W / 2, 26), 18, UiTheme.YELLOW)
-	_text("Partida até %d  •  Valendo %d  •  Prêmio: %s" % [target, value, stake], Vector2(W / 2, 44), 11, UiTheme.CREAM)
+	_text("VOCÊ %d  x  %d FIRMINO" % [score[0], score[1]], Vector2(W / 2 + 40, 26), 18, UiTheme.YELLOW)
+	_text("Partida até %d  •  Valendo %d  •  Prêmio: %s" % [target, value, stake], Vector2(W / 2 + 40, 44), 11, UiTheme.CREAM)
 	# Firmino
-	var tex: Texture2D = load("res://assets/portraits/firmino.png")
-	draw_texture_rect(tex, Rect2(18, 18, 56, 56), false)
-	_text_left("Seu Firmino", Vector2(80, 34), 13, UiTheme.YELLOW)
-	_text_left(firmino_line, Vector2(80, 52), 12, UiTheme.CREAM)
+	_text_left("Seu Firmino", Vector2(84, 30), 13, UiTheme.YELLOW)
+	_text_left(firmino_line, Vector2(84, 72), 12, UiTheme.CREAM)
 	for i in hands[1].size():
-		_card_back(Rect2(W / 2 - 60 + i * 42, 56, 36, 52))
+		_card_back(Rect2(W / 2 - 52 + i * 36, 52, 30, 44))
 	# vira
 	if not vira.is_empty():
 		_text("Vira", Vector2(60, H / 2 - 44), 11, UiTheme.CREAM)
@@ -405,9 +409,10 @@ func _draw() -> void:
 		draw_circle(Vector2(W - 70 + i * 20, 80), 7, col)
 	_text("vazas", Vector2(W - 50, 100), 10, UiTheme.CREAM)
 	# cartas na mesa
-	if played[1] != null: _card(Rect2(W / 2 - 30, H / 2 - 82, 56, 80), played[1], false)
-	if played[0] != null: _card(Rect2(W / 2 - 26, H / 2 - 10, 56, 80), played[0], false)
-	_text(msg, Vector2(W / 2, H / 2 - 92 if played[1] != null else H / 2 - 30), 14, msg_col)
+	if played[1] != null: _card(Rect2(W / 2 - 26, 104, 48, 68), played[1], false)
+	if played[0] != null: _card(Rect2(W / 2 - 20, 176, 48, 68), played[0], false)
+	var any_card: bool = played[0] != null or played[1] != null
+	_text(msg, Vector2(W / 2 + 190, 160) if any_card else Vector2(W / 2, 150), 14, msg_col)
 
 func _draw_card_on(b: Button, i: int) -> void:
 	if i >= hands[0].size():

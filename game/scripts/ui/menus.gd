@@ -5,7 +5,7 @@ var main
 var layer: Control
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _clear() -> void:
@@ -16,11 +16,11 @@ func _clear() -> void:
 func _dim(alpha := 0.75) -> Control:
 	_clear()
 	layer = Control.new()
-	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(layer)
 	var bg := ColorRect.new(); bg.color = Color(0.08, 0.06, 0.05, alpha)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(bg)
 	return layer
 
@@ -41,16 +41,17 @@ func open_title() -> void:
 	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.modulate = Color(0.55, 0.45, 0.5)
 	L.add_child(bg)
-	var shade := ColorRect.new(); shade.color = Color(0.1, 0.06, 0.08, 0.45); shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var shade := ColorRect.new(); shade.color = Color(0.1, 0.06, 0.08, 0.45); shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	L.add_child(shade)
+	var cc := CenterContainer.new(); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	L.add_child(cc)
 	var v := VBoxContainer.new()
-	v.set_anchors_preset(Control.PRESET_CENTER)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 6)
-	L.add_child(v)
+	cc.add_child(v)
 	var t1 := UiTheme.label("BOTECO", 44, UiTheme.YELLOW, 8)
 	t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var t2 := UiTheme.label("SIMULATOR", 26, UiTheme.RED.lightened(0.2), 7)
@@ -62,11 +63,10 @@ func open_title() -> void:
 	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 220, not GS.has_save())
 	_btn(v, "Novo jogo", _new_game_pressed, 220)
 	_btn(v, "Créditos", open_credits, 220)
-	var tag := UiTheme.label("PROTÓTIPO DE TESTE • vertical slice", 10, Color(UiTheme.CREAM, 0.7), 3)
-	tag.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); tag.position = Vector2(8, -20)
+	var tag := UiTheme.label("VERSÃO DE TESTE • protótipo vertical slice", 10, Color(UiTheme.CREAM, 0.7), 3)
 	L.add_child(tag)
+	tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 8)
 	await get_tree().process_frame
-	v.position = (L.size - v.size) / 2
 	(cont if not cont.disabled else v.get_child(5)).grab_focus()
 	Sfx.music("bar")
 
@@ -77,17 +77,16 @@ func _new_game_pressed() -> void:
 		_clear(); main.new_game()
 
 func _confirm(text: String, yes: Callable) -> void:
+	var cc := CenterContainer.new(); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(cc)
 	var box := PanelContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	layer.add_child(box)
+	cc.add_child(box)
 	var v := VBoxContainer.new(); box.add_child(v)
 	var l := UiTheme.label(text, 13); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(260, 0)
 	v.add_child(l)
 	var h := HBoxContainer.new(); v.add_child(h)
 	_btn(h, "Sim", yes, 120)
-	_btn(h, "Não", func(): box.queue_free(), 120)
-	await get_tree().process_frame
-	box.position = (layer.size - box.size) / 2
+	_btn(h, "Não", func(): cc.queue_free(), 120)
 
 func open_credits() -> void:
 	var L := _dim(0.92)
@@ -219,7 +218,7 @@ func open_ending(lines: Array) -> void:
 	var L := _dim(0.88)
 	var r := _scroll(); var sc: ScrollContainer = r[0]; var v: VBoxContainer = r[1]
 	sc.position = Vector2(24, 12); sc.size = Vector2(L.size.x - 48, L.size.y - 70)
-	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sc.offset_left = 24; sc.offset_top = 12; sc.offset_right = -24; sc.offset_bottom = -58
 	L.add_child(sc)
 	_wl(v, "FIM DO PRIMEIRO DIA", 22, UiTheme.YELLOW)
@@ -231,8 +230,7 @@ func open_ending(lines: Array) -> void:
 		_wl(v, "%s: nível %d, %d XP, %s, reputação %d" % [GS.NAMES[pid], ch["level"], ch["xp"], GS.brl(ch["money"]), ch["rep"]], 12, UiTheme.GREEN)
 	_wl(v, "Conquistas: " + ", ".join(GS.achievements), 12, UiTheme.BLUE)
 	var h := HBoxContainer.new()
-	h.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	h.position = Vector2(-210, -48)
 	L.add_child(h)
+	h.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 10)
 	_btn(h, "Continuar explorando", func(): _clear(); main.state = "play"; main.refresh_objective(), 200)
 	_btn(h, "Jogar de novo", func(): GS.delete_save(); get_tree().reload_current_scene(), 200)

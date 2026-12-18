@@ -38,12 +38,12 @@ func _init(p_pac: int) -> void:
 	paciencia = p_pac
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new(); bg.color = Color(0.06, 0.05, 0.05, 0.85); bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new(); bg.color = Color(0.06, 0.05, 0.05, 0.85); bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.offset_left = 30; panel.offset_right = -30; panel.offset_top = 16; panel.offset_bottom = -16
 	add_child(panel)
 	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; panel.add_child(v)

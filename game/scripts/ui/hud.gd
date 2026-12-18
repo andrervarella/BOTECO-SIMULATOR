@@ -14,7 +14,7 @@ var pause_btn: Button
 signal pause_pressed
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# --- canto superior esquerdo
 	var p := PanelContainer.new()
@@ -72,11 +72,10 @@ func _ready() -> void:
 	obj_panel.add_child(obj_l)
 	# --- toasts
 	toasts = VBoxContainer.new()
-	toasts.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	toasts.position = Vector2(-130, 40)
-	toasts.custom_minimum_size = Vector2(260, 0)
 	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(toasts)
+	toasts.anchor_left = 0.5; toasts.anchor_right = 0.5
+	toasts.offset_left = -140; toasts.offset_right = 140; toasts.offset_top = 44
 	GS.changed.connect(refresh)
 	GS.toast.connect(_toast)
 	refresh()
@@ -99,7 +98,7 @@ func rp_fix() -> void:
 	pass
 
 func set_objective(t: String) -> void:
-	obj_l.text = "★ " + t if t != "" else ""
+	obj_l.text = "» " + t if t != "" else ""
 	obj_panel.visible = t != ""
 	if t != "":
 		var tw := create_tween()

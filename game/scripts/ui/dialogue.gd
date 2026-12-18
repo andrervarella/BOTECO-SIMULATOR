@@ -16,7 +16,7 @@ var _choice_mode := false
 var _tw: Tween
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -48,7 +48,7 @@ func _ready() -> void:
 	text_l.add_theme_color_override("default_color", UiTheme.CREAM)
 	text_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(text_l)
-	hint_l = UiTheme.label("▼ toque", 10, Color(UiTheme.CREAM, 0.6))
+	hint_l = UiTheme.label("toque »", 10, Color(UiTheme.CREAM, 0.6))
 	hint_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(hint_l)
 	choices_box = VBoxContainer.new()

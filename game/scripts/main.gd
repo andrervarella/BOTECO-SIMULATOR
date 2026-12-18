@@ -30,6 +30,11 @@ var _exit_cool := 0.0
 var auto := false            # teste automático (sem toque)
 var auto_choice: Callable    # (opts) -> índice
 
+var _root_ui: Control
+func _fit_ui() -> void:
+	_root_ui.position = Vector2.ZERO
+	_root_ui.size = get_viewport().get_visible_rect().size
+
 func _ready() -> void:
 	randomize()
 	world = Node2D.new(); world.name = "World"; add_child(world)
@@ -37,19 +42,22 @@ func _ready() -> void:
 	camera = Camera2D.new(); camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
 	add_child(camera)
 	ui = CanvasLayer.new(); ui.layer = 10; add_child(ui)
-	var root_ui := Control.new(); root_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var root_ui := Control.new(); root_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_ui.theme = UiTheme.make(); root_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(root_ui)
+	_root_ui = root_ui
+	_fit_ui()
+	get_viewport().size_changed.connect(_fit_ui)
 	hud = preload("res://scripts/ui/hud.gd").new(); root_ui.add_child(hud)
 	touch = preload("res://scripts/ui/touch.gd").new(); root_ui.add_child(touch)
 	dlg = preload("res://scripts/ui/dialogue.gd").new(); root_ui.add_child(dlg)
-	overlay = Control.new(); overlay.set_anchors_preset(Control.PRESET_FULL_RECT); overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay = Control.new(); overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_ui.add_child(overlay)
 	prompt = UiTheme.label("", 11, UiTheme.YELLOW, 4)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.custom_minimum_size = Vector2(120, 0)
 	world.add_child(prompt)
-	fader = ColorRect.new(); fader.color = Color(0, 0, 0, 0); fader.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fader = ColorRect.new(); fader.color = Color(0, 0, 0, 0); fader.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fader.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_ui.add_child(fader)
 	menus = Menus.new(); menus.main = self; root_ui.add_child(menus)
@@ -63,7 +71,37 @@ func _ready() -> void:
 			auto = true
 			add_child(load("res://tests/autoplay.gd").new())
 			return
+	if OS.has_feature("web"):
+		var q = JavaScriptBridge.eval("location.search")
+		if typeof(q) == TYPE_STRING and q.contains("cena="):
+			_debug_scene(q.split("cena=")[1].split("&")[0])
+			return
 	menus.open_title()
+
+## Atalho de teste visual: ?cena=bar|oficina|truco|atender|conserto|final
+func _debug_scene(c: String) -> void:
+	GS.new_game()
+	match c:
+		"oficina": GS.current = "tonhao"; GS.step = "t2_chave"
+		"bar", "atender": GS.current = "osvaldo"; GS.step = "o1_atender"
+		"truco", "final": GS.current = "adilson"; GS.step = "f1_truco"
+		"conserto": GS.current = "tonhao"; GS.step = "t3_conserto"
+		"troca": GS.current = "tonhao"; GS.step = "o1_atender"
+		"escolha": GS.current = "adilson"; GS.step = "a1_cobrar"
+		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
+	await _begin()
+	var map := "rua"
+	if c in ["oficina", "conserto", "escolha"]: map = "oficina"
+	elif c in ["bar", "atender", "truco", "final"]: map = "bar"
+	await go_map(map, "porta" if map != "rua" else "oficina", false)
+	state = "play"
+	match c:
+		"truco": await run_minigame(load("res://scripts/minigames/truco.gd").new(6, false, "a saideira"))
+		"atender": await run_minigame(load("res://scripts/minigames/atendimento.gd").new(2))
+		"conserto": await run_minigame(load("res://scripts/minigames/conserto.gd").new("Abrir o distribuidor do Del Rey", 3, 3))
+		"troca": await switch_to("osvaldo", "bar", "balcao", "Tonhão entrou no seu bar com cara de quem vai pedir.")
+		"escolha":
+			await choose("adilson", "Como cobrar?", [{"t": "Na boa, Tonhão: me dá um prazo de verdade."}, {"t": "Duvido que tu mexeu nesse carro. Abre o capô.", "tag": "DUVIDO!"}, {"t": "Entrar no Del Rey e tentar ligar na marra.", "tag": "METE O LOUCO"}])
 
 # ================================================================= FLUXO
 func new_game() -> void:
@@ -80,6 +118,7 @@ func _begin() -> void:
 	state = "busy"
 	hud.show(); touch.show()
 	_make_player(GS.current)
+	GS.changed.emit()
 
 func _make_player(pid: String) -> void:
 	if player:
@@ -118,6 +157,13 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 	for n in story.layout(id):
 		add_npc(n["pid"], n["pos"], n.get("face", "s"))
 	var b: Rect2 = map_data["bounds"]
+	var z := 1.0 if id == "rua" else 1.3
+	camera.zoom = Vector2(z, z)
+	var vs := get_viewport().get_visible_rect().size / z
+	if b.size.x < vs.x:
+		b.position.x = b.get_center().x - vs.x / 2; b.size.x = vs.x
+	if b.size.y < vs.y:
+		b.position.y = b.get_center().y - vs.y / 2; b.size.y = vs.y
 	camera.limit_left = int(b.position.x); camera.limit_top = int(b.position.y)
 	camera.limit_right = int(b.end.x); camera.limit_bottom = int(b.end.y)
 	camera.global_position = player.global_position

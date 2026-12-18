@@ -60,7 +60,7 @@ func layout(map: String) -> Array:
 			L.append({"pid": "genivaldo", "pos": Vector2(720, 374), "face": "s"})
 			L.append({"pid": "bira", "pos": Vector2(1180, 376), "face": "s"})
 		if act1 or act2 or s == "livre":
-			L.append({"pid": "gumercindo", "pos": Vector2(760, 640), "face": "s"})
+			L.append({"pid": "gumercindo", "pos": Vector2(705, 662), "face": "e"})
 		if act2 and GS.f("dog_key") and not GS.has("Chave 13", "tonhao"):
 			L.append({"pid": "fiado", "pos": Vector2(1120, 378), "face": "w"})
 		elif not act2:

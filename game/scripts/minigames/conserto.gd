@@ -26,7 +26,7 @@ func _init(p_title: String, p_need: int, p_gamb: int) -> void:
 	title = p_title; need = p_need; gamb = p_gamb
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = ThemeDB.fallback_font
 	zone_w = clampf(0.12 + 0.03 * gamb, 0.12, 0.32)
