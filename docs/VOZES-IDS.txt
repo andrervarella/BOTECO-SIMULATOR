@@ -33,5 +33,11 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # gumercindo HGG3sVdDtwAQy5tLwrP0
 # bira      myr2KtLM8aMa1qDlH4ji
 # cotinha   P6rdNjFE1BzJf1bnIhec
-# PENDENTES (18/12 17h30): adilson, tonhao, genivaldo, osvaldo, naldo, beto — André vai dizer o número (1, 2 ou 3) ouvindo os vídeos "Voz <nome> - opcoes 1 2 3.mp4".
+# ESCOLHIDAS 18/12 17h39 (falta salvar no ElevenLabs, biblioteca cheia):
+# adilson   gjUCcLosyaZMLzt84ubm (voz NOVA opção 2)
+# genivaldo Kiaz9gDAtNyy6RNOxL5F (voz NOVA opção 2)
+# tonhao    xSmQ5y9BpHK30Ledb3Qb (opção 1)
+# osvaldo   l6raVcoxP3HVHp1ZzVwW (opção 1, mato-grossense)
+# naldo     aobvczHaiua6TfZiLlxj (opção 1)
+# beto      Ew4mvm4bDZF5HPD2Jfme (opção 1)
 # Ids das opções 1/2/3 em /home/claude/assets_raw/design_ids.txt (mesma ordem). A biblioteca do ElevenLabs está cheia (30/30).
