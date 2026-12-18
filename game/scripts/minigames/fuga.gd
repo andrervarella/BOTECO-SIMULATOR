@@ -6,14 +6,18 @@ extends Control
 
 signal finished(result: Dictionary)
 
-const SPOTS := ["Freezer", "Mesa de sinuca", "Engradados", "Banheiro"]
-const PIADAS := {
+var SPOTS := ["Freezer", "Mesa de sinuca", "Engradados", "Banheiro"]
+var hunter := "BRUTÃO"
+var titulo := "FUJA DO BRUTÃO!"
+var intro := "O namorado da Sandra é segurança e ouviu a rádio. Toque num esconderijo para trocar de lugar antes que ele chegue."
+var hunter_cor := Color("15151a")
+var PIADAS := {
 	"Freezer": "Tá gelado aqui... igual o coração da Sandra.",
 	"Mesa de sinuca": "Debaixo da mesa. Cheiro de giz e de chulé.",
 	"Engradados": "Atrás dos engradados. Vazio, que nem o seu bolso.",
 	"Banheiro": "No banheiro do bar. Pior que apanhar.",
 }
-const FALAS := ["CADÊ O MAGRELO DA DEDICATÓRIA?!", "Sinto cheiro de perfume barato...", "SAI DAÍ, ADILSON!", "Eu sou segurança, eu acho qualquer um!"]
+var FALAS := ["CADÊ O MAGRELO DA DEDICATÓRIA?!", "Sinto cheiro de perfume barato...", "SAI DAÍ, ADILSON!", "Eu sou segurança, eu acho qualquer um!"]
 
 var rounds := 4
 var rnd := 0
@@ -37,6 +41,13 @@ var _por: Texture2D
 var _sb: StyleBox = UiTheme.tex("btn")
 var _sb_hot: StyleBox = UiTheme.tex("btn_hi")
 
+## Mesma brincadeira com outro caçador (ex.: o sargento da pensão). cfg: hunter, titulo, intro, spots, piadas, falas, cor.
+func _init(cfg := {}) -> void:
+	if cfg.is_empty(): return
+	hunter = cfg.get("hunter", hunter); titulo = cfg.get("titulo", titulo); intro = cfg.get("intro", intro)
+	SPOTS = cfg.get("spots", SPOTS); PIADAS = cfg.get("piadas", PIADAS); FALAS = cfg.get("falas", FALAS)
+	hunter_cor = cfg.get("cor", hunter_cor)
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -47,8 +58,8 @@ func _ready() -> void:
 	_layout()
 	me = randi() % SPOTS.size()
 	brutao_x = size.x + 40
-	msg = "FUJA DO BRUTÃO!"
-	sub = "O namorado da Sandra é segurança e ouviu a rádio. Toque num esconderijo para trocar de lugar antes que ele chegue."
+	msg = titulo
+	sub = intro
 	Sfx.play("porta", -4)
 	await get_tree().create_timer(2.6).timeout
 	_new_round()
@@ -111,7 +122,7 @@ func _check() -> void:
 	if tg == me:
 		Sfx.play("fracasso", -2)
 		msg = "ACHEI!"
-		sub = "O Brutão abriu o %s e te achou." % SPOTS[me].to_lower()
+		sub = "%s olhou %s e te achou." % [hunter.capitalize(), SPOTS[me].to_lower()]
 		await get_tree().create_timer(1.6).timeout
 		_end(false)
 	else:
@@ -178,13 +189,13 @@ func _draw() -> void:
 	# Brutão: segurança enorme, óculos escuros, terno preto
 	var bx := brutao_x + sh.x
 	var by := H * 0.52 - 6
-	draw_rect(Rect2(bx - 22, by - 52, 44, 58), Color("15151a"))              # terno
+	draw_rect(Rect2(bx - 22, by - 52, 44, 58), hunter_cor)                  # roupa
 	draw_rect(Rect2(bx - 4, by - 52, 8, 30), Color("e9e4da"))               # camisa
 	draw_rect(Rect2(bx - 2, by - 50, 4, 22), Color("b01c1c"))               # gravata
 	draw_circle(Vector2(bx, by - 66), 15, Color("8a5a3c"))                  # cabeça raspada
 	draw_rect(Rect2(bx - 13, by - 70, 26, 7), Color("050505"))              # óculos
 	draw_line(Vector2(bx - 8, by - 58), Vector2(bx + 8, by - 58), Color("3a1e10"), 2.0)  # boca brava
-	draw_string(_font, Vector2(bx - 60, by - 88), "BRUTÃO", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, UiTheme.RED)
+	draw_string(_font, Vector2(bx - 80, by - 88), hunter, HORIZONTAL_ALIGNMENT_CENTER, 160, 12, UiTheme.RED)
 	if phase == "walk":
 		var k := clampf(t / dur, 0.0, 1.0)
 		draw_rect(Rect2(W * 0.25, H - 22, W * 0.5, 8), Color("120f0d"))
@@ -192,6 +203,22 @@ func _draw() -> void:
 
 func _icon(i: int, r: Rect2) -> void:
 	var c := r.get_center()
+	var nome: String = SPOTS[i]
+	i = {"Freezer": 0, "Mesa de sinuca": 1, "Engradados": 2, "Banheiro": 3}.get(nome, -1)
+	if i == -1:
+		match nome:
+			"Balcão":
+				draw_rect(Rect2(c.x - 34, c.y - 2, 68, 18), Color("8a5a32"))
+				for k in 4: draw_rect(Rect2(c.x - 26 + k * 14, c.y - 20, 6, 18), Color("6b3a1a") if k % 2 == 0 else Color("2f6b3a"))
+			"Roda de truco":
+				draw_rect(Rect2(c.x - 30, c.y - 6, 60, 20), Color("2f6b3a"))
+				for k in 3: draw_rect(Rect2(c.x - 18 + k * 12, c.y - 2, 9, 12), Color("f4e6cb"))
+				draw_circle(Vector2(c.x + 26, c.y - 16), 7, Color("c82828"))   # boné do Firmino
+			_:
+				draw_rect(Rect2(c.x - 28, c.y - 4, 56, 8), UiTheme.YELLOW)
+				draw_circle(Vector2(c.x - 20, c.y - 12), 6, Color("e0a88a"))
+				draw_rect(Rect2(c.x - 14, c.y - 16, 34, 9), Color("e8c23a"))     # Genivaldo deitado na mesa
+		return
 	match i:
 		0:  # freezer
 			draw_rect(Rect2(c.x - 22, c.y - 22, 44, 40), Color("c8d6dc")); draw_rect(Rect2(c.x - 18, c.y - 18, 36, 14), Color("7fb3c8"))

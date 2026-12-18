@@ -212,6 +212,8 @@ func _abertura(t: int) -> void:
 		var chato: String = _f("chato")
 		await M.narrate("No bar, o %s está insuportável hoje. Alguém tem que resolver." % GS.NAMES[chato])
 		if d == 5: await M.narrate("SEXTOU! O bar tá cheio: hoje tudo dá mais grana e mais confusão.")
+		if d == 4 and _f("pensao_feita") == 0:
+			await _pensao()
 	_sf("ponte", "")
 
 func _acao(ponte := "") -> void:
@@ -498,6 +500,32 @@ func _fuga_brutao() -> void:
 		Sfx.play("fracasso", -2)
 		await M.desfecho("Pego pelo Brutão", "O Brutão não bateu. Fez pior: levou o Adilson até a Bira FM pra pedir desculpa ao vivo, cantando. O áudio já tá em todos os grupos do bairro.", {"coragem": 5, "paquera": -10, "moral": -5})
 		GS.record("Foi pego pelo Brutão e cantou desculpa na rádio")
+
+## Quinta à noite: o sargento vem com o mandado da pensão atrasada do Adilson. O bar inteiro ajuda a esconder.
+func _pensao() -> void:
+	_sf("pensao_feita", 1)
+	await M.narrate("Quinta, oito da noite. O Adilson entra no bar correndo, branco que nem guardanapo.")
+	await M.say("adilson", "Osvaldo! Me esconde! O sargento tá vindo com o mandado da pensão! Três meses atrasada!", "aideus")
+	await M.say("osvaldo", "Três meses? Tu deve mais pra ex do que pra mim? ...Tá, entra. Mas isso vai pra caderneta.", "caderneta")
+	await M.say("genivaldo", "Deita aqui na minha mesa, Adilson. Eu finjo que tô desmaiado em cima. Sou profissional nisso.", "reflexivo")
+	await M.say("firmino", "Ou entra no meio da roda de truco, sô. Eu tampo ocê com o boné.", "senta")
+	var cfg := {
+		"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!", "cor": Color("2b3d6b"),
+		"intro": "O sargento da pensão entrou no bar. Toque num esconderijo para trocar o Adilson de lugar antes que ele chegue.",
+		"spots": ["Balcão", "Roda de truco", "Mesa do Genivaldo", "Banheiro"],
+		"piadas": {"Balcão": "Atrás do balcão, abraçado no engradado.", "Roda de truco": "O Firmino gritou TRUCO e ninguém olhou pra baixo da mesa.",
+			"Mesa do Genivaldo": "O Genivaldo roncou tão alto que o sargento pediu desculpa.", "Banheiro": "No banheiro do bar. O sargento não teve coragem."},
+		"falas": ["Boa noite. Alguém viu o Adilson? Magrinho, bigode, devendo.", "Senhor, o mandado é da pensão, não é do fiado.", "Eu sinto cheiro de pensão atrasada...", "Isso aí debaixo da mesa é uma perna?"],
+	}
+	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/fuga.gd").new(cfg))
+	if r.get("win", false):
+		Sfx.play("risada", -4)
+		await M.desfecho("O bar protege os seus", "O sargento tomou um cafezinho, perdeu duas no truco pro Firmino e foi embora achando que o Adilson mudou pro Paraguai. O Osvaldo anotou 'esconderijo' na caderneta.", {"paciencia": 10, "malandragem": 10, "moral": -5})
+		GS.record("Escondeu o Adilson do sargento da pensão")
+	else:
+		Sfx.play("fracasso", -2)
+		await M.desfecho("Pensão não perdoa", "Achado debaixo da mesa do Genivaldo. O bar fez uma vaquinha e pagou a pensão atrasada na hora. Agora o Adilson deve pro bar inteiro, e a ex mandou print do comprovante no grupo da família.", {"paciencia": 5, "moral": 5})
+		GS.record("Viu o Adilson ser achado pelo sargento da pensão")
 
 # ------------------------------------------------------------------ APOSTAS
 func _escolher_aposta(pid: String, contra: String) -> float:

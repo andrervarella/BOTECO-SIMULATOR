@@ -115,12 +115,13 @@ func _debug_scene(c: String) -> void:
 	await _begin()
 	var map := "rua"
 	if c in ["oficina", "conserto", "escolha"]: map = "oficina"
-	elif c in ["bar", "atender", "truco", "final", "fuga"]: map = "bar"
+	elif c in ["bar", "atender", "truco", "final", "fuga", "pensao"]: map = "bar"
 	await go_map(map, "porta" if map != "rua" else "oficina", false)
 	state = "play"
 	match c:
 		"truco": await run_minigame(load("res://scripts/minigames/truco.gd").new(6, false, "a saideira"))
 		"fuga": await run_minigame(load("res://scripts/minigames/fuga.gd").new())
+		"pensao": GS.step = "semana"; GS.setf("dia", 4); GS.setf("turno", 2); await story.semana._pensao()
 		"atender": await run_minigame(load("res://scripts/minigames/atendimento.gd").new(2))
 		"conserto": await run_minigame(load("res://scripts/minigames/conserto.gd").new("Abrir o distribuidor do Del Rey", 3, 3))
 		"troca": await switch_to("osvaldo", "bar", "balcao", "Tonhão entrou no seu bar com cara de quem vai pedir.")
