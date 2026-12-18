@@ -110,7 +110,8 @@ func _process(delta: float) -> void:
 				if plate < 6 and _f_recent_theft:
 					_f_recent_theft = false
 					_plan("procurando")
-					sub = ["\"Ué... cadê o espetinho que tava aqui?\"", "\"Oxente! Sumiu mais um! Tem alma penada nessa praça!\"", "\"Visse? Contei seis, agora tem três. Matemática da praça.\""][randi() % 3]
+					sub = ["\"Oxente! Cadê o espetinho que tava aqui, visse?!\"", "\"Oxente! Sumiu mais um! Tem alma penada nessa praça!\"", "\"Visse? Contei seis, agora tem três. Matemática da praça.\""][randi() % 3]
+					Sfx.say("severino", "cade")
 				else:
 					_plan("costas")
 			"procurando": _plan("costas")

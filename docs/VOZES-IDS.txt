@@ -27,17 +27,18 @@ firmino IcKi4jLYDH1k3NHg2rhG caipira goiano-mineiro contador de causos, 75 anos,
 gumercindo HGG3sVdDtwAQy5tLwrP0 velhão gaúcho de galpão, 75 anos
 bira myr2KtLM8aMa1qDlH4ji locutor velho de rádio romântica de madrugada, 70 anos
 cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
-# ===== VOZES FIXAS (aprovadas pelo André) — NÃO trocar sem ele pedir =====
-# nelsinho  HecqWkxehDO5NhJcDQm3
-# firmino   nA12JKfGv5iSxffdRBCg
-# gumercindo HGG3sVdDtwAQy5tLwrP0
-# bira      myr2KtLM8aMa1qDlH4ji
-# cotinha   P6rdNjFE1BzJf1bnIhec
-# ESCOLHIDAS 18/12 17h39 (falta salvar no ElevenLabs, biblioteca cheia):
-# adilson   gjUCcLosyaZMLzt84ubm (voz NOVA opção 2)
-# genivaldo Kiaz9gDAtNyy6RNOxL5F (voz NOVA opção 2)
-# tonhao    xSmQ5y9BpHK30Ledb3Qb (opção 1)
-# osvaldo   l6raVcoxP3HVHp1ZzVwW (opção 1, mato-grossense)
-# naldo     aobvczHaiua6TfZiLlxj (opção 1)
-# beto      Ew4mvm4bDZF5HPD2Jfme (opção 1)
-# Ids das opções 1/2/3 em /home/claude/assets_raw/design_ids.txt (mesma ordem). A biblioteca do ElevenLabs está cheia (30/30).
+# ===== VOZES FIXAS (aprovadas pelo André, 18/12 18h) — NÃO trocar nem regravar com outra voz sem ele pedir =====
+# Sotaques: o bairro é do interior. Só o Nelsinho é carioca. Sempre pôr a marcação de sotaque no início de cada fala.
+# adilson    gjUCcLosyaZMLzt84ubm  caipira do interior de SP, chorão, velho
+# tonhao     xSmQ5y9BpHK30Ledb3Qb  nordestino (baiano): "meu rei", "véi", "painho"
+# osvaldo    l6raVcoxP3HVHp1ZzVwW  mato-grossense (cuiabano), bronco estilo Seu Madruga
+# genivaldo  Kiaz9gDAtNyy6RNOxL5F  paranaense, bêbado embolado
+# naldo      aobvczHaiua6TfZiLlxj  mineiro, cantor de brega
+# beto       Ew4mvm4bDZF5HPD2Jfme  caipira de Ribeirão Preto
+# nelsinho   HecqWkxehDO5NhJcDQm3  carioca da Baixada (o único carioca)
+# firmino    nA12JKfGv5iSxffdRBCg  goiano
+# gumercindo HGG3sVdDtwAQy5tLwrP0  gaúcho
+# bira       myr2KtLM8aMa1qDlH4ji  locutor de rádio de madrugada
+# cotinha    P6rdNjFE1BzJf1bnIhec  fofoqueira
+# severino   RGbeQtiShYRDVCrd9b9w  (voz da biblioteca "Sergio Funny") pernambucano
+# Áudios prontos ficam em game/assets/audio/vox/<personagem>/ e vox_extra/. Antes de apagar qualquer voz do ElevenLabs, gerar e guardar todas as falas dela.

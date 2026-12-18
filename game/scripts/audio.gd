@@ -34,6 +34,7 @@ const VOX := {
 	"naldo": ["escondido", "coracao", "disco", "arranhado", "ex"],
 	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta"],
 	"cotinha": ["psiu", "maior", "credo", "naofalei"],
+	"severino": ["cade"],
 }
 
 func _ready() -> void:
