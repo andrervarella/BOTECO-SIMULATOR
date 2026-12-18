@@ -33,6 +33,7 @@ const VOX := {
 	"bira": ["noar", "casal", "pausa", "urgente", "boletim"],
 	"naldo": ["escondido", "coracao", "disco", "arranhado", "ex"],
 	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta"],
+	"cotinha": ["psiu", "maior", "credo", "naofalei"],
 }
 
 func _ready() -> void:
@@ -104,7 +105,16 @@ func set_music_on(v: bool) -> void:
 		music_a.stop(); music_b.stop()
 		ambience.volume_db = -80.0
 
+## Nada de risada gravada: efeito de meme (trombone triste, apito, boing, bonk, ta-da...).
+const MEME := {
+	"risada": ["meme_boing", "meme_tada", "meme_bonk", "meme_boom"],
+	"fracasso": ["meme_trombone", "meme_apito", "meme_scratch", "meme_grilo"],
+}
+
 func play(name: String, db := 0.0) -> void:
+	if MEME.has(name):
+		var op: Array = MEME[name]
+		name = op[randi() % op.size()]
 	var s := _load("res://assets/audio/sfx/%s.ogg" % name)
 	if s == null:
 		return

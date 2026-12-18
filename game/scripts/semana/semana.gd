@@ -340,6 +340,7 @@ func interact(id: String) -> bool:
 			await _falar_osvaldo(); return true
 		"bira": await _bira(); return true
 		"pastel": await _pastel(); return true
+		"cotinha": await _cotinha(); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
 			return true
@@ -482,6 +483,20 @@ func _bira() -> void:
 				await M.desfecho("Toco ao vivo", "A Sandra ligou: 'Quem é Adilson?'. O Bira tocou um brega de corno por três minutos em sua homenagem.", {"paquera": 5, "moral": -5})
 			await _acao("mandou dedicatória na rádio")
 		_: pass
+
+## Dona Cotinha: fofoqueira da janela. Conta as fofocas que você ainda não sabe; se não tiver, inventa uma de graça.
+func _cotinha() -> void:
+	var me := GS.current
+	await M.say("cotinha", "Psiu! Vem cá, chega mais perto da janela.", "psiu")
+	if _fofocas_novas(me, "cotinha").size() > 0:
+		await M.say("cotinha", "Cê não sabe da maior!", "maior")
+		await _ouvir("cotinha")
+		await M.say("cotinha", "Ó, eu não falei nada, hein? Eu só tava regando a planta.", "naofalei")
+	else:
+		var t := ["Credo! O Seu Osvaldo comprou uma calculadora. Agora o fiado vai ter juros.",
+			"Credo! O Genivaldo foi visto tomando ÁGUA. Deve tá doente.",
+			"Credo! O Tonhão entregou um carro no prazo. Ninguém acreditou, nem o dono."]
+		await M.say("cotinha", t[randi() % t.size()], "credo")
 
 ## Quem também ouviu a rádio: o Brutão, namorado da Sandra, segurança de 1,98 m.
 func _fuga_brutao() -> void:
@@ -796,6 +811,7 @@ func _pastel() -> void:
 		{"t": "Comer um pastel de carne (R$ 7)"},
 		{"t": "Ficar na fila só pra ouvir a fofoca"},
 		{"t": "Pedir o pastel de vento e reclamar que veio vazio", "tag": "BOTA PILHA"},
+		{"t": "Soltar o Fiado na churrasqueira do Seu Severino", "tag": "METE O LOUCO"},
 		{"t": "Deixar pra depois"},
 	])
 	var asp: String = {"adilson": "malandragem", "tonhao": "labia", "osvaldo": "resenha"}[me]
@@ -818,6 +834,18 @@ func _pastel() -> void:
 				Sfx.play("risada", -4)
 				await M.desfecho("Vento é vento", "\"É de vento, chefe. O recheio É o vento.\" A fila inteira riu. Você pagou e comeu o vento.", {asp: 3, "moral": -3})
 			await _acao("arrumou confusão na barraca de pastel")
+		3:
+			await M.say("fiado", "Au!", "")
+			var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/espetinho.gd").new())
+			if r.get("win", false):
+				Sfx.play("meme_tada", -4)
+				await M.desfecho("O caramelo é lenda", "Três espetinhos, zero provas. O Fiado dividiu um com você e enterrou os outros dois no canteiro da praça. O Severino tá até agora procurando.", {asp: 15, "moral": -5})
+				GS.achieve("Cúmplice do caramelo")
+			else:
+				Sfx.play("meme_trombone", -4)
+				await M.desfecho("Pego com a boca na botija", "O Severino pegou o Fiado e cobrou os espetinhos de quem? De você, o \"dono\". Fiado não tem dono, mas hoje teve.", {asp: 5, "moral": -3})
+				_pagar(me, 10.0, "", "espetinhos do Fiado")
+			await _acao("soltou o Fiado na churrasqueira")
 		_: pass
 
 func _conselho() -> void:

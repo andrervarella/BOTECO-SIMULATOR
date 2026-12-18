@@ -174,6 +174,7 @@ func label_for(id: String) -> String:
 		"casa": return "Olhar"
 		"ponto": return "Ponto"
 		"pastel": return "Pastel"
+		"cotinha": return "Dona Cotinha"
 		"coreto": return "Coreto"
 	return ""
 
@@ -255,6 +256,7 @@ func interact(id: String) -> void:
 		"delrey": await _delrey()
 		"mercearia": await M.say(me, "A mercearia do Seu Geraldo. Fechada pro almoço desde mil novecentos e oitenta e pouco.")
 		"casa": await M.say(me, "Casa de vizinho. Portão fechado, cachorro dentro. Melhor não.")
+		"cotinha": await M.say("cotinha", "Psiu! Depois eu te conto uma coisa... agora tô de olho na rua.", "psiu")
 		"pastel": await M.say(me, "Pastel de carne, queijo e vento. O de vento é o mais vendido: é o mais barato.")
 		"coreto": await M.say(me, "O coreto onde o Prefeito Zé Promessa discursa de quatro em quatro anos. Os pombos já decoraram o discurso.")
 		"ponto": await M.say(me, "Próximo ônibus: \"daqui a pouco\". Segundo a placa, desde ontem.")
@@ -324,6 +326,7 @@ func _nelsinho() -> void:
 				await M.say("nelsinho", "Mas pra aprender a respeitar, vai com o pneu meio murcho. Calibra quando tiver dinheiro.")
 				GS.setf("pneu_murcho")
 				GS.record("Botou pilha no Nelsinho (bike veio de pneu murcho)")
+				GS.achieve("Ganhou do carioca no caô")
 				await M.desfecho("Pneu murcho, ego cheio", "Você ganhou a discussão e perdeu a calibragem. A bike agora anda igual fila de banco em dia de pagamento.", {"coragem": 15, "malandragem": 10, "moral": -5})
 			2:
 				await M.say("nelsinho", "Tu tá doido? Tua chave abre um carro que nem anda! Vou pendurar no retrovisor da bike, isso sim.")

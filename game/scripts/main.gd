@@ -93,9 +93,9 @@ func _debug_scene(c: String) -> void:
 		"troca": GS.current = "tonhao"; GS.step = "o1_atender"
 		"escolha": GS.current = "adilson"; GS.step = "a1_cobrar"
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-		"semana", "sinuca", "share", "praca", "fim", "bike":
+		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -105,6 +105,9 @@ func _debug_scene(c: String) -> void:
 		await go_map("rua", "inicio", false)
 		if c == "praca": player.global_position = Vector2(2050, 640); camera.reset_smoothing()
 		if c == "bike": GS.setf("bike"); set_bike(true)
+		if c == "cotinha":
+			player.global_position = Vector2(2064, 380); camera.reset_smoothing()
+			await story.semana._cotinha()
 		state = "play"; refresh_objective()
 		if c == "sinuca": await run_minigame(load("res://scripts/minigames/sinuca.gd").new("Nelsinho Caô", 0.45, 3, "R$ 10,00"))
 		if c == "share": menus.open_ending(["FINAL: IRMÃOS DE GRAXA"], "FIM DA SEMANA"); menus.open_share()
@@ -115,12 +118,16 @@ func _debug_scene(c: String) -> void:
 	await _begin()
 	var map := "rua"
 	if c in ["oficina", "conserto", "escolha"]: map = "oficina"
-	elif c in ["bar", "atender", "truco", "final", "fuga", "pensao"]: map = "bar"
+	elif c in ["bar", "atender", "truco", "final", "fuga", "pensao", "espetinho", "espauto"]: map = "bar"
 	await go_map(map, "porta" if map != "rua" else "oficina", false)
 	state = "play"
 	match c:
 		"truco": await run_minigame(load("res://scripts/minigames/truco.gd").new(6, false, "a saideira"))
 		"fuga": await run_minigame(load("res://scripts/minigames/fuga.gd").new())
+		"espetinho": await run_minigame(load("res://scripts/minigames/espetinho.gd").new())
+		"espauto":
+			var mg = load("res://scripts/minigames/espetinho.gd").new(); mg.autoplay = true
+			await run_minigame(mg)
 		"pensao": GS.step = "semana"; GS.setf("dia", 4); GS.setf("turno", 2); await story.semana._pensao()
 		"atender": await run_minigame(load("res://scripts/minigames/atendimento.gd").new(2))
 		"conserto": await run_minigame(load("res://scripts/minigames/conserto.gd").new("Abrir o distribuidor do Del Rey", 3, 3))

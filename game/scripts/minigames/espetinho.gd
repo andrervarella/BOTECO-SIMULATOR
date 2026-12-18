@@ -1,0 +1,327 @@
+extends Control
+## O FIADO ATACA: você é o caramelo. Junte 3 espetinhos no canteiro antes de gastar as 3 chances.
+## Dois jeitos de conseguir:
+##  1) ROUBAR do prato do Seu Severino quando ele vira de costas pra assar. Se ele virar e te pegar
+##     no aberto SEM espetinho: berro, o Fiado se assusta e volta correndo (perde 1 chance).
+##     Se te pegar COM o espetinho na boca: PERSEGUIÇÃO, toque rápido pra fugir até o canteiro.
+##     Roubo limpo: o Severino volta e pergunta "ué, cadê o espetinho que tava aqui?".
+##  2) CARINHA DE COITADO na mesa dos clientes: pare ao lado da mesa e segure a pose; a barra enche
+##     e alguém te joga um pedaço (às vezes o cliente é mão de vaca e te enxota).
+## Atrás do isopor ninguém te vê. Música do jogo tocando. Arte: fundo e Severino do PixelLab
+## (model sheet do repo), Fiado e clientes com os sprites do jogo.
+
+signal finished(result: Dictionary)
+
+const BG := "res://assets/ui/minigames/espetinho_bg.png"
+const SEV_BACK := "res://assets/ui/minigames/severino_costas.png"
+const SEV_FRONT := "res://assets/ui/minigames/severino_frente.png"
+const SEV_RUN := "res://assets/ui/minigames/severino_corre.png"
+const DOG := "res://assets/chars/fiado.png"
+const HOME := 0.04
+const COVER := [0.22, 0.31]      # isopor
+const TABLE := 0.47              # mesa dos clientes
+const PLATE := 0.80              # prato de espetinhos ao lado da brasa
+
+var got := 0
+var need := 3
+var lives := 3
+var x := HOME
+var carrying := false
+var holding := false
+var sev := "costas"              # costas, hmm, olhando, berro, perseguindo, procurando
+var t_state := 0.0
+var t_next := 2.0
+var plate := 6                   # espetinhos no prato
+var _stole_unseen := false
+var coitado := 0.0               # barra da carinha de coitado (0..1)
+var _coitado_lock := 0.0
+var chase := 0.0                 # 0..1: quanto o Severino já te alcançou
+var sev_x := 0.86
+var msg := ""
+var sub := ""
+var done := false
+var autoplay := false
+var _auto_t := 0.0
+var _font: Font
+var _tex := {}
+var _flash := 0.0
+var _freeze := 0.0
+var _anim := 0.0
+var _smoke: Array = []
+var _pop := 0.0
+var _pop_txt := ""
+var _prev_music := ""
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
+	for k in ["bg:" + BG, "back:" + SEV_BACK, "front:" + SEV_FRONT, "run:" + SEV_RUN, "dog:" + DOG,
+			"gen:res://assets/chars/genivaldo.png", "fir:res://assets/chars/firmino.png"]:
+		var a: PackedStringArray = k.split(":", true, 1)
+		if ResourceLoader.exists(a[1]): _tex[a[0]] = load(a[1])
+	_prev_music = Sfx.current_music
+	Sfx.music("forro")
+	msg = "O FIADO ATACA!"
+	sub = "Segure pra andar. Roube do prato quando o Severino virar pra brasa, ou faça carinha de coitado na mesa dos clientes."
+	_plan("costas")
+
+func _exit_tree() -> void:
+	if _prev_music != "": Sfx.music(_prev_music)
+
+func _plan(s: String) -> void:
+	sev = s; t_state = 0.0
+	match s:
+		"costas": t_next = randf_range(1.6, 3.0) - 0.2 * got
+		"hmm": t_next = maxf(0.35, 0.65 - 0.08 * got)
+		"olhando": t_next = randf_range(1.0, 1.6)
+		"procurando": t_next = 1.8
+		"berro": t_next = 1.3
+
+func _hidden() -> bool:
+	return x >= COVER[0] and x <= COVER[1]
+
+func _visible_to_sev() -> bool:
+	return not _hidden() and x > COVER[1] - 0.02   # do isopor pra trás ele nem enxerga
+
+func _process(delta: float) -> void:
+	_flash = maxf(0.0, _flash - delta * 3)
+	_pop = maxf(0.0, _pop - delta)
+	_coitado_lock = maxf(0.0, _coitado_lock - delta)
+	_anim += delta
+	if randf() < delta * 3: _smoke.append([randf_range(-10, 10), 0.0])
+	for s in _smoke: s[1] += delta
+	_smoke = _smoke.filter(func(s): return s[1] < 2.0)
+	if done:
+		queue_redraw(); return
+	if _freeze > 0:
+		_freeze -= delta; queue_redraw(); return
+	if sev == "perseguindo":
+		_tick_chase(delta); queue_redraw(); return
+	t_state += delta
+	if t_state >= t_next:
+		match sev:
+			"costas": _plan("hmm")
+			"hmm":
+				_plan("olhando"); Sfx.play("meme_boom", -10)
+				if _stole_unseen:
+					_stole_unseen = false
+			"olhando":
+				if plate < 6 and _f_recent_theft:
+					_f_recent_theft = false
+					_plan("procurando")
+					sub = ["\"Ué... cadê o espetinho que tava aqui?\"", "\"Oxente! Sumiu mais um! Tem alma penada nessa praça!\"", "\"Visse? Contei seis, agora tem três. Matemática da praça.\""][randi() % 3]
+				else:
+					_plan("costas")
+			"procurando": _plan("costas")
+			"berro": _plan("costas")
+	# o Severino virou e você tá no aberto, se mexendo ou perto do prato
+	if sev == "olhando" and _visible_to_sev() and (holding or x > PLATE - 0.08):
+		_flagra(); queue_redraw(); return
+	if autoplay: _auto(delta)
+	if holding:
+		var dir := -1.0 if carrying else 1.0
+		x = clampf(x + dir * delta * 0.32, HOME, PLATE)
+		coitado = 0.0
+		if not carrying and x >= PLATE and sev in ["costas", "hmm"] and plate > 0:
+			carrying = true; plate -= 1; _f_recent_theft = true
+			_pop = 0.8; _pop_txt = "NHAC!"; Sfx.play("meme_boing", -6)
+		elif carrying and x <= HOME + 0.005:
+			_deposit("Roubo limpo! Enterrado no canteiro.")
+	else:
+		# carinha de coitado: parado ao lado da mesa, sem nada na boca
+		if not carrying and absf(x - TABLE) < 0.05 and _coitado_lock <= 0:
+			coitado += delta * 0.45
+			if coitado >= 1.0:
+				coitado = 0.0
+				if randf() < 0.72:
+					carrying = true
+					_pop = 0.9; _pop_txt = "Ownnn!"; Sfx.play("meme_tada", -8)
+					sub = ["O Genivaldo chorou: \"Ele tem cara de quem perdeu tudo... igual eu.\" Deu meio espetinho.", "O Seu Firmino: \"Ô dó, sô. Toma, minino.\" Lá vai um espetinho.", "Uma moça na mesa: \"Que fofinho!\" Espetinho grátis."][randi() % 3]
+				else:
+					_coitado_lock = 2.0
+					Sfx.play("meme_scratch", -6)
+					sub = ["\"Sai pra lá, cachorro! Esse aqui eu paguei!\"", "\"Coitado é eu, que tô devendo o Osvaldo.\""][randi() % 2]
+		else:
+			coitado = maxf(0.0, coitado - delta)
+	queue_redraw()
+
+var _f_recent_theft := false
+
+func _deposit(texto: String) -> void:
+	carrying = false; got += 1
+	_pop = 0.9; _pop_txt = "+1 ESPETINHO"
+	Sfx.play("meme_tada", -6)
+	sub = texto
+	if got >= need: _end(true)
+
+func _flagra() -> void:
+	_flash = 1.0
+	if carrying:
+		sev = "perseguindo"; chase = 0.15; sev_x = 0.86
+		Sfx.play("meme_apito", -4)
+		sub = "\"VOLTA AQUI, PIRANGUEIRO!\" TOQUE RÁPIDO pra fugir até o canteiro!"
+	else:
+		lives -= 1
+		Sfx.play("meme_scratch", -4)
+		sub = ["\"SAI, CARAMELO!\" O berro foi tão alto que o Fiado voltou de ré.", "\"VAI PRA CASA, ABESTADO!\" O Fiado saiu ganindo.", "\"OXENTE!\" Até o carvão pulou. O Fiado correu sem nada."][clampi(2 - lives, 0, 2)]
+		x = HOME; holding = false
+		_plan("berro"); _freeze = 1.0
+		if lives <= 0: _lose()
+
+func _tick_chase(delta: float) -> void:
+	# o Fiado foge pela esquerda; cada toque é uma passada. O Severino corre atrás.
+	chase += delta * (0.22 + 0.04 * got)
+	sev_x = lerpf(sev_x, x + 0.12, delta * 1.2)
+	if autoplay:
+		_auto_t += delta
+		if _auto_t > 0.12: _auto_t = 0.0; _run_step()
+	if x <= HOME + 0.005:
+		_deposit("Fugiu com o espetinho na boca! O Severino ficou sem fôlego e sem espeto.")
+		_plan("costas"); sev_x = 0.86
+		return
+	if chase >= 1.0:
+		lives -= 1; carrying = false; plate = mini(plate + 1, 6)
+		Sfx.play("meme_trombone", -4)
+		sub = "Pegou o rabo! O espetinho voltou pro prato com marca de dente. O Severino jura que vende assim mesmo."
+		x = HOME; _freeze = 1.4; sev_x = 0.86
+		_plan("berro")
+		if lives <= 0: _lose()
+
+func _run_step() -> void:
+	if sev != "perseguindo": return
+	x = maxf(HOME, x - 0.035)
+	chase = maxf(0.0, chase - 0.025)
+
+func _lose() -> void:
+	done = true
+	await get_tree().create_timer(1.3).timeout
+	finished.emit({"win": false, "got": got})
+
+func _end(win: bool) -> void:
+	if done: return
+	done = true
+	await get_tree().create_timer(0.9).timeout
+	finished.emit({"win": win, "got": got})
+
+func _auto(delta: float) -> void:
+	_auto_t += delta
+	if carrying:
+		holding = not (sev == "olhando" and _visible_to_sev()) and sev != "hmm" or _hidden()
+	elif got == 0 and plate > 0:
+		holding = sev == "costas" or (_hidden() and sev == "costas")
+		if sev != "costas" and not _hidden(): holding = false
+	else:
+		holding = x < TABLE - 0.04  # vai pra mesa fazer carinha de coitado
+
+func _gui_input(e: InputEvent) -> void:
+	var pressed := false
+	if e is InputEventScreenTouch: pressed = e.pressed; holding = e.pressed; accept_event()
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT: pressed = e.pressed; holding = e.pressed; accept_event()
+	if pressed: _run_step()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and not e.echo and e.keycode in [KEY_SPACE, KEY_E, KEY_D, KEY_RIGHT, KEY_A, KEY_LEFT]:
+		holding = e.pressed
+		if e.pressed: _run_step()
+
+# ------------------------------------------------------------------ DESENHO
+func _px(v: float) -> float:
+	return lerpf(size.x * 0.05, size.x * 0.95, v)
+
+func _sheet(key: String, row: int, col: int, cell: int, r: Rect2, mod := Color.WHITE) -> void:
+	if not _tex.has(key): return
+	draw_texture_rect_region(_tex[key], r, Rect2(col * cell, row * cell, cell, cell), mod)
+
+func _draw() -> void:
+	var W := size.x; var H := size.y
+	var ground := H * 0.86
+	if _tex.has("bg"):
+		var bg: Texture2D = _tex["bg"]
+		var k := maxf(W / bg.get_width(), H / bg.get_height())
+		var sz := bg.get_size() * k
+		draw_texture_rect(bg, Rect2((W - sz.x) / 2, H - sz.y, sz.x, sz.y), false)
+	draw_rect(Rect2(0, 0, W, 96), Color(0.08, 0.05, 0.04, 0.75))
+	# canteiro
+	draw_rect(Rect2(_px(HOME) - 30, ground - 4, 70, 12), Color("5a3a22"))
+	for k in got: draw_line(Vector2(_px(HOME) - 20 + k * 14, ground - 4), Vector2(_px(HOME) - 14 + k * 14, ground - 26), Color("c9a77a"), 3.0)
+	# isopor (esconderijo)
+	var ix := _px((COVER[0] + COVER[1]) / 2.0)
+	draw_rect(Rect2(ix - 34, ground - 46, 68, 46), Color("c0392b")); draw_rect(Rect2(ix - 34, ground - 46, 68, 12), Color("f1f1ee")); draw_rect(Rect2(ix - 10, ground - 30, 20, 6), Color("f1f1ee"))
+	draw_rect(Rect2(ix - 34, ground - 46, 68, 46), Color("1d2a33"), false, 2.0)
+	# mesa dos clientes (Genivaldo e Firmino comendo)
+	var tx := _px(TABLE)
+	_sheet("gen", 1, 0, 64, Rect2(tx - 110, ground - 112, 96, 96))
+	_sheet("fir", 3, 0, 64, Rect2(tx + 14, ground - 112, 96, 96))
+	draw_rect(Rect2(tx - 50, ground - 58, 100, 10), UiTheme.YELLOW)
+	draw_rect(Rect2(tx - 44, ground - 48, 6, 48), Color("c9a12a")); draw_rect(Rect2(tx + 38, ground - 48, 6, 48), Color("c9a12a"))
+	draw_rect(Rect2(tx - 50, ground - 58, 100, 10), Color("6b5418"), false, 2.0)
+	draw_line(Vector2(tx - 20, ground - 60), Vector2(tx - 4, ground - 70), Color("c9a77a"), 2.0)
+	# prato de espetinhos (num banquinho ao lado da brasa)
+	var px := _px(PLATE) + 6
+	draw_rect(Rect2(px - 26, ground - 40, 52, 40), Color("6b4a33"))
+	draw_circle(Vector2(px, ground - 44), 24, Color("f1f1ee")); draw_circle(Vector2(px, ground - 44), 24, Color("9a9a9a"), false, 2.0)
+	for k in plate:
+		draw_line(Vector2(px - 18 + k * 7, ground - 40), Vector2(px - 14 + k * 7, ground - 58), Color("c9a77a"), 2.0)
+		draw_rect(Rect2(px - 17 + k * 7, ground - 56, 5, 8), Color("8a3b1c"))
+	# Severino
+	var key := "back"
+	match sev:
+		"olhando", "berro", "procurando": key = "front"
+		"perseguindo": key = "run"
+	var sx := _px(sev_x if sev == "perseguindo" else 0.9)
+	if _tex.has(key):
+		var tex: Texture2D = _tex[key]
+		var hh := H * 0.48
+		var w := hh * tex.get_width() / tex.get_height()
+		var shake := 3.0 * sin(_anim * 30) if sev in ["hmm", "berro"] else 0.0
+		var bob := 4.0 * absf(sin(_anim * 14)) if sev == "perseguindo" else 0.0
+		draw_texture_rect(tex, Rect2(sx - w / 2 + shake, ground - hh - bob, w, hh), false)
+		match sev:
+			"hmm": _balao(Vector2(sx, ground - hh - 6), "hmm...?", UiTheme.YELLOW)
+			"olhando": _balao(Vector2(sx, ground - hh - 6), "TÔ VENDO!", UiTheme.RED)
+			"berro": _balao(Vector2(sx, ground - hh - 6), "SAI, CARAMELO!", UiTheme.RED)
+			"procurando": _balao(Vector2(sx, ground - hh - 6), "UÉ?! CADÊ?", UiTheme.ORANGE)
+			"perseguindo": _balao(Vector2(sx, ground - hh - 6), "VOLTA AQUI!", UiTheme.RED)
+	for s in _smoke:
+		draw_circle(Vector2(_px(0.93) + s[0], ground - 140 - s[1] * 50), 6 + s[1] * 8, Color(0.85, 0.85, 0.85, 0.3 * (1.0 - s[1] / 2.0)))
+	# Fiado
+	if _tex.has("dog"):
+		var left := carrying or sev == "perseguindo" or (sev == "berro")
+		var row := 3 if left else 1
+		var moving := (holding or sev == "perseguindo") and _freeze <= 0 and not done
+		var col := (1 + int(_anim * (16 if sev == "perseguindo" else 10)) % 4) if moving else 0
+		var sitting := coitado > 0.0 and not carrying
+		if sitting: row = 0; col = 0      # de frente: carinha de coitado
+		var dw := 118.0
+		var dx := _px(x)
+		var mod := Color(1, 1, 1, 0.5) if _hidden() else Color.WHITE
+		_sheet("dog", row, col, 48, Rect2(dx - dw / 2, ground - dw + 12, dw, dw), mod)
+		if carrying:
+			var mx := dx + (-30 if row == 3 else 30)
+			draw_line(Vector2(mx - 14, ground - 50), Vector2(mx + 14, ground - 56), Color("c9a77a"), 3.0)
+			draw_rect(Rect2(mx - 6, ground - 60, 12, 8), Color("8a3b1c"))
+		if sitting:
+			draw_rect(Rect2(dx - 40, ground - dw - 4, 80, 8), Color("120f0d"))
+			draw_rect(Rect2(dx - 40, ground - dw - 4, 80 * coitado, 8), UiTheme.BLUE)
+			draw_string(_font, Vector2(dx - 80, ground - dw - 10), "carinha de coitado...", HORIZONTAL_ALIGNMENT_CENTER, 160, 11, UiTheme.BLUE)
+		if _hidden() and sev != "costas":
+			draw_string(_font, Vector2(dx - 60, ground - dw), "escondido", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, UiTheme.GREEN)
+	if sev == "perseguindo":
+		draw_rect(Rect2(W * 0.3, 100, W * 0.4, 12), Color("120f0d"))
+		draw_rect(Rect2(W * 0.3, 100, W * 0.4 * chase, 12), UiTheme.RED)
+		draw_string(_font, Vector2(0, 132), "TOQUE RÁPIDO! TOQUE RÁPIDO!", HORIZONTAL_ALIGNMENT_CENTER, W, 18, UiTheme.YELLOW)
+	draw_string(_font, Vector2(0, 30), msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, UiTheme.YELLOW)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 54), sub, HORIZONTAL_ALIGNMENT_CENTER, W - 40, 12, UiTheme.CREAM)
+	draw_string(_font, Vector2(16, 84), "Espetinhos: %d/%d" % [got, need], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiTheme.GREEN)
+	draw_string(_font, Vector2(W - 120, 84), "Chances: %d" % lives, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiTheme.RED)
+	if _pop > 0:
+		draw_string(_font, Vector2(_px(x) - 100, ground - 150 - (1.0 - _pop) * 30), _pop_txt, HORIZONTAL_ALIGNMENT_CENTER, 200, 26, UiTheme.YELLOW)
+	if _flash > 0:
+		draw_rect(Rect2(0, 0, W, H), Color(1, 0.2, 0.1, _flash * 0.3))
+	draw_string(ThemeDB.fallback_font, Vector2(0, H - 8), "SEGURE pra andar  •  pare na mesa pra fazer carinha de coitado  •  atrás do isopor ninguém te vê", HORIZONTAL_ALIGNMENT_CENTER, W, 11, Color(UiTheme.CREAM, 0.85))
+
+func _balao(p: Vector2, t: String, c: Color) -> void:
+	var r := Rect2(p.x - 74, p.y - 30, 148, 26)
+	draw_rect(r, Color(0.1, 0.07, 0.06, 0.92)); draw_rect(r, c, false, 2.0)
+	draw_string(_font, Vector2(r.position.x, r.position.y + 19), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15, c)

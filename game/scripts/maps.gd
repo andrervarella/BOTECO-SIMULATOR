@@ -108,6 +108,10 @@ static func _rua() -> Dictionary:
 		prop(ys, "barraca_pastel", Vector2(1930, 612), 1.15)
 		prop(ys, "mesa_plastico", Vector2(2350, 700), 1.15)
 	var cs := prop(ys, "casa", Vector2(2020, 390), K, true)
+	# Dona Cotinha na janela da casa da praça (fofoqueira oficial do bairro)
+	if ResourceLoader.exists("res://assets/props/cotinha_janela.png"):
+		var cj := prop(ys, "cotinha_janela", Vector2(2064, 318), K)
+		cj.name = "cotinha"
 	cs.z_index = -1
 	prop(ys, "poste", Vector2(2250, 392), 1.3)
 	for x in [1880, 2420]:
@@ -151,6 +155,7 @@ static func _rua() -> Dictionary:
 			{"id": "ponto", "pos": Vector2(150, 612), "label": "Olhar"},
 			{"id": "pastel", "pos": Vector2(1930, 632), "label": "Pastel"},
 			{"id": "coreto", "pos": Vector2(2130, 670), "label": "Coreto"},
+			{"id": "cotinha", "pos": Vector2(2064, 372), "label": "Dona Cotinha"},
 		],
 	}
 
