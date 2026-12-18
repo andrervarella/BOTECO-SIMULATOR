@@ -106,8 +106,25 @@ func play_idle() -> void:
 	if sprite:
 		sprite.play("idle_" + facing)
 
+## Montado na bike: sentado no banco, de lado (a bike só tem vista lateral), pedalando.
+var riding := false
+var _pedal_t := 0.0
+
 func move_dir(v: Vector2, spd: float) -> void:
 	velocity = v * spd
+	if riding:
+		if absf(v.x) > 0.05:
+			facing = "e" if v.x > 0 else "w"
+		elif facing != "e" and facing != "w":
+			facing = "e"
+		if sprite.animation != "idle_" + facing:
+			sprite.play("idle_" + facing)
+		var b := get_node_or_null("bike") as Sprite2D
+		if b: b.flip_h = facing == "w"
+		if v.length() > 0.05:
+			_pedal_t += get_physics_process_delta_time() * spd * 0.12
+		move_and_slide()
+		return
 	if v.length() > 0.05:
 		facing = _dir_of(v)
 		var anim := "walk_" + facing
@@ -121,7 +138,9 @@ func move_dir(v: Vector2, spd: float) -> void:
 
 func _process(delta: float) -> void:
 	# respiração sutil para não ficar estático
-	if sprite and idle_bob and sprite.animation.begins_with("idle"):
+	if sprite and riding:
+		sprite.position.y = -9.0 + (-1.0 if fmod(_pedal_t, 2.0) < 1.0 else 0.0)
+	elif sprite and idle_bob and sprite.animation.begins_with("idle"):
 		bob_t += delta
 		sprite.position.y = -0.6 if fmod(bob_t, 1.6) < 0.8 else 0.0
 	elif sprite:

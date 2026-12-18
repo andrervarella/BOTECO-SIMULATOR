@@ -93,9 +93,9 @@ func _debug_scene(c: String) -> void:
 		"troca": GS.current = "tonhao"; GS.step = "o1_atender"
 		"escolha": GS.current = "adilson"; GS.step = "a1_cobrar"
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-		"semana", "sinuca", "share", "praca", "fim":
+		"semana", "sinuca", "share", "praca", "fim", "bike":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -104,6 +104,7 @@ func _debug_scene(c: String) -> void:
 		GS.fama = 1180
 		await go_map("rua", "inicio", false)
 		if c == "praca": player.global_position = Vector2(2050, 640); camera.reset_smoothing()
+		if c == "bike": GS.setf("bike"); set_bike(true)
 		state = "play"; refresh_objective()
 		if c == "sinuca": await run_minigame(load("res://scripts/minigames/sinuca.gd").new("Nelsinho Caô", 0.45, 3, "R$ 10,00"))
 		if c == "share": menus.open_ending(["FINAL: IRMÃOS DE GRAXA"], "FIM DA SEMANA"); menus.open_share()
@@ -114,11 +115,12 @@ func _debug_scene(c: String) -> void:
 	await _begin()
 	var map := "rua"
 	if c in ["oficina", "conserto", "escolha"]: map = "oficina"
-	elif c in ["bar", "atender", "truco", "final"]: map = "bar"
+	elif c in ["bar", "atender", "truco", "final", "fuga"]: map = "bar"
 	await go_map(map, "porta" if map != "rua" else "oficina", false)
 	state = "play"
 	match c:
 		"truco": await run_minigame(load("res://scripts/minigames/truco.gd").new(6, false, "a saideira"))
+		"fuga": await run_minigame(load("res://scripts/minigames/fuga.gd").new())
 		"atender": await run_minigame(load("res://scripts/minigames/atendimento.gd").new(2))
 		"conserto": await run_minigame(load("res://scripts/minigames/conserto.gd").new("Abrir o distribuidor do Del Rey", 3, 3))
 		"troca": await switch_to("osvaldo", "bar", "balcao", "Tonhão entrou no seu bar com cara de quem vai pedir.")
@@ -384,15 +386,22 @@ func _on_aux() -> void:
 
 func set_bike(v: bool) -> void:
 	on_bike = v
+	player.riding = v
 	var b = player.get_node_or_null("bike")
 	if v and b == null:
 		var s := Sprite2D.new(); s.name = "bike"
 		s.texture = load("res://assets/props/bicicleta.png")
-		s.scale = Vector2(1.1, 1.1); s.position = Vector2(0, -14); s.z_index = -1
+		# na frente das pernas: o personagem fica sentado no banco
+		s.scale = Vector2(0.95, 0.95); s.position = Vector2(0, -12); s.z_index = 1
+		s.flip_h = player.facing == "w"
 		player.add_child(s)
+		if player.facing != "e" and player.facing != "w":
+			player.facing = "e"
+		player.play_idle()
 		Sfx.play("bike", -6)
 	elif not v and b:
 		b.queue_free()
+		player.sprite.position.y = 0
 
 func set_carry(item: String) -> void:
 	carrying = item

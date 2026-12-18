@@ -474,11 +474,30 @@ func _bira() -> void:
 				Sfx.play("risada", -4)
 				await M.desfecho("A Sandra ligou na rádio", "Ao vivo: 'Adilson, eu ouvi. Passa aqui às oito.' O bairro inteiro gritou. O Del Rey buzinou sozinho de emoção.", {"paquera": 25, "coragem": 10})
 				_inc("st_paqueras")
+				await _fuga_brutao()
 			else:
 				Sfx.play("fracasso", -2)
 				await M.desfecho("Toco ao vivo", "A Sandra ligou: 'Quem é Adilson?'. O Bira tocou um brega de corno por três minutos em sua homenagem.", {"paquera": 5, "moral": -5})
 			await _acao("mandou dedicatória na rádio")
 		_: pass
+
+## Quem também ouviu a rádio: o Brutão, namorado da Sandra, segurança de 1,98 m.
+func _fuga_brutao() -> void:
+	if _f("brutao_visto") > 0:
+		return
+	_sf("brutao_visto", 1)
+	await M.narrate("Oito da noite. A porta do bar abre devagar. Entra um homem de terno preto, óculos escuro e pescoço do tamanho da sua cintura.")
+	await M.say("osvaldo", "Ih. É o Brutão. Namorado da Sandra. Segurança do mercado atacadista.", "balcao")
+	await M.say("adilson", "Osvaldo... onde é que eu me escondo?", "aideus")
+	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/fuga.gd").new())
+	if r.get("win", false):
+		Sfx.play("risada", -4)
+		await M.desfecho("Fuga do século", "O Brutão revirou o bar, pediu uma Coca e foi embora achando que o Adilson era lenda urbana. O Osvaldo cobrou a diária do freezer.", {"coragem": 10, "malandragem": 15})
+		GS.record("Fugiu do Brutão, o namorado da Sandra")
+	else:
+		Sfx.play("fracasso", -2)
+		await M.desfecho("Pego pelo Brutão", "O Brutão não bateu. Fez pior: levou o Adilson até a Bira FM pra pedir desculpa ao vivo, cantando. O áudio já tá em todos os grupos do bairro.", {"coragem": 5, "paquera": -10, "moral": -5})
+		GS.record("Foi pego pelo Brutão e cantou desculpa na rádio")
 
 # ------------------------------------------------------------------ APOSTAS
 func _escolher_aposta(pid: String, contra: String) -> float:

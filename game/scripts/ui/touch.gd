@@ -24,11 +24,12 @@ func _ready() -> void:
 func _base() -> Vector2:
 	return Vector2(54, size.y - 54)
 
+## Botões mais altos: o canto de baixo à direita fica livre (no app do Claude ali tem o botão de minimizar).
 func _btn_a() -> Vector2:
-	return Vector2(size.x - 48, size.y - 50)
+	return Vector2(size.x - 46, size.y - 104)
 
 func _btn_b() -> Vector2:
-	return Vector2(size.x - 108, size.y - 30)
+	return Vector2(size.x - 104, size.y - 66)
 
 func set_labels(a: String, b: String) -> void:
 	if a != action_label or b != aux_label:
