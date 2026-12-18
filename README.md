@@ -1,2 +1,15 @@
-# BOTECO-SIMULATOR
-RPG 2D de comédia, simulação social e cultura brasileira. Game design, personagens, assets e desenvolvimento em Godot.
+# BOTECO SIMULATOR
+*Só mais uma e eu vou embora!*
+
+RPG 2D de comédia e simulação social ambientado no Brasil cotidiano. Campanha única com três protagonistas e troca automática conforme a narrativa.
+
+## Documentação
+- [Resumo executivo](docs/RESUMO.md)
+- [Game design e decisões de projeto](docs/GAME-DESIGN.md)
+- [Elenco, fichas e linguagem](docs/PERSONAGENS.md)
+- [Direção artística e referências](docs/DIRECAO-ARTISTICA.md)
+- [Banco de missões e situações](docs/MISSOES.md)
+- [Instruções para Claude e agentes](AGENTS.md)
+- [Produção PixelLab](pixellab/PADRAO.md)
+
+As imagens em assets/referencias são conceitos criativos, não sprites finais. As fichas de texto estabelecem a identidade; qualquer imagem anterior que faça personagens parecerem iguais deve ser revisada. O projeto ainda está em pré-produção.
