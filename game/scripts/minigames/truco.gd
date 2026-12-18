@@ -133,7 +133,7 @@ func _hand_decided() -> int:
 	return -1
 
 func _run() -> void:
-	firmino_line = "Senta, magrelo, sô. Valendo %s." % stake
+	firmino_line = ["Senta, magrelo, sô. Valendo %s.", "Embaralha direito, uai, que eu tô de olho. Valendo %s.", "Cê qué perder sentado ou em pé, minino? Valendo %s."][randi() % 3] % stake
 	while score[0] < target and score[1] < target:
 		_deal()
 		queue_redraw()
@@ -173,11 +173,11 @@ func _run() -> void:
 		if hand_winner == 0:
 			_say_msg("Você ganhou a mão! +%d" % value, UiTheme.GREEN)
 			if value >= 3: Sfx.play("vitoria", -4)
-			firmino_line = ["Uai, sô! Sorte!", "Tá bão, tá bão. Próxima.", "Ô meu fio... aproveita, que dura pouco."][randi() % 3]
+			firmino_line = ["Uai, sô! Sorte de principiante!", "Tá bão, tá bão... a próxima cê num leva.", "Ô meu fio... aproveita, que dura pouco.", "Essa foi na sorte, mas tá valendo, sô."][randi() % 4]
 			if value >= 3: Sfx.say("firmino", "cao")
 		else:
 			_say_msg("Firmino ganhou a mão. +%d pra ele" % value, UiTheme.RED)
-			firmino_line = ["Senta aí e aprende, sô!", "Hahaha! Véio é véio, uai!", "Mais um pra conta, magrelo."][randi() % 3]
+			firmino_line = ["Senta aí e aprende, sô!", "Tchau, brigado!", "Véio é véio, uai! Brigado, vorta sempre!", "Mais um pra conta, magrelo.", "Isso aí é carta de pato, sô!"][randi() % 5]
 			if value >= 3: Sfx.say("firmino", "aprende")
 		queue_redraw()
 		mao = 1 - mao
@@ -211,6 +211,7 @@ func _turn(who: int) -> void:
 			if hand_over: return
 		elif a[0] == "run":
 			_say_msg("Você correu. Firmino leva %d." % value, UiTheme.RED)
+			firmino_line = ["Correu, frango! Tchau, brigado!", "Correu? Ô dó, sô. Brigado pelo ponto!", "Fugiu igual pato da panela, uai!"][randi() % 3]
 			hand_over = true; hand_winner = 1
 			return
 
@@ -247,7 +248,10 @@ func _truco_flow(caller: int) -> void:
 			Sfx.play("soco_mesa", -6)
 		else:
 			_say_msg("Firmino gritou %s" % shout, UiTheme.RED)
-			firmino_line = shout + (" Ladrão!" if proposed == 3 else " Marreco!")
+			var gritos := {3: ["TRUCO, ladrão!", "TRUCO, pato!", "TRUCO, vagabundo sem-vergonha!", "TRUCO! Corre não, frango!"],
+				6: ["SEIS, marreco!", "SEIS! Pede música, pato!"], 9: ["NOVE! Cê num aguenta, sô!", "NOVE, sem-vergonha!"], 12: ["DOZE! Agora é no osso, uai!", "DOZE, ladrão!"]}
+			var g: Array = gritos.get(proposed, [shout])
+			firmino_line = g[randi() % g.size()]
 			Sfx.say("firmino", "truco" if proposed == 3 else "seis")
 			Sfx.play("soco_mesa", -4)
 		queue_redraw()
@@ -257,8 +261,8 @@ func _truco_flow(caller: int) -> void:
 			resp = _ai_respond(proposed)
 			await _wait(0.6)
 			match resp:
-				"accept": firmino_line = ["Desce, sô!", "Cai dentro!", "Aceito, minino."][randi() % 3]
-				"run": firmino_line = ["Corro. Mas é estratégia.", "Essa eu deixo... por educação."][randi() % 2]
+				"accept": firmino_line = ["Desce, sô!", "Cai dentro, pato!", "Aceito, minino. Num tenho medo de cara feia.", "Manda vê, que o zap tá aqui, uai!"][randi() % 4]
+				"run": firmino_line = ["Corro. Mas é estratégia, sô.", "Essa eu deixo... por educação.", "Tchau, brigado! A próxima é minha."][randi() % 3]
 				"raise": pass
 		else:
 			resp = await _player_respond(proposed)
