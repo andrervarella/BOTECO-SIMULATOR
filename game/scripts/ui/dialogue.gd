@@ -15,62 +15,109 @@ var _full := ""
 var _choice_mode := false
 var _tw: Tween
 
+var name_plate: PanelContainer
+var port_frame: PanelContainer
+var _blink := 0.0
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Caixa principal: "lousa de boteco" (madeira escura, filete amarelo por dentro).
 	panel = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	panel.offset_left = 8; panel.offset_right = -8
-	panel.offset_top = -92; panel.offset_bottom = -6
-	panel.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.BG, UiTheme.CREAM, 2, 8, 0.96))
+	panel.offset_left = 6; panel.offset_right = -6
+	panel.offset_top = -124; panel.offset_bottom = -4
+	var st := UiTheme.box(Color("2a1f19"), Color("8a5a32"), 4, 10, 0.97)
+	st.shadow_color = Color(0, 0, 0, 0.55); st.shadow_size = 6; st.shadow_offset = Vector2(0, 3)
+	st.content_margin_left = 128; st.content_margin_right = 14
+	st.content_margin_top = 16; st.content_margin_bottom = 8
+	panel.add_theme_stylebox_override("panel", st)
 	add_child(panel)
-	var h := HBoxContainer.new()
-	panel.add_child(h)
-	portrait = TextureRect.new()
-	portrait.custom_minimum_size = Vector2(72, 72)
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	h.add_child(portrait)
+	var inner := Panel.new()
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ist := StyleBoxFlat.new(); ist.draw_center = false
+	ist.border_color = Color(UiTheme.YELLOW, 0.35); ist.set_border_width_all(1); ist.set_corner_radius_all(6)
+	inner.add_theme_stylebox_override("panel", ist)
+	inner.queue_free()
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 2)
-	h.add_child(v)
-	name_l = UiTheme.label("", 14, UiTheme.YELLOW)
-	v.add_child(name_l)
+	panel.add_child(v)
 	text_l = RichTextLabel.new()
 	text_l.bbcode_enabled = true
 	text_l.fit_content = true
 	text_l.scroll_active = false
 	text_l.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	text_l.add_theme_font_size_override("normal_font_size", 14)
-	text_l.add_theme_font_size_override("bold_font_size", 14)
+	text_l.add_theme_font_size_override("normal_font_size", 19)
+	text_l.add_theme_font_size_override("bold_font_size", 19)
+	text_l.add_theme_constant_override("line_separation", 2)
 	text_l.add_theme_color_override("default_color", UiTheme.CREAM)
+	text_l.add_theme_constant_override("outline_size", 4)
+	text_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	text_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(text_l)
-	hint_l = UiTheme.label("toque »", 10, Color(UiTheme.CREAM, 0.6))
+	hint_l = UiTheme.label("toque pra continuar  »", 11, UiTheme.YELLOW, 3)
 	hint_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(hint_l)
+	# Retrato em moldura, saltando para fora da caixa (como foto de parede de bar).
+	port_frame = PanelContainer.new()
+	var pst := UiTheme.box(Color("4a3426"), UiTheme.YELLOW, 3, 8, 1.0)
+	pst.set_content_margin_all(3)
+	pst.shadow_color = Color(0, 0, 0, 0.6); pst.shadow_size = 5; pst.shadow_offset = Vector2(2, 3)
+	port_frame.add_theme_stylebox_override("panel", pst)
+	port_frame.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	port_frame.offset_left = 14; port_frame.offset_top = -150
+	port_frame.offset_right = 126; port_frame.offset_bottom = -38
+	port_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(port_frame)
+	var bgp := ColorRect.new(); bgp.color = Color("6b4a33"); bgp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	port_frame.add_child(bgp)
+	portrait = TextureRect.new()
+	portrait.custom_minimum_size = Vector2(106, 106)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	port_frame.add_child(portrait)
+	# Placa com o nome (amarela, letra escura).
+	name_plate = PanelContainer.new()
+	var nst := UiTheme.box(UiTheme.YELLOW, Color("3a2412"), 2, 4, 1.0)
+	nst.content_margin_left = 10; nst.content_margin_right = 10; nst.content_margin_top = 1; nst.content_margin_bottom = 1
+	name_plate.add_theme_stylebox_override("panel", nst)
+	name_plate.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	name_plate.offset_left = 134; name_plate.offset_top = -136; name_plate.offset_bottom = -114
+	name_plate.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	name_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(name_plate)
+	name_l = UiTheme.label("", 15, Color("2a1608"))
+	name_plate.add_child(name_l)
 	choices_box = VBoxContainer.new()
 	choices_box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	choices_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	choices_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	choices_box.offset_right = -12
-	choices_box.offset_bottom = -98
+	choices_box.offset_right = -10
+	choices_box.offset_bottom = -132
 	choices_box.add_theme_constant_override("separation", 5)
 	add_child(choices_box)
 	hide()
+
+func _process(d: float) -> void:
+	if visible and hint_l.visible:
+		_blink += d * 4.0
+		hint_l.modulate.a = 0.55 + 0.45 * sin(_blink)
 
 func show_line(pid: String, who: String, text: String) -> void:
 	show()
 	_choice_mode = false
 	for c in choices_box.get_children(): c.queue_free()
 	var path := "res://assets/portraits/%s.png" % pid
-	portrait.visible = pid != "" and ResourceLoader.exists(path)
-	if portrait.visible:
+	port_frame.visible = pid != "" and ResourceLoader.exists(path)
+	if port_frame.visible:
 		portrait.texture = load(path)
+	var st: StyleBoxFlat = panel.get_theme_stylebox("panel")
+	st.content_margin_left = 128 if port_frame.visible else 16
 	name_l.text = who
-	name_l.visible = who != ""
+	name_plate.visible = who != ""
+	name_plate.offset_left = 134 if port_frame.visible else 16
 	_full = text
 	text_l.text = text
 	text_l.visible_ratio = 0.0
@@ -91,22 +138,32 @@ func show_choices(opts: Array) -> void:
 		var o: Dictionary = opts[i]
 		var b := Button.new()
 		var tag: String = o.get("tag", "")
-		b.text = ("%s  %s" % [tag, o["t"]]).strip_edges() if tag != "" else o["t"]
-		b.custom_minimum_size = Vector2(280, 34)
+		# Todas as opções com o MESMO visual: nada entrega qual é a "boa".
+		b.text = ("%s! %s" % [tag.trim_suffix("!"), o["t"]]) if tag != "" else o["t"]
+		b.custom_minimum_size = Vector2(340, 40)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_mode = Control.FOCUS_ALL
-		if tag != "":
-			var col := UiTheme.tag_color(tag)
-			b.add_theme_stylebox_override("normal", UiTheme.box(Color(col.darkened(0.6)), col, 2, 6))
-			b.add_theme_stylebox_override("hover", UiTheme.box(Color(col.darkened(0.45)), UiTheme.YELLOW, 2, 6))
-			b.add_theme_color_override("font_color", Color.WHITE)
+		b.add_theme_font_size_override("font_size", 16)
+		var nb := UiTheme.box(Color("2a1f19"), Color("8a5a32"), 3, 8, 0.97)
+		nb.content_margin_left = 12; nb.content_margin_right = 12; nb.content_margin_top = 6; nb.content_margin_bottom = 6
+		nb.shadow_color = Color(0, 0, 0, 0.5); nb.shadow_size = 3; nb.shadow_offset = Vector2(0, 2)
+		var hb: StyleBoxFlat = nb.duplicate(); hb.border_color = UiTheme.YELLOW; hb.bg_color = Color("3a2a20")
+		b.add_theme_stylebox_override("normal", nb)
+		b.add_theme_stylebox_override("hover", hb)
+		b.add_theme_stylebox_override("focus", hb)
+		b.add_theme_stylebox_override("pressed", hb)
+		b.add_theme_color_override("font_color", UiTheme.CREAM)
+		b.add_theme_color_override("font_focus_color", UiTheme.YELLOW)
+		b.add_theme_color_override("font_hover_color", UiTheme.YELLOW)
 		if o.get("disabled", false):
 			b.disabled = true
 		var idx := i
 		b.pressed.connect(func(): _pick(idx))
 		choices_box.add_child(b)
 	await get_tree().process_frame
-	if choices_box.get_child_count() > 0:
+	# Foco só no teclado: no celular nenhuma opção aparece "destacada" de cara.
+	if choices_box.get_child_count() > 0 and not DisplayServer.is_touchscreen_available():
 		choices_box.get_child(0).grab_focus()
 
 func _pick(i: int) -> void:

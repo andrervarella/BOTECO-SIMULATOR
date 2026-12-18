@@ -25,10 +25,10 @@ func _base() -> Vector2:
 	return Vector2(54, size.y - 54)
 
 func _btn_a() -> Vector2:
-	return Vector2(size.x - 50, size.y - 52)
+	return Vector2(size.x - 48, size.y - 50)
 
 func _btn_b() -> Vector2:
-	return Vector2(size.x - 106, size.y - 34)
+	return Vector2(size.x - 108, size.y - 30)
 
 func set_labels(a: String, b: String) -> void:
 	if a != action_label or b != aux_label:
@@ -50,12 +50,12 @@ func _input(event: InputEvent) -> void:
 
 func _touch(idx: int, pos: Vector2, pressed: bool) -> void:
 	if pressed:
-		if pos.distance_to(_btn_a()) < 30:
+		if pos.distance_to(_btn_a()) < 34:
 			_flash_a = 1.0; queue_redraw()
 			action_pressed.emit()
 			get_viewport().set_input_as_handled()
 			return
-		if aux_label != "" and pos.distance_to(_btn_b()) < 22:
+		if aux_label != "" and pos.distance_to(_btn_b()) < 25:
 			_flash_b = 1.0; queue_redraw()
 			aux_pressed.emit()
 			get_viewport().set_input_as_handled()
@@ -90,28 +90,53 @@ func _process(delta: float) -> void:
 		_flash_a = maxf(0, _flash_a - delta * 5); _flash_b = maxf(0, _flash_b - delta * 5)
 		queue_redraw()
 
+## Tampinha de cerveja: borda serrilhada, anel interno e brilho. Estética do boteco.
+func _cap(p: Vector2, r: float, col: Color, flash: float) -> void:
+	var teeth := 21
+	var pts := PackedVector2Array()
+	for i in teeth * 2:
+		var ang := TAU * i / (teeth * 2)
+		pts.append(p + Vector2.from_angle(ang) * (r if i % 2 == 0 else r - 3.2))
+	draw_colored_polygon(_offset(pts, Vector2(0, 3)), Color(0, 0, 0, 0.45))   # sombra
+	var base := col.darkened(0.12 - flash * 0.35)
+	draw_colored_polygon(pts, base)
+	pts.append(pts[0])
+	draw_polyline(pts, base.darkened(0.45), 1.5, true)
+	draw_circle(p, r - 6, base.lightened(0.08))
+	draw_arc(p, r - 6, 0, TAU, 40, base.darkened(0.35), 1.5, true)
+	draw_arc(p, r - 9, PI * 1.05, PI * 1.6, 16, Color(1, 1, 1, 0.45), 2.0, true)   # brilho
+	draw_arc(p, r - 2, 0, TAU, 48, Color(UiTheme.CREAM, 0.35 + flash * 0.5), 1.0, true)
+
+func _offset(pts: PackedVector2Array, o: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q in pts: out.append(q + o)
+	return out
+
 func _draw() -> void:
 	if not active:
 		return
+	# analógico: bolacha de chopp
 	var c := _base() if _stick_idx == -1 else _stick_center
-	draw_circle(c, R + 4, Color(0.13, 0.11, 0.1, 0.45))
-	draw_arc(c, R + 4, 0, TAU, 40, Color(UiTheme.CREAM, 0.55), 2.0, true)
+	var sc := PackedVector2Array()
+	for i in 48:
+		var ang := TAU * i / 48
+		sc.append(c + Vector2.from_angle(ang) * (R + 6 + (1.5 if i % 2 == 0 else 0.0)))
+	draw_colored_polygon(sc, Color("e9dcc0", 0.55))
+	draw_arc(c, R + 1, 0, TAU, 48, Color("8a5a32", 0.7), 2.0, true)
+	draw_arc(c, R - 5, 0, TAU, 48, Color("8a5a32", 0.4), 1.0, true)
 	for i in 4:
 		var a := i * PI / 2
-		var p := c + Vector2.from_angle(a) * (R - 6)
+		var p := c + Vector2.from_angle(a) * (R - 10)
 		var tri := PackedVector2Array([p + Vector2.from_angle(a) * 5, p + Vector2.from_angle(a + 2.3) * 4, p + Vector2.from_angle(a - 2.3) * 4])
-		draw_colored_polygon(tri, Color(UiTheme.CREAM, 0.5))
-	draw_circle(c + _knob, 13, Color(UiTheme.YELLOW, 0.75))
-	draw_arc(c + _knob, 13, 0, TAU, 30, Color(0.2, 0.12, 0.05, 0.9), 2.0, true)
-	# botão AÇÃO
+		draw_colored_polygon(tri, Color("6b4a33", 0.8))
+	_cap(c + _knob, 14, UiTheme.YELLOW, 0.0)
+	# botão AÇÃO: tampinha vermelha
 	var a_pos := _btn_a()
-	draw_circle(a_pos, 27, Color(UiTheme.RED.darkened(0.15 - _flash_a * 0.3), 0.85))
-	draw_arc(a_pos, 27, 0, TAU, 40, Color(UiTheme.CREAM, 0.9), 2.0, true)
-	_center_text(action_label, a_pos, 11 if action_label.length() <= 9 else 9)
+	_cap(a_pos, 30, Color("c8402e"), _flash_a)
+	_center_text(action_label, a_pos, 12 if action_label.length() <= 8 else 10)
 	if aux_label != "":
 		var b_pos := _btn_b()
-		draw_circle(b_pos, 19, Color(UiTheme.BLUE.darkened(0.25 - _flash_b * 0.3), 0.85))
-		draw_arc(b_pos, 19, 0, TAU, 32, Color(UiTheme.CREAM, 0.9), 2.0, true)
+		_cap(b_pos, 21, Color("2f78a8"), _flash_b)
 		_center_text(aux_label, b_pos, 9)
 
 func _center_text(t: String, p: Vector2, fs: int) -> void:

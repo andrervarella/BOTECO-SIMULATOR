@@ -9,26 +9,61 @@ signal toast(text: String, kind: String)
 
 const SAVE_PATH := "user://boteco_save.json"
 
-## Curva de XP (hipótese de protótipo, ver docs de balanceamento): XP acumulado para cada nível.
-const LEVELS := [0, 100, 250, 450, 700, 1000, 1400]
+## Curva de XP geral (hipótese de protótipo): XP acumulado para cada nível (1 a 10).
+const LEVELS := [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200]
+
+## Título de cada nível geral, numa escala crescente e engraçada.
+const TITLES := {
+	"adilson": ["Forasteiro de Mala na Mão", "Pedestre Profissional", "Ciclista Emprestado", "Freguês de Respeito",
+		"Malandro em Treinamento", "Rei da Saideira", "Conhecido do Bairro", "Malandro Nato", "Patrimônio do Boteco", "Lenda do Bairro"],
+	"tonhao": ["Apertador de Parafuso", "Enrolador Júnior", "Mecânico de Fé", "Doutor do Motor", "Rei da Gambiarra",
+		"Cirurgião de Del Rey", "Mestre da Chave 13", "Oráculo do Carburador", "Lenda da Graxa", "Santo Padroeiro da Lataria"],
+	"osvaldo": ["Balconista Cansado", "Dono do Balcão", "Guardião do Freezer", "Fiscal do Fiado", "Xerife da Caderneta",
+		"Barão da Cerveja Gelada", "Prefeito Informal", "Pai de Todos os Bêbados", "Monumento do Bairro", "Lenda Viva do Boteco"],
+}
+
+## Aspectos: cada escolha dá ou tira XP de um ou mais deles. Cada aspecto tem 6 níveis com título próprio.
+const ASPECTS := {
+	"adilson": ["labia", "malandragem", "paquera", "coragem", "moral"],
+	"tonhao": ["gambiarra", "labia", "marra", "honestidade", "moral"],
+	"osvaldo": ["negociacao", "resenha", "paciencia", "pulso", "moral"],
+}
+const ASP_LEVELS := [0, 30, 80, 150, 240, 350]
+const ASP_TITLES := {
+	"labia": ["Gago de Boteco", "Papo Reto", "Bom de Conversa", "Língua de Ouro", "Vende Gelo pra Pinguim", "Convence até a Sogra"],
+	"malandragem": ["Otário Certificado", "Esperto de Fim de Semana", "Ligeiro", "Malandro de Esquina", "Malandro Nato", "Malandragem é Sobrenome"],
+	"paquera": ["Invisível pras Moças", "Piscadinha Torta", "Galã de Ponto de Ônibus", "Rei da Dedicatória", "Conquistador de Quermesse", "Furacão do Bairro"],
+	"coragem": ["Medroso de Plantão", "Valente com Duas Cervejas", "Bota Pilha Nato", "Mete o Louco Oficial", "Doido Varrido", "Lenda do Agora Vai"],
+	"gambiarra": ["Aperta Parafuso", "Mestre da Fita Isolante", "Arame Resolve Tudo", "Gambiarra Certificada", "Engenheiro do Improviso", "Mago do Bombril"],
+	"marra": ["Pidão", "Cara Fechada", "Respeitado na Oficina", "Brabo do Macacão", "Marrento Profissional", "Ninguém Encara o Tonhão"],
+	"honestidade": ["Enrolador Raiz", "Meia-Verdade", "Prometedor de Prazo", "Quase Confiável", "Palavra de Mecânico", "Honesto (Raridade Nacional)"],
+	"negociacao": ["Dá Desconto sem Querer", "Pechincheiro", "Negociante de Balcão", "Rei do Acordo", "Cobrador Implacável", "Banco Central do Bairro"],
+	"resenha": ["Mudo de Balcão", "Piada Velha", "Animador de Sexta", "Rei da Resenha", "Apresentador do Boteco", "Patrimônio da Resenha"],
+	"paciencia": ["Pavio Curto", "Respira Fundo", "Paciência de Fila", "Monge do Balcão", "Santo Osvaldo", "Paciência de Jó com Fiado"],
+	"pulso": ["Mão Mole", "Firme até Certo Ponto", "Pulso Firme", "Fiado Só Amanhã", "Muro de Arrimo", "Dono da Caderneta"],
+	"moral": ["Mal Falado", "Suspeito", "Conhecido", "Bem Visto", "Querido do Bairro", "Moral Total"],
+}
 
 const NAMES := {
 	"adilson": "Adilson", "tonhao": "Tonhão", "osvaldo": "Seu Osvaldo", "nelsinho": "Nelsinho Caô",
-	"firmino": "Seu Firmino", "gumercindo": "Gumercindo", "genivaldo": "Genivaldo 51", "beto": "Beto do Rolo",
+	"firmino": "Seu Firmino", "gumercindo": "Gumercindo do Galpão", "genivaldo": "Genivaldo 51", "beto": "Beto do Rolo",
 	"bira": "Bira FM", "naldo": "Naldo Serenata", "fiado": "Fiado", "narrador": "",
 }
 
-## Atributo que sobe a cada nível e o que muda no jogo.
-const PERKS := {
-	"adilson": ["labia", "Lábia +1: o DUVIDO! convence mais"],
-	"tonhao": ["gambiarra", "Gambiarra +1: faixa de acerto do conserto maior"],
-	"osvaldo": ["paciencia", "Paciência +1: fregueses esperam mais"],
+## O que cada aspecto muda no jogo (mostrado em Habilidades).
+const ASP_EFFECT := {
+	"labia": "chance do DUVIDO! e das desculpas", "gambiarra": "faixa verde do conserto", "paciencia": "tempo do freguês",
+	"negociacao": "chance de cobrar o fiado", "marra": "desconfiança do cliente sobe menos", "coragem": "título de METE O LOUCO",
+	"moral": "como o bairro te trata", "malandragem": "acordos e rolos", "paquera": "dedicatórias e encontros",
+	"honestidade": "clientes fiéis", "resenha": "fofoca a seu favor", "pulso": "quem paga sem chorar",
 }
 
 const ATTR_NAMES := {
 	"labia": "Lábia", "malandragem": "Malandragem", "paquera": "Paquera", "gambiarra": "Gambiarra",
 	"marra": "Marra", "negociacao": "Negociação", "resenha": "Resenha", "paciencia": "Paciência",
+	"coragem": "Coragem", "honestidade": "Honestidade", "pulso": "Pulso", "moral": "Moral no Bairro",
 }
+signal aspect_changed(pid: String, aspect: String, old_level: int, new_level: int)
 
 var current := "adilson"
 var chars := {}
@@ -38,11 +73,35 @@ var minutes := 14 * 60   # 14:00
 var fiado := {}
 var achievements: Array = []
 var log_choices: Array = []
+## Fama de Malandro: placar do JOGADOR, somando o que os três aprontam. Vira a frase de compartilhar.
+var fama := 0
+const FAMA_LEVELS := [0, 60, 150, 280, 450, 650, 900, 1200, 1600, 2100]
+const FAMA_TITLES := ["Turista de Boteco", "Frequentador de Sexta", "Sócio do Fiado", "Malandro de Carteirinha",
+	"Doutor em Caô", "Mestre da Resenha", "Embaixador do Agora Vai", "Rei do Bairro", "Patrono da Saideira",
+	"Lenda Viva da Malandragem"]
+signal fama_up(title: String)
+
+func fama_level() -> int:
+	var lv := 1
+	for i in FAMA_LEVELS.size():
+		if fama >= FAMA_LEVELS[i]: lv = i + 1
+	return lv
+
+func fama_title() -> String:
+	return FAMA_TITLES[fama_level() - 1]
+
+func _add_fama(n: int) -> void:
+	if n <= 0: return
+	var old := fama_level()
+	fama += n
+	if fama_level() > old:
+		fama_up.emit(fama_title())
 
 func _ready() -> void:
 	new_game()
 
 func new_game() -> void:
+	fama = 0
 	current = "adilson"
 	step = "a1_intro"
 	minutes = 14 * 60
@@ -51,20 +110,86 @@ func new_game() -> void:
 	log_choices = []
 	chars = {
 		"adilson": {"xp": 0, "level": 1, "money": 12.5, "rep": 0, "inv": ["Chave do Del Rey", "Mala"],
-			"attrs": {"labia": 2, "malandragem": 1, "paquera": 1}},
+			"asp": _asp({"labia": 2, "malandragem": 1, "paquera": 1, "coragem": 1, "moral": 2})},
 		"tonhao": {"xp": 0, "level": 1, "money": 30.0, "rep": 0, "inv": ["Macacão sujo"],
-			"attrs": {"gambiarra": 3, "labia": 2, "marra": 2}},
+			"asp": _asp({"gambiarra": 3, "labia": 2, "marra": 2, "honestidade": 1, "moral": 2})},
 		"osvaldo": {"xp": 0, "level": 1, "money": 150.0, "rep": 10, "inv": ["Caderneta de fiado", "Toalha"],
-			"attrs": {"negociacao": 3, "resenha": 2, "paciencia": 2}},
+			"asp": _asp({"negociacao": 3, "resenha": 2, "paciencia": 2, "pulso": 2, "moral": 3})},
 	}
 	fiado = {"Tonhão": 85.0, "Genivaldo 51": 147.5, "Nelsinho Caô": 62.0, "Adilson": 0.0}
 	changed.emit()
+
+## XP inicial de cada aspecto a partir do nível de partida.
+static func _asp(levels: Dictionary) -> Dictionary:
+	var d := {}
+	for a in levels:
+		d[a] = ASP_LEVELS[int(levels[a]) - 1]
+	return d
+
+static func asp_level(xp: int) -> int:
+	var lv := 1
+	for i in ASP_LEVELS.size():
+		if xp >= ASP_LEVELS[i]:
+			lv = i + 1
+	return lv
+
+func asp_title(a: String, lv: int) -> String:
+	return ASP_TITLES[a][clampi(lv - 1, 0, 5)]
+
+func title(pid: String = "") -> String:
+	if pid == "":
+		pid = current
+	return TITLES[pid][clampi(int(chars[pid]["level"]) - 1, 0, 9)]
+
+## Aplica uma escolha: {"labia": 15, "moral": -10}. Mexe nos aspectos e no XP geral.
+## Retorna as linhas de resultado para o cartão de desfecho.
+func mexe(deltas: Dictionary, reason := "", pid: String = "") -> Array:
+	if pid == "":
+		pid = current
+	var asp: Dictionary = chars[pid]["asp"]
+	var lines := []
+	var net := 0
+	for a in deltas:
+		var d: int = int(deltas[a])
+		if d == 0:
+			continue
+		if not asp.has(a):
+			asp[a] = 0
+		var old_lv := asp_level(int(asp[a]))
+		asp[a] = maxi(0, int(asp[a]) + d)
+		var new_lv := asp_level(int(asp[a]))
+		net += d if d > 0 else d / 2
+		var line := "%s %s%d" % [ATTR_NAMES.get(a, a), "+" if d > 0 else "", d]
+		if new_lv > old_lv:
+			line += "  >> virou \"%s\"" % asp_title(a, new_lv)
+			toast.emit("%s subiu! Agora: %s" % [ATTR_NAMES.get(a, a), asp_title(a, new_lv)], "level")
+		elif new_lv < old_lv:
+			line += "  << caiu pra \"%s\"" % asp_title(a, new_lv)
+			toast.emit("%s caiu... Agora: %s" % [ATTR_NAMES.get(a, a), asp_title(a, new_lv)], "loss")
+		if new_lv != old_lv:
+			aspect_changed.emit(pid, a, old_lv, new_lv)
+		lines.append([line, d])
+	var fam := 0
+	for a in deltas:
+		var dd: int = int(deltas[a])
+		fam += dd if dd > 0 else -dd / 3
+	_add_fama(fam)
+	if net > 0:
+		add_xp(net, reason, pid)
+	elif net < 0:
+		# perde XP geral, mas nunca cai de nível (só para de subir)
+		var ch: Dictionary = chars[pid]
+		var floor_xp: int = LEVELS[int(ch["level"]) - 1]
+		ch["xp"] = maxi(floor_xp, int(ch["xp"]) + net)
+		toast.emit("%d XP  %s" % [net, reason], "loss")
+		changed.emit()
+	return lines
 
 func c(pid: String = "") -> Dictionary:
 	return chars[pid if pid != "" else current]
 
 func attr(pid: String, a: String) -> int:
-	return int(chars[pid]["attrs"].get(a, 0))
+	return asp_level(int(chars[pid]["asp"].get(a, 0)))
 
 func level_for(xp: int) -> int:
 	var lv := 1
@@ -90,12 +215,9 @@ func add_xp(amount: int, reason: String, pid: String = "") -> void:
 	xp_gained.emit(pid, amount, reason)
 	toast.emit("+%d XP  %s" % [amount, reason], "xp")
 	var nl := level_for(ch["xp"])
-	while ch["level"] < nl:
+	while ch["level"] < nl and ch["level"] < LEVELS.size():
 		ch["level"] += 1
-		var perk: Array = PERKS[pid]
-		ch["attrs"][perk[0]] = int(ch["attrs"].get(perk[0], 0)) + 1
-		level_up.emit(pid, ch["level"], perk[1])
-		toast.emit("%s subiu para o nível %d! %s" % [NAMES[pid], ch["level"], perk[1]], "level")
+		level_up.emit(pid, ch["level"], title(pid))
 	changed.emit()
 
 func add_money(delta: float, pid: String = "", reason: String = "") -> void:
@@ -107,13 +229,12 @@ func add_money(delta: float, pid: String = "", reason: String = "") -> void:
 		toast.emit(("%s %s" % [brl(delta, true), reason]).strip_edges(), "money" if delta >= 0 else "loss")
 	changed.emit()
 
+## Reputação agora é o aspecto "Moral no Bairro".
 func add_rep(delta: int, pid: String = "", reason: String = "") -> void:
 	if pid == "":
 		pid = current
 	chars[pid]["rep"] = clampi(chars[pid]["rep"] + delta, -100, 100)
-	if reason != "":
-		toast.emit("Reputação %s%d  %s" % ["+" if delta >= 0 else "", delta, reason], "rep" if delta >= 0 else "loss")
-	changed.emit()
+	mexe({"moral": delta * 3}, reason, pid)
 
 func give(item: String, pid: String = "") -> void:
 	if pid == "":
@@ -165,7 +286,7 @@ static func brl(v: float, signed := false) -> String:
 
 # ---------- Save ----------
 func save_game() -> void:
-	var data := {"current": current, "chars": chars, "flags": flags, "step": step, "minutes": minutes,
+	var data := {"fama": fama, "current": current, "chars": chars, "flags": flags, "step": step, "minutes": minutes,
 		"fiado": fiado, "achievements": achievements, "log": log_choices, "v": 1}
 	var fh := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if fh:
@@ -181,12 +302,18 @@ func load_game() -> bool:
 	var data = JSON.parse_string(fh.get_as_text())
 	if typeof(data) != TYPE_DICTIONARY:
 		return false
+	fama = int(data.get("fama", 0))
 	current = data["current"]; chars = data["chars"]; flags = data["flags"]; step = data["step"]
 	minutes = int(data["minutes"]); fiado = data["fiado"]; achievements = data["achievements"]
 	log_choices = data.get("log", [])
 	for pid in chars:
 		chars[pid]["level"] = int(chars[pid]["level"]); chars[pid]["xp"] = int(chars[pid]["xp"])
 		chars[pid]["rep"] = int(chars[pid]["rep"])
+		if not chars[pid].has("asp"):   # save antigo: converte atributos em aspectos
+			var lv := {}
+			for a in ASPECTS[pid]:
+				lv[a] = int(chars[pid].get("attrs", {}).get(a, 1))
+			chars[pid]["asp"] = _asp(lv)
 	changed.emit()
 	return true
 

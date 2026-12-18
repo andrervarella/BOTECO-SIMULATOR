@@ -1,0 +1,20 @@
+# Pedidos de imagem para o ChatGPT
+
+Esta pasta é a ponte de imagens do BOTECO SIMULATOR.
+
+**Como funciona**
+1. O Claude escreve aqui os pedidos que faltam, com prompts prontos e os caminhos das referências no repositório.
+2. O André pede ao ChatGPT: "leia a pasta `pedidos-chatgpt` do repositório BOTECO-SIMULATOR e gere o lote pendente".
+3. O ChatGPT gera **um pedido por vez**, salva cada imagem no Google Drive, na pasta `BOTECO SIMULATOR / imagens do ChatGPT / lote-01`, com o **nome exato** pedido, e marca o pedido como feito na tabela abaixo.
+4. O André avisa o Claude, que confere a coerência (rosto, roupa, escala) e integra no jogo.
+
+**Instruções para o ChatGPT**
+- Siga cada prompt como está. Não troque rosto, idade, roupa nem cores dos personagens.
+- Se uma referência não abrir, pare e avise o André em vez de inventar.
+- Não escreva texto dentro das imagens, a não ser que o pedido mande.
+
+## Status
+
+| Lote | Arquivo | Itens | Status |
+|---|---|---|---|
+| 01 | PEDIDOS-LOTE-01.md | 11 retratos + 9 ilustrações de desfecho + 2 cartões | pendente |

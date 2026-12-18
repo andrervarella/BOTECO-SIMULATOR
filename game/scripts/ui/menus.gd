@@ -104,15 +104,15 @@ func open_credits() -> void:
 	_btn(v, "Voltar", open_title, 160)
 
 # ------------------------------------------------------------ PAUSA
-func open_pause() -> void:
+func open_pause(page := "missao") -> void:
 	if main.state != "play":
 		return
 	main.state = "menu"
 	main.touch.release_all()
 	get_tree().paused = false
-	_pause_root()
+	_pause_root(page)
 
-func _pause_root() -> void:
+func _pause_root(page := "missao") -> void:
 	var L := _dim(0.7)
 	var h := HBoxContainer.new(); h.position = Vector2(16, 14); L.add_child(h)
 	var v := VBoxContainer.new(); h.add_child(v)
@@ -125,12 +125,12 @@ func _pause_root() -> void:
 		content.add_child(f.call())
 	_btn(v, "Voltar ao jogo", close_pause, 170)
 	_btn(v, "Missão", func(): show.call(_page_missao), 170)
-	_btn(v, "Habilidades", func(): show.call(_page_hab), 170)
+	_btn(v, "Ficha / Títulos", func(): show.call(_page_hab), 170)
 	_btn(v, "Inventário", func(): show.call(_page_inv), 170)
 	_btn(v, "Caderneta", func(): show.call(_page_fiado), 170)
 	_btn(v, "Opções", func(): show.call(_page_opcoes), 170)
 	_btn(v, "Salvar e sair", func(): GS.save_game(); get_tree().reload_current_scene(), 170)
-	show.call(_page_missao)
+	show.call(_page_hab if page == "hab" else _page_missao)
 	v.get_child(1).grab_focus()
 
 var _content: Control
@@ -172,15 +172,23 @@ func _page_missao() -> Control:
 
 func _page_hab() -> Control:
 	var r := _scroll(); var v: VBoxContainer = r[1]
+	var fl := GS.fama_level()
+	var nxt_f: String = ("faltam %d pra \"%s\"" % [GS.FAMA_LEVELS[fl] - GS.fama, GS.FAMA_TITLES[fl]]) if fl < GS.FAMA_LEVELS.size() else "topo!"
+	_wl(v, "FAMA DE MALANDRO (você, jogador): %s" % GS.fama_title(), 15, UiTheme.YELLOW)
+	_wl(v, "   %d pontos — %s" % [GS.fama, nxt_f], 10, UiTheme.BLUE)
+	_wl(v, "Cada escolha mexe nos aspectos. Aspecto sobe ou cai; o nível geral só sobe.", 10, UiTheme.BLUE)
 	for pid in ["adilson", "tonhao", "osvaldo"]:
 		var ch: Dictionary = GS.chars[pid]
 		var pr := GS.xp_progress(pid)
-		_wl(v, "%s — Nível %d (%d/%d XP)  Reputação %d" % [GS.NAMES[pid], ch["level"], pr[0], pr[1], ch["rep"]], 13, UiTheme.YELLOW if pid == GS.current else UiTheme.CREAM)
-		var parts := []
-		for a in ch["attrs"]:
-			parts.append("%s %d" % [GS.ATTR_NAMES[a], ch["attrs"][a]])
-		_wl(v, "   " + "  •  ".join(parts), 11)
-		_wl(v, "   Ao subir de nível: " + GS.PERKS[pid][1], 10, UiTheme.BLUE)
+		_wl(v, "%s — Nível %d: %s" % [GS.NAMES[pid], ch["level"], GS.title(pid)], 14, UiTheme.YELLOW if pid == GS.current else UiTheme.CREAM)
+		var nxt: String = GS.TITLES[pid][mini(int(ch["level"]), 9)] if int(ch["level"]) < 10 else "—"
+		_wl(v, "   %d/%d XP para \"%s\"" % [pr[0], pr[1], nxt], 10, UiTheme.BLUE)
+		for a in GS.ASPECTS[pid]:
+			var x: int = int(ch["asp"].get(a, 0))
+			var lv := GS.asp_level(x)
+			var to_next: String = ("faltam %d" % (GS.ASP_LEVELS[lv] - x)) if lv < GS.ASP_LEVELS.size() else "máximo"
+			_wl(v, "   %s %d — %s (%s)" % [GS.ATTR_NAMES[a], lv, GS.asp_title(a, lv), to_next], 11)
+			_wl(v, "      muda: " + GS.ASP_EFFECT.get(a, ""), 9, Color(UiTheme.CREAM, 0.6))
 	return r[0]
 
 func _page_inv() -> Control:
@@ -222,12 +230,19 @@ func open_ending(lines: Array) -> void:
 	sc.offset_left = 24; sc.offset_top = 12; sc.offset_right = -24; sc.offset_bottom = -58
 	L.add_child(sc)
 	_wl(v, "FIM DO PRIMEIRO DIA", 22, UiTheme.YELLOW)
+	_wl(v, "EU VIREI: %s" % GS.fama_title().to_upper(), 20, UiTheme.CREAM)
+	_wl(v, "(Fama de Malandro: %d pontos. Tira print e manda no grupo.)" % GS.fama, 10, UiTheme.BLUE)
 	for l in lines:
 		_wl(v, l, 12)
 	_wl(v, " ")
 	for pid in ["adilson", "tonhao", "osvaldo"]:
 		var ch: Dictionary = GS.chars[pid]
-		_wl(v, "%s: nível %d, %d XP, %s, reputação %d" % [GS.NAMES[pid], ch["level"], ch["xp"], GS.brl(ch["money"]), ch["rep"]], 12, UiTheme.GREEN)
+		_wl(v, "%s: nível %d — %s (%d XP, %s)" % [GS.NAMES[pid], ch["level"], GS.title(pid), ch["xp"], GS.brl(ch["money"])], 12, UiTheme.GREEN)
+		var best := ""; var bx := -1
+		for asp in ch["asp"]:
+			if int(ch["asp"][asp]) > bx:
+				bx = int(ch["asp"][asp]); best = asp
+		_wl(v, "   No bairro é conhecido como: \"%s\"" % GS.asp_title(best, GS.asp_level(bx)), 11, UiTheme.YELLOW)
 	_wl(v, "Conquistas: " + ", ".join(GS.achievements), 12, UiTheme.BLUE)
 	var h := HBoxContainer.new()
 	L.add_child(h)

@@ -61,9 +61,12 @@ func _ready() -> void:
 	fader.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_ui.add_child(fader)
 	menus = Menus.new(); menus.main = self; root_ui.add_child(menus)
+	GS.level_up.connect(_level_banner)
+	GS.fama_up.connect(func(t): _banner("FAMA DE MALANDRO SUBIU!", t))
 	touch.action_pressed.connect(_on_action)
 	touch.aux_pressed.connect(_on_aux)
 	hud.pause_pressed.connect(func(): if state == "play": menus.open_pause())
+	hud.ficha_pressed.connect(func(): if state == "play": menus.open_pause("hab"))
 	story = StoryScript.new(); story.M = self
 	hud.hide(); touch.hide()
 	for a in OS.get_cmdline_user_args():
@@ -102,6 +105,9 @@ func _debug_scene(c: String) -> void:
 		"troca": await switch_to("osvaldo", "bar", "balcao", "Tonhão entrou no seu bar com cara de quem vai pedir.")
 		"escolha":
 			await choose("adilson", "Como cobrar?", [{"t": "Na boa, Tonhão: me dá um prazo de verdade."}, {"t": "Duvido que tu mexeu nesse carro. Abre o capô.", "tag": "DUVIDO!"}, {"t": "Entrar no Del Rey e tentar ligar na marra.", "tag": "METE O LOUCO"}])
+			await desfecho("BUM!", "O escapamento estourou, metade do bairro achou que era fogos e a outra metade se abaixou. O Fiado fugiu com a chave 13.", {"coragem": 30, "malandragem": 5, "moral": -10})
+			await desfecho("Capô aberto, jogo aberto", "O Tonhão abriu o capô e a boca: falta a bobina. Promessa pra HOJE.", {"labia": 120, "coragem": 10})
+			state = "play"
 
 # ================================================================= FLUXO
 func new_game() -> void:
@@ -448,6 +454,78 @@ func switch_to(pid: String, map: String, spawn: String, line: String) -> void:
 	card.queue_free()
 	GS.save_game()
 	state = "play"
+
+## Cartão de desfecho: conta em texto o que aconteceu e mostra o que subiu e o que caiu.
+## Economiza sprites: o resultado das escolhas é narrado aqui, não encenado.
+func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid := "") -> void:
+	var lines: Array = GS.mexe(deltas, reason if reason != "" else title, pid)
+	if auto:
+		print("  DESFECHO: %s | %s | %s" % [title, text, lines])
+		return
+	state = "busy"
+	touch.release_all()
+	var dim := ColorRect.new(); dim.color = Color(0, 0, 0, 0.55)
+	overlay.add_child(dim); dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var cc := CenterContainer.new(); overlay.add_child(cc); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.BG, UiTheme.YELLOW, 3, 10, 0.98))
+	cc.add_child(card)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); card.add_child(v)
+	v.add_child(UiTheme.label("DESFECHO", 10, Color(UiTheme.CREAM, 0.6)))
+	var t := UiTheme.label(title, 18, UiTheme.YELLOW, 3); v.add_child(t)
+	var body := UiTheme.label(text, 13); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(360, 0); v.add_child(body)
+	for l in lines:
+		var col := UiTheme.GREEN if int(l[1]) > 0 else UiTheme.RED
+		v.add_child(UiTheme.label(("+ " if int(l[1]) > 0 else "- ") + l[0], 12, col))
+	v.add_child(UiTheme.label("%s — Nível %d: %s" % [GS.NAMES[pid if pid != "" else GS.current], GS.c(pid)["level"], GS.title(pid)], 11, UiTheme.BLUE))
+	var hint := UiTheme.label("toque para continuar", 10, Color(UiTheme.CREAM, 0.6))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(hint)
+	card.pivot_offset = Vector2(180, 80); card.scale = Vector2(0.85, 0.85)
+	create_tween().tween_property(card, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)
+	Sfx.play("carta", -4)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	await get_tree().create_timer(0.4).timeout
+	await _tap_on(dim, cc, card)
+	dim.queue_free(); cc.queue_free()
+
+func _tap_on(dim: Control, cc: Control, card: Control) -> void:
+	cc.mouse_filter = Control.MOUSE_FILTER_STOP
+	var done := [false]
+	var f := func(e: InputEvent):
+		if ((e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed) and not done[0]:
+			done[0] = true
+	dim.gui_input.connect(f); cc.gui_input.connect(f); card.gui_input.connect(f)
+	while not done[0]:
+		if Input.is_action_just_pressed("ui_interact") or Input.is_action_just_pressed("ui_accept"):
+			break
+		await get_tree().process_frame
+
+## Faixa de subida de nível geral, com o título novo (não trava o jogo).
+func _level_banner(pid: String, lv: int, title: String) -> void:
+	_banner("%s SUBIU PARA O NÍVEL %d!" % [GS.NAMES[pid].to_upper(), lv], title)
+
+func _banner(top: String, title: String) -> void:
+	if auto:
+		print("  BANNER: %s %s" % [top, title])
+		return
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UiTheme.box(Color("3a1e10"), UiTheme.YELLOW, 3, 12, 0.97))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(p)
+	var v := VBoxContainer.new(); p.add_child(v)
+	var a := UiTheme.label(top, 13, UiTheme.CREAM, 3)
+	var b := UiTheme.label(title, 22, UiTheme.YELLOW, 4)
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(a); v.add_child(b)
+	await get_tree().process_frame
+	p.position = Vector2((overlay.size.x - p.size.x) / 2, -p.size.y)
+	p.z_index = 20
+	var tw := create_tween()
+	tw.tween_property(p, "position:y", 6.0, 0.35).set_trans(Tween.TRANS_BACK)
+	tw.tween_interval(2.6)
+	tw.tween_property(p, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(p.queue_free)
 
 ## Executa um minigame (Control com sinal "finished(result)").
 func run_minigame(mg: Control) -> Dictionary:

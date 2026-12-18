@@ -68,6 +68,7 @@ static func sign_label(parent: Node, text: String, center: Vector2, width: float
 static func _rua() -> Dictionary:
 	var root := Node2D.new(); root.name = "rua"
 	var ground := Node2D.new(); root.add_child(ground)
+	ground.z_index = -2
 	var W := 1800.0
 	_tile(ground, "calcada", Rect2(0, 0, W, 390))          # lotes/calçada norte
 	_tile(ground, "meiofio", Rect2(0, 384, W, 15))
@@ -90,6 +91,11 @@ static func _rua() -> Dictionary:
 	prop(ys, "fachada_bar", Vector2(570, 390))
 	prop(ys, "fachada_oficina", Vector2(1010, 390))
 	prop(ys, "fachada_mercearia", Vector2(1420, 390))
+	# Fachadas ficam SEMPRE atrás de quem anda na calçada (a calçada desenhada nelas vai até y=390,
+	# mas dá para andar a partir de y=352: sem isso o corpo do personagem "some" atrás da fachada).
+	for fn in ["casa", "fachada_bar", "fachada_oficina", "fachada_mercearia"]:
+		var fs: Node2D = ys.get_node_or_null(fn)
+		if fs: fs.z_index = -1
 	prop(ys, "poste", Vector2(795, 392), 1.3)
 	prop(ys, "poste", Vector2(1620, 392), 1.3)
 	prop(ys, "ponto_onibus", Vector2(150, 600))
