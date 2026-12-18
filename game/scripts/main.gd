@@ -471,7 +471,7 @@ func switch_to(pid: String, map: String, spawn: String, line: String) -> void:
 	await go_map(map, spawn, false, false)
 	state = "busy"
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.BG, UiTheme.YELLOW, 3, 10, 0.97))
+	card.add_theme_stylebox_override("panel", UiTheme.tex("panel_gold", 12, 14, 12, 14, 12))
 	card.set_anchors_preset(Control.PRESET_CENTER)
 	overlay.add_child(card)
 	var h := HBoxContainer.new(); card.add_child(h)
@@ -541,7 +541,7 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	overlay.add_child(dim); dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var cc := CenterContainer.new(); overlay.add_child(cc); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.BG, UiTheme.YELLOW, 3, 10, 0.98))
+	card.add_theme_stylebox_override("panel", UiTheme.tex("panel_gold", 12, 14, 12, 14, 12))
 	cc.add_child(card)
 	var art_path: String = DESFECHO_ART.get(title, DESFECHO_ART_EXTRA.get(title, ""))
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 10); card.add_child(row)
@@ -612,7 +612,7 @@ func _banner(top: String, title: String) -> void:
 		print("  BANNER: %s %s" % [top, title])
 		return
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UiTheme.box(Color("3a1e10"), UiTheme.YELLOW, 3, 12, 0.97))
+	p.add_theme_stylebox_override("panel", UiTheme.tex("panel_red", 10, 14, 10, 14, 10))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(p)
 	var v := VBoxContainer.new(); p.add_child(v)

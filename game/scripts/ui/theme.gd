@@ -44,20 +44,43 @@ static func btn_box(bg: Color, border: Color, step := 4, pressed := false) -> St
 	s.content_margin_top = 5 + (2 if pressed else 0); s.content_margin_bottom = 5
 	return s
 
+## Moldura de madeira no estilo da placa do logo (9-patch em assets/ui/frames).
+## m = borda que não estica; o PNG tem 2px de sombra embutida embaixo/à direita.
+static func tex(name: String, m := 7, cl := 12.0, ct := 6.0, cr := 12.0, cb := 6.0) -> StyleBox:
+	var path := "res://assets/ui/frames/%s.png" % name
+	if not ResourceLoader.exists(path):
+		return box()
+	var s := StyleBoxTexture.new()
+	s.texture = load(path)
+	s.texture_margin_left = m; s.texture_margin_top = m
+	s.texture_margin_right = m + 2; s.texture_margin_bottom = m + 2
+	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	s.content_margin_left = cl; s.content_margin_top = ct
+	s.content_margin_right = cr; s.content_margin_bottom = cb
+	return s
+
+static func btn_styles(b: Button, cl := 12.0, ct := 6.0, cr := 12.0, cb := 8.0) -> void:
+	b.add_theme_stylebox_override("normal", tex("btn", 7, cl, ct, cr, cb))
+	b.add_theme_stylebox_override("hover", tex("btn_hi", 7, cl, ct, cr, cb))
+	b.add_theme_stylebox_override("focus", tex("btn_hi", 7, cl, ct, cr, cb))
+	b.add_theme_stylebox_override("pressed", tex("btn_press", 7, cl, ct + 1, cr, cb - 1))
+	b.add_theme_stylebox_override("disabled", tex("btn_off", 7, cl, ct, cr, cb))
+
 static func make() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = 13
 	t.set_color("font_color", "Label", CREAM)
 	t.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.8))
 	t.set_constant("outline_size", "Label", 0)
-	t.set_stylebox("panel", "Panel", box())
-	t.set_stylebox("panel", "PanelContainer", box())
-	t.set_stylebox("normal", "Button", btn_box(Color("2a221d"), CREAM.darkened(0.08)))
-	t.set_stylebox("hover", "Button", btn_box(Color("3a2f22"), YELLOW))
-	t.set_stylebox("pressed", "Button", btn_box(Color("4a3b26"), YELLOW, 4, true))
-	var fb := btn_box(Color(0, 0, 0, 0), YELLOW); fb.shadow_size = 0; fb.draw_center = false
-	t.set_stylebox("focus", "Button", fb)
-	t.set_stylebox("disabled", "Button", btn_box(Color("1c1815", 0.9), Color("5a4c40"), 3))
+	t.set_stylebox("panel", "Panel", tex("panel", 12, 12, 10, 12, 10))
+	t.set_stylebox("panel", "PanelContainer", tex("panel", 12, 12, 10, 12, 10))
+	t.set_stylebox("normal", "Button", tex("btn", 7, 12, 6, 12, 8))
+	t.set_stylebox("hover", "Button", tex("btn_hi", 7, 12, 6, 12, 8))
+	t.set_stylebox("pressed", "Button", tex("btn_press", 7, 12, 7, 12, 7))
+	t.set_stylebox("focus", "Button", tex("btn_hi", 7, 12, 6, 12, 8))
+	t.set_stylebox("disabled", "Button", tex("btn_off", 7, 12, 6, 12, 8))
+	t.set_color("font_focus_color", "Button", YELLOW)
 	if title_font() != null:
 		t.set_font("font", "Button", title_font())
 	t.set_color("font_color", "Button", CREAM)

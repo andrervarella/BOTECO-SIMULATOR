@@ -25,10 +25,8 @@ func _ready() -> void:
 	var p := Button.new()
 	p.position = Vector2(6, 6)
 	p.focus_mode = Control.FOCUS_NONE
-	var cst := UiTheme.box(Color("2a1f19"), UiTheme.YELLOW, 2, 8, 0.95)
-	cst.content_margin_left = 4; cst.content_margin_right = 8; cst.content_margin_top = 4; cst.content_margin_bottom = 4
-	cst.shadow_color = Color(0, 0, 0, 0.5); cst.shadow_size = 3; cst.shadow_offset = Vector2(0, 2)
-	var cst2: StyleBoxFlat = cst.duplicate(); cst2.bg_color = Color("4a3426")
+	var cst := UiTheme.tex("panel_gold", 12, 6, 5, 10, 7)
+	var cst2 := UiTheme.tex("panel_red", 10, 6, 5, 10, 7)
 	p.add_theme_stylebox_override("normal", cst)
 	p.add_theme_stylebox_override("hover", cst2)
 	p.add_theme_stylebox_override("pressed", cst2)
@@ -71,7 +69,7 @@ func _ready() -> void:
 	v.add_child(xp_bar)
 	# etiqueta "FICHA" pendurada no card, para ficar claro que dá pra tocar
 	var tab := PanelContainer.new()
-	tab.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.YELLOW, Color("3a2412"), 2, 4, 1.0))
+	tab.add_theme_stylebox_override("panel", UiTheme.tex("tag_gold", 6, 8, 2, 10, 4))
 	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tab.position = Vector2(124, 44)
 	p.add_child(tab)
@@ -101,7 +99,7 @@ func _ready() -> void:
 	obj_panel = PanelContainer.new()
 	obj_panel.position = Vector2(6, 70)
 	obj_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	obj_panel.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.BG, UiTheme.YELLOW, 1, 5, 0.8))
+	obj_panel.add_theme_stylebox_override("panel", UiTheme.tex("panel", 12, 10, 6, 12, 8))
 	add_child(obj_panel)
 	obj_l = UiTheme.label("", 11)
 	obj_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -158,7 +156,7 @@ func _toast(text: String, kind: String) -> void:
 		"achv": col = UiTheme.YELLOW; Sfx.play("levelup", -4)
 		"rep": col = UiTheme.GREEN
 	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.BG, col, 2, 8))
+	pc.add_theme_stylebox_override("panel", UiTheme.tex("panel", 12, 10, 6, 12, 8))
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := UiTheme.label(text, 12, col)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

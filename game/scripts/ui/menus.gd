@@ -105,7 +105,7 @@ func _confirm(text: String, yes: Callable) -> void:
 	_btn(h, "Não", func(): cc.queue_free(), 120)
 
 func open_credits() -> void:
-	var L := _dim(0.92)
+	var L := _dim(0.97)
 	var v := VBoxContainer.new(); v.position = Vector2(30, 20); L.add_child(v)
 	for line in [
 		["BOTECO SIMULATOR — protótipo", 18, UiTheme.YELLOW],
@@ -129,7 +129,7 @@ func open_pause(page := "missao") -> void:
 	_pause_root(page)
 
 func _pause_root(page := "missao") -> void:
-	var L := _dim(0.92)
+	var L := _dim(0.97)
 	var h := HBoxContainer.new(); h.position = Vector2(16, 14); L.add_child(h)
 	var v := VBoxContainer.new(); h.add_child(v)
 	v.add_child(UiTheme.label("PAUSA", 22, UiTheme.YELLOW, 4))
@@ -321,7 +321,7 @@ func _share_compose() -> Control:
 	return root
 
 func open_share() -> void:
-	var L := _dim(0.92)
+	var L := _dim(0.97)
 	var card := _share_compose()
 	var sc := minf(L.size.y * 0.92 / 1350.0, 0.3)
 	card.scale = Vector2(sc, sc)
