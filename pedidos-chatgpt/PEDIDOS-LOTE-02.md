@@ -1,5 +1,7 @@
 # Pedidos de imagem — Lote 02 (BOTECO SIMULATOR)
 
+> **Status 18/12/2026: CONCLUÍDO.** 01 e 02 feitas pelo ChatGPT; 03 a 12 feitas pelo Claude no PixelLab (cota do ChatGPT acabou). Todas já estão no jogo em `game/assets/endings/`. Se quiser trocar alguma pela versão pintada do ChatGPT depois, é só salvar no Drive com o mesmo nome.
+
 Feito pelo Claude em 18/12/2026. São as cenas da **semana no bairro** que hoje aparecem só em texto. Gere **um pedido por vez**, na ordem.
 
 **Regras para todas:**
