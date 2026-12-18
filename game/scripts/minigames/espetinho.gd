@@ -57,7 +57,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 	for k in ["bg:" + BG, "back:" + SEV_BACK, "front:" + SEV_FRONT, "run:" + SEV_RUN, "dog:" + DOG,
-			"gen:res://assets/chars/genivaldo.png", "fir:res://assets/chars/firmino.png"]:
+			"dog2:res://assets/ui/minigames/fiado_sheet.png", "mesa:res://assets/ui/minigames/mesa_clientes.png",
+			"mesa_c:res://assets/ui/minigames/mesa_comendo.png", "mesa_d:res://assets/ui/minigames/mesa_dando.png",
+			"isopor:res://assets/ui/minigames/isopor.png", "prato:res://assets/ui/minigames/prato_espetinho.png"]:
 		var a: PackedStringArray = k.split(":", true, 1)
 		if ResourceLoader.exists(a[1]): _tex[a[0]] = load(a[1])
 	_prev_music = Sfx.current_music
@@ -248,23 +250,21 @@ func _draw() -> void:
 	for k in got: draw_line(Vector2(_px(HOME) - 20 + k * 14, ground - 4), Vector2(_px(HOME) - 14 + k * 14, ground - 26), Color("c9a77a"), 3.0)
 	# isopor (esconderijo)
 	var ix := _px((COVER[0] + COVER[1]) / 2.0)
-	draw_rect(Rect2(ix - 34, ground - 46, 68, 46), Color("c0392b")); draw_rect(Rect2(ix - 34, ground - 46, 68, 12), Color("f1f1ee")); draw_rect(Rect2(ix - 10, ground - 30, 20, 6), Color("f1f1ee"))
-	draw_rect(Rect2(ix - 34, ground - 46, 68, 46), Color("1d2a33"), false, 2.0)
-	# mesa dos clientes (Genivaldo e Firmino comendo)
-	var tx := _px(TABLE)
-	_sheet("gen", 1, 0, 64, Rect2(tx - 110, ground - 112, 96, 96))
-	_sheet("fir", 3, 0, 64, Rect2(tx + 14, ground - 112, 96, 96))
-	draw_rect(Rect2(tx - 50, ground - 58, 100, 10), UiTheme.YELLOW)
-	draw_rect(Rect2(tx - 44, ground - 48, 6, 48), Color("c9a12a")); draw_rect(Rect2(tx + 38, ground - 48, 6, 48), Color("c9a12a"))
-	draw_rect(Rect2(tx - 50, ground - 58, 100, 10), Color("6b5418"), false, 2.0)
-	draw_line(Vector2(tx - 20, ground - 60), Vector2(tx - 4, ground - 70), Color("c9a77a"), 2.0)
+	_prop("isopor", ix, ground, H * 0.15, 4)
+	# mesa dos clientes: Genivaldo e Firmino sentados comendo espetinho
+	# animados: comendo e rindo; quando o Fiado faz carinha de coitado, olham pra ele com dó
+	var mk := "mesa_d" if (coitado > 0.0 and not carrying) else "mesa_c"
+	if _tex.has(mk):
+		var mt: Texture2D = _tex[mk]
+		var mh := H * 0.46; var ks := mh / 192.0; var mw := 256.0 * ks
+		var fi := mini(int(coitado * 8.0), 8) if mk == "mesa_d" else (int(_anim * 5.0) % 16 if int(_anim * 5.0) % 16 < 9 else 16 - int(_anim * 5.0) % 16)
+		draw_texture_rect_region(mt, Rect2(_px(TABLE) - mw / 2, ground - mh + 3 * ks, mw, mh), Rect2(fi * 256, 0, 256, 192))
+	else:
+		_prop("mesa", _px(TABLE), ground, H * 0.46, 3)
 	# prato de espetinhos (num banquinho ao lado da brasa)
 	var px := _px(PLATE) + 6
-	draw_rect(Rect2(px - 26, ground - 40, 52, 40), Color("6b4a33"))
-	draw_circle(Vector2(px, ground - 44), 24, Color("f1f1ee")); draw_circle(Vector2(px, ground - 44), 24, Color("9a9a9a"), false, 2.0)
-	for k in plate:
-		draw_line(Vector2(px - 18 + k * 7, ground - 40), Vector2(px - 14 + k * 7, ground - 58), Color("c9a77a"), 2.0)
-		draw_rect(Rect2(px - 17 + k * 7, ground - 56, 5, 8), Color("8a3b1c"))
+	_prop("prato", px, ground, H * 0.17, 11)
+	draw_string(_font, Vector2(px - 40, ground - H * 0.17 - 4), "x%d" % plate, HORIZONTAL_ALIGNMENT_CENTER, 80, 14, UiTheme.CREAM)
 	# Severino
 	var key := "back"
 	match sev:
@@ -286,28 +286,37 @@ func _draw() -> void:
 			"perseguindo": _balao(Vector2(sx, ground - hh - 6), "VOLTA AQUI!", UiTheme.RED)
 	for s in _smoke:
 		draw_circle(Vector2(_px(0.93) + s[0], ground - 140 - s[1] * 50), 6 + s[1] * 8, Color(0.85, 0.85, 0.85, 0.3 * (1.0 - s[1] / 2.0)))
-	# Fiado
-	if _tex.has("dog"):
+	# Fiado (caramelo do PixelLab: andar, correr, se esgueirar, parado e carinha de coitado)
+	if _tex.has("dog2"):
 		var left := carrying or sev == "perseguindo" or (sev == "berro")
-		var row := 3 if left else 1
 		var moving := (holding or sev == "perseguindo") and _freeze <= 0 and not done
-		var col := (1 + int(_anim * (16 if sev == "perseguindo" else 10)) % 4) if moving else 0
 		var sitting := coitado > 0.0 and not carrying
-		if sitting: row = 0; col = 0      # de frente: carinha de coitado
-		var dw := 118.0
+		var row := 6; var n := 8; var fps := 6.0
+		if sitting:
+			row = 8; n = 9; fps = 7.0
+		elif moving and (sev == "perseguindo" or carrying):
+			row = 2; n = 6; fps = 14.0
+		elif moving and sev == "costas":
+			row = 0; n = 6; fps = 10.0
+		elif moving:
+			row = 4; n = 8; fps = 9.0
+		if not sitting and left: row += 1
+		var col := int(_anim * fps) % n
+		var dw := H * 0.34
 		var dx := _px(x)
 		var mod := Color(1, 1, 1, 0.5) if _hidden() else Color.WHITE
-		_sheet("dog", row, col, 48, Rect2(dx - dw / 2, ground - dw + 12, dw, dw), mod)
+		_sheet("dog2", row, col, 96, Rect2(dx - dw / 2, ground - dw + 13.0 * dw / 96.0, dw, dw), mod)
+		var top := ground - dw * 0.55
 		if carrying:
-			var mx := dx + (-30 if row == 3 else 30)
-			draw_line(Vector2(mx - 14, ground - 50), Vector2(mx + 14, ground - 56), Color("c9a77a"), 3.0)
-			draw_rect(Rect2(mx - 6, ground - 60, 12, 8), Color("8a3b1c"))
+			var mx := dx + (-dw * 0.3 if left else dw * 0.3)
+			draw_line(Vector2(mx - 14, top + 30), Vector2(mx + 14, top + 24), Color("c9a77a"), 3.0)
+			draw_rect(Rect2(mx - 6, top + 20, 12, 8), Color("8a3b1c"))
 		if sitting:
-			draw_rect(Rect2(dx - 40, ground - dw - 4, 80, 8), Color("120f0d"))
-			draw_rect(Rect2(dx - 40, ground - dw - 4, 80 * coitado, 8), UiTheme.BLUE)
-			draw_string(_font, Vector2(dx - 80, ground - dw - 10), "carinha de coitado...", HORIZONTAL_ALIGNMENT_CENTER, 160, 11, UiTheme.BLUE)
+			draw_rect(Rect2(dx - 40, top - 14, 80, 8), Color("120f0d"))
+			draw_rect(Rect2(dx - 40, top - 14, 80 * coitado, 8), UiTheme.BLUE)
+			draw_string(_font, Vector2(dx - 80, top - 20), "carinha de coitado...", HORIZONTAL_ALIGNMENT_CENTER, 160, 11, UiTheme.BLUE)
 		if _hidden() and sev != "costas":
-			draw_string(_font, Vector2(dx - 60, ground - dw), "escondido", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, UiTheme.GREEN)
+			draw_string(_font, Vector2(dx - 60, top - 6), "escondido", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, UiTheme.GREEN)
 	if sev == "perseguindo":
 		draw_rect(Rect2(W * 0.3, 100, W * 0.4, 12), Color("120f0d"))
 		draw_rect(Rect2(W * 0.3, 100, W * 0.4 * chase, 12), UiTheme.RED)
@@ -321,6 +330,14 @@ func _draw() -> void:
 	if _flash > 0:
 		draw_rect(Rect2(0, 0, W, H), Color(1, 0.2, 0.1, _flash * 0.3))
 	draw_string(ThemeDB.fallback_font, Vector2(0, H - 8), "SEGURE pra andar  •  pare na mesa pra fazer carinha de coitado  •  atrás do isopor ninguém te vê", HORIZONTAL_ALIGNMENT_CENTER, W, 11, Color(UiTheme.CREAM, 0.85))
+
+func _prop(key: String, cx: float, ground: float, h: float, pad_bottom: int) -> void:
+	# desenha uma imagem pela altura, com o pé no chão (pad_bottom = linhas transparentes embaixo)
+	if not _tex.has(key): return
+	var t: Texture2D = _tex[key]
+	var k := h / t.get_height()
+	var w := t.get_width() * k
+	draw_texture_rect(t, Rect2(cx - w / 2, ground - h + pad_bottom * k, w, h), false)
 
 func _balao(p: Vector2, t: String, c: Color) -> void:
 	var r := Rect2(p.x - 74, p.y - 30, 148, 26)
