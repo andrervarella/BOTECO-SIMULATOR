@@ -7,6 +7,8 @@ const Atendimento := preload("res://scripts/minigames/atendimento.gd")
 const Truco := preload("res://scripts/minigames/truco.gd")
 
 var M   # main
+const SemanaScript := preload("res://scripts/semana/semana.gd")
+var semana   # A semana no bairro (depois do primeiro dia)
 
 const K := 1.5
 static func R(x: float, y: float) -> Vector2: return Vector2(x * K, y * K)
@@ -14,6 +16,8 @@ static func R(x: float, y: float) -> Vector2: return Vector2(x * K, y * K)
 # =============================================================== OBJETIVOS
 func chapter_title() -> String:
 	var s := GS.step
+	if s == "semana": return "A Semana no Bairro"
+	if s == "fim_semana": return "Fim da semana"
 	if s.begins_with("a1"): return "Capítulo 1 — Adilson: Seis meses sem carro"
 	if s.begins_with("t"): return "Capítulo 2 — Tonhão: Tá pronto, só falta montar"
 	if s.begins_with("o"): return "Capítulo 3 — Seu Osvaldo: Fiado só amanhã"
@@ -21,6 +25,8 @@ func chapter_title() -> String:
 	return "Modo livre — o bairro continua"
 
 func objective() -> String:
+	if GS.step == "semana": return semana.objective()
+	if GS.step == "fim_semana": return "Fim da semana! Jogue de novo para outro final."
 	match GS.step:
 		"a1_intro": return "Fale com o Nelsinho perto do ponto de ônibus."
 		"a1_bico": return "Arrume um bico: fale com Seu Osvaldo dentro do bar."
@@ -47,6 +53,7 @@ func objective() -> String:
 
 # =============================================================== MUNDO
 func layout(map: String) -> Array:
+	if GS.step == "semana" or GS.step == "fim_semana": return semana.layout(map)
 	var s := GS.step
 	var L := []
 	var act1 := s.begins_with("a1")
@@ -100,7 +107,7 @@ func decorate(map: String, ys: Node2D) -> void:
 		if s.begins_with("t") and not GS.f("beto_levou"):
 			Maps.prop(ys, "picape_beto", Vector2(1150, 470), K)
 			Maps.wall(M.map_data["node"], Rect2(1046, 432, 210, 38))
-		if s == "livre" and GS.f("delrey_ok") and not M.in_car:
+		if (s == "livre" or s == "semana") and GS.f("delrey_ok") and not M.in_car:
 			Maps.prop(ys, "delrey", Vector2(1010, 470), K)
 			Maps.wall(M.map_data["node"], Rect2(908, 432, 206, 38)).name = "delrey_wall"
 		if s.begins_with("a1") and not GS.f("bike"):
@@ -119,7 +126,7 @@ func extra_spots(map: String) -> Array:
 	if map == "rua":
 		var L := []
 		if s == "a1_crates": L.append({"id": "picape", "pos": Vector2(430, 480)})
-		if s == "livre" and GS.f("delrey_ok"):
+		if (s == "livre" or s == "semana") and GS.f("delrey_ok"):
 			for c in M.map_data["ysort"].get_children():
 				if c.name == "delrey" and not c.is_queued_for_deletion():
 					L.append({"id": "delrey", "pos": c.position + Vector2(0, 16)})
@@ -133,6 +140,7 @@ func can_bike() -> bool:
 
 func exit_blocked(from: String, to: String) -> String:
 	var s := GS.step
+	if s == "semana": return ""
 	if s == "t1_beto": return "O Beto do Rolo tá te esperando!"
 	if s.begins_with("o") and to == "rua": return "O bar não fecha sozinho, Osvaldo."
 	if s == "f1_truco" and to == "rua": return "O Firmino tá te chamando pro truco."
@@ -141,6 +149,9 @@ func exit_blocked(from: String, to: String) -> String:
 
 func label_for(id: String) -> String:
 	var s := GS.step
+	if s == "semana":
+		var l: String = semana.label_for(id)
+		if l != "?": return l
 	var me := GS.current
 	match id:
 		"nelsinho", "firmino", "gumercindo", "genivaldo", "bira", "naldo", "beto", "osvaldo", "tonhao", "adilson":
@@ -162,6 +173,8 @@ func label_for(id: String) -> String:
 		"mercearia": return "Mercearia"
 		"casa": return "Olhar"
 		"ponto": return "Ponto"
+		"pastel": return "Pastel"
+		"coreto": return "Coreto"
 	return ""
 
 # =============================================================== INÍCIO
@@ -182,6 +195,9 @@ func start() -> void:
 
 func resume() -> void:
 	var s := GS.step
+	if s == "semana" or s == "fim_semana":
+		await semana.resume()
+		return
 	var map := "rua"; var spawn := "inicio"
 	if s.begins_with("t"): map = "oficina"; spawn = "porta"
 	elif s.begins_with("o") or s.begins_with("f"): map = "bar"; spawn = "porta"
@@ -201,6 +217,8 @@ func on_enter(map: String) -> void:
 # =============================================================== INTERAÇÕES
 func interact(id: String) -> void:
 	var me := GS.current
+	if GS.step == "semana":
+		if await semana.interact(id): return
 	match id:
 		"nelsinho": await _nelsinho()
 		"osvaldo": await _osvaldo()
@@ -237,6 +255,8 @@ func interact(id: String) -> void:
 		"delrey": await _delrey()
 		"mercearia": await M.say(me, "A mercearia do Seu Geraldo. Fechada pro almoço desde mil novecentos e oitenta e pouco.")
 		"casa": await M.say(me, "Casa de vizinho. Portão fechado, cachorro dentro. Melhor não.")
+		"pastel": await M.say(me, "Pastel de carne, queijo e vento. O de vento é o mais vendido: é o mais barato.")
+		"coreto": await M.say(me, "O coreto onde o Prefeito Zé Promessa discursa de quatro em quatro anos. Os pombos já decoraram o discurso.")
 		"ponto": await M.say(me, "Próximo ônibus: \"daqui a pouco\". Segundo a placa, desde ontem.")
 
 # --------------------------------------------------------------- ATO 1: ADILSON

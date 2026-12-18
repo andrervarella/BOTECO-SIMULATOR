@@ -80,6 +80,25 @@ func _run() -> void:
 	M.menus._clear(); M.state = "play"
 	await _ia("delrey")
 	await M.story.leave_car()
+	# ---------------- A SEMANA NO BAIRRO
+	if not OS.get_cmdline_user_args().has("--so-dia1"):
+		M.menus._clear()
+		await M.story.semana.comecar()
+		var g2 := 0
+		var acoes_feitas := 0
+		while GS.step == "semana" and g2 < 600:
+			g2 += 1
+			var cand := _candidatos()
+			var pick: Array = cand[randi() % cand.size()]
+			await _go(pick[0], "inicio" if pick[0] == "rua" else "porta")
+			if pick[1] in ["sinuca", "balcao", "radio", "delrey", "bira"] or M.npcs.has(pick[1]):
+				var antes: int = GS.f("acoes", 0)
+				var dia_antes: int = GS.f("dia", 0)
+				await _ia(pick[1])
+				if GS.f("acoes", 0) != antes or GS.f("dia", 0) != dia_antes: acoes_feitas += 1
+		print("SEMANA: %d interações, %d ações, passo final %s, final: %s" % [g2, acoes_feitas, GS.step, GS.f("final_nome", "")])
+		if GS.step != "fim_semana": errors.append("semana não terminou (passo %s, dia %s)" % [GS.step, GS.f("dia", 0)])
+		print("amizade %d, fofoca %d, fama %d (%s)" % [GS.f("amizade", 0), GS.f("fofoca_pts", 0), GS.fama, GS.fama_title()])
 	print("=== RESULTADO semente %d ===" % seed_v)
 	for pid in ["adilson", "tonhao", "osvaldo"]:
 		var c: Dictionary = GS.chars[pid]
@@ -91,3 +110,16 @@ func _run() -> void:
 	print("ERROS: ", errors.size())
 	for e in errors: print("  !! ", e)
 	get_tree().quit(1 if errors.size() > 0 else 0)
+
+
+func _candidatos() -> Array:
+	match GS.current:
+		"adilson":
+			return [["oficina", "tonhao"], ["oficina", "tonhao"], ["bar", "osvaldo"], ["bar", "sinuca"], ["bar", "firmino"],
+				["rua", "bira"], ["rua", "nelsinho"], ["rua", "gumercindo"], ["rua", "delrey"], ["rua", "genivaldo"]]
+		"tonhao":
+			return [["oficina", "adilson"], ["oficina", GS.f("cliente", "beto")], ["oficina", GS.f("cliente", "beto")], ["bar", "osvaldo"],
+				["bar", "sinuca"], ["rua", "bira"], ["bar", "firmino"], ["rua", "gumercindo"]]
+		_:
+			return [["bar", "balcao"], ["bar", GS.f("chato", "naldo")], ["bar", "radio"], ["bar", "gumercindo"], ["bar", "genivaldo"],
+				["bar", "nelsinho"], ["bar", "sinuca"], ["bar", "firmino"], ["bar", "tonhao"]]

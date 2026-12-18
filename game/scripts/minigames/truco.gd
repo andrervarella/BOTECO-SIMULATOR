@@ -82,8 +82,11 @@ func _ready() -> void:
 	add_child(resp_box)
 	resp_box.hide()
 	var pt := TextureRect.new()
+	pt.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pt.texture = load("res://assets/portraits/firmino.png")
-	pt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pt.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pt.position = Vector2(18, 16); pt.size = Vector2(60, 60)
 	add_child(pt)

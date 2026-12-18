@@ -52,7 +52,10 @@ func _ready() -> void:
 	info_l = UiTheme.label("", 11); info_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(info_l)
 	var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(h)
 	portrait = TextureRect.new(); portrait.custom_minimum_size = Vector2(80, 80)
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	h.add_child(portrait)
 	var vv := VBoxContainer.new(); h.add_child(vv)
 	who_l = UiTheme.label("", 14, UiTheme.YELLOW); vv.add_child(who_l)

@@ -44,12 +44,15 @@ func _ready() -> void:
 	pf.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(pf)
 	portrait = TextureRect.new()
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pf.add_child(portrait)
 	portrait.custom_minimum_size = Vector2(42, 42)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_theme_constant_override("separation", 1)

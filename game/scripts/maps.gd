@@ -69,14 +69,15 @@ static func _rua() -> Dictionary:
 	var root := Node2D.new(); root.name = "rua"
 	var ground := Node2D.new(); root.add_child(ground)
 	ground.z_index = -2
-	var W := 1800.0
+	var W := 2500.0   # 1800 = rua original; 1800..2500 = Praça do Coreto (semana no bairro)
 	_tile(ground, "calcada", Rect2(0, 0, W, 390))          # lotes/calçada norte
 	_tile(ground, "meiofio", Rect2(0, 384, W, 15))
 	_tile(ground, "asfalto", Rect2(0, 399, W, 141), 1.0)
 	_tile(ground, "meiofio", Rect2(0, 540, W, 15))
 	_tile(ground, "calcada", Rect2(0, 555, W, 55))
 	_tile(ground, "grama", Rect2(0, 610, W, 170))
-	_tile(ground, "terra", Rect2(620, 625, 560, 120))      # praça
+	_tile(ground, "terra", Rect2(620, 625, 560, 120))      # pracinha
+	_tile(ground, "terra", Rect2(1840, 620, 620, 140))     # Praça do Coreto
 	# faixa central tracejada
 	for x in range(20, int(W), 70):
 		var cr := ColorRect.new(); cr.color = Color("e8d27a"); cr.position = Vector2(x, 467); cr.size = Vector2(36, 4)
@@ -101,6 +102,16 @@ static func _rua() -> Dictionary:
 	prop(ys, "ponto_onibus", Vector2(150, 600))
 	for x in [70, 520, 1300, 1560, 1730]:
 		prop(ys, "arvore", Vector2(x, 690 + (x % 3) * 10), 1.2)
+	# Praça do Coreto
+	if ResourceLoader.exists("res://assets/props/coreto.png"):
+		prop(ys, "coreto", Vector2(2130, 735), 1.25)
+		prop(ys, "barraca_pastel", Vector2(1930, 612), 1.15)
+		prop(ys, "mesa_plastico", Vector2(2350, 700), 1.15)
+	var cs := prop(ys, "casa", Vector2(2020, 390), K, true)
+	cs.z_index = -1
+	prop(ys, "poste", Vector2(2250, 392), 1.3)
+	for x in [1880, 2420]:
+		prop(ys, "arvore", Vector2(x, 770), 1.2)
 	prop(ys, "banco", Vector2(760, 650))
 	prop(ys, "banco", Vector2(1010, 650))
 	prop(ys, "arvore", Vector2(885, 700), 1.3)
@@ -108,6 +119,9 @@ static func _rua() -> Dictionary:
 	sign_label(root, "BAR DO OSVALDO", Vector2(570, 162), 130, 13)
 	sign_label(root, "OFICINA DEUS DARÁ", Vector2(1010, 115), 120, 11, Color("8a1d1d"))
 	sign_label(root, "Fiado só amanhã", Vector2(500, 330), 80, 7, Color("f4e6cb"))
+	if ResourceLoader.exists("res://assets/props/barraca_pastel.png"):
+		sign_label(root, "PASTEL", Vector2(1915, 534), 40, 7, Color("f4e6cb"))
+	sign_label(root, "PRAÇA DO CORETO", Vector2(2130, 548), 140, 10, Color("f4e6cb"))
 	# colisões: prédios, bordas, objetos
 	wall(root, Rect2(0, 0, W, 352))
 	wall(root, Rect2(-40, 0, 40, 800))
@@ -118,6 +132,10 @@ static func _rua() -> Dictionary:
 	for x in [70, 520, 1300, 1560, 1730]:
 		wall(root, Rect2(x - 12, 676 + (x % 3) * 10, 24, 16))
 	wall(root, Rect2(872, 686, 26, 16))
+	wall(root, Rect2(2060, 690, 140, 50))     # coreto
+	wall(root, Rect2(1880, 590, 100, 26))     # barraca de pastel
+	wall(root, Rect2(2310, 680, 80, 26))      # mesa de plástico
+	wall(root, Rect2(2240, 380, 20, 14))
 	wall(root, Rect2(722, 636, 76, 16)); wall(root, Rect2(972, 636, 76, 16))
 	return {
 		"node": root, "ysort": ys, "bounds": Rect2(0, 0, W, 780),
@@ -131,6 +149,8 @@ static func _rua() -> Dictionary:
 			{"id": "mercearia", "pos": Vector2(1420, 372), "label": "Olhar"},
 			{"id": "casa", "pos": Vector2(220, 372), "label": "Olhar"},
 			{"id": "ponto", "pos": Vector2(150, 612), "label": "Olhar"},
+			{"id": "pastel", "pos": Vector2(1930, 632), "label": "Pastel"},
+			{"id": "coreto", "pos": Vector2(2130, 670), "label": "Coreto"},
 		],
 	}
 

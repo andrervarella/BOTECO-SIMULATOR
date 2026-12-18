@@ -76,7 +76,7 @@ func _ready() -> void:
 	portrait.custom_minimum_size = Vector2(106, 106)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	port_frame.add_child(portrait)
 	# Placa com o nome (amarela, letra escura).
 	name_plate = PanelContainer.new()

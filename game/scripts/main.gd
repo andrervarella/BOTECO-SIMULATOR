@@ -68,6 +68,7 @@ func _ready() -> void:
 	hud.pause_pressed.connect(func(): if state == "play": menus.open_pause())
 	hud.ficha_pressed.connect(func(): if state == "play": menus.open_pause("hab"))
 	story = StoryScript.new(); story.M = self
+	story.semana = story.SemanaScript.new(); story.semana.M = self; story.semana.S = story
 	hud.hide(); touch.hide()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--autotest"):
@@ -92,6 +93,24 @@ func _debug_scene(c: String) -> void:
 		"troca": GS.current = "tonhao"; GS.step = "o1_atender"
 		"escolha": GS.current = "adilson"; GS.step = "a1_cobrar"
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
+		"semana", "sinuca", "share", "praca", "fim":
+			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
+	if c in ["semana", "sinuca", "share", "praca", "fim"]:
+		await _begin()
+		if c == "semana":
+			await story.semana.comecar(); return
+		GS.step = "semana"; GS.setf("amizade", 72); GS.setf("dia", 3); GS.setf("turno", 0); GS.setf("acoes", 3)
+		GS.setf("fofoca_pts", 60); GS.setf("st_apostas_g", 4); GS.setf("st_apostas_p", 2); GS.setf("st_fofocas", 3); GS.setf("st_mentiras", 1)
+		GS.fama = 1180
+		await go_map("rua", "inicio", false)
+		if c == "praca": player.global_position = Vector2(2050, 640); camera.reset_smoothing()
+		state = "play"; refresh_objective()
+		if c == "sinuca": await run_minigame(load("res://scripts/minigames/sinuca.gd").new("Nelsinho Caô", 0.45, 3, "R$ 10,00"))
+		if c == "share": menus.open_ending(["FINAL: IRMÃOS DE GRAXA"], "FIM DA SEMANA"); menus.open_share()
+		if c == "fim":
+			GS.setf("dia", 7); GS.setf("turno", 2); GS.setf("acoes", 1)
+			await story.semana._final()
+		return
 	await _begin()
 	var map := "rua"
 	if c in ["oficina", "conserto", "escolha"]: map = "oficina"
@@ -432,7 +451,10 @@ func switch_to(pid: String, map: String, spawn: String, line: String) -> void:
 	overlay.add_child(card)
 	var h := HBoxContainer.new(); card.add_child(h)
 	var tr := TextureRect.new(); tr.texture = load("res://assets/portraits/%s.png" % pid)
-	tr.custom_minimum_size = Vector2(96, 96); tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.custom_minimum_size = Vector2(96, 96); tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	h.add_child(tr)
 	var v := VBoxContainer.new(); h.add_child(v)
@@ -455,6 +477,20 @@ func switch_to(pid: String, map: String, spawn: String, line: String) -> void:
 	GS.save_game()
 	state = "play"
 
+## Ilustrações dos desfechos principais (lote 01 do ChatGPT). Os outros desfechos ficam só em texto.
+var DESFECHO_ART_EXTRA := {}
+const DESFECHO_ART := {
+	"BUM!": "res://assets/endings/desfecho_bum.jpg",
+	"Garantia até a esquina": "res://assets/endings/desfecho_procissao.jpg",
+	"Perdeu pro caramelo": "res://assets/endings/desfecho_caramelo.jpg",
+	"Rei da mesa (por hoje)": "res://assets/endings/desfecho_truco_vitoria.jpg",
+	"Pé de Chinelo": "res://assets/endings/desfecho_truco_derrota.jpg",
+	"SEIS MESES!": "res://assets/endings/desfecho_seis_meses.jpg",
+	"Show de cobrança": "res://assets/endings/desfecho_show_cobranca.jpg",
+	"Dedicatória no ar": "res://assets/endings/desfecho_dedicatoria.jpg",
+	"Cerveja estupidamente gelada": "res://assets/endings/desfecho_freezer.jpg",
+}
+
 ## Cartão de desfecho: conta em texto o que aconteceu e mostra o que subiu e o que caiu.
 ## Economiza sprites: o resultado das escolhas é narrado aqui, não encenado.
 func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid := "") -> void:
@@ -470,20 +506,43 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.BG, UiTheme.YELLOW, 3, 10, 0.98))
 	cc.add_child(card)
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); card.add_child(v)
+	var art_path: String = DESFECHO_ART.get(title, DESFECHO_ART_EXTRA.get(title, ""))
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 10); card.add_child(row)
+	if art_path != "" and ResourceLoader.exists(art_path):
+		var frame := PanelContainer.new()
+		var fst := UiTheme.box(Color("4a3426"), UiTheme.YELLOW, 2, 6, 1.0); fst.set_content_margin_all(2)
+		frame.add_theme_stylebox_override("panel", fst)
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var art := TextureRect.new()
+		art.texture = load(art_path)
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.custom_minimum_size = Vector2(300, 169)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.add_child(art); row.add_child(frame)
+		frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); row.add_child(v)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(UiTheme.label("DESFECHO", 10, Color(UiTheme.CREAM, 0.6)))
 	var t := UiTheme.label(title, 18, UiTheme.YELLOW, 3); v.add_child(t)
 	var body := UiTheme.label(text, 13); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.custom_minimum_size = Vector2(360, 0); v.add_child(body)
+	body.custom_minimum_size = Vector2(250 if art_path != "" else 360, 0); v.add_child(body)
 	for l in lines:
 		var col := UiTheme.GREEN if int(l[1]) > 0 else UiTheme.RED
 		v.add_child(UiTheme.label(("+ " if int(l[1]) > 0 else "- ") + l[0], 12, col))
 	v.add_child(UiTheme.label("%s — Nível %d: %s" % [GS.NAMES[pid if pid != "" else GS.current], GS.c(pid)["level"], GS.title(pid)], 11, UiTheme.BLUE))
 	var hint := UiTheme.label("toque para continuar", 10, Color(UiTheme.CREAM, 0.6))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(hint)
-	card.pivot_offset = Vector2(180, 80); card.scale = Vector2(0.85, 0.85)
+	card.pivot_offset = Vector2(290 if art_path != "" else 180, 90); card.scale = Vector2(0.85, 0.85)
 	create_tween().tween_property(card, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)
-	Sfx.play("carta", -4)
+	var net := 0
+	for l in lines: net += int(l[1])
+	var subiu := false
+	for l in lines: if ">> virou" in String(l[0]): subiu = true
+	if net < 0: Sfx.play("fracasso", -3)
+	elif subiu or net >= 30: Sfx.play("risada", -3)
+	else: Sfx.play("tumtss", -4)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	await get_tree().create_timer(0.4).timeout
 	await _tap_on(dim, cc, card)

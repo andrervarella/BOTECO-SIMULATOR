@@ -176,6 +176,10 @@ func _page_hab() -> Control:
 	var nxt_f: String = ("faltam %d pra \"%s\"" % [GS.FAMA_LEVELS[fl] - GS.fama, GS.FAMA_TITLES[fl]]) if fl < GS.FAMA_LEVELS.size() else "topo!"
 	_wl(v, "FAMA DE MALANDRO (você, jogador): %s" % GS.fama_title(), 15, UiTheme.YELLOW)
 	_wl(v, "   %d pontos — %s" % [GS.fama, nxt_f], 10, UiTheme.BLUE)
+	if GS.flags.has("amizade"):
+		var sem = main.story.semana
+		_wl(v, "AMIZADE ADILSON & TONHÃO: %s (%d/100)" % [sem.amizade_titulo(), sem.amizade()], 13, UiTheme.ORANGE)
+		_wl(v, "REI DA FOFOCA: %s (%d pontos, %d fofocas guardadas)" % [sem.fofoca_titulo_de(sem.fofoca_pts()), sem.fofoca_pts(), GS.f("fofocas", []).size()], 13, UiTheme.PURPLE)
 	_wl(v, "Cada escolha mexe nos aspectos. Aspecto sobe ou cai; o nível geral só sobe.", 10, UiTheme.BLUE)
 	for pid in ["adilson", "tonhao", "osvaldo"]:
 		var ch: Dictionary = GS.chars[pid]
@@ -221,7 +225,8 @@ func _page_opcoes() -> Control:
 	return r[0]
 
 # ------------------------------------------------------------ FIM
-func open_ending(lines: Array) -> void:
+func open_ending(lines: Array, titulo := "FIM DO PRIMEIRO DIA") -> void:
+	_last_ending = [lines, titulo]
 	main.state = "menu"
 	var L := _dim(0.88)
 	var r := _scroll(); var sc: ScrollContainer = r[0]; var v: VBoxContainer = r[1]
@@ -229,7 +234,7 @@ func open_ending(lines: Array) -> void:
 	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sc.offset_left = 24; sc.offset_top = 12; sc.offset_right = -24; sc.offset_bottom = -58
 	L.add_child(sc)
-	_wl(v, "FIM DO PRIMEIRO DIA", 22, UiTheme.YELLOW)
+	_wl(v, titulo, 22, UiTheme.YELLOW)
 	_wl(v, "EU VIREI: %s" % GS.fama_title().to_upper(), 20, UiTheme.CREAM)
 	_wl(v, "(Fama de Malandro: %d pontos. Tira print e manda no grupo.)" % GS.fama, 10, UiTheme.BLUE)
 	for l in lines:
@@ -245,7 +250,101 @@ func open_ending(lines: Array) -> void:
 		_wl(v, "   No bairro é conhecido como: \"%s\"" % GS.asp_title(best, GS.asp_level(bx)), 11, UiTheme.YELLOW)
 	_wl(v, "Conquistas: " + ", ".join(GS.achievements), 12, UiTheme.BLUE)
 	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
 	L.add_child(h)
-	h.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 10)
-	_btn(h, "Continuar explorando", func(): _clear(); main.state = "play"; main.refresh_objective(), 200)
-	_btn(h, "Jogar de novo", func(): GS.delete_save(); get_tree().reload_current_scene(), 200)
+	if GS.step == "livre":
+		_btn(h, "Começar a semana", func(): _clear(); main.story.semana.comecar(), 170)
+	_btn(h, "Cartão EU VIREI", func(): open_share(), 150)
+	if GS.step == "livre":
+		_btn(h, "Explorar", func(): _clear(); main.state = "play"; main.refresh_objective(), 110)
+	_btn(h, "Jogar de novo", func(): GS.delete_save(); get_tree().reload_current_scene(), 140)
+	await get_tree().process_frame
+	if not is_instance_valid(h): return
+	h.reset_size()
+	h.position = Vector2((L.size.x - h.size.x) / 2, L.size.y - h.size.y - 10)
+
+
+# ------------------------------------------------------------ CARTÃO "EU VIREI" (compartilhar)
+var _last_ending: Array = []
+
+## Monta o cartão em coordenadas 1080x1350 (fundo do lote 01). Só usa dados reais da partida.
+func _share_compose() -> Control:
+	var root := Control.new()
+	root.theme = UiTheme.make()
+	root.size = Vector2(1080, 1350)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg := TextureRect.new()
+	bg.texture = load("res://assets/ui/share/card_eu_virei_feed.jpg")
+	bg.size = Vector2(1080, 1350); bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	root.add_child(bg)
+	var box := VBoxContainer.new()
+	box.position = Vector2(120, 270); box.size = Vector2(840, 690)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 14)
+	root.add_child(box)
+	var mk := func(t: String, fs: int, col: Color) -> void:
+		var l := Label.new(); l.text = t
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(840, 0)
+		l.add_theme_font_size_override("font_size", fs)
+		l.add_theme_color_override("font_color", col)
+		l.add_theme_constant_override("outline_size", 10)
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		box.add_child(l)
+	mk.call("EU VIREI", 58, UiTheme.CREAM)
+	mk.call(GS.fama_title().to_upper(), 92, UiTheme.YELLOW)
+	var fin: String = GS.f("final_nome", "")
+	if fin != "": mk.call("Final: " + fin, 44, UiTheme.GREEN)
+	var sem = main.story.semana
+	var linhas: Array = sem.stats_share() if GS.flags.has("dia") else [
+		"Adilson: %s" % GS.title("adilson"), "Tonhão: %s" % GS.title("tonhao"), "Seu Osvaldo: %s" % GS.title("osvaldo")]
+	for l in linhas: mk.call(l, 36, UiTheme.CREAM)
+	mk.call("BOTECO SIMULATOR", 40, UiTheme.ORANGE)
+	return root
+
+func open_share() -> void:
+	var L := _dim(0.92)
+	var card := _share_compose()
+	var sc := minf(L.size.y * 0.92 / 1350.0, 0.3)
+	card.scale = Vector2(sc, sc)
+	card.position = Vector2(24, (L.size.y - 1350 * sc) / 2)
+	L.add_child(card)
+	var v := VBoxContainer.new()
+	v.position = Vector2(24 + 1080 * sc + 24, L.size.y * 0.22)
+	v.add_theme_constant_override("separation", 10)
+	L.add_child(v)
+	_wl(v, "Seu cartão pra mandar no grupo!", 14, UiTheme.YELLOW)
+	_wl(v, "Salve a imagem e compartilhe.", 11)
+	_btn(v, "Salvar imagem", func(): _save_share(), 200)
+	_btn(v, "Voltar", func(): open_ending(_last_ending[0], _last_ending[1]) if _last_ending.size() == 2 else _clear(), 200)
+
+func _save_share() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(1080, 1350)
+	vp.transparent_bg = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	vp.add_child(_share_compose())
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	var buf := img.save_png_to_buffer()
+	var nome := "eu-virei-boteco-simulator.png"
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(buf, nome, "image/png")
+		GS.toast.emit("Imagem baixada! Procure em Downloads.", "level")
+		return
+	var dir := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
+	var path := (dir + "/" + nome) if dir != "" else ("user://" + nome)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		path = "user://" + nome
+		f = FileAccess.open(path, FileAccess.WRITE)
+	if f:
+		f.store_buffer(buf); f.close()
+		GS.toast.emit("Imagem salva em: " + path, "level")
+	else:
+		GS.toast.emit("Não consegui salvar a imagem neste aparelho. Tire um print da tela.", "loss")

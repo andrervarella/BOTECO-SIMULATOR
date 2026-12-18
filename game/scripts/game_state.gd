@@ -10,7 +10,7 @@ signal toast(text: String, kind: String)
 const SAVE_PATH := "user://boteco_save.json"
 
 ## Curva de XP geral (hipótese de protótipo): XP acumulado para cada nível (1 a 10).
-const LEVELS := [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200]
+const LEVELS := [0, 60, 150, 260, 400, 560, 750, 980, 1250, 1600]
 
 ## Título de cada nível geral, numa escala crescente e engraçada.
 const TITLES := {
@@ -75,7 +75,7 @@ var achievements: Array = []
 var log_choices: Array = []
 ## Fama de Malandro: placar do JOGADOR, somando o que os três aprontam. Vira a frase de compartilhar.
 var fama := 0
-const FAMA_LEVELS := [0, 60, 150, 280, 450, 650, 900, 1200, 1600, 2100]
+const FAMA_LEVELS := [0, 80, 200, 380, 600, 850, 1150, 1500, 1900, 2400]
 const FAMA_TITLES := ["Turista de Boteco", "Frequentador de Sexta", "Sócio do Fiado", "Malandro de Carteirinha",
 	"Doutor em Caô", "Mestre da Resenha", "Embaixador do Agora Vai", "Rei do Bairro", "Patrono da Saideira",
 	"Lenda Viva da Malandragem"]
