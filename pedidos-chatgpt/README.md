@@ -17,4 +17,7 @@ Esta pasta é a ponte de imagens do BOTECO SIMULATOR.
 
 | Lote | Arquivo | Itens | Status |
 |---|---|---|---|
-| 01 | PEDIDOS-LOTE-01.md | 11 retratos + 9 ilustrações de desfecho + 2 cartões | pendente |
+| 01 | PEDIDOS-LOTE-01.md | 11 retratos + 9 ilustrações de desfecho + 2 cartões | entregue 22/22; aguardando integração |
+
+
+**Entrega:** [ENTREGA-LOTE-01.md](ENTREGA-LOTE-01.md) — links do Drive, ZIP e mapeamento dos arquivos para o Godot.

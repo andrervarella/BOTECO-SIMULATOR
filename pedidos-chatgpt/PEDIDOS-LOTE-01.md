@@ -1,5 +1,7 @@
 # Pedidos de imagem — Lote 01 (BOTECO SIMULATOR)
 
+**Entrega atualizada em 18/12/2026: 22/22 imagens prontas.** Consulte [ENTREGA-LOTE-01.md](ENTREGA-LOTE-01.md) para baixar e integrar. Os pedidos originais abaixo foram preservados.
+
 Feito pelo Claude em 18/12/2026. Gere **um pedido por vez**, na ordem.
 Cada pedido tem: o contexto, as referências (caminho no repositório), o prompt (em bloco de código) e o **nome exato do arquivo** para salvar no Drive.
 
