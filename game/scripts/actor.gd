@@ -1,0 +1,143 @@
+extends CharacterBody2D
+## Personagem (jogador ou NPC). Folha: 4 linhas (sul, leste, norte, oeste) x 5 colunas (parado + 4 passos).
+
+const DIRS := ["s", "e", "n", "w"]
+## Altura relativa (fichas: Adilson 1,83 m; Tonhão 1,64 m...). Escala aplicada ao sprite 64 px.
+const SCALE := {
+	"adilson": 1.0, "tonhao": 0.86, "osvaldo": 0.92, "nelsinho": 0.94, "firmino": 0.88,
+	"gumercindo": 0.87, "genivaldo": 1.06, "beto": 0.97, "bira": 0.93, "naldo": 0.95, "fiado": 1.0,
+}
+
+var pid := ""
+var sprite: AnimatedSprite2D
+var shadow: Sprite2D
+var facing := "s"
+var speed := 70.0
+var is_player := false
+var extra := Node2D.new()   # coisas carregadas (engradado etc.)
+var bob_t := 0.0
+var idle_bob := true
+
+func setup(p: String) -> void:
+	pid = p
+	collision_layer = 1 if not is_player else 2
+	collision_mask = 1
+	var col := CollisionShape2D.new()
+	var sh := CapsuleShape2D.new()
+	sh.radius = 7.0 if p != "fiado" else 6.0
+	sh.height = 18.0
+	col.shape = sh
+	col.rotation = PI / 2
+	add_child(col)
+	shadow = Sprite2D.new()
+	shadow.texture = _shadow_tex()
+	shadow.modulate = Color(0, 0, 0, 0.28)
+	add_child(shadow)
+	sprite = AnimatedSprite2D.new()
+	sprite.sprite_frames = _frames(p)
+	sprite.centered = true
+	var sc: float = SCALE.get(p, 1.0)
+	sprite.scale = Vector2(sc, sc)
+	var cell := 48.0 if p == "fiado" else 64.0
+	sprite.offset = Vector2(0, -cell / 2.0 + 2)
+	add_child(sprite)
+	add_child(extra)
+	extra.position = Vector2(0, -62 * sc)
+	play_idle()
+
+static var _frame_cache := {}
+
+static func _frames(p: String) -> SpriteFrames:
+	if _frame_cache.has(p):
+		return _frame_cache[p]
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	var path := "res://assets/chars/%s.png" % p
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	var cell := 48 if p == "fiado" else 64
+	for i in DIRS.size():
+		var d: String = DIRS[i]
+		sf.add_animation("idle_" + d)
+		sf.add_animation("walk_" + d)
+		sf.set_animation_speed("walk_" + d, 8.0)
+		sf.set_animation_speed("idle_" + d, 1.0)
+		if tex == null:
+			continue
+		var cols := int(tex.get_width() / cell)
+		var at := AtlasTexture.new(); at.atlas = tex; at.region = Rect2(0, i * cell, cell, cell)
+		sf.add_frame("idle_" + d, at)
+		for k in range(1, cols):
+			var a2 := AtlasTexture.new(); a2.atlas = tex; a2.region = Rect2(k * cell, i * cell, cell, cell)
+			sf.add_frame("walk_" + d, a2)
+		if cols <= 1:
+			sf.add_frame("walk_" + d, at)
+	_frame_cache[p] = sf
+	return sf
+
+static var _sh: ImageTexture
+static func _shadow_tex() -> ImageTexture:
+	if _sh:
+		return _sh
+	var img := Image.create(24, 8, false, Image.FORMAT_RGBA8)
+	for y in 8:
+		for x in 24:
+			var dx := (x - 11.5) / 12.0
+			var dy := (y - 3.5) / 4.0
+			if dx * dx + dy * dy <= 1.0:
+				img.set_pixel(x, y, Color.WHITE)
+	_sh = ImageTexture.create_from_image(img)
+	return _sh
+
+func face(d: String) -> void:
+	facing = d
+	play_idle()
+
+func face_to(pos: Vector2) -> void:
+	var v := pos - global_position
+	facing = _dir_of(v)
+	play_idle()
+
+static func _dir_of(v: Vector2) -> String:
+	if absf(v.x) > absf(v.y):
+		return "e" if v.x > 0 else "w"
+	return "s" if v.y > 0 else "n"
+
+func play_idle() -> void:
+	if sprite:
+		sprite.play("idle_" + facing)
+
+func move_dir(v: Vector2, spd: float) -> void:
+	velocity = v * spd
+	if v.length() > 0.05:
+		facing = _dir_of(v)
+		var anim := "walk_" + facing
+		if sprite.animation != anim or not sprite.is_playing():
+			sprite.play(anim)
+		sprite.speed_scale = clampf(spd / 70.0, 0.7, 2.2)
+	else:
+		if not sprite.animation.begins_with("idle"):
+			play_idle()
+	move_and_slide()
+
+func _process(delta: float) -> void:
+	# respiração sutil para não ficar estático
+	if sprite and idle_bob and sprite.animation.begins_with("idle"):
+		bob_t += delta
+		sprite.position.y = -0.6 if fmod(bob_t, 1.6) < 0.8 else 0.0
+	elif sprite:
+		sprite.position.y = 0
+	z_index = 0
+
+## Caminha até um ponto (para cenas). Use com await.
+func walk_to(target: Vector2, spd := 70.0) -> void:
+	var guard := 0
+	while global_position.distance_to(target) > 3.0 and guard < 600:
+		var v := (target - global_position).normalized()
+		facing = _dir_of(v)
+		if sprite.animation != "walk_" + facing:
+			sprite.play("walk_" + facing)
+		global_position += v * spd * get_physics_process_delta_time()
+		guard += 1
+		await get_tree().physics_frame
+	global_position = target
+	play_idle()

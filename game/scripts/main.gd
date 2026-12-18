@@ -1,0 +1,417 @@
+extends Node
+## Cena principal: mapas, jogador, NPCs, câmera, HUD, diálogos, trocas de protagonista e menus.
+
+const Actor := preload("res://scripts/actor.gd")
+const StoryScript := preload("res://scripts/story.gd")
+const Menus := preload("res://scripts/ui/menus.gd")
+
+var world: Node2D
+var map_id := ""
+var map_data := {}
+var player: CharacterBody2D
+var npcs := {}
+var camera: Camera2D
+var tint: CanvasModulate
+var ui: CanvasLayer
+var hud: Control
+var dlg: Control
+var touch: Control
+var overlay: Control      # minigames e cartões
+var fader: ColorRect
+var prompt: Label
+var story
+var menus
+var state := "title"      # title | play | busy | menu
+var near_id := ""
+var on_bike := false
+var in_car := false
+var carrying := ""
+var _exit_cool := 0.0
+var auto := false            # teste automático (sem toque)
+var auto_choice: Callable    # (opts) -> índice
+
+func _ready() -> void:
+	randomize()
+	world = Node2D.new(); world.name = "World"; add_child(world)
+	tint = CanvasModulate.new(); add_child(tint)
+	camera = Camera2D.new(); camera.position_smoothing_enabled = true; camera.position_smoothing_speed = 7.0
+	add_child(camera)
+	ui = CanvasLayer.new(); ui.layer = 10; add_child(ui)
+	var root_ui := Control.new(); root_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_ui.theme = UiTheme.make(); root_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(root_ui)
+	hud = preload("res://scripts/ui/hud.gd").new(); root_ui.add_child(hud)
+	touch = preload("res://scripts/ui/touch.gd").new(); root_ui.add_child(touch)
+	dlg = preload("res://scripts/ui/dialogue.gd").new(); root_ui.add_child(dlg)
+	overlay = Control.new(); overlay.set_anchors_preset(Control.PRESET_FULL_RECT); overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_ui.add_child(overlay)
+	prompt = UiTheme.label("", 11, UiTheme.YELLOW, 4)
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.custom_minimum_size = Vector2(120, 0)
+	world.add_child(prompt)
+	fader = ColorRect.new(); fader.color = Color(0, 0, 0, 0); fader.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fader.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_ui.add_child(fader)
+	menus = Menus.new(); menus.main = self; root_ui.add_child(menus)
+	touch.action_pressed.connect(_on_action)
+	touch.aux_pressed.connect(_on_aux)
+	hud.pause_pressed.connect(func(): if state == "play": menus.open_pause())
+	story = StoryScript.new(); story.M = self
+	hud.hide(); touch.hide()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--autotest"):
+			auto = true
+			add_child(load("res://tests/autoplay.gd").new())
+			return
+	menus.open_title()
+
+# ================================================================= FLUXO
+func new_game() -> void:
+	GS.new_game()
+	await _begin()
+	await story.start()
+
+func continue_game() -> void:
+	GS.load_game()
+	await _begin()
+	await story.resume()
+
+func _begin() -> void:
+	state = "busy"
+	hud.show(); touch.show()
+	_make_player(GS.current)
+
+func _make_player(pid: String) -> void:
+	if player:
+		player.queue_free()
+	player = Actor.new()
+	player.is_player = true
+	player.setup(pid)
+	player.name = "Player"
+	on_bike = false; in_car = false; carrying = ""
+
+## Carrega mapa e posiciona o jogador.
+func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> void:
+	var prev := state
+	state = "busy"
+	if fade:
+		await _fade(1.0, 0.25)
+	if player and player.get_parent():
+		player.get_parent().remove_child(player)
+	for c in world.get_children():
+		if c != prompt:
+			c.queue_free()
+	npcs.clear()
+	map_id = id
+	map_data = Maps.build(id)
+	world.add_child(map_data["node"])
+	world.move_child(map_data["node"], 0)
+	var ys: Node2D = map_data["ysort"]
+	ys.add_child(player)
+	var sp: Dictionary = map_data["spawns"]
+	player.global_position = sp.get(spawn, sp.values()[0])
+	if spawn == "porta":
+		player.face("n")
+	elif id == "rua" and spawn in ["bar", "oficina"]:
+		player.face("s")
+	story.decorate(id, ys)
+	for n in story.layout(id):
+		add_npc(n["pid"], n["pos"], n.get("face", "s"))
+	var b: Rect2 = map_data["bounds"]
+	camera.limit_left = int(b.position.x); camera.limit_top = int(b.position.y)
+	camera.limit_right = int(b.end.x); camera.limit_bottom = int(b.end.y)
+	camera.global_position = player.global_position
+	camera.reset_smoothing()
+	_apply_light()
+	match id:
+		"rua": Sfx.music("rua"); Sfx.amb("")
+		"bar": Sfx.music("bar"); Sfx.amb("amb_bar")
+		"oficina": Sfx.music("oficina"); Sfx.amb("")
+	if on_bike and id != "rua":
+		set_bike(false)
+	_exit_cool = 0.6
+	refresh_objective()
+	if fade:
+		await _fade(0.0, 0.3)
+	state = prev if prev != "busy" else "play"
+	if run_enter:
+		state = "busy"
+		await story.on_enter(id)
+		if state == "busy":
+			state = "play"
+		refresh_objective()
+
+func _apply_light() -> void:
+	var h := GS.minutes / 60.0
+	var col := Color(1, 1, 1)
+	if h >= 19.0: col = Color(0.62, 0.66, 0.92)
+	elif h >= 17.5: col = Color(1.0, 0.84, 0.72)
+	elif h >= 16.0: col = Color(1.0, 0.95, 0.86)
+	if map_id != "rua":
+		col = col.lerp(Color(1, 0.97, 0.9), 0.6)
+	tint.color = col
+
+func add_npc(pid: String, pos: Vector2, face := "s") -> Node:
+	if npcs.has(pid):
+		npcs[pid].global_position = pos
+		return npcs[pid]
+	var a := Actor.new()
+	a.setup(pid)
+	a.name = "npc_" + pid
+	map_data["ysort"].add_child(a)
+	a.global_position = pos
+	a.face(face)
+	npcs[pid] = a
+	return a
+
+func remove_npc(pid: String) -> void:
+	if npcs.has(pid):
+		npcs[pid].queue_free()
+		npcs.erase(pid)
+
+func npc(pid: String):
+	return npcs.get(pid)
+
+# ================================================================= LOOP
+func _physics_process(delta: float) -> void:
+	if player == null or not player.is_inside_tree():
+		return
+	camera.global_position = player.global_position + Vector2(0, -20)
+	prompt.visible = false
+	if state != "play":
+		player.move_dir(Vector2.ZERO, 0)
+		touch.active = false
+		touch.queue_redraw()
+		return
+	touch.active = true
+	var v: Vector2 = touch.stick
+	var kv := Vector2(
+		float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
+		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+	if kv != Vector2.ZERO:
+		v = kv.normalized()
+	var spd := 78.0
+	if on_bike: spd = 150.0 if not GS.f("pneu_murcho") else 118.0
+	if in_car: spd = 210.0
+	if carrying != "": spd = 58.0
+	player.move_dir(v, spd)
+	if in_car:
+		var car = player.get_node_or_null("car")
+		if car and v.x != 0:
+			car.flip_h = v.x < 0
+	_check_near()
+	_exit_cool -= delta
+	if _exit_cool <= 0:
+		for e in map_data.get("exits", []):
+			if (e["rect"] as Rect2).grow(2).has_point(player.global_position):
+				_try_exit(e)
+				break
+
+func _try_exit(e: Dictionary) -> void:
+	var msg: String = story.exit_blocked(map_id, e["to"])
+	if msg != "":
+		_exit_cool = 1.2
+		player.global_position += Vector2(0, 14 if map_id == "rua" else -14)
+		GS.toast.emit(msg, "loss")
+		return
+	if in_car:
+		_exit_cool = 1.0
+		player.global_position.y += 14
+		GS.toast.emit("Desce do carro primeiro, campeão.", "loss")
+		return
+	await go_map(e["to"], e["spawn"])
+
+func _check_near() -> void:
+	var best := ""
+	var bd := 44.0
+	var bpos := Vector2.ZERO
+	for pid in npcs:
+		var d: float = npcs[pid].global_position.distance_to(player.global_position)
+		if d < bd and story.label_for(pid) != "":
+			bd = d; best = pid; bpos = npcs[pid].global_position + Vector2(0, -70)
+	for s in map_data.get("spots", []) + story.extra_spots(map_id):
+		var d: float = (s["pos"] as Vector2).distance_to(player.global_position)
+		if d < bd and story.label_for(s["id"]) != "":
+			bd = d; best = s["id"]; bpos = s["pos"] + Vector2(0, -34)
+	near_id = best
+	var aux := ""
+	if story.can_bike() and map_id == "rua" and carrying == "":
+		aux = "DESCE" if on_bike else "BIKE"
+	if in_car:
+		aux = "SAIR"
+	if best != "":
+		var lab: String = story.label_for(best)
+		prompt.text = lab
+		prompt.visible = true
+		prompt.position = bpos - Vector2(60, 0)
+		touch.set_labels(lab.to_upper() if lab.length() <= 10 else "FALAR", aux)
+	else:
+		touch.set_labels("AÇÃO", aux)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if state == "play":
+		if event.is_action_pressed("ui_interact") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ENTER):
+			_on_action()
+		elif event.is_action_pressed("toggle_bike"):
+			_on_aux()
+		elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+			menus.open_pause()
+	elif state == "menu" and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+		menus.close_pause()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and state == "play":
+		menus.open_pause()
+
+func _on_action() -> void:
+	if state != "play" or near_id == "":
+		return
+	var id := near_id
+	state = "busy"
+	touch.release_all()
+	if npcs.has(id):
+		npcs[id].face_to(player.global_position)
+		player.face_to(npcs[id].global_position)
+	await story.interact(id)
+	if state == "busy":
+		state = "play"
+	refresh_objective()
+
+func _on_aux() -> void:
+	if state != "play":
+		return
+	if in_car:
+		await story.leave_car()
+		return
+	if story.can_bike() and map_id == "rua" and carrying == "":
+		set_bike(not on_bike)
+
+func set_bike(v: bool) -> void:
+	on_bike = v
+	var b = player.get_node_or_null("bike")
+	if v and b == null:
+		var s := Sprite2D.new(); s.name = "bike"
+		s.texture = load("res://assets/props/bicicleta.png")
+		s.scale = Vector2(1.1, 1.1); s.position = Vector2(0, -14); s.z_index = -1
+		player.add_child(s)
+		Sfx.play("bike", -6)
+	elif not v and b:
+		b.queue_free()
+
+func set_carry(item: String) -> void:
+	carrying = item
+	for c in player.extra.get_children():
+		c.queue_free()
+	if item != "":
+		if on_bike: set_bike(false)
+		var s := Sprite2D.new()
+		s.texture = load("res://assets/props/%s.png" % item)
+		s.scale = Vector2(1.1, 1.1)
+		player.extra.add_child(s)
+
+func refresh_objective() -> void:
+	hud.set_objective(story.objective())
+
+# ================================================================= DIÁLOGO / CENA
+func say(pid: String, text: String, vox := "") -> void:
+	var prev := state
+	state = "busy"
+	touch.active = false
+	var who: String = GS.NAMES.get(pid, pid)
+	dlg.show_line(pid, who, text)
+	if vox != "":
+		Sfx.say(pid, vox)
+	if auto:
+		print("  [%s] %s" % [who, text])
+		await get_tree().process_frame
+	else:
+		await dlg.advanced
+	dlg.close()
+
+## Mostra escolhas. Cada opção: {"t": texto, "tag": "DUVIDO!"...}. Retorna o índice.
+func choose(pid: String, text: String, opts: Array) -> int:
+	state = "busy"
+	var who: String = GS.NAMES.get(pid, pid)
+	dlg.show_line(pid, who, text)
+	await get_tree().create_timer(0.15).timeout
+	if auto:
+		var k: int = auto_choice.call(opts)
+		print("  ESCOLHA: %s -> %s" % [text, opts[k]["t"]])
+		dlg.close()
+		return k
+	dlg.show_choices(opts)
+	var i: int = await dlg.chosen
+	dlg.close()
+	return i
+
+func narrate(text: String) -> void:
+	await say("narrador", text)
+
+func wait(t: float) -> void:
+	await get_tree().create_timer(t).timeout
+
+func _fade(to: float, t: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(fader, "color:a", to, t)
+	await tw.finished
+
+func fade_out() -> void: await _fade(1.0, 0.35)
+func fade_in() -> void: await _fade(0.0, 0.35)
+
+func shake(amount := 5.0, t := 0.3) -> void:
+	var tw := create_tween()
+	for i in 6:
+		tw.tween_property(camera, "offset", Vector2(randf_range(-amount, amount), randf_range(-amount, amount)), t / 6)
+	tw.tween_property(camera, "offset", Vector2.ZERO, 0.05)
+
+## Troca de protagonista: cartão "Agora: ..." (só em pontos narrativos).
+func switch_to(pid: String, map: String, spawn: String, line: String) -> void:
+	state = "busy"
+	touch.release_all()
+	await fade_out()
+	GS.current = pid
+	GS.changed.emit()
+	_make_player(pid)
+	await go_map(map, spawn, false, false)
+	state = "busy"
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.BG, UiTheme.YELLOW, 3, 10, 0.97))
+	card.set_anchors_preset(Control.PRESET_CENTER)
+	overlay.add_child(card)
+	var h := HBoxContainer.new(); card.add_child(h)
+	var tr := TextureRect.new(); tr.texture = load("res://assets/portraits/%s.png" % pid)
+	tr.custom_minimum_size = Vector2(96, 96); tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	h.add_child(tr)
+	var v := VBoxContainer.new(); h.add_child(v)
+	v.add_child(UiTheme.label("Agora:", 13))
+	v.add_child(UiTheme.label(GS.NAMES[pid], 26, UiTheme.YELLOW, 3))
+	var l := UiTheme.label(line, 12); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(240, 0); v.add_child(l)
+	v.add_child(UiTheme.label("%s  •  Nível %d" % [GS.clock(), GS.c()["level"]], 11, UiTheme.BLUE))
+	await get_tree().process_frame
+	card.position = (overlay.size - card.size) / 2
+	card.pivot_offset = card.size / 2
+	card.scale = Vector2(0.7, 0.7)
+	var tw := create_tween(); tw.tween_property(card, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
+	Sfx.play("carta")
+	await fade_in()
+	await get_tree().create_timer(2.6).timeout
+	var tw2 := create_tween(); tw2.tween_property(card, "modulate:a", 0.0, 0.3)
+	await tw2.finished
+	card.queue_free()
+	GS.save_game()
+	state = "play"
+
+## Executa um minigame (Control com sinal "finished(result)").
+func run_minigame(mg: Control) -> Dictionary:
+	state = "busy"
+	touch.release_all()
+	touch.hide()
+	if auto:
+		mg.set("autoplay", true)
+	overlay.add_child(mg)
+	var r: Dictionary = await mg.finished
+	mg.queue_free()
+	touch.show()
+	return r

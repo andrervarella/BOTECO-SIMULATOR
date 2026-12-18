@@ -1,0 +1,112 @@
+extends Node
+## Música (com troca suave), efeitos e falas curtas dos personagens.
+
+var music_a: AudioStreamPlayer
+var music_b: AudioStreamPlayer
+var ambience: AudioStreamPlayer
+var voice: AudioStreamPlayer
+var sfx_pool: Array = []
+var current_music := ""
+var music_on := true
+var voices_on := true
+var _cache := {}
+
+## Falas disponíveis por personagem (arquivos em assets/audio/vox/<pid>/<chave>.ogg).
+const VOX := {
+	"adilson": ["rico", "carro", "agoravai", "aideus", "truco", "seis"],
+	"tonhao": ["pronto", "pordentro", "chave", "semana"],
+	"osvaldo": ["paga", "fiado", "folha", "balcao"],
+	"nelsinho": ["qualfoi", "duvido", "cao", "sacanagem"],
+	"firmino": ["provoca", "truco", "seis", "cao", "aprende"],
+	"gumercindo": ["bah", "barbaridade", "discussao", "louco"],
+	"genivaldo": ["reflexivo", "maisuma", "meama"],
+	"bira": ["noar", "casal", "pausa"],
+	"naldo": ["escondido", "coracao", "disco"],
+	"beto": ["proposta", "doido", "caminhonete"],
+}
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	music_a = _mk(-10.0); music_b = _mk(-80.0); ambience = _mk(-16.0); voice = _mk(-2.0)
+	for i in 6:
+		sfx_pool.append(_mk(-4.0))
+
+func _mk(db: float) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.volume_db = db
+	add_child(p)
+	return p
+
+func _load(path: String) -> AudioStream:
+	if _cache.has(path):
+		return _cache[path]
+	var s: AudioStream = null
+	if ResourceLoader.exists(path):
+		s = load(path)
+	_cache[path] = s
+	return s
+
+func music(name: String) -> void:
+	if name == current_music:
+		return
+	current_music = name
+	var s := _load("res://assets/audio/music/%s.ogg" % name)
+	if s == null:
+		return
+	if s is AudioStreamOggVorbis:
+		s.loop = true
+	var old := music_a
+	music_a = music_b; music_b = old
+	music_a.stream = s
+	music_a.volume_db = -40.0
+	if music_on:
+		music_a.play()
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(music_a, "volume_db", -10.0, 1.2)
+	tw.tween_property(music_b, "volume_db", -60.0, 1.2)
+	tw.chain().tween_callback(music_b.stop)
+
+func amb(name: String) -> void:
+	var s := _load("res://assets/audio/sfx/%s.ogg" % name) if name != "" else null
+	if s == null:
+		ambience.stop(); return
+	if s is AudioStreamOggVorbis:
+		s.loop = true
+	if ambience.stream != s:
+		ambience.stream = s
+		ambience.play()
+
+func set_music_on(v: bool) -> void:
+	music_on = v
+	if v:
+		if music_a.stream: music_a.play()
+		ambience.volume_db = -16.0
+	else:
+		music_a.stop(); music_b.stop()
+		ambience.volume_db = -80.0
+
+func play(name: String, db := 0.0) -> void:
+	var s := _load("res://assets/audio/sfx/%s.ogg" % name)
+	if s == null:
+		return
+	for p in sfx_pool:
+		if not p.playing:
+			p.stream = s; p.volume_db = -4.0 + db; p.play(); return
+	sfx_pool[0].stream = s; sfx_pool[0].play()
+
+## Toca uma fala curta. key vazia = aleatória do personagem.
+func say(pid: String, key := "") -> void:
+	if not voices_on or not VOX.has(pid):
+		return
+	if key == "":
+		key = VOX[pid][randi() % VOX[pid].size()]
+	var s := _load("res://assets/audio/vox/%s/%s.ogg" % [pid, key])
+	if s == null:
+		return
+	voice.stream = s
+	voice.play()
+	# abaixa a música enquanto fala
+	var tw := create_tween()
+	tw.tween_property(music_a, "volume_db", -20.0, 0.15)
+	tw.tween_interval(maxf(0.3, s.get_length() - 0.2))
+	tw.tween_property(music_a, "volume_db", -10.0, 0.4)

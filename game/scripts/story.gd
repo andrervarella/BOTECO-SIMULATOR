@@ -1,0 +1,1117 @@
+extends RefCounted
+## Roteiro do primeiro dia: Adilson -> Tonhão -> Seu Osvaldo -> final no boteco (truco).
+## Cada decisão grava flags em GS e aparece depois na perspectiva de outro protagonista.
+
+const Conserto := preload("res://scripts/minigames/conserto.gd")
+const Atendimento := preload("res://scripts/minigames/atendimento.gd")
+const Truco := preload("res://scripts/minigames/truco.gd")
+
+var M   # main
+
+const K := 1.5
+static func R(x: float, y: float) -> Vector2: return Vector2(x * K, y * K)
+
+# =============================================================== OBJETIVOS
+func chapter_title() -> String:
+	var s := GS.step
+	if s.begins_with("a1"): return "Capítulo 1 — Adilson: Seis meses sem carro"
+	if s.begins_with("t"): return "Capítulo 2 — Tonhão: Tá pronto, só falta montar"
+	if s.begins_with("o"): return "Capítulo 3 — Seu Osvaldo: Fiado só amanhã"
+	if s.begins_with("f"): return "Final — Truco no Bar do Osvaldo"
+	return "Modo livre — o bairro continua"
+
+func objective() -> String:
+	match GS.step:
+		"a1_intro": return "Fale com o Nelsinho perto do ponto de ônibus."
+		"a1_bico": return "Arrume um bico: fale com Seu Osvaldo dentro do bar."
+		"a1_crates":
+			var n: int = GS.f("crates", 0)
+			if M and M.carrying != "": return "Leve o engradado até o depósito do bar (%d/3)." % n
+			return "Pegue engradados na picape em frente ao bar (%d/3)." % n
+		"a1_pagar": return "Receba do Seu Osvaldo no balcão."
+		"a1_cobrar": return "Cobre o Tonhão na Oficina Deus Dará."
+		"t1_beto": return "Atenda o Beto do Rolo."
+		"t2_chave":
+			if GS.f("dog_key") and GS.f("searched", 0) >= 3: return "O Fiado está com a chave 13! Ache o cachorro na rua."
+			return "Ache a chave 13 na oficina (%d lugares revirados)." % GS.f("searched", 0)
+		"t3_conserto": return "Abra o distribuidor do Del Rey."
+		"t4_bobina": return "Busque a bobina no Bar do Osvaldo."
+		"o1_atender": return "Atenda os fregueses no balcão."
+		"o2_tonhao": return "Resolva a conta do Tonhão (ele quer a bobina)."
+		"o3_cobrar": return "Cobre os caloteiros: Genivaldo e Nelsinho (%d/2)." % GS.f("cobrados", 0)
+		"f1_truco": return "Encare o Seu Firmino no truco."
+		"livre":
+			if GS.f("delrey_ok"): return "Modo livre: dirija o Del Rey, jogue truco de novo ou converse."
+			return "Modo livre: explore, converse, jogue truco com o Firmino."
+	return ""
+
+# =============================================================== MUNDO
+func layout(map: String) -> Array:
+	var s := GS.step
+	var L := []
+	var act1 := s.begins_with("a1")
+	var act2 := s.begins_with("t")
+	var act3 := s.begins_with("o")
+	var fin := s.begins_with("f") or s == "livre"
+	if map == "rua":
+		if act1 and not GS.f("bike"):
+			L.append({"pid": "nelsinho", "pos": Vector2(330, 576), "face": "w"})
+		if act1:
+			L.append({"pid": "genivaldo", "pos": Vector2(720, 374), "face": "s"})
+			L.append({"pid": "bira", "pos": Vector2(1180, 376), "face": "s"})
+		if act1 or act2 or s == "livre":
+			L.append({"pid": "gumercindo", "pos": Vector2(760, 640), "face": "s"})
+		if act2 and GS.f("dog_key") and not GS.has("Chave 13", "tonhao"):
+			L.append({"pid": "fiado", "pos": Vector2(1120, 378), "face": "w"})
+		elif not act2:
+			L.append({"pid": "fiado", "pos": Vector2(930, 604), "face": "s"})
+		if s == "livre":
+			L.append({"pid": "tonhao", "pos": Vector2(960, 380), "face": "s"})
+			L.append({"pid": "nelsinho", "pos": Vector2(700, 376), "face": "s"})
+			L.append({"pid": "bira", "pos": Vector2(1180, 376), "face": "s"})
+			if GS.f("beto_levou"): L.append({"pid": "beto", "pos": Vector2(1300, 580), "face": "w"})
+	elif map == "bar":
+		if not (s == "livre" and false):
+			L.append({"pid": "osvaldo", "pos": R(96, 82), "face": "s"})
+		L.append({"pid": "firmino", "pos": R(156, 188), "face": "e"})
+		if act3 or fin:
+			L.append({"pid": "gumercindo", "pos": R(196, 160), "face": "s"})
+			L.append({"pid": "genivaldo", "pos": R(160, 80), "face": "s"})
+			L.append({"pid": "naldo", "pos": R(214, 122), "face": "w"})
+			if not (s == "livre"): L.append({"pid": "nelsinho", "pos": R(132, 210), "face": "w"})
+			L.append({"pid": "tonhao", "pos": R(58, 86), "face": "s"})
+	elif map == "oficina":
+		if act1:
+			L.append({"pid": "tonhao", "pos": R(186, 118), "face": "w"})
+			L.append({"pid": "fiado", "pos": R(70, 204), "face": "e"})
+	# quem é o jogador não aparece como NPC
+	var out := []
+	for n in L:
+		if n["pid"] != GS.current:
+			out.append(n)
+	return out
+
+func decorate(map: String, ys: Node2D) -> void:
+	var s := GS.step
+	if map == "rua":
+		if s.begins_with("a1") and GS.f("crates", 0) < 3:
+			Maps.prop(ys, "picape_bebidas", Vector2(430, 462), K)
+			Maps.wall(M.map_data["node"], Rect2(318, 418, 226, 44))
+		if s.begins_with("t") and not GS.f("beto_levou"):
+			Maps.prop(ys, "picape_beto", Vector2(1150, 470), K)
+			Maps.wall(M.map_data["node"], Rect2(1046, 432, 210, 38))
+		if s == "livre" and GS.f("delrey_ok") and not M.in_car:
+			Maps.prop(ys, "delrey", Vector2(1010, 470), K)
+			Maps.wall(M.map_data["node"], Rect2(908, 432, 206, 38)).name = "delrey_wall"
+		if s.begins_with("a1") and not GS.f("bike"):
+			Maps.prop(ys, "bicicleta", Vector2(372, 584), 1.1)
+	elif map == "oficina":
+		if not (s == "livre" or s.begins_with("f")) or not GS.f("delrey_ok"):
+			Maps.prop(ys, "delrey_aberto", R(122, 176), K)
+			Maps.wall(M.map_data["node"], Rect2(R(70, 132), R(104, 40)))
+	elif map == "bar":
+		if s.begins_with("a1") and GS.f("crates", 0) > 0:
+			for i in GS.f("crates", 0):
+				Maps.prop(ys, "engradado", R(60 + i * 12, 214), K)
+
+func extra_spots(map: String) -> Array:
+	var s := GS.step
+	if map == "rua":
+		var L := []
+		if s == "a1_crates": L.append({"id": "picape", "pos": Vector2(430, 480)})
+		if s == "livre" and GS.f("delrey_ok"):
+			for c in M.map_data["ysort"].get_children():
+				if c.name == "delrey" and not c.is_queued_for_deletion():
+					L.append({"id": "delrey", "pos": c.position + Vector2(0, 16)})
+		return L
+	if map == "oficina":
+		return [{"id": "delrey", "pos": R(150, 186)}]
+	return []
+
+func can_bike() -> bool:
+	return GS.current == "adilson" and GS.has("Bicicleta emprestada")
+
+func exit_blocked(from: String, to: String) -> String:
+	var s := GS.step
+	if s == "t1_beto": return "O Beto do Rolo tá te esperando!"
+	if s.begins_with("o") and to == "rua": return "O bar não fecha sozinho, Osvaldo."
+	if s == "f1_truco" and to == "rua": return "O Firmino tá te chamando pro truco."
+	if s == "a1_crates" and M.carrying != "" and to == "oficina": return "Com engradado na mão? Leva pro bar primeiro."
+	return ""
+
+func label_for(id: String) -> String:
+	var s := GS.step
+	var me := GS.current
+	match id:
+		"nelsinho", "firmino", "gumercindo", "genivaldo", "bira", "naldo", "beto", "osvaldo", "tonhao", "adilson":
+			return "Conversar"
+		"fiado": return "Fiado"
+		"picape": return "Pegar engradado" if M.carrying == "" else ""
+		"deposito": return "Largar engradado" if M.carrying != "" else ("Engradados" if me == "osvaldo" else "")
+		"balcao": return "Balcão" if (me == "osvaldo" and s == "o1_atender") else ""
+		"radio": return "Rádio"
+		"freezer": return "Freezer"
+		"sinuca": return "Sinuca"
+		"caderneta": return "Caderneta" if me == "osvaldo" else ""
+		"bancada", "caixa", "pneus", "mesa", "estante":
+			return "Procurar" if (me == "tonhao" and s == "t2_chave") else ""
+		"delrey":
+			if M.map_id == "rua": return "Dirigir"
+			if me == "tonhao" and s == "t3_conserto": return "Consertar"
+			return "Del Rey"
+		"mercearia": return "Mercearia"
+		"casa": return "Olhar"
+		"ponto": return "Ponto"
+	return ""
+
+# =============================================================== INÍCIO
+func start() -> void:
+	GS.step = "a1_intro"
+	await M.go_map("rua", "inicio", false)
+	M.state = "busy"
+	M.fader.color.a = 1.0
+	await M.fade_in()
+	await M.narrate("Santa Rita do Brejo. Duas da tarde. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.")
+	M.player.face("e")
+	await M.say("adilson", "Seis meses. Seis meses que meu Del Rey tá na oficina do Tonhão. E eu aqui, de ônibus, divorciado e com doze e cinquenta no bolso.", "aideus")
+	await M.say("adilson", "Rico é o caralho, tenho que comer até sexta.", "rico")
+	await M.narrate("Dica: ande com o analógico (ou WASD). Aperte AÇÃO (ou E) perto das pessoas.")
+	GS.save_game()
+	M.state = "play"
+	M.refresh_objective()
+
+func resume() -> void:
+	var s := GS.step
+	var map := "rua"; var spawn := "inicio"
+	if s.begins_with("t"): map = "oficina"; spawn = "porta"
+	elif s.begins_with("o") or s.begins_with("f"): map = "bar"; spawn = "porta"
+	elif s == "a1_cobrar": spawn = "oficina"
+	await M.go_map(map, spawn, false)
+	M.fader.color.a = 0
+	M.state = "play"
+	M.refresh_objective()
+
+func on_enter(map: String) -> void:
+	var s := GS.step
+	if map == "bar" and s == "t4_bobina":
+		await _to_osvaldo()
+	elif map == "bar" and s == "f0_chegada":
+		pass
+
+# =============================================================== INTERAÇÕES
+func interact(id: String) -> void:
+	var me := GS.current
+	match id:
+		"nelsinho": await _nelsinho()
+		"osvaldo": await _osvaldo()
+		"picape":
+			if M.carrying == "":
+				M.set_carry("engradado")
+				Sfx.play("garrafa", -6)
+				M.refresh_objective()
+				if GS.f("crates", 0) == 0:
+					await M.say("adilson", "Tá pesado... isso aqui é cerveja ou chumbo?")
+		"deposito":
+			if me == "adilson" and M.carrying != "":
+				await _deliver_crate()
+			elif me == "osvaldo":
+				await M.say("osvaldo", "Estoque tá bom. Graças ao magrelo do Adilson, que carregou de graça... quase de graça.")
+		"tonhao": await _tonhao()
+		"beto": await _beto_talk()
+		"firmino": await _firmino()
+		"gumercindo": await _gumercindo()
+		"genivaldo": await _genivaldo()
+		"bira": await _bira()
+		"naldo": await _naldo()
+		"fiado": await _dog()
+		"balcao": await _atender()
+		"radio": await _radio()
+		"freezer": await _freezer()
+		"sinuca":
+			await M.say(me, ["Sinuca fica pra próxima versão. Hoje o pano tá reservado pro Nelsinho perder dinheiro.", "O taco tá torto. Que nem a mesa. Que nem o bairro."][randi() % 2])
+		"caderneta":
+			M.state = "play"
+			M.menus.open_pause()
+			M.menus._show_page(M.menus._page_fiado)
+		"bancada", "caixa", "pneus", "mesa", "estante": await _search(id)
+		"delrey": await _delrey()
+		"mercearia": await M.say(me, "A mercearia do Seu Geraldo. Fechada pro almoço desde mil novecentos e oitenta e pouco.")
+		"casa": await M.say(me, "Casa de vizinho. Portão fechado, cachorro dentro. Melhor não.")
+		"ponto": await M.say(me, "Próximo ônibus: \"daqui a pouco\". Segundo a placa, desde ontem.")
+
+# --------------------------------------------------------------- ATO 1: ADILSON
+func _nelsinho() -> void:
+	var s := GS.step
+	if GS.current == "osvaldo" and s == "o3_cobrar" and not GS.f("cobrou_nel"):
+		await M.say("osvaldo", "Nelsinho. Sessenta e dois reais. Tá na caderneta desde a Copa.")
+		await M.say("nelsinho", "Qual foi, Osvaldo? Tô com um rolo bom aqui, ó...", "qualfoi")
+		var c0: int = await M.choose("osvaldo", "Cobrar o Nelsinho:", [
+			{"t": "Rolo não. Dinheiro."},
+			{"t": "Que rolo?"},
+			{"t": "Duvido que tu não tem dinheiro no bolso.", "tag": "DUVIDO!"},
+		])
+		match c0:
+			0:
+				await M.say("nelsinho", "Vinte agora. O resto... quando o rolo render.")
+				_cobrar("Nelsinho Caô", 20.0)
+			1:
+				await M.say("nelsinho", "Relógio original. Original do Paraguai, mas original. Vale a conta toda.")
+				var c1: int = await M.choose("osvaldo", "Aceitar o relógio?", [{"t": "Aceito. Fica quite."}, {"t": "Nem a pau."}])
+				if c1 == 0:
+					GS.give("Relógio duvidoso", "osvaldo")
+					GS.fiado["Nelsinho Caô"] = 0.0
+					GS.add_xp(30, "cobrança em espécie", "osvaldo")
+					GS.setf("cobrados", GS.f("cobrados", 0) + 1)
+					GS.record("Aceitou um relógio duvidoso como pagamento do Nelsinho")
+					await M.narrate("O relógio marca 17:85.")
+				else:
+					await M.say("nelsinho", "Tá de sacanagem? Tá bom, tá bom: dez.", "sacanagem")
+					_cobrar("Nelsinho Caô", 10.0)
+			2:
+				if randf() < 0.3 + 0.1 * GS.attr("osvaldo", "negociacao"):
+					await M.say("nelsinho", "...Sessenta e dois. Exatos. Achei na rua. Juro.")
+					_cobrar("Nelsinho Caô", 62.0)
+					GS.achieve("CPF em recuperação")
+				else:
+					await M.say("nelsinho", "Duvido, porra! Ó o bolso: vazio. Tá de sacanagem?", "duvido")
+					Sfx.play("fracasso", -6)
+					_cobrar("Nelsinho Caô", 0.0)
+		GS.setf("cobrou_nel")
+		await _check_cobrancas()
+		return
+	if GS.current == "adilson" and s == "a1_intro":
+		await M.say("nelsinho", "Qual foi, mermão? Adilson! Voltou pro bairro? Tá com cara de quem perdeu o divórcio E o ônibus.", "qualfoi")
+		await M.say("adilson", "Perdi os dois, Nelsinho. E ainda tô a pé.")
+		await M.say("nelsinho", "A pé? Teu Del Rey não tá no Tonhão desde o carnaval?")
+		await M.say("adilson", "Desde o carnaval do ANO PASSADO.")
+		await M.say("nelsinho", "Ó, tenho essa magrela aqui. Te empresto. Emprestada, hein? Não é dada. Se sumir, eu te acho.")
+		var c: int = await M.choose("adilson", "O que você responde?", [
+			{"t": "Valeu, Nelsinho. Te devo uma."},
+			{"t": "Essa bicicleta é roubada de quem?", "tag": "BOTA PILHA"},
+			{"t": "Troco pela chave do Del Rey.", "tag": "METE O LOUCO"},
+		])
+		match c:
+			0:
+				await M.say("nelsinho", "Deve duas. Uma pela bike e outra pela tua cara de enterro.")
+				GS.add_rep(3, "adilson", "Nelsinho gostou")
+				GS.record("Agradeceu a bicicleta ao Nelsinho")
+				GS.add_xp(20, "bicicleta emprestada")
+			1:
+				await M.say("nelsinho", "Deixa de caô! É da minha sogra. Que é pior que roubada.", "cao")
+				await M.say("nelsinho", "Mas pra aprender a respeitar, vai com o pneu meio murcho. Calibra quando tiver dinheiro.")
+				GS.setf("pneu_murcho")
+				GS.record("Botou pilha no Nelsinho (bike veio de pneu murcho)")
+				GS.add_xp(30, "BOTA PILHA no malandro")
+			2:
+				await M.say("nelsinho", "Tu tá doido? Tua chave abre um carro que nem anda! Vou pendurar no retrovisor da bike, isso sim.")
+				await M.say("nelsinho", "Pega a magrela e some, vai. Antes que eu me arrependa.")
+				GS.setf("ofereceu_chave")
+				GS.record("Ofereceu a chave do Del Rey em troca da bike")
+				GS.add_xp(25, "METE O LOUCO")
+		GS.setf("bike")
+		GS.give("Bicicleta emprestada")
+		M.remove_npc("nelsinho")
+		for c2 in M.map_data["ysort"].get_children():
+			if c2.name == "bicicleta": c2.queue_free()
+		M.set_bike(true)
+		GS.step = "a1_bico"
+		await M.say("adilson", "Agora preciso de dinheiro. O Seu Osvaldo sempre tem um servicinho... ou uma bronca.")
+		await M.narrate("Dica: o botão BIKE (ou B) sobe e desce da bicicleta. Na rua ela é bem mais rápida.")
+	else:
+		await M.say("nelsinho", ["Qual foi? Tô vendo o jogo aqui. Mentira, tô vendo nada.", "Duvido, porra! Duvido que o Tonhão te entrega esse carro esse ano!", "Tá de sacanagem? Me cobra na sexta. Que sexta, eu não sei."][randi() % 3], ["qualfoi", "duvido", "sacanagem"][randi() % 3])
+
+func _osvaldo() -> void:
+	var s := GS.step
+	if GS.current == "adilson" and s == "a1_bico":
+		await M.say("osvaldo", "Olha quem voltou. Se veio pedir fiado, já aviso: fiado só amanhã.", "fiado")
+		await M.say("adilson", "Vim pedir trabalho, Seu Osvaldo.")
+		await M.say("osvaldo", "Trabalho? ... Tem uma picape de bebida aí na frente e o motorista sumiu pro almoço. Três engradados pro meu depósito, ali no canto, e eu te acerto.")
+		var c: int = await M.choose("adilson", "Responder:", [
+			{"t": "Fechado. Cadê os engradados?"},
+			{"t": "Duvido que o senhor paga adiantado.", "tag": "DUVIDO!"},
+		])
+		if c == 1:
+			if _check_labia():
+				await M.say("osvaldo", "...Tá. Dez agora. O resto quando terminar. E não conta pra ninguém que eu fiz isso.")
+				GS.add_money(10, "adilson", "adiantado")
+				GS.setf("adiantado")
+				GS.record("DUVIDO! funcionou: Osvaldo pagou adiantado")
+				GS.add_xp(25, "DUVIDO! convenceu")
+			else:
+				await M.say("osvaldo", "Duvida, duvida... e carrega de graça se continuar duvidando. Vai!")
+				Sfx.play("fracasso", -6)
+				GS.record("DUVIDO! falhou com o Osvaldo")
+				GS.add_xp(10, "pelo menos tentou")
+		GS.step = "a1_crates"
+		GS.setf("crates", 0)
+		await M.go_map("rua", "bar")
+	elif GS.current == "adilson" and s == "a1_crates":
+		await M.say("osvaldo", "Os engradados não vão andar sozinhos. A picape tá aí na frente.")
+	elif GS.current == "adilson" and s == "a1_pagar":
+		await _pay_adilson()
+	elif GS.current == "adilson" and s.begins_with("a1"):
+		await M.say("osvaldo", "Vai lá cobrar o Tonhão, que ele me deve também. Aproveita e cobra a minha.")
+	elif GS.current == "adilson":
+		await _osvaldo_final_talk()
+	elif GS.current == "tonhao":
+		await M.say("osvaldo", "Tonhão, se veio pela bobina, já sabe o preço.")
+
+func _deliver_crate() -> void:
+	M.set_carry("")
+	var n: int = GS.f("crates", 0) + 1
+	GS.setf("crates", n)
+	Sfx.play("garrafa", -4)
+	GS.add_xp(15, "engradado %d/3" % n)
+	Maps.prop(M.map_data["ysort"], "engradado", R(48 + n * 12, 214), K)
+	match n:
+		1: await M.say("firmino", "Ô magrelo, cuidado que se quebrar uma garrafa o Osvaldo cobra até o vidro.")
+		2: await M.say("adilson", "Mais um... Eu era gerente de loja, sabia? Agora sou empilhadeira.")
+		3:
+			GS.step = "a1_pagar"
+			await _pay_adilson()
+	M.refresh_objective()
+
+func _pay_adilson() -> void:
+	await M.say("osvaldo", "Serviço feito. Ó: ou te dou trinta conto agora, ou quarenta de crédito aqui no bar. Escolhe.")
+	var c: int = await M.choose("adilson", "Pagamento:", [
+		{"t": "Trinta no bolso."},
+		{"t": "Quarenta de crédito no bar."},
+		{"t": "Cinquenta, ou conto pro Firmino que o senhor bota água na pinga.", "tag": "BOTA PILHA"},
+	])
+	var base := 20.0 if GS.f("adiantado") else 30.0
+	match c:
+		0:
+			GS.add_money(base, "adilson", "pelos engradados")
+			GS.record("Pegou o pagamento em dinheiro")
+		1:
+			GS.setf("credito_bar", 40)
+			await M.say("osvaldo", "Anotado. Na caderneta boa, a de crédito. É a mais fininha.")
+			GS.record("Pegou R$ 40 de crédito no bar")
+		2:
+			if _check_labia():
+				await M.say("osvaldo", "Fala baixo, desgraça! Toma cinquenta e cala essa boca.", "balcao")
+				GS.add_money(base + 20, "adilson", "chantagem de leve")
+				GS.setf("osvaldo_bravo")
+				GS.add_rep(-3, "osvaldo")
+				GS.record("Arrancou mais dinheiro do Osvaldo na pilha (ele ficou bravo)")
+			else:
+				await M.say("osvaldo", "Conta! Conta pra quem quiser! Vinte e cinco e some da minha frente.", "balcao")
+				await M.say("firmino", "Eu já sabia da água, Osvaldo. Bebo assim mesmo, que é mais saudável.", "aprende")
+				GS.add_money(base - 5, "adilson", "e ainda perdeu cinco")
+				GS.record("Tentou chantagear o Osvaldo e perdeu R$ 5")
+	GS.add_xp(30, "bico no boteco")
+	GS.advance_time(45)
+	GS.step = "a1_cobrar"
+	await M.say("osvaldo", "E vai lá cobrar o Tonhão, que ele me deve oitenta e cinco. Se ele te der o carro, me traz o dinheiro.")
+	GS.save_game()
+
+func _tonhao() -> void:
+	var s := GS.step
+	if GS.current == "adilson" and s == "a1_cobrar":
+		await _cobrar_tonhao()
+	elif GS.current == "adilson" and s.begins_with("a1"):
+		await M.say("tonhao", "Adilson! Depois a gente conversa, tô no meio de uma cirurgia aqui.", "pronto")
+	elif GS.current == "osvaldo":
+		await _tonhao_bobina()
+	elif GS.current == "adilson":
+		await M.say("tonhao", "Hoje eu ganhei o dia. Sem dinheiro, mas ganhei.", "semana")
+
+func _cobrar_tonhao() -> void:
+	await M.say("tonhao", "Ô, Adilson! Rapaz... tá mais magro. Tá comendo?")
+	await M.say("adilson", "Tonhão. Seis meses. Cadê meu carro, porra?", "carro")
+	await M.say("tonhao", "Tá pronto, só falta montar.", "pronto")
+	await M.say("adilson", "E por que ele tá exatamente no mesmo lugar?")
+	await M.say("tonhao", "Porque eu mexi por dentro, animal!", "pordentro")
+	var c: int = await M.choose("adilson", "Como cobrar?", [
+		{"t": "Na boa, Tonhão: me dá um prazo de verdade."},
+		{"t": "Duvido que tu mexeu nesse carro. Abre o capô.", "tag": "DUVIDO!"},
+		{"t": "Entrar no Del Rey e tentar ligar na marra.", "tag": "METE O LOUCO"},
+	])
+	match c:
+		0:
+			await M.say("tonhao", "Semana que vem. Sem falta.", "semana")
+			await M.say("adilson", "Tu disse isso no carnaval.")
+			await M.say("tonhao", "E não falhei! Ainda não chegou a semana que vem.")
+			GS.setf("cobranca", "educado")
+			GS.add_rep(2, "adilson")
+			GS.record("Cobrou o Tonhão com educação")
+			GS.add_xp(30, "cobrança civilizada")
+		1:
+			if _check_labia():
+				await M.say("tonhao", "Tá bom, tá bom! Fala baixo! ...Falta a bobina. Hoje eu resolvo. HOJE.")
+				await M.say("adilson", "Hoje. Ouvi. O bairro ouviu. O Fiado ouviu.")
+				GS.setf("prazo_hoje")
+				GS.setf("cobranca", "duvido_ok")
+				GS.record("DUVIDO! fez o Tonhão prometer o carro pra hoje")
+				GS.add_xp(50, "DUVIDO! convenceu")
+			else:
+				await M.say("tonhao", "Abro nada. Capô fechado é segredo profissional. Que nem receita de vó.")
+				Sfx.play("fracasso", -6)
+				GS.setf("cobranca", "duvido_falhou")
+				GS.record("DUVIDO! não colou com o Tonhão")
+				GS.add_xp(20, "tentou")
+		2:
+			await M.say("adilson", "Agora vai!", "agoravai")
+			M.state = "busy"
+			Sfx.play("motor_falha")
+			M.shake(6, 0.8)
+			await M.wait(2.6)
+			var dog = M.npc("fiado")
+			await M.narrate("O Del Rey tosse, engasga e solta um BUM pelo escapamento. O Fiado, que dormia debaixo do carro, sai correndo com alguma coisa brilhando na boca.")
+			if dog:
+				Sfx.play("latido")
+				await dog.walk_to(R(128, 250), 160)
+				M.remove_npc("fiado")
+			await M.say("tonhao", "MINHA CHAVE TREZE! Volta aqui, caramelo do capeta!", "chave")
+			GS.setf("dog_key")
+			GS.setf("cobranca", "louco")
+			GS.achieve("Agora vai!")
+			GS.record("Tentou ligar o Del Rey na marra (o Fiado fugiu com a chave 13)")
+			GS.add_xp(40, "METE O LOUCO")
+	await M.say("adilson", "Eu volto mais tarde. E volto com testemunha.")
+	GS.advance_time(30)
+	GS.step = "t1_beto"
+	GS.add_xp(20, "fim do capítulo", "adilson")
+	await M.switch_to("tonhao", "oficina", "porta", "Adilson saiu bufando. Agora o problema é seu — e tem cliente chegando.")
+	M.player.global_position = R(186, 130)
+	M.player.face("s")
+	await _beto_chega()
+
+# --------------------------------------------------------------- ATO 2: TONHÃO
+var _desconf := 0
+var _cats_used := []
+
+const DESCULPAS := [
+	["peca", "A peça tá vindo de São Paulo."],
+	["peca", "O fornecedor mandou a peça errada, acredita?"],
+	["eletrica", "Deu um problema na parte elétrica."],
+	["eletrica", "Rato comeu o chicote todinho."],
+	["ajudante", "Meu ajudante sumiu com a ferramenta."],
+	["familia", "Tive que buscar os moleque na escola. Os cinco."],
+	["santo", "Hoje é dia de São Cristóvão. Não se mexe em carro."],
+	["clima", "Com essa umidade o carburador não pega regulagem."],
+]
+
+func _beto_chega() -> void:
+	M.state = "busy"
+	var beto = M.add_npc("beto", R(128, 236), "n")
+	await beto.walk_to(R(128, 176), 70)
+	beto.face("e")
+	M.player.face_to(beto.global_position)
+	await M.say("beto", "Ô, Tonhão! Cadê minha caminhonete? Tá lá fora há três dias afogando que nem pato!", "caminhonete")
+	_desconf = 20 if not GS.f("dog_key") else 35
+	if GS.f("dog_key"):
+		await M.say("beto", "E que BUM foi aquele agora há pouco? Tu tá consertando carro ou fazendo bomba?")
+	_cats_used = []
+	var pool := DESCULPAS.duplicate()
+	pool.shuffle()
+	var marra := GS.attr("tonhao", "marra")
+	for round_i in 3:
+		var opts := []
+		var picks := []
+		for k in 2:
+			picks.append(pool.pop_back())
+		# armadilha: a partir da 2ª rodada, uma das desculpas é de um tipo que você já usou
+		if round_i >= 1:
+			for p2 in pool:
+				if _cats_used.has(p2[0]):
+					picks[randi() % 2] = p2
+					pool.erase(p2)
+					break
+		for p in picks:
+			opts.append({"t": "\"%s\"" % p[1]})
+		opts.append({"t": "Beto, esqueci. Me dá vinte minutos que eu faço agora.", "tag": "HONESTO"})
+		if round_i == 0:
+			opts.append({"t": "Leva assim mesmo, te dou 50% de desconto.", "tag": "METE O LOUCO"})
+		var c: int = await M.choose("tonhao", "Desconfiança do Beto: %d%%" % _desconf, opts)
+		if c == 2:
+			await _beto_honesto()
+			return
+		if c == 3:
+			await M.say("beto", "Cinquenta por cento? ...Fechado! Ô, beleza!", "proposta")
+			await M.say("tonhao", "(Ele levou. Afogando. Mas levou.)")
+			GS.setf("beto_levou")
+			GS.add_rep(-5, "tonhao", "cliente vai reclamar no bairro")
+			GS.achieve("Garantia até a esquina")
+			GS.record("Mandou o Beto levar a caminhonete do jeito que estava")
+			GS.add_xp(35, "METE O LOUCO")
+			await beto.walk_to(R(128, 250), 90)
+			M.remove_npc("beto")
+			await _depois_beto()
+			return
+		var cat: String = picks[c][0]
+		var inc := 45 if _cats_used.has(cat) else randi_range(16, 26)
+		inc = maxi(6, inc - marra * 2)
+		_desconf += inc
+		_cats_used.append(cat)
+		if _desconf >= 100:
+			await M.say("beto", "Cê tá doido, rapaz do céu?! Essa tu já falou! Vou levar no Juvenal, que pelo menos mente diferente!", "doido")
+			Sfx.play("fracasso", -6)
+			GS.add_rep(-10, "tonhao", "perdeu o cliente")
+			GS.setf("beto_perdido")
+			GS.record("Perdeu o Beto de cliente por repetir desculpa")
+			GS.add_xp(20, "aprendeu na marra")
+			await beto.walk_to(R(128, 250), 110)
+			M.remove_npc("beto")
+			await _depois_beto()
+			return
+		var reac := [
+			"Hum... sei.", "E eu nasci ontem, né?", "Tá. E a caminhonete, quando?", "Engraçado que sempre acontece com MEU carro.",
+		]
+		await M.say("beto", reac[randi() % reac.size()] if inc < 30 else "Essa tu já usou semana passada, Tonhão.")
+	await M.say("beto", "Amanhã eu volto. E volto com advogado. Que é meu cunhado, mas é advogado.")
+	GS.setf("beto_desconfiado")
+	GS.record("Enrolou o Beto três vezes (ele volta amanhã desconfiado)")
+	GS.add_xp(40, "enrolação de mestre")
+	await beto.walk_to(R(128, 250), 80)
+	M.remove_npc("beto")
+	await _depois_beto()
+
+func _beto_honesto() -> void:
+	await M.say("beto", "Esqueceu?! ...Pelo menos é sincero. Vai, faz. Tô olhando.")
+	await M.narrate("Regule o carburador: toque quando o ponteiro estiver na faixa verde.")
+	var r: Dictionary = await M.run_minigame(Conserto.new("Regular o carburador do Beto", 3, GS.attr("tonhao", "gambiarra")))
+	if r["score"] >= 3:
+		await M.say("beto", "Olha isso! Tá ronronando! Faz uma proposta... não, deixa, tá pago. Sessenta.", "proposta")
+		GS.add_money(60, "tonhao", "serviço do Beto")
+		GS.add_rep(8, "tonhao", "cliente satisfeito")
+		GS.add_xp(70, "conserto honesto")
+	else:
+		await M.say("beto", "Tá roncando mais que o Osvaldo depois do almoço... mas anda. Trinta e cinco e olhe lá.")
+		GS.add_money(35, "tonhao", "serviço meia-boca")
+		GS.add_rep(3, "tonhao")
+		GS.add_xp(45, "conserto meia-boca")
+	GS.setf("beto_honesto")
+	GS.record("Falou a verdade pro Beto e consertou na hora")
+	var beto = M.npc("beto")
+	if beto:
+		await beto.walk_to(R(128, 250), 80)
+	M.remove_npc("beto")
+	await _depois_beto()
+
+func _depois_beto() -> void:
+	GS.advance_time(20)
+	GS.step = "t2_chave"
+	GS.setf("searched", 0)
+	await M.say("tonhao", "Agora o Del Rey do Adilson... Cadê a porra da chave treze?!", "chave")
+	if GS.f("prazo_hoje"):
+		await M.say("tonhao", "Prometi pra HOJE. Por que eu prometo as coisas? Por quê?")
+	M.state = "play"
+	M.refresh_objective()
+
+func _beto_talk() -> void:
+	await M.say("beto", ["Faz uma proposta!", "Cê tá doido, rapaz do céu?"][randi() % 2], ["proposta", "doido"][randi() % 2])
+
+func _search(id: String) -> void:
+	var done: Array = GS.f("searched_list", [])
+	if done.has(id):
+		await M.say("tonhao", "Já revirei aí. Só achei poeira e um boleto de 2009.")
+		return
+	done.append(id)
+	GS.setf("searched_list", done)
+	var n: int = GS.f("searched", 0) + 1
+	GS.setf("searched", n)
+	Sfx.play("chave", -6)
+	match id:
+		"bancada":
+			await M.say("tonhao", "Bancada... alicate, três parafusos, um terço... e o pão com mortadela de ontem! Guardado.")
+			GS.give("Pão com mortadela", "tonhao")
+		"caixa": await M.say("tonhao", "Caixa vermelha: chave 10, chave 12, chave 14. A 13 é a única que some. Sempre.")
+		"pneus": await M.say("tonhao", "Embaixo dos pneus mora uma família de baratas. A chave não.")
+		"mesa": await M.say("tonhao", "Mesa: nota fiscal, nota promissória, nota de falecimento... credo. Chave nenhuma.")
+		"estante": await M.say("tonhao", "Estante: óleo, estopa, um rádio sem pilha. A chave, nada.")
+	if n >= 3:
+		if GS.f("dog_key"):
+			await M.say("tonhao", "...Peraí. O Fiado! Aquele caramelo saiu daqui com a chave na boca! Tá lá na rua, aposto.")
+			M.refresh_objective()
+		else:
+			await M.say("tonhao", "...Peraí.")
+			Sfx.play("chave")
+			await M.say("tonhao", "TAVA NO BOLSO DO MACACÃO. Tava no bolso. Tá sempre no bolso. Por que eu nunca olho no bolso?")
+			_got_key()
+	else:
+		M.refresh_objective()
+
+func _got_key() -> void:
+	GS.give("Chave 13", "tonhao")
+	GS.add_xp(40, "achou a chave 13", "tonhao")
+	GS.step = "t3_conserto"
+	M.refresh_objective()
+
+func _dog() -> void:
+	Sfx.play("latido", -4)
+	if GS.current == "tonhao" and GS.step == "t2_chave" and GS.f("dog_key"):
+		if GS.f("searched", 0) < 3:
+			await M.say("tonhao", "Fiado, cê viu minha chave? ...Não? Tá, tá. Eu procuro mais.")
+			return
+		if GS.has("Pão com mortadela", "tonhao"):
+			var c: int = await M.choose("tonhao", "O Fiado rosna com a chave 13 na boca.", [
+				{"t": "Trocar pelo pão com mortadela."},
+				{"t": "Correr atrás dele.", "tag": "METE O LOUCO"},
+			])
+			if c == 1:
+				await M.narrate("Tonhão corre. O Fiado corre mais. Tonhão senta no meio-fio, sem ar.")
+				await M.say("tonhao", "Tá bom... tá bom... toma o pão, desgraça.")
+			GS.take("Pão com mortadela", "tonhao")
+			await M.narrate("O Fiado larga a chave, pega o pão e sai abanando o rabo. Negócio justo.")
+			GS.achieve("Perdeu pro caramelo")
+			_got_key()
+			M.remove_npc("fiado")
+			await M.say("tonhao", "Agora sim. Bora abrir esse distribuidor.")
+		else:
+			await M.say("tonhao", "Ele não larga. Quer alguma coisa em troca... comida. Será que tem comida na oficina?")
+		return
+	var me := GS.current
+	await M.say(me, ["O Fiado abana o rabo e cheira seu bolso. Nada de comida.", "Fiado, o caramelo oficial do bairro. Ninguém é dono. Todo mundo deve pra ele."][randi() % 2])
+
+func _delrey() -> void:
+	var s := GS.step
+	if M.map_id == "rua":
+		await enter_car()
+		return
+	if GS.current == "tonhao" and s == "t3_conserto":
+		await M.narrate("Desmonte o distribuidor: três toques na faixa verde.")
+		var r: Dictionary = await M.run_minigame(Conserto.new("Abrir o distribuidor do Del Rey", 3, GS.attr("tonhao", "gambiarra")))
+		GS.setf("conserto_bom", r["score"] >= 3)
+		if r["score"] >= 3:
+			GS.add_xp(80, "diagnóstico perfeito", "tonhao")
+		else:
+			GS.add_xp(50, "diagnóstico na raça", "tonhao")
+			await M.say("tonhao", "Ai, meu dedo. Mas abriu.")
+		await M.say("tonhao", "Pronto. Bobina queimada. Por isso não pega. Simples.")
+		await M.say("tonhao", "E a bobina nova eu tenho! Tá... tá... no Osvaldo. Deixei de garantia da minha conta. Puta que pariu.")
+		GS.step = "t4_bobina"
+		GS.save_game()
+		M.refresh_objective()
+	elif GS.current == "adilson":
+		await M.say("adilson", "Meu Del Rey... de capô aberto, que nem eu no divórcio.")
+	else:
+		await M.say(GS.current, "O Del Rey do Adilson. Patrimônio histórico da oficina.")
+
+# --------------------------------------------------------------- ATO 3: OSVALDO
+func _to_osvaldo() -> void:
+	GS.advance_time(25)
+	GS.step = "o1_atender"
+	GS.add_xp(20, "fim do capítulo", "tonhao")
+	await M.switch_to("osvaldo", "bar", "balcao", "Tonhão entrou no seu bar com cara de quem vai pedir. Mas antes: fregueses com sede.")
+	M.player.global_position = R(96, 84)
+	M.player.face("s")
+	await M.say("osvaldo", "Cinco da tarde de sexta. Hora de faturar. E o freezer... tá fazendo um barulho esquisito.")
+	await M.say("tonhao", "Osvaldo, meu irmão, preciso falar contigo...")
+	await M.say("osvaldo", "Senta aí e espera, Tonhão. Primeiro quem paga.", "balcao")
+	M.state = "play"
+	M.refresh_objective()
+
+func _atender() -> void:
+	await M.narrate("Atenda os pedidos: toque no item que o freguês pediu antes da paciência acabar.")
+	var r: Dictionary = await M.run_minigame(Atendimento.new(GS.attr("osvaldo", "paciencia")))
+	GS.add_money(r["money"], "osvaldo", "no caixa")
+	GS.add_xp(15 * r["ok"] + (30 if r["ok"] == r["total"] else 0), "atendimento %d/%d" % [r["ok"], r["total"]], "osvaldo")
+	if r["ok"] == r["total"]:
+		GS.add_rep(5, "osvaldo", "serviço impecável")
+	if r["ok"] <= 2:
+		await M.say("firmino", "Osvaldo, eu pedi café e veio pinga. Não tô reclamando. Só tô informando.", "aprende")
+	await M.say("genivaldo", "A cerveja tá morna, Osvaldo... morna igual meu casamento.", "reflexivo")
+	await M.say("osvaldo", "É o freezer. Depois eu vejo. ...Agora sim, Tonhão. Fala.")
+	GS.step = "o2_tonhao"
+	M.refresh_objective()
+
+func _tonhao_bobina() -> void:
+	var s := GS.step
+	if s == "o1_atender":
+		await M.say("tonhao", "Osvaldo, é rapidinho...")
+		await M.say("osvaldo", "Rapidinho é o fiado que tu pega. Espera.")
+		return
+	if s != "o2_tonhao":
+		await M.say("tonhao", ["Tô bebendo pra comemorar. Não sei o quê ainda.", "Semana que vem eu te pago. Sem falta."][randi() % 2], "semana")
+		return
+	var tm: float = GS.c("tonhao")["money"]
+	await M.say("tonhao", "Osvaldo, meu irmão... preciso daquela bobina que deixei aqui. É pro Del Rey do Adilson.")
+	await M.say("osvaldo", "A bobina da garantia? Da conta de oitenta e cinco reais? Essa bobina?")
+	if GS.f("beto_honesto"):
+		await M.say("tonhao", "Hoje eu trabalhei honesto, Osvaldo. Tenho %s." % GS.brl(tm))
+	elif GS.f("beto_levou"):
+		await M.say("tonhao", "O Beto levou a caminhonete afogando... não me pagou. Tenho %s." % GS.brl(tm))
+	else:
+		await M.say("tonhao", "Tô com %s. E uma promessa." % GS.brl(tm))
+	var opts := [
+		{"t": "Paga os 85 e leva.", "disabled": tm < 85.0},
+		{"t": "Conserta meu freezer que eu abato 40 e solto a bobina."},
+		{"t": "O carro é do Adilson. Joga na conta DELE!", "tag": "BOTA PILHA"},
+		{"t": "Sem dinheiro, sem bobina."},
+	]
+	if tm < 85.0:
+		opts[0]["t"] = "Paga os 85 e leva. (ele não tem)"
+	var c: int = await M.choose("osvaldo", "Decisão do Osvaldo:", opts)
+	match c:
+		0:
+			GS.add_money(-85, "tonhao")
+			GS.add_money(85, "osvaldo", "conta do Tonhão quitada")
+			GS.fiado["Tonhão"] = 0.0
+			await M.say("tonhao", "Tó. Pode riscar meu nome dessa caderneta maldita.")
+			await M.say("osvaldo", "Risco com caneta. Que lápis tu apaga.")
+			GS.setf("bobina_livre")
+			GS.record("Recebeu os R$ 85 do Tonhão e soltou a bobina")
+			GS.add_xp(45, "cobrança limpa")
+		1:
+			await M.say("tonhao", "Freezer? Isso é cinco minutos.")
+			await M.fade_out()
+			Sfx.play("chave")
+			await M.wait(0.8)
+			Sfx.play("soco_mesa")
+			await M.fade_in()
+			await M.say("tonhao", "Pronto. Era o termostato. E um ninho de lagartixa. Removi a família com respeito.")
+			GS.fiado["Tonhão"] = 45.0
+			GS.setf("bobina_livre")
+			GS.setf("freezer_ok")
+			GS.achieve("Trabalhei de graça de novo")
+			GS.add_xp(30, "consertou o freezer", "tonhao")
+			GS.record("Trocou a bobina pelo conserto do freezer (Tonhão ainda deve R$ 45)")
+			GS.add_xp(45, "negociação esperta")
+			await M.say("genivaldo", "A cerveja gelou! Osvaldo... eu te amo.", "meama")
+		2:
+			await M.say("tonhao", "Na conta do Adilson? Ele vai te matar.")
+			await M.say("osvaldo", "Ele vai é dirigir. Quem dirige paga. É a lei.", "paga")
+			GS.fiado["Adilson"] = GS.fiado.get("Adilson", 0.0) + 85.0
+			GS.fiado["Tonhão"] = 0.0
+			GS.setf("bobina_livre")
+			GS.setf("conta_adilson")
+			await M.say("firmino", "HAHAHA! Isso aí! O magrelo vai pagar a conta do Tonhão! Eu tô velho, não tô morto, porra!", "provoca")
+			GS.record("Botou pilha: jogou a dívida do Tonhão na conta do Adilson")
+			GS.add_xp(35, "BOTA PILHA")
+		3:
+			await M.say("tonhao", "Osvaldo... o carro do homem tá há seis meses parado...")
+			await M.say("osvaldo", "E a minha conta tá há oito. Quer a bobina? Ganha dela no truco. Vou deixar com o Firmino de prêmio.")
+			GS.setf("bobina_presa")
+			GS.record("Segurou a bobina: virou prêmio do truco com o Firmino")
+			GS.add_xp(25, "pulso firme")
+	GS.step = "o3_cobrar"
+	GS.setf("cobrados", 0)
+	GS.advance_time(30)
+	M.refresh_objective()
+
+func _genivaldo() -> void:
+	var me := GS.current
+	if me == "osvaldo" and GS.step == "o3_cobrar" and not GS.f("cobrou_geni"):
+		await M.say("osvaldo", "Genivaldo. Cento e quarenta e sete e cinquenta. Hoje.")
+		await M.say("genivaldo", "Ô Osvaldo... cê me ama?", "meama")
+		var c: int = await M.choose("osvaldo", "Cobrar o Genivaldo:", [
+			{"t": "Amo nada. Paga!"},
+			{"t": "Paga o que tiver no bolso e o resto fica pra amanhã."},
+			{"t": "Se pagar trinta, o Naldo canta uma pra você.", "tag": "BOTA PILHA"},
+		])
+		match c:
+			0:
+				if randf() < 0.3 + 0.1 * GS.attr("osvaldo", "negociacao"):
+					await M.say("genivaldo", "Tá bom... vinte. Era do gás. O gás espera. Você não.")
+					_cobrar("Genivaldo 51", 20.0)
+				else:
+					await M.say("genivaldo", "Eu não tô bêbado... tô reflexivo. E reflexivo não tem dinheiro.", "reflexivo")
+					Sfx.play("fracasso", -6)
+					_cobrar("Genivaldo 51", 0.0)
+			1:
+				await M.narrate("Genivaldo despeja no balcão: R$ 12,30 em moedas, um botão, um dente de alho e uma ficha de orelhão.")
+				_cobrar("Genivaldo 51", 12.3)
+			2:
+				await M.say("naldo", "Essa aqui é pra quem ama escondido! E bebe fiado!", "escondido")
+				await M.narrate("Naldo improvisa um brega sobre um homem que ama o boteco mais que a própria mãe. Genivaldo chora.")
+				await M.say("genivaldo", "Que música linda... toma trinta. Era do aluguel. Vale a pena.")
+				_cobrar("Genivaldo 51", 30.0)
+				GS.achieve("Só mais uma")
+		GS.setf("cobrou_geni")
+		await _check_cobrancas()
+		return
+	await M.say("genivaldo", ["Mais uma e eu vou embora!", "Eu não tô bêbado... tô reflexivo.", "Ô Osvaldo... cê me ama?"][randi() % 3], ["maisuma", "reflexivo", "meama"][randi() % 3])
+	if me == "adilson" and GS.step.begins_with("a1") and not GS.f("geni_dica"):
+		await M.say("genivaldo", "Ô Adilson... o Tonhão é bom mecânico. O problema é que ele é melhor ainda contando desculpa.")
+		GS.setf("geni_dica")
+		GS.add_xp(10, "papo de calçada")
+
+func _cobrar(nome: String, valor: float) -> void:
+	GS.fiado[nome] = maxf(0.0, GS.fiado.get(nome, 0.0) - valor)
+	if valor > 0:
+		GS.add_money(valor, "osvaldo", "fiado recebido")
+	GS.add_xp(30 if valor > 0 else 15, "cobrança", "osvaldo")
+	GS.setf("cobrados", GS.f("cobrados", 0) + 1)
+	GS.record("Cobrou %s: recebeu %s" % [nome, GS.brl(valor)])
+
+func _check_cobrancas() -> void:
+	M.refresh_objective()
+	if GS.f("cobrados", 0) >= 2:
+		await _adilson_chega()
+
+func _nelsinho_bar() -> void:
+	pass
+
+func _firmino() -> void:
+	var me := GS.current
+	if me == "osvaldo" and GS.step == "o3_cobrar":
+		await M.say("firmino", "Não olha pra mim, Osvaldo. Eu pago à vista. A vista cansada, mas à vista.")
+		return
+	if me == "adilson" and GS.step == "f1_truco":
+		await _desafio_truco()
+		return
+	if me == "adilson" and GS.step == "livre":
+		var c: int = await M.choose("firmino", "Quer apanhar de novo, magrelo?", [{"t": "Bora mais uma!"}, {"t": "Hoje não."}])
+		if c == 0:
+			var r: Dictionary = await M.run_minigame(Truco.new(6, false, "a honra"))
+			if r["win"]:
+				GS.add_xp(30, "revanche de truco")
+				await M.say("firmino", "Sorte de principiante. De novo. De NOVO!", "provoca")
+			else:
+				GS.add_xp(10, "perdeu pro véio")
+				await M.say("firmino", "Meu filho... senta aí e aprende.", "aprende")
+		return
+	await M.say("firmino", ["Ô, meu filho, se falar besteira desse tamanho desse dinheiro, cê já tava aposentado.", "Eu tô velho, não tô morto, porra!", "Isso aí é caô!"][randi() % 3], ["aprende", "provoca", "cao"][randi() % 3])
+
+func _gumercindo() -> void:
+	var me := GS.current
+	if me == "adilson" and not GS.f("conselho"):
+		await M.say("gumercindo", "Mas bah, tchê! O Adilson! Senta aqui, vivente. Tu tá com cara de homem que precisa de conselho.", "bah")
+		await M.say("gumercindo", "Primeiro mandamento do bagual: carro e mulher, nunca deixa na mão de outro por mais de seis meses.")
+		await M.say("adilson", "...O carro tá no Tonhão faz seis meses.")
+		await M.say("gumercindo", "Pois então. Eu disse que era mandamento, não disse que tu ia cumprir.")
+		var c: int = await M.choose("adilson", "E agora?", [
+			{"t": "E o segundo mandamento?"},
+			{"t": "O senhor seguiu esses mandamentos?", "tag": "DUVIDO!"},
+			{"t": "Agradecer e ir embora."},
+		])
+		match c:
+			0:
+				await M.say("gumercindo", "Segundo: nunca perca uma discussão. Algumas tu encerra por motivo de sobrevivência.", "discussao")
+				GS.add_xp(30, "sabedoria duvidosa")
+			1:
+				await M.say("gumercindo", "Barbaridade! ...Segui. Quando a patroa deixava.", "barbaridade")
+				GS.add_xp(35, "DUVIDO! no gaúcho")
+				GS.add_rep(2, "adilson")
+			2:
+				await M.say("gumercindo", "Vai com Deus, guri. E vai de bicicleta, que Deus anda devagar.")
+				GS.add_xp(20, "ouviu os mais velhos")
+		GS.setf("conselho")
+		GS.record("Ouviu um conselho do Gumercindo")
+		return
+	await M.say("gumercindo", ["Mas bah, tchê!", "Barbaridade, vivente!", "Tu tá louco, guri?"][randi() % 3], ["bah", "barbaridade", "louco"][randi() % 3])
+
+func _bira() -> void:
+	if GS.current == "adilson" and GS.step.begins_with("a1") and not GS.f("bira_falou"):
+		await M.say("bira", "Tá no ar! Rádio Saudade do Bairro, reportagem ao vivo da calçada! Adilson, mande um alô pros ouvintes!", "noar")
+		var c: int = await M.choose("adilson", "Mandar um alô:", [
+			{"t": "Um alô pra minha mãe, que eu tô vivo."},
+			{"t": "Uma dedicatória pra Sandra Furacão. Pra ver se ela lembra de mim.", "tag": "METE O LOUCO"},
+			{"t": "Não, obrigado."},
+		])
+		match c:
+			0:
+				await M.say("bira", "Dona mãe do Adilson, ele tá vivo! Magro, mas vivo!")
+				GS.add_xp(15, "alô na rádio")
+			1:
+				await M.say("bira", "Atenção, casal apaixonado! Dedicatória registrada! Vai pro ar no horário nobre, às sete da noite!", "casal")
+				GS.setf("dedicatoria")
+				GS.record("Mandou dedicatória pra Sandra Furacão na rádio")
+				GS.add_xp(30, "paquera radiofônica")
+			2:
+				await M.say("bira", "Deu pane? Não deu, não! Isso é pausa artística!", "pausa")
+		GS.setf("bira_falou")
+		return
+	await M.say("bira", ["Tá no ar! Rádio Saudade do Bairro!", "Deu pane? Não deu, não! Isso é pausa artística!"][randi() % 2], ["noar", "pausa"][randi() % 2])
+
+func _naldo() -> void:
+	await M.say("naldo", ["Ai, ai, ai... coração!", "Não tô sofrendo, não. Tô investindo no próximo disco.", "Essa aqui é pra quem ama escondido!"][randi() % 3], ["coracao", "disco", "escondido"][randi() % 3])
+
+func _radio() -> void:
+	Sfx.play("clique")
+	var news := []
+	if GS.f("beto_levou"): news.append("Urgente: caminhonete do Beto do Rolo afogou na ladeira da igreja. Testemunhas dizem que ela tossiu igual o Genivaldo.")
+	if GS.f("beto_perdido"): news.append("Beto do Rolo troca de mecânico e anuncia: 'Pelo menos o Juvenal mente diferente.'")
+	if GS.f("cobranca") == "louco": news.append("Explosão na Oficina Deus Dará! Calma: era só um Del Rey dando escapamento. Cachorro Fiado foragido.")
+	if GS.f("dedicatoria"): news.append("E atenção: dedicatória do Adilson pra Sandra Furacão! A Sandra respondeu: 'Que Adilson?'")
+	if news.is_empty(): news.append("Tarde tranquila no bairro. Tranquila demais. Desconfie.")
+	await M.say("bira", "Tá no ar! Rádio Saudade do Bairro! " + news[randi() % news.size()], "noar")
+
+func _freezer() -> void:
+	if GS.f("freezer_ok"):
+		await M.say(GS.current, "O freezer tá gelando que é uma beleza. Obra do Tonhão.")
+	elif GS.step.begins_with("o") or GS.step.begins_with("f") or GS.step == "livre":
+		await M.say(GS.current, "O freezer faz um barulho de trator. A cerveja sai morna. Um crime.")
+	else:
+		await M.say(GS.current, "Freezer cheio. Do jeito que a gente gosta.")
+
+# --------------------------------------------------------------- FINAL
+func _adilson_chega() -> void:
+	await M.say("osvaldo", "Pronto. Caixa fechado, caderneta em dia... mais ou menos.")
+	GS.add_xp(20, "fim do capítulo", "osvaldo")
+	GS.advance_time(60)
+	GS.step = "f1_truco"
+	await M.switch_to("adilson", "bar", "porta", "Sete e meia da noite. Você volta ao bar para cobrar o Tonhão — e acha todo mundo junto.")
+	await M.say("adilson", "Tonhão! Achei! Tá aqui bebendo enquanto meu carro...")
+	await M.say("tonhao", "Calma! O carro tá diagnosticado. Só falta a bobina. E a bobina...")
+	if GS.f("conta_adilson"):
+		await M.say("osvaldo", "A bobina tá paga. Na tua conta, Adilson. Oitenta e cinco.", "paga")
+		await M.say("adilson", "Oitenta e cinco na MINHA conta?! Eu nem bebi ainda!")
+		await M.say("osvaldo", "Então bebe, que fica justo.")
+		if GS.f("credito_bar", 0) > 0:
+			var c: int = await M.choose("adilson", "Você tem R$ 40 de crédito no bar.", [{"t": "Usa meu crédito pra abater."}, {"t": "Guardo o crédito pra cerveja."}])
+			if c == 0:
+				GS.fiado["Adilson"] = GS.fiado["Adilson"] - 40.0
+				GS.setf("credito_bar", 0)
+				await M.say("osvaldo", "Abatido. Agora deve quarenta e cinco. Viu como eu sou bonzinho?")
+	elif GS.f("bobina_presa"):
+		await M.say("osvaldo", "A bobina tá com o Firmino. Quer? Ganha dele.")
+	else:
+		await M.say("tonhao", "...a bobina tá aqui no meu bolso! Amanhã cedo eu monto.")
+	if GS.f("dedicatoria"):
+		await M.say("bira", "E agora, no horário nobre: dedicatória do Adilson pra Sandra Furacão! Atenção, casal apaixonado!", "casal")
+		await M.say("naldo", "Ai, ai, ai... coração!", "coracao")
+		await M.say("adilson", "Gente. Por favor. Não.")
+		GS.achieve("O último a saber")
+	await _desafio_truco()
+
+func _desafio_truco() -> void:
+	var stake := "a saideira e o apelido do perdedor"
+	if GS.f("bobina_presa"):
+		stake = "a bobina do Tonhão"
+	await M.say("firmino", "Ô magrelo! Senta aqui. Truco. Valendo %s." % stake, "truco")
+	var c: int = await M.choose("adilson", "Aceitar o desafio do Seu Firmino?", [
+		{"t": "Bora, Seu Firmino."},
+		{"t": "Truco com velho é covardia... com o velho.", "tag": "BOTA PILHA"},
+		{"t": "Valendo o direito de dirigir o Del Rey no domingo!", "tag": "METE O LOUCO"},
+	])
+	var tilt := false
+	match c:
+		1:
+			await M.say("firmino", "COVARDIA?! Senta, moleque! Eu vou te ensinar a respeitar cabelo branco!", "provoca")
+			tilt = true
+			GS.record("Botou pilha no Firmino antes do truco (ele joga de cabeça quente)")
+		2:
+			await M.say("firmino", "Valendo o Del Rey?! Aceito! Faz vinte anos que eu não dirijo e quero começar com um carro que não é meu.")
+			GS.setf("aposta_delrey")
+			GS.record("Apostou o Del Rey do domingo no truco")
+	Sfx.play("embaralhar")
+	var r: Dictionary = await M.run_minigame(Truco.new(6, tilt, stake))
+	GS.setf("truco_venceu", r["win"])
+	if r["win"]:
+		Sfx.play("vitoria")
+		await M.say("adilson", "TRUCO, porra! Ganhei! Ganhei do Seu Firmino!", "truco")
+		await M.say("firmino", "Sorte de principiante... e de divorciado. É o único sortudo que existe.")
+		GS.add_xp(120, "venceu o Firmino no truco")
+		GS.achieve("Rei da mesa (por hoje)")
+		GS.fiado["Seu Firmino (rodada)"] = 30.0
+	else:
+		await M.say("firmino", "Meu filho... senta aí e aprende. A partir de hoje teu nome é Pé de Chinelo.", "aprende")
+		GS.add_xp(60, "perdeu, mas jogou")
+		GS.achieve("Pé de Chinelo")
+		GS.fiado["Adilson"] = GS.fiado.get("Adilson", 0.0) + 30.0
+		if GS.f("aposta_delrey"):
+			await M.say("firmino", "E domingo o Del Rey é meu! Vou na missa buzinando.")
+	if GS.f("bobina_presa"):
+		if r["win"]:
+			await M.say("firmino", "Toma a bobina. Ganhou, levou. Palavra de véio.")
+		else:
+			await M.say("firmino", "...Ah, toma essa bobina também. Teu desespero me deu pena. Eu tô velho, não tô morto, mas também não sou ruim.")
+			GS.achieve("O véio tem coração")
+	await _epilogo()
+
+func _epilogo() -> void:
+	GS.advance_time(40)
+	await M.fade_out()
+	GS.step = "livre"
+	await M.narrate("Meia hora depois. Tonhão monta a bobina no Del Rey com a lanterna do celular do Genivaldo, que acabou a bateria duas vezes.")
+	GS.setf("delrey_ok")
+	await M.go_map("rua", "oficina", false, false)
+	M.state = "busy"
+	M.player.global_position = Vector2(930, 520)
+	M.player.face("e")
+	M.add_npc("tonhao", Vector2(1100, 520), "w")
+	M.add_npc("osvaldo", Vector2(1060, 560), "n")
+	await M.fade_in()
+	await M.say("tonhao", "Vai. Liga. Com fé.")
+	if not GS.f("conserto_bom", true):
+		Sfx.play("motor_falha")
+		M.shake(4, 0.6)
+		await M.wait(2.2)
+		await M.say("tonhao", "...Calma.")
+		Sfx.play("soco_mesa")
+		await M.narrate("Tonhão dá um tapa técnico no para-lama.")
+	Sfx.play("motor_pega")
+	await M.wait(2.4)
+	await M.say("adilson", "AGORA VAI! Seis meses! SEIS MESES!", "agoravai")
+	await M.say("osvaldo", "Bonito. Agora vai lá pagar a conta, motorista.", "paga")
+	GS.add_xp(100, "Del Rey de volta", "adilson")
+	GS.achieve("Patrimônio do bairro")
+	if GS.f("beto_levou"):
+		await M.narrate("Ao longe, a caminhonete do Beto do Rolo passa empurrada por três crianças.")
+		await M.say("beto", "TONHÃO! Faz uma proposta!", "proposta")
+	var lines := []
+	lines.append("Adilson recuperou o Del Rey" + (" — mas o Firmino dirige no domingo." if (GS.f("aposta_delrey") and not GS.f("truco_venceu")) else "."))
+	lines.append("No truco: " + ("venceu o Seu Firmino." if GS.f("truco_venceu") else "perdeu e virou 'Pé de Chinelo'."))
+	if GS.f("beto_honesto"): lines.append("Tonhão foi honesto com o Beto e ganhou um cliente fiel.")
+	elif GS.f("beto_levou"): lines.append("Tonhão mandou o Beto embora afogando. O bairro inteiro já sabe.")
+	elif GS.f("beto_perdido"): lines.append("Tonhão perdeu o Beto para o Juvenal por repetir desculpa.")
+	else: lines.append("Tonhão enrolou o Beto. Ele volta amanhã... com o cunhado advogado.")
+	if GS.f("conta_adilson"): lines.append("Osvaldo jogou a dívida do Tonhão na conta do Adilson.")
+	elif GS.f("freezer_ok"): lines.append("Osvaldo trocou a bobina pelo conserto do freezer. Cerveja gelada voltou.")
+	elif GS.f("bobina_presa"): lines.append("Osvaldo segurou a bobina e transformou tudo num truco.")
+	else: lines.append("Osvaldo recebeu os R$ 85 do Tonhão. Milagre registrado em caderneta.")
+	lines.append("Fiado do Adilson no bar: %s." % GS.brl(GS.fiado.get("Adilson", 0.0)))
+	lines.append(" ")
+	lines.append("Rejogue para ver as outras escolhas: DUVIDO!, BOTA PILHA e METE O LOUCO mudam o que acontece com os outros dois.")
+	GS.save_game()
+	M.menus.open_ending(lines)
+
+func _osvaldo_final_talk() -> void:
+	var dv: float = GS.fiado.get("Adilson", 0.0)
+	if dv > 0:
+		await M.say("osvaldo", "Adilson, tua conta tá em %s. Vira é homem e paga essa porra!" % GS.brl(dv), "paga")
+		var am: float = GS.c("adilson")["money"]
+		if am > 0:
+			var c: int = await M.choose("adilson", "Você tem %s." % GS.brl(am), [{"t": "Pagar o que der."}, {"t": "Amanhã, Seu Osvaldo. Sem falta."}])
+			if c == 0:
+				var pay := minf(am, dv)
+				GS.add_money(-pay, "adilson")
+				GS.fiado["Adilson"] = dv - pay
+				GS.add_money(pay, "osvaldo")
+				await M.say("osvaldo", "Viu? Não doeu. Doeu? Doeu um pouco.")
+				GS.add_rep(4, "adilson", "pagou o fiado")
+	else:
+		await M.say("osvaldo", "Tá limpo na caderneta. Aproveita, que isso dura pouco.")
+
+# --------------------------------------------------------------- CARRO
+func enter_car() -> void:
+	if GS.current != "adilson" or not GS.f("delrey_ok"):
+		await M.say(GS.current, "Não é teu carro.")
+		return
+	var at := Vector2(1010, 470)
+	for c in M.map_data["ysort"].get_children():
+		if c.name == "delrey":
+			at = c.position
+			c.queue_free()
+	M.player.global_position = at
+	var w = M.map_data["node"].get_node_or_null("delrey_wall")
+	if w: w.queue_free()
+	M.in_car = true
+	if M.on_bike: M.set_bike(false)
+	var s := Sprite2D.new(); s.name = "car"
+	s.texture = load("res://assets/props/delrey.png")
+	s.scale = Vector2(1.4, 1.4); s.position = Vector2(0, -26)
+	M.player.add_child(s)
+	M.player.sprite.visible = false
+	Sfx.play("motor_pega", -4)
+	GS.achieve("Uber de pobre")
+
+func leave_car() -> void:
+	M.in_car = false
+	var s = M.player.get_node_or_null("car")
+	if s: s.queue_free()
+	M.player.sprite.visible = true
+	var pos: Vector2 = M.player.global_position
+	var car := Maps.prop(M.map_data["ysort"], "delrey", pos, K)
+	car.name = "delrey"
+	M.player.global_position = pos + Vector2(0, 34)
+	Sfx.play("porta", -6)
+
+# --------------------------------------------------------------- REGRAS
+func _check_labia() -> bool:
+	var chance := 0.35 + 0.1 * GS.attr("adilson", "labia")
+	var ok := randf() < chance
+	GS.toast.emit("DUVIDO! (Lábia %d → %d%%): %s" % [GS.attr("adilson", "labia"), int(chance * 100), "convenceu!" if ok else "não colou"], "xp" if ok else "loss")
+	return ok

@@ -1,0 +1,186 @@
+extends RefCounted
+class_name Maps
+## Monta os três mapas do recorte: rua, bar e oficina. Arte do PixelLab, escala 1,5.
+
+const K := 1.5   # escala dos cenários (pixel art 32px -> 48px)
+
+## Resultado: {"node": Node2D, "ysort": Node2D, "spawns": {}, "spots": [], "exits": [], "bounds": Rect2}
+static func build(id: String) -> Dictionary:
+	match id:
+		"rua": return _rua()
+		"bar": return _room("bar")
+		"oficina": return _room("oficina")
+	return {}
+
+static func _tex(path: String) -> Texture2D:
+	var p := "res://assets/" + path
+	return load(p) if ResourceLoader.exists(p) else null
+
+static func _tile(parent: Node, tex: String, rect: Rect2, sc := K) -> void:
+	var tr := TextureRect.new()
+	tr.texture = _tex("maps/%s.png" % tex)
+	tr.stretch_mode = TextureRect.STRETCH_TILE
+	tr.position = rect.position
+	tr.size = rect.size / sc
+	tr.scale = Vector2(sc, sc)
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(tr)
+
+## Sprite com pé (base) na posição informada: entra no Y-sort.
+static func prop(parent: Node, name: String, foot: Vector2, sc := K, flip := false) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = _tex("props/%s.png" % name)
+	s.centered = false
+	s.scale = Vector2(sc, sc)
+	s.flip_h = flip
+	s.name = name
+	if s.texture:
+		s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height())
+	s.position = foot
+	parent.add_child(s)
+	return s
+
+static func wall(parent: Node, r: Rect2) -> StaticBody2D:
+	var b := StaticBody2D.new()
+	var c := CollisionShape2D.new()
+	var sh := RectangleShape2D.new()
+	sh.size = r.size
+	c.shape = sh
+	c.position = r.position + r.size / 2
+	b.add_child(c)
+	parent.add_child(b)
+	return b
+
+static func sign_label(parent: Node, text: String, center: Vector2, width: float, fs := 15, col := Color("7a1e1e")) -> void:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", fs)
+	l.add_theme_color_override("font_color", col)
+	l.size = Vector2(width, fs + 8)
+	l.position = center - l.size / 2
+	l.z_index = 1
+	parent.add_child(l)
+
+# ------------------------------------------------------------------ RUA
+static func _rua() -> Dictionary:
+	var root := Node2D.new(); root.name = "rua"
+	var ground := Node2D.new(); root.add_child(ground)
+	var W := 1800.0
+	_tile(ground, "calcada", Rect2(0, 0, W, 390))          # lotes/calçada norte
+	_tile(ground, "meiofio", Rect2(0, 384, W, 15))
+	_tile(ground, "asfalto", Rect2(0, 399, W, 141), 1.0)
+	_tile(ground, "meiofio", Rect2(0, 540, W, 15))
+	_tile(ground, "calcada", Rect2(0, 555, W, 55))
+	_tile(ground, "grama", Rect2(0, 610, W, 170))
+	_tile(ground, "terra", Rect2(620, 625, 560, 120))      # praça
+	# faixa central tracejada
+	for x in range(20, int(W), 70):
+		var cr := ColorRect.new(); cr.color = Color("e8d27a"); cr.position = Vector2(x, 467); cr.size = Vector2(36, 4)
+		ground.add_child(cr)
+	# faixa de pedestre
+	for i in 6:
+		var cr := ColorRect.new(); cr.color = Color(0.93, 0.93, 0.9, 0.85); cr.position = Vector2(1220 + i * 16, 402); cr.size = Vector2(9, 136)
+		ground.add_child(cr)
+	var ys := Node2D.new(); ys.y_sort_enabled = true; ys.name = "ysort"; root.add_child(ys)
+	# fachadas (pé em y=390)
+	prop(ys, "casa", Vector2(200, 390))
+	prop(ys, "fachada_bar", Vector2(570, 390))
+	prop(ys, "fachada_oficina", Vector2(1010, 390))
+	prop(ys, "fachada_mercearia", Vector2(1420, 390))
+	prop(ys, "poste", Vector2(795, 392), 1.3)
+	prop(ys, "poste", Vector2(1620, 392), 1.3)
+	prop(ys, "ponto_onibus", Vector2(150, 600))
+	for x in [70, 520, 1300, 1560, 1730]:
+		prop(ys, "arvore", Vector2(x, 690 + (x % 3) * 10), 1.2)
+	prop(ys, "banco", Vector2(760, 650))
+	prop(ys, "banco", Vector2(1010, 650))
+	prop(ys, "arvore", Vector2(885, 700), 1.3)
+	# letreiros (texto na engine)
+	sign_label(root, "BAR DO OSVALDO", Vector2(570, 162), 130, 13)
+	sign_label(root, "OFICINA DEUS DARÁ", Vector2(1010, 115), 120, 11, Color("8a1d1d"))
+	sign_label(root, "Fiado só amanhã", Vector2(500, 330), 80, 7, Color("f4e6cb"))
+	# colisões: prédios, bordas, objetos
+	wall(root, Rect2(0, 0, W, 352))
+	wall(root, Rect2(-40, 0, 40, 800))
+	wall(root, Rect2(W, 0, 40, 800))
+	wall(root, Rect2(0, 760, W, 40))
+	wall(root, Rect2(100, 586, 104, 18))     # ponto de ônibus
+	wall(root, Rect2(785, 380, 20, 14)); wall(root, Rect2(1610, 380, 20, 14))
+	for x in [70, 520, 1300, 1560, 1730]:
+		wall(root, Rect2(x - 12, 676 + (x % 3) * 10, 24, 16))
+	wall(root, Rect2(872, 686, 26, 16))
+	wall(root, Rect2(722, 636, 76, 16)); wall(root, Rect2(972, 636, 76, 16))
+	return {
+		"node": root, "ysort": ys, "bounds": Rect2(0, 0, W, 780),
+		"spawns": {"inicio": Vector2(170, 618), "bar": Vector2(642, 372), "oficina": Vector2(1012, 372),
+			"praca": Vector2(880, 660), "picape": Vector2(420, 470)},
+		"exits": [
+			{"rect": Rect2(618, 352, 48, 14), "to": "bar", "spawn": "porta", "label": "Bar do Osvaldo"},
+			{"rect": Rect2(970, 352, 84, 14), "to": "oficina", "spawn": "porta", "label": "Oficina"},
+		],
+		"spots": [
+			{"id": "mercearia", "pos": Vector2(1420, 372), "label": "Olhar"},
+			{"id": "casa", "pos": Vector2(220, 372), "label": "Olhar"},
+			{"id": "ponto", "pos": Vector2(150, 612), "label": "Olhar"},
+		],
+	}
+
+# ------------------------------------------------------------------ INTERIORES
+static func _room(id: String) -> Dictionary:
+	var root := Node2D.new(); root.name = id
+	var bg := Sprite2D.new()
+	bg.texture = _tex("maps/%s.png" % id)
+	bg.centered = false
+	bg.scale = Vector2(K, K)
+	root.add_child(bg)
+	var ys := Node2D.new(); ys.y_sort_enabled = true; ys.name = "ysort"; root.add_child(ys)
+	# paredes a partir da área andável informada pelo PixelLab: (16,48)-(240,240) + porta (112..144)
+	var S := func(x0, y0, x1, y1) -> Rect2: return Rect2(x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K)
+	wall(root, S.call(0, 0, 256, 44))
+	wall(root, S.call(0, 0, 16, 256)); wall(root, S.call(240, 0, 256, 256))
+	wall(root, S.call(0, 240, 112, 256)); wall(root, S.call(144, 240, 256, 256))
+	wall(root, S.call(100, 262, 156, 272))
+	var spots := []
+	var spawns := {"porta": Vector2(128 * K, 222 * K)}
+	if id == "bar":
+		wall(root, S.call(16, 44, 150, 66))      # balcão
+		wall(root, S.call(188, 50, 240, 94))     # estufa
+		wall(root, S.call(16, 82, 50, 126))      # freezer
+		wall(root, S.call(54, 150, 122, 192))    # sinuca
+		wall(root, S.call(166, 172, 226, 204))   # mesa
+		wall(root, S.call(16, 188, 50, 240))     # engradados
+		spawns["balcao"] = Vector2(96 * K, 80 * K)
+		spots = [
+			{"id": "balcao", "pos": Vector2(96 * K, 72 * K), "label": "Balcão"},
+			{"id": "freezer", "pos": Vector2(54 * K, 104 * K), "label": "Freezer"},
+			{"id": "radio", "pos": Vector2(142 * K, 72 * K), "label": "Rádio"},
+			{"id": "sinuca", "pos": Vector2(88 * K, 198 * K), "label": "Sinuca"},
+			{"id": "deposito", "pos": Vector2(40 * K, 182 * K), "label": "Engradados"},
+			{"id": "caderneta", "pos": Vector2(60 * K, 72 * K), "label": "Caderneta"},
+		]
+		sign_label(root, "FIADO SÓ AMANHÃ", Vector2(226 * K, 26 * K), 70, 7, Color("f4e6cb"))
+		var tv := ColorRect.new(); tv.color = Color("1c2a3a"); tv.position = Vector2(150 * K, 18 * K); tv.size = Vector2(30, 20)
+		root.add_child(tv)
+		var tvs := ColorRect.new(); tvs.color = Color("4a9a5a"); tvs.position = tv.position + Vector2(3, 3); tvs.size = Vector2(24, 14)
+		root.add_child(tvs); tvs.name = "tv"
+	else:
+		wall(root, S.call(94, 40, 152, 74))      # bancada
+		wall(root, S.call(212, 52, 240, 100))    # mesa
+		wall(root, S.call(196, 76, 214, 98))     # cadeira
+		wall(root, S.call(16, 78, 50, 150))      # estante
+		wall(root, S.call(16, 176, 82, 240))     # pneus
+		wall(root, S.call(150, 158, 186, 188))   # caixa de ferramentas
+		spots = [
+			{"id": "bancada", "pos": Vector2(122 * K, 82 * K), "label": "Bancada"},
+			{"id": "caixa", "pos": Vector2(168 * K, 196 * K), "label": "Caixa vermelha"},
+			{"id": "pneus", "pos": Vector2(90 * K, 192 * K), "label": "Pneus"},
+			{"id": "mesa", "pos": Vector2(204 * K, 110 * K), "label": "Mesa"},
+			{"id": "estante", "pos": Vector2(58 * K, 112 * K), "label": "Estante"},
+		]
+		sign_label(root, "DEUS DARÁ", Vector2(128 * K, 30 * K), 90, 9, Color("f4e6cb"))
+	return {"node": root, "ysort": ys, "bounds": Rect2(0, 0, 256 * K, 256 * K + 30),
+		"spawns": spawns, "spots": spots,
+		"exits": [{"rect": S.call(112, 248, 144, 262), "to": "rua", "spawn": id, "label": "Rua"}]}
