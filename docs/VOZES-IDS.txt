@@ -27,3 +27,11 @@ firmino IcKi4jLYDH1k3NHg2rhG caipira goiano-mineiro contador de causos, 75 anos,
 gumercindo HGG3sVdDtwAQy5tLwrP0 velhão gaúcho de galpão, 75 anos
 bira myr2KtLM8aMa1qDlH4ji locutor velho de rádio romântica de madrugada, 70 anos
 cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
+# ===== VOZES FIXAS (aprovadas pelo André) — NÃO trocar sem ele pedir =====
+# nelsinho  HecqWkxehDO5NhJcDQm3
+# firmino   nA12JKfGv5iSxffdRBCg
+# gumercindo HGG3sVdDtwAQy5tLwrP0
+# bira      myr2KtLM8aMa1qDlH4ji
+# cotinha   P6rdNjFE1BzJf1bnIhec
+# PENDENTES (18/12 17h30): adilson, tonhao, genivaldo, osvaldo, naldo, beto — André vai dizer o número (1, 2 ou 3) ouvindo os vídeos "Voz <nome> - opcoes 1 2 3.mp4".
+# Ids das opções 1/2/3 em /home/claude/assets_raw/design_ids.txt (mesma ordem). A biblioteca do ElevenLabs está cheia (30/30).
