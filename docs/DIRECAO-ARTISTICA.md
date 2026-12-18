@@ -10,3 +10,6 @@ Locais possíveis: Bar do Fiado/Seu Osvaldo, Oficina Deus Dará, Espetinho da Ni
 
 ## Imagens
 As referências anteriores documentam a atmosfera e HUD; algumas artes antigas têm protagonistas semelhantes. Não reproduzir isso na ficha de produção. Use as novas fichas e regras de contraste no documento PERSONAGENS. Os desenhos de turnaround são guia para PixelLab, não sprites finais nem garantia de exatidão anatômica. Validar identidade e continuidade de todos os ângulos antes de aprovar.
+
+## Pranchas de produção propostas
+Consultar [mapa e fichas de cenário](MAPA-E-CENARIOS.md), [UI/UX](UI-UX.md) e [catálogo de assets](ASSETS-E-PIPELINE.md). A nova série separa ambientes, tiles/props, veículos/itens e interfaces para planejar a produção modular. Não substitui as imagens antigas de atmosfera, nem as fichas oficiais de identidade.

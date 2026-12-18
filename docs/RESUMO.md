@@ -39,6 +39,8 @@ O bairro mistura personagens brasileiros de origens diferentes, que convivem nat
 - Nelsinho Caô (carioca malandro), Zé Enxada (caipira), Beto do Rolo (Ribeirão Preto), Seu Geraldo (mineiro), Valdir Bagual (gaúcho), Tião Brangus (mato-grossense), Dirceu do Frete (paranaense), Severino do Espetinho (pernambucano) e Tio Clóvis (tiozão do pavê).
 - Outros NPCs: Genivaldo 51, Zé Mentira, Ademir Último a Saber, Cláudio Eventos, Sandra Furacão, Nice do Espetinho, Dito Pedreiro e Fiado, o cachorro caramelo.
 
+- NPCs recorrentes adicionais: Naldo Serenata, Bira FM, Seu Firmino do Boné, Gumercindo do Galpão; Patrícia do Depósito e Louro Fofoqueiro completam o elenco documentado (26 personagens, incluindo 2 animais).
+
 Cada um tem personalidade, rotina, profissão, vocabulário, sotaque e bordões próprios. Humor adulto, palavrões naturais, improviso, duplo sentido e provocações entre amigos. O carioca usa expressões como “Duvido, porra!”, “Qual foi?” e “Deixa de caô!”. Pesquisar continuamente falas e situações reais de cada região, criando personagens e diálogos originais, sem caricaturas vazias nem cópias de artistas.
 
 ## 6. Direção artística
@@ -50,3 +52,6 @@ Godot 4, com Android e Steam como plataformas-alvo. Produção de sprites no Pix
 Protótipo recomendado: um quarteirão, boteco, oficina, três protagonistas, NPCs recorrentes, truco, sinuca, troca automática e eventos encadeados. Expandir com modo livre, desafios diários, rankings assíncronos e replays compartilháveis. Novas profissões e personagens podem virar expansões.
 
 **Prioridade:** provar que a rotina, a progressão e as consequências fazem o jogador querer continuar, rir e experimentar. Valores de XP, quantidade de conteúdo e frequência de trocas ainda serão definidos por testes; os nomes dos NPCs são provisórios.
+
+## 8. Pacote de pré-produção visual
+[Mapa e cenários](MAPA-E-CENARIOS.md), [menus, HUD e interfaces](UI-UX.md), [assets e pipeline](ASSETS-E-PIPELINE.md), [índice de todas as referências](../assets/referencias/README.md) e [passagem ao Claude](LEIA-PRIMEIRO-CLAUDE.md). Pranchas são propostas de produção, não telas funcionais nem tiles/sprites finais.

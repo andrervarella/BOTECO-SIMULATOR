@@ -3,6 +3,10 @@
 
 RPG 2D de comédia e simulação social ambientado no Brasil cotidiano. Campanha única com três protagonistas e troca automática conforme a narrativa.
 
+## Comece aqui
+- [Passagem criativa completa ao Claude](docs/LEIA-PRIMEIRO-CLAUDE.md)
+- [Prompt para copiar e colar no Claude](docs/PROMPT-CLAUDE.md)
+
 ## Documentação
 - [Resumo executivo](docs/RESUMO.md)
 - [Game design e decisões de projeto](docs/GAME-DESIGN.md)
@@ -12,6 +16,11 @@ RPG 2D de comédia e simulação social ambientado no Brasil cotidiano. Campanha
 - [Direção artística e referências](docs/DIRECAO-ARTISTICA.md)
 - [Banco de missões e situações](docs/MISSOES.md)
 - [Instruções para Claude e agentes](AGENTS.md)
+- [Mapa e fichas dos cenários](docs/MAPA-E-CENARIOS.md)
+- [Interfaces, menus e HUD](docs/UI-UX.md)
+- [Assets e pipeline](docs/ASSETS-E-PIPELINE.md)
+- [Manifesto de assets por prioridade](planejamento/manifesto-assets.csv)
+- [Índice das imagens](assets/referencias/README.md)
 - [Produção PixelLab](pixellab/PADRAO.md)
 
 As imagens em assets/referencias são conceitos criativos, não sprites finais. As fichas de texto estabelecem a identidade; qualquer imagem anterior que faça personagens parecerem iguais deve ser revisada. O projeto ainda está em pré-produção.

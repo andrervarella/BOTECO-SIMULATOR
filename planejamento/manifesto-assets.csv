@@ -1,0 +1,40 @@
+prioridade,categoria,id,entrega,referencia,especificacao,estado
+P0,personagens,char_adilson,"Jogável Adilson; idle e walk 4 direções, fala/ação, bicicleta",01-adilson-tonhao-revisado.webp,Seed + strips; PNG RGBA; pivot pé,a_produzir
+P0,personagens,char_tonhao,"Jogável Tonhão; idle/walk, falar, reparo e desculpa",01-adilson-tonhao-revisado.webp,Seed + strips; PNG RGBA; pivot pé,a_produzir
+P0,personagens,char_osvaldo,"Jogável Osvaldo; idle/walk, cobrar, atender",02-osvaldo-nelsinho-estudo.webp,Seed + strips; PNG RGBA; pivot pé,a_produzir
+P0,personagens,npc_slice,"Selecionar 8–12 NPCs recorrentes entre 26 fichas; seed, idle, walk, fala/reação",assets/referencias/personagens/,Selecionar por missão; sem duplicar modelo; validar escala,a_produzir
+P1,personagens,npc_restante,"Restante do elenco, inclusive animais e quatro NPCs recentes conforme ordem narrativa",docs/PERSONAGENS.md,Promover se essencial ao slice,a_produzir
+P0,tiles,tiles_rua_base,"Asfalto, meio-fio, calçada, bordas/cantos e terra",05-tiles-e-objetos.webp,"Atlas PNG, tiles lógicos 32px candidatos",a_produzir
+P0,tiles,tiles_interior_base,"Cimento, azulejo, reboco, paredes, transições, cantos",05-tiles-e-objetos.webp,"Atlas, camada de colisão separada",a_produzir
+P0,tiles,tiles_fachadas,"Telhado, parede, grade, porta e portão modular",03-rua-e-vizinhanca.webp,"Atlas, footprint, Y-sort",a_produzir
+P0,mapa,rua_principal,"Quarteirão walkable; entradas, cruzamento, pontos de NPC",01-mapa-bairro.webp,Tilemap e triggers; blockout antes da arte,a_produzir
+P0,mapa,bar_osvaldo,"Interior com balcão, áreas de interação, sinuca, truco e estoque",02-boteco-oficina.webp,Tilemap interior e pontos de entrada,a_produzir
+P0,mapa,oficina_deus_dara,"Interior da oficina, Del Rey, ferramentas, pedidos, fila",02-boteco-oficina.webp,Tilemap interior e pontos de entrada,a_produzir
+P1,mapa,casa_adilson,"Residência/entrada, bicicleta, telefone, cama",03-rua-e-vizinhanca.webp,"Cena compacta, promover se necessário",a_produzir
+P1,mapa,praca_mercearia,"Praça de encontro e comércio, opcional no slice",03-rua-e-vizinhanca.webp,Cena modular,a_produzir
+P2,mapa,espetinho_campo,Barraca Nice e campo de várzea,04-locais-expansao.webp,Cena modular,a_produzir
+P2,mapa,radio_clube,Estúdio Bira e clube flashback,04-locais-expansao.webp,Cena modular,a_produzir
+P0,props,bar_balcao,"Balcão, caixa, caderneta, estufa e estoque",05-tiles-e-objetos.webp,"Props separados, pivots e hitboxes",a_produzir
+P0,props,bar_freezer_tv,Freezer e televisão com estados ligados/desligados e interação,02-boteco-oficina.webp,Estados visuais; sem logo,a_produzir
+P0,props,bar_mesa_cadeira,"Mesa plástica, cadeiras; assentos e baralho",05-tiles-e-objetos.webp,Separar móveis e personagens,a_produzir
+P0,props,sinuca,"Mesa, tacos, bolas e set UI minigame",02-boteco-oficina.webp,Estados e sprites separados,a_produzir
+P0,props,oficina_bancada,"Bancada, painel, chave 13 e ferramentas",05-tiles-e-objetos.webp,Props e ícones,a_produzir
+P0,props,oficina_pecas,"Pneus/peças, macaco, caixa de ferramenta, banco de pedidos",05-tiles-e-objetos.webp,Props e colisão separada,a_produzir
+P0,props,rua_decor,"Poste, vaso, banco, lixeira, placa, caixa-dágua",05-tiles-e-objetos.webp,Objetos baixo/alto Y-sort,a_produzir
+P0,veiculos,bicicleta_inicial,"Bicicleta usada, idle/montar/mover se houver; sem marca real",06-itens-veiculos.webp,Sprite 4 direções se jogável; pivot chão,a_produzir
+P0,veiculos,sedan_antigo,"Sedã antigo caixa, capô aberto/fechado; carro de Adilson está parado no slice",06-itens-veiculos.webp,Sprite parado e estados; condução futura,a_produzir
+P2,veiculos,mobilete_carros,Motoneta e carros de progressão sem logos,06-itens-veiculos.webp,Produzir só ao validar condução,a_produzir
+P0,itens,inventario_missao,"Chave, cédulas fictícias, chave 13, peças, gelo, marmita, caderneta",06-itens-veiculos.webp,Ícones PNG e quantidades parametrizadas,a_produzir
+P1,itens,inventario_exp,"Bola, microfone, disco, dominó, itens de comércio",06-itens-veiculos.webp,Produzir quando missão/minigame exigir,a_produzir
+P0,ui,menu_principal,"Título, Continuar, Novo jogo, Opções, Créditos",07-menus.webp,Control nodes e Theme; texto real,a_produzir
+P0,ui,hud_gameplay,"Retrato/nível/XP, dinheiro/tempo, objetivo curto, input contextual",08-hud-e-dialogos.webp,"CanvasLayer, adaptável, texto não desenhado",a_produzir
+P0,ui,dialogo_troca,"Caixa diálogo, respostas, transição de protagonista",08-hud-e-dialogos.webp,Control nodes; bloqueio de input,a_produzir
+P0,ui,pause_diario,"Pausa, missão atual, opções, save/saída",07-menus.webp,"Theme, foco teclado toque",a_produzir
+P0,ui,fiado_oficina,Interface caderneta e pedidos de oficina (mínimo funcional),08-hud-e-dialogos.webp,Dado real do jogo e confirmação,a_produzir
+P0,ui,truco_sinuca,"UI específica dos dois minigames, placar e controles",02-boteco-oficina.webp,Cards e bolas originais; lógica própria,a_produzir
+P1,ui,mapa_invent_hab,"Mapa completo, inventário e habilidades detalhados",07-menus.webp,Mapa deriva de topologia; HUD não poluído,a_produzir
+P0,fx,feedback,"XP, interagir, missão, reação, falha/sucesso, transição",08-hud-e-dialogos.webp,"Animação curta, opção reduzir efeitos",a_produzir
+P1,fx,luz_clima,"Dia/noite, iluminação de poste, chuva, poeira",03-rua-e-vizinhanca.webp,Luz/partículas reutilizáveis,a_produzir
+P0,audio,sfx_base,"Interação, cadeira, garrafa/copo, sinuca, baralho, bicicleta, alerta",docs/ASSETS-E-PIPELINE.md,Efeitos originais/licenciados,a_produzir
+P0,audio,ambiente_trilha,"Rua, boteco e oficina; uma faixa original curta em loop",docs/DIRECAO-ARTISTICA.md,"Separar volumes, arquivo comprimido",a_produzir
+P2,audio,radio_musica,"Jingles, seresta, flashback e cantoria originais, vozes se aprovadas",docs/NUCLEO-MUSICAL-E-FIRMINO.md,Sem imitações de voz e músicas protegidas,a_produzir
