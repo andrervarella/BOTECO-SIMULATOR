@@ -58,15 +58,16 @@ func open_title() -> void:
 	t3.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t3.anchor_left = 1.0; t3.anchor_right = 1.0; t3.anchor_top = 1.0; t3.anchor_bottom = 1.0
-	t3.offset_left = -172; t3.offset_right = -6; t3.offset_top = -176; t3.offset_bottom = -140
+	t3.offset_left = -172; t3.offset_right = -6; t3.offset_top = -220; t3.offset_bottom = -184
 	L.add_child(t3)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	v.anchor_left = 1.0; v.anchor_right = 1.0; v.anchor_top = 1.0; v.anchor_bottom = 1.0
-	v.offset_left = -164; v.offset_right = -14; v.offset_top = -136; v.offset_bottom = -14
+	v.offset_left = -164; v.offset_right = -14; v.offset_top = -180; v.offset_bottom = -14
 	L.add_child(v)
 	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 150, not GS.has_save())
 	var novo := _btn(v, "Novo jogo", _new_game_pressed, 150)
+	_btn(v, "Rádio do Boteco", open_radio, 150)
 	_btn(v, "Créditos", open_credits, 150)
 	var tag := UiTheme.label("VERSÃO DE TESTE • protótipo", 9, Color(UiTheme.CREAM, 0.75), 3)
 	L.add_child(tag)
@@ -236,9 +237,34 @@ func _page_opcoes() -> Control:
 	m.toggled.connect(func(b): Sfx.set_music_on(b)); v.add_child(m)
 	var vx := CheckButton.new(); vx.text = "Vozes dos personagens"; vx.button_pressed = Sfx.voices_on
 	vx.toggled.connect(func(b): Sfx.voices_on = b); v.add_child(vx)
+	_radio_list(v)
 	_wl(v, "Controles: analógico à esquerda, AÇÃO à direita. Teclado: WASD/setas, E ou Espaço, B = bicicleta, Esc = pausa.", 11)
 	_btn(v, "Reiniciar do começo", func(): _confirm("Apagar o progresso e recomeçar?", func(): GS.delete_save(); get_tree().reload_current_scene()), 220)
 	return r[0]
+
+## Rádio do Boteco: lista de músicas; a escolhida toca no jogo todo até voltar pro automático.
+func _radio_list(v: Node) -> void:
+	_wl(v, " ")
+	_wl(v, "Rádio do Boteco: escolha a música", 15, UiTheme.YELLOW)
+	var group := ButtonGroup.new()
+	for item in Sfx.RADIO:
+		var id: String = item[0]
+		var b := CheckBox.new()
+		b.text = item[1]
+		b.button_group = group
+		b.button_pressed = Sfx.radio_pick == id
+		b.add_theme_font_size_override("font_size", 13)
+		b.toggled.connect(func(on): if on: Sfx.set_radio(id))
+		v.add_child(b)
+
+func open_radio() -> void:
+	var L := _dim(0.9)
+	var r := _scroll(); var sc: ScrollContainer = r[0]; var v: VBoxContainer = r[1]
+	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sc.offset_left = 24; sc.offset_top = 12; sc.offset_right = -24; sc.offset_bottom = -12
+	L.add_child(sc)
+	_radio_list(v)
+	_btn(v, "Voltar", open_title, 160)
 
 # ------------------------------------------------------------ FIM
 func open_ending(lines: Array, titulo := "FIM DO PRIMEIRO DIA") -> void:

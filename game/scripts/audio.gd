@@ -10,6 +10,16 @@ var current_music := ""
 var music_on := true
 var voices_on := true
 var _cache := {}
+## Rádio do Boteco: o jogador escolhe a música no menu. "" = automático (cada lugar tem a sua).
+const RADIO := [
+	["", "Automático (cada lugar a sua)"],
+	["bar", "Brega do balcão"], ["rua", "Rua do bairro"], ["oficina", "Oficina Deus Dará"],
+	["praca", "Praça do coreto"], ["noite", "Noite no bar"], ["sofrencia", "Sofrência de corno"],
+	["flashback", "Flashback anos 80"], ["vaneirao", "Vaneirão do Gumercindo"],
+	["forro", "Forró malicioso"], ["brega", "Brega da madrugada"], ["truco", "Mesa de truco"],
+]
+var radio_pick := ""
+var _wanted := ""
 
 ## Falas disponíveis por personagem (arquivos em assets/audio/vox/<pid>/<chave>.ogg).
 const VOX := {
@@ -46,7 +56,16 @@ func _load(path: String) -> AudioStream:
 	_cache[path] = s
 	return s
 
+func set_radio(pick: String) -> void:
+	radio_pick = pick
+	var w := _wanted
+	current_music = "__"
+	music(w)
+
 func music(name: String) -> void:
+	_wanted = name
+	if radio_pick != "" and name != "":
+		name = radio_pick
 	if name == current_music:
 		return
 	current_music = name
