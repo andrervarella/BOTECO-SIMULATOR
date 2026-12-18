@@ -264,7 +264,7 @@ func _nelsinho() -> void:
 	var s := GS.step
 	if GS.current == "osvaldo" and s == "o3_cobrar" and not GS.f("cobrou_nel"):
 		await M.say("osvaldo", "Nelsinho. Sessenta e dois reais. Tá na caderneta desde a Copa.")
-		await M.say("nelsinho", "Qual foi, Osvaldo? Tô com um rolo bom aqui, ó...", "qualfoi")
+		await M.say("nelsinho", "Qual foi, Osvaldo, meu camarada? Tô com um rolo bom aqui, ó...", "qualfoi")
 		var c0: int = await M.choose("osvaldo", "Cobrar o Nelsinho:", [
 			{"t": "Rolo não. Dinheiro."},
 			{"t": "Que rolo?"},
@@ -296,7 +296,7 @@ func _nelsinho() -> void:
 					GS.achieve("CPF em recuperação")
 					await M.desfecho("Milagre na calçada", "Sessenta e dois reais 'achados na rua'. O Osvaldo prefere não perguntar de qual rua.", {"negociacao": 20, "pulso": 10})
 				else:
-					await M.say("nelsinho", "Duvido, porra! Ó o bolso: vazio. Tá de sacanagem?", "duvido")
+					await M.say("nelsinho", "Duvido, porra! Ó o bolso: vazio, rapaz. Tá de sacanagem?", "duvido")
 					Sfx.play("fracasso", -6)
 					_cobrar("Nelsinho Caô", 0.0)
 					await M.desfecho("Bolso furado", "O bolso estava vazio mesmo. O furo do bolso também. O dinheiro, segundo ele, 'caiu pelo furo em 2019'.", {"negociacao": -5, "moral": -5})
@@ -320,7 +320,7 @@ func _nelsinho() -> void:
 				GS.record("Agradeceu a bicicleta ao Nelsinho")
 				await M.desfecho("Gratidão de malandro", "O Nelsinho ficou tão comovido que quase devolveu o relógio que pegou emprestado de você em 2019. Quase.", {"moral": 10, "labia": 5, "malandragem": 5})
 			1:
-				await M.say("nelsinho", "Deixa de caô! É da minha sogra. Que é pior que roubada.", "cao")
+				await M.say("nelsinho", "Deixa de caô, rapaz! É da minha sogra. Que é pior que roubada. A velha é tão ruim que o diabo devolveu.", "cao")
 				await M.say("nelsinho", "Mas pra aprender a respeitar, vai com o pneu meio murcho. Calibra quando tiver dinheiro.")
 				GS.setf("pneu_murcho")
 				GS.record("Botou pilha no Nelsinho (bike veio de pneu murcho)")
@@ -387,7 +387,7 @@ func _deliver_crate() -> void:
 	GS.add_xp(15, "engradado %d/3" % n)
 	Maps.prop(M.map_data["ysort"], "engradado", R(48 + n * 12, 214), K)
 	match n:
-		1: await M.say("firmino", "Ô magrelo, cuidado que se quebrar uma garrafa o Osvaldo cobra até o vidro.")
+		1: await M.say("firmino", "Ô magrelo, cuidado, sô, que se quebrar uma garrafa o Osvaldo cobra até o vidro. E o barulho.")
 		2: await M.say("adilson", "Mais um... Eu era gerente de loja, sabia? Agora sou empilhadeira.")
 		3:
 			GS.step = "a1_pagar"
@@ -421,7 +421,7 @@ func _pay_adilson() -> void:
 				await M.desfecho("A verdade sobre a pinga", "O Osvaldo pagou cinquenta e passou o resto da tarde olhando a garrafa de pinga com culpa.", {"coragem": 15, "malandragem": 15, "moral": -10})
 			else:
 				await M.say("osvaldo", "Conta! Conta pra quem quiser! Vinte e cinco e some da minha frente.", "balcao")
-				await M.say("firmino", "Eu já sabia da água, Osvaldo. Bebo assim mesmo, que é mais saudável.", "aprende")
+				await M.say("firmino", "Uai, eu já sabia da água, Osvaldo. Bebo assim mesmo, que é mais saudável, sô.", "aprende")
 				GS.add_money(base - 5, "adilson", "e ainda perdeu cinco")
 				GS.record("Tentou chantagear o Osvaldo e perdeu R$ 5")
 				await M.desfecho("Chantagem com prazo vencido", "O bairro inteiro já sabia da água na pinga. Você perdeu cinco reais e a moral.", {"coragem": 5, "labia": -5, "moral": -10})
@@ -744,7 +744,7 @@ func _atender() -> void:
 	else:
 		await M.desfecho("Pediu cerveja, veio torresmo", "O caos tomou conta do balcão. O Genivaldo diz que foi a melhor tarde da vida dele.", {"paciencia": -5, "resenha": 10}, "", "osvaldo")
 	if r["ok"] <= 2:
-		await M.say("firmino", "Osvaldo, eu pedi café e veio pinga. Não tô reclamando. Só tô informando.", "aprende")
+		await M.say("firmino", "Osvaldo, eu pedi café e veio pinga. Num tô reclamando não, sô. Só tô informando.", "aprende")
 	await M.say("genivaldo", "A cerveja tá morna, Osvaldo... morna igual meu casamento.", "reflexivo")
 	await M.say("osvaldo", "É o freezer. Depois eu vejo. ...Agora sim, Tonhão. Fala.")
 	GS.step = "o2_tonhao"
@@ -810,7 +810,7 @@ func _tonhao_bobina() -> void:
 			GS.fiado["Tonhão"] = 0.0
 			GS.setf("bobina_livre")
 			GS.setf("conta_adilson")
-			await M.say("firmino", "HAHAHA! Isso aí! O magrelo vai pagar a conta do Tonhão! Eu tô velho, não tô morto, porra!", "provoca")
+			await M.say("firmino", "HAHAHA! Uai, sô! O magrelo vai pagar a conta do Tonhão! Eu tô véio, num tô morto, porra!", "provoca")
 			GS.record("Botou pilha: jogou a dívida do Tonhão na conta do Adilson")
 			await M.desfecho("Quem dirige paga", "A dívida mudou de dono. O Adilson ainda não sabe. O bar inteiro sabe. Vai ser lindo quando ele souber.", {"resenha": 15, "negociacao": 10, "moral": -10})
 		3:
@@ -884,7 +884,7 @@ func _nelsinho_bar() -> void:
 func _firmino() -> void:
 	var me := GS.current
 	if me == "osvaldo" and GS.step == "o3_cobrar":
-		await M.say("firmino", "Não olha pra mim, Osvaldo. Eu pago à vista. A vista cansada, mas à vista.")
+		await M.say("firmino", "Num olha pra mim, Osvaldo. Eu pago à vista, uai. A vista cansada, mas à vista.")
 		return
 	if me == "adilson" and GS.step == "f1_truco":
 		await _desafio_truco()
@@ -895,12 +895,12 @@ func _firmino() -> void:
 			var r: Dictionary = await M.run_minigame(Truco.new(6, false, "a honra"))
 			if r["win"]:
 				GS.mexe({"malandragem": 15, "coragem": 5}, "revanche de truco")
-				await M.say("firmino", "Sorte de principiante. De novo. De NOVO!", "provoca")
+				await M.say("firmino", "Ah, sorte de principiante, sô. De novo. De NOVO, trem ruim!", "provoca")
 			else:
 				GS.mexe({"malandragem": 5, "moral": -3}, "perdeu pro véio")
-				await M.say("firmino", "Meu filho... senta aí e aprende.", "aprende")
+				await M.say("firmino", "Ô meu fio... senta aí e aprende, sô.", "aprende")
 		return
-	await M.say("firmino", ["Ô, meu filho, se falar besteira desse tamanho desse dinheiro, cê já tava aposentado.", "Eu tô velho, não tô morto, porra!", "Isso aí é caô!"][randi() % 3], ["aprende", "provoca", "cao"][randi() % 3])
+	await M.say("firmino", ["Ô, meu fio, se falar besteira desse tamanho desse dinheiro, ocê já tava aposentado, uai.", "Eu tô véio, num tô morto, porra!", "Isso aí é caô!"][randi() % 3], ["aprende", "provoca", "cao"][randi() % 3])
 
 func _gumercindo() -> void:
 	var me := GS.current
@@ -1007,7 +1007,7 @@ func _desafio_truco() -> void:
 	var stake := "a saideira e o apelido do perdedor"
 	if GS.f("bobina_presa"):
 		stake = "a bobina do Tonhão"
-	await M.say("firmino", "Ô magrelo! Senta aqui. Truco. Valendo %s." % stake, "truco")
+	await M.say("firmino", "Ô magrelo! Senta aqui, sô. Truco. Valendo %s." % stake, "truco")
 	var c: int = await M.choose("adilson", "Aceitar o desafio do Seu Firmino?", [
 		{"t": "Bora, Seu Firmino."},
 		{"t": "Truco com velho é covardia... com o velho.", "tag": "BOTA PILHA"},
@@ -1016,12 +1016,12 @@ func _desafio_truco() -> void:
 	var tilt := false
 	match c:
 		1:
-			await M.say("firmino", "COVARDIA?! Senta, moleque! Eu vou te ensinar a respeitar cabelo branco!", "provoca")
+			await M.say("firmino", "COVARDIA?! Uai, senta aí, minino! Eu vou te ensinar a respeitar cabelo branco!", "provoca")
 			tilt = true
 			GS.record("Botou pilha no Firmino antes do truco (ele joga de cabeça quente)")
 			GS.mexe({"coragem": 10, "malandragem": 10}, "pilha no Firmino")
 		2:
-			await M.say("firmino", "Valendo o Del Rey?! Aceito! Faz vinte anos que eu não dirijo e quero começar com um carro que não é meu.")
+			await M.say("firmino", "Valendo o Del Rey?! Aceito, sô! Faz vinte anos que eu num dirijo e quero começar com um trem que num é meu.")
 			GS.setf("aposta_delrey")
 			GS.record("Apostou o Del Rey do domingo no truco")
 			GS.mexe({"coragem": 20}, "apostou o Del Rey")
@@ -1031,22 +1031,22 @@ func _desafio_truco() -> void:
 	if r["win"]:
 		Sfx.play("vitoria")
 		await M.say("adilson", "TRUCO, porra! Ganhei! Ganhei do Seu Firmino!", "truco")
-		await M.say("firmino", "Sorte de principiante... e de divorciado. É o único sortudo que existe.")
+		await M.say("firmino", "Sorte de principiante... e de divorciado, uai. É o único sortudo que existe.")
 		GS.add_xp(60, "venceu o Firmino no truco")
 		GS.achieve("Rei da mesa (por hoje)")
 		await M.desfecho("Rei da mesa (por hoje)", "O Firmino pagou a rodada pela primeira vez desde o Plano Real. Já está pedindo revanche pra quarta.", {"malandragem": 30, "moral": 20})
 		GS.fiado["Seu Firmino (rodada)"] = 30.0
 	else:
-		await M.say("firmino", "Meu filho... senta aí e aprende. A partir de hoje teu nome é Pé de Chinelo.", "aprende")
+		await M.say("firmino", "Ô meu fio... senta aí e aprende. A partir de hoje teu nome é Pé de Chinelo, sô.", "aprende")
 		GS.add_xp(30, "perdeu, mas jogou")
 		GS.achieve("Pé de Chinelo")
 		await M.desfecho("Pé de Chinelo", "Novo apelido oficial. A Bira FM já anunciou. Até o Fiado olha pra você com pena.", {"moral": -10, "malandragem": 5})
 		GS.fiado["Adilson"] = GS.fiado.get("Adilson", 0.0) + 30.0
 		if GS.f("aposta_delrey"):
-			await M.say("firmino", "E domingo o Del Rey é meu! Vou na missa buzinando.")
+			await M.say("firmino", "E domingo o Del Rey é meu, uai! Vou na missa buzinando.")
 	if GS.f("bobina_presa"):
 		if r["win"]:
-			await M.say("firmino", "Toma a bobina. Ganhou, levou. Palavra de véio.")
+			await M.say("firmino", "Toma a bobina, sô. Ganhou, levou. Palavra de véio.")
 		else:
 			await M.say("firmino", "...Ah, toma essa bobina também. Teu desespero me deu pena. Eu tô velho, não tô morto, mas também não sou ruim.")
 			GS.achieve("O véio tem coração")

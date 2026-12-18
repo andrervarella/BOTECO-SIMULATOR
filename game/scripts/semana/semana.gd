@@ -390,11 +390,11 @@ func _npc_bar(pid: String) -> void:
 
 func _saudacao(pid: String) -> String:
 	var L := {
-		"firmino": ["Senta aí, moleque. Ou vai ficar em pé igual poste?", "Na minha época, truco era coisa séria. Hoje é coisa séria também."],
+		"firmino": ["Senta aí, minino. Ou vai ficar em pé que nem poste, sô?", "Uai, no meu tempo truco era trem sério. Hoje é trem sério também."],
 		"gumercindo": ["Bah, tchê! Chega mais que a cuia tá cheia.", "Deus anda devagar, mas tu tá parado mesmo."],
 		"genivaldo": ["Eu não tô bêbado... eu tô sentimental.", "Senta... me conta tua vida que eu esqueço a minha."],
 		"naldo": ["Meu coração é um disco arranhado, irmão. Toca a mesma dor.", "Hoje eu canto até a ex chorar."],
-		"nelsinho": ["Qual foi, meu consagrado? Tenho um negócio da China. Da China de Caxias.", "Fala baixo que o Osvaldo tá olhando a caderneta."],
+		"nelsinho": ["Qual foi, meu camarada? Tenho um negócio da China. Da China de Caxias, malandro.", "Fala baixo que o Osvaldo tá olhando a caderneta."],
 		"beto": ["Faz uma proposta! Qualquer proposta!", "Tô pensando em vender a caminhonete. Pra mim mesmo."],
 		"tonhao": ["Fala, chefia. Se for cobrança, eu tô em reunião.", "Tô descansando a vista. Mecânico também é gente."],
 	}
@@ -1065,7 +1065,7 @@ func _futebol() -> void:
 func _politica() -> void:
 	await M.narrate("O Gumercindo e o Seu Firmino discutem o Prefeito Zé Promessa: asfalto prometido há doze anos e uma ponte sobre um rio que secou em 1990.")
 	await M.say("gumercindo", "Bah, o homem é um visionário! Ponte primeiro, rio depois!", "discussao")
-	await M.say("firmino", "Visionário? Ele prometeu poste e entregou a foto do poste!")
+	await M.say("firmino", "Visionário, sô? Ele prometeu poste e entregou foi o retrato do poste!")
 	var c: int = await M.choose("osvaldo", "O bar inteiro olha pra você.", [
 		{"t": "Aqui não se fala de política, se fala de cerveja!"},
 		{"t": "Botar pilha nos dois", "tag": "BOTA PILHA"},

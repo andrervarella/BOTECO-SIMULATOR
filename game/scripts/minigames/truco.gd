@@ -133,7 +133,7 @@ func _hand_decided() -> int:
 	return -1
 
 func _run() -> void:
-	firmino_line = "Senta, magrelo. Valendo %s." % stake
+	firmino_line = "Senta, magrelo, sô. Valendo %s." % stake
 	while score[0] < target and score[1] < target:
 		_deal()
 		queue_redraw()
@@ -173,11 +173,11 @@ func _run() -> void:
 		if hand_winner == 0:
 			_say_msg("Você ganhou a mão! +%d" % value, UiTheme.GREEN)
 			if value >= 3: Sfx.play("vitoria", -4)
-			firmino_line = ["Isso aí é caô! Sorte!", "Tá bom, tá bom. Próxima.", "Meu filho... aproveita, que dura pouco."][randi() % 3]
+			firmino_line = ["Uai, sô! Sorte!", "Tá bão, tá bão. Próxima.", "Ô meu fio... aproveita, que dura pouco."][randi() % 3]
 			if value >= 3: Sfx.say("firmino", "cao")
 		else:
 			_say_msg("Firmino ganhou a mão. +%d pra ele" % value, UiTheme.RED)
-			firmino_line = ["Senta aí e aprende!", "Hahaha! Véio é véio!", "Mais um pra conta, magrelo."][randi() % 3]
+			firmino_line = ["Senta aí e aprende, sô!", "Hahaha! Véio é véio, uai!", "Mais um pra conta, magrelo."][randi() % 3]
 			if value >= 3: Sfx.say("firmino", "aprende")
 		queue_redraw()
 		mao = 1 - mao
@@ -257,7 +257,7 @@ func _truco_flow(caller: int) -> void:
 			resp = _ai_respond(proposed)
 			await _wait(0.6)
 			match resp:
-				"accept": firmino_line = ["Desce!", "Cai dentro!", "Aceito, moleque."][randi() % 3]
+				"accept": firmino_line = ["Desce, sô!", "Cai dentro!", "Aceito, minino."][randi() % 3]
 				"run": firmino_line = ["Corro. Mas é estratégia.", "Essa eu deixo... por educação."][randi() % 2]
 				"raise": pass
 		else:
