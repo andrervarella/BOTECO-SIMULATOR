@@ -1,4 +1,19 @@
 # Referências visuais
+As 7 imagens de gameplay em `ambientacao/` mostram a direção de cenário e HUD aprovada conceitualmente: cotidiano do Brasil, boteco, oficina, rua e diferentes tarefas. Algumas artes antigas têm protagonistas semelhantes; não copiar essa limitação.
 
-- `ambientacao/`: sete conceitos anteriores de gameplay, boteco, oficina e bairro (WebP, conversão para facilitar acesso). Algumas imagens antigas têm personagens semelhantes; não copie essa limitação.
-- `personagens/`: cada imagem reúne dois turnarounds de frente, perfil e costas. A folha 01 é a proposta revisada de Adilson e Tonhão. A folha 02 é estudo preliminar de Osvaldo e Nelsinho. As fichas escritas em `../../docs/PERSONAGENS.md` orientam as demais identidades. Todas são concept art, não sprites finais; revisar antes de produzir.
+## Turnarounds
+Cada uma das 11 imagens em `personagens/` reúne duas folhas individuais, com frente, perfil e costas — 22 personagens, incluindo os dois animais.
+1. Adilson e Tonhão — correção visual, com contraste de altura, volume, roupa e rosto.
+2. Seu Osvaldo e Nelsinho Caô — estudo inicial.
+3. Zé Enxada e Beto do Rolo.
+4. Seu Geraldo e Valdir Bagual.
+5. Tião Brangus e Dirceu do Frete.
+6. Severino do Espetinho e Tio Clóvis.
+7. Genivaldo 51 e Zé Mentira.
+8. Ademir Último a Saber e Cláudio Eventos.
+9. Sandra Furacão e Nice do Espetinho.
+10. Dito Pedreiro e Patrícia do Depósito.
+11. Fiado e Louro Fofoqueiro.
+
+## Revisão obrigatória antes da produção
+Todas são **referências conceituais, não artes finais aprovadas nem sprites prontos**. A folha de Adilson/Tonhão anterior foi descartada e substituída. Os estudos diferenciam corpos, roupas, cabeças, cabelo e acessórios, mas o Claude deve comparar todo o elenco em escala única, sem roupas/cores na silhueta, principalmente formas faciais de Adilson, Zé Enxada, Ademir, Tião e Genivaldo; e volumes de Tonhão, Osvaldo, Clóvis e Dirceu. Diferenciar expressões, queixo, nariz e proporções antes da aprovação. As alturas escritas nos conceitos são propostas e não devem ser tratadas como definitivas; conferir escala relativa. Conferir continuidade de vestuário/acessórios em cada vista e remover marcas/logos semelhantes a terceiros. Os animais precisam de escala coerente no mundo, não necessariamente a escala de exibição da folha. As imagens foram convertidas em WebP de alta qualidade para navegação. Consulte `docs/PERSONAGENS.md` na raiz e as instruções PixelLab; personagens do backlog ainda não possuem folhas.
