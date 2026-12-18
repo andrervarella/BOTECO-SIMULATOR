@@ -5,7 +5,9 @@
 - Humor adulto e popular com fala regional autêntica. Use palavras naturais, palavrões no contexto, interrupções e subtexto. Personagens devem ter personalidade, responsabilidades e contradições; não reduzir regiões a bordões.
 - Todos os personagens precisam ser visualmente distintos, inclusive em silhueta, rosto, postura e vistas traseiras. Não padronizar corpos nem apenas trocar roupas/cores. Fichas revisadas prevalecem sobre concept art antiga.
 - O usuário aprova direção criativa; ChatGPT consolida pesquisa, roteiro, game design e referências; Claude analisa e desenvolve; PixelLab gera sprites e animações. Godot 4 e Android/Steam são direção inicial, não compromisso de escopo.
-- Primeiro faça análise crítica e uma proposta de vertical slice; não implemente sem solicitação. XP, curva, escopo e duração são hipóteses a validar.
+- **Decisão atual do diretor: implementação do primeiro protótipo jogável autorizada.** Leia docs/PROMPT-CLAUDE.md, faça análise breve e desenvolva o vertical slice nesta sessão. Não aguarde outra aprovação para decisões reversíveis do slice. XP, curva, escopo e duração são hipóteses testáveis; registre valores. Não expandir para o jogo completo nem publicar lançamento comercial.
 - Não copie personagens reais, assets de jogos alheios, músicas, letras ou piadas completas; referências culturais servem para criar personagens originais.
 
 - Comece por docs/LEIA-PRIMEIRO-CLAUDE.md. Inspecione as imagens de todas as pastas de assets/referencias e leia MAPA-E-CENARIOS, UI-UX, ASSETS-E-PIPELINE e manifesto-assets.csv. Mapa, UI e escala são propostas. Primeiro protótipo com rua, bar e oficina; não produzir todo o catálogo antes do slice.
+
+- Priorize uma demo testável em Android/celular via Web, quando exportação e hospedagem forem viáveis; entregue build ou projeto executável com instruções se houver impedimento. Registre testes reais. Preferir branch prototype/vertical-slice, código em game/ e preservar documentos e imagens do main.

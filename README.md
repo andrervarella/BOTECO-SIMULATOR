@@ -5,7 +5,7 @@ RPG 2D de comédia e simulação social ambientado no Brasil cotidiano. Campanha
 
 ## Comece aqui
 - [Passagem criativa completa ao Claude](docs/LEIA-PRIMEIRO-CLAUDE.md)
-- [Prompt para copiar e colar no Claude](docs/PROMPT-CLAUDE.md)
+- [Prompt mestre: implementar protótipo jogável](docs/PROMPT-CLAUDE.md)
 
 ## Documentação
 - [Resumo executivo](docs/RESUMO.md)
@@ -23,4 +23,4 @@ RPG 2D de comédia e simulação social ambientado no Brasil cotidiano. Campanha
 - [Índice das imagens](assets/referencias/README.md)
 - [Produção PixelLab](pixellab/PADRAO.md)
 
-As imagens em assets/referencias são conceitos criativos, não sprites finais. As fichas de texto estabelecem a identidade; qualquer imagem anterior que faça personagens parecerem iguais deve ser revisada. O projeto ainda está em pré-produção.
+As imagens em assets/referencias são conceitos criativos, não sprites finais. As fichas de texto estabelecem a identidade; qualquer imagem anterior que faça personagens parecerem iguais deve ser revisada. O diretor autorizou a implementação do primeiro protótipo jogável; o material criativo está pronto para orientar o recorte inicial. Este branch ainda não contém uma build verificada.
