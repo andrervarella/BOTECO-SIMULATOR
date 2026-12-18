@@ -23,7 +23,8 @@ BLOCOS = [
     ('hook', None, [('bira1', None, None)]),
     ('vidareal', 'AGORA O JOGO É A VIDA REAL!', [('bira2', None, None)]),
     ('largou', 'A MULHER TE LARGOU', [('adi1', 'adilson', 'Ela levou a casa, a televisão e o cachorro... me deixou a bicicleta.')]),
-    ('oficina', 'O MECÂNICO DO BAIRRO', [('adi2', 'adilson', 'Tonhão! Seis meses! Cadê meu carro?!'),
+    ('oficina0', 'O MECÂNICO DO BAIRRO', [('adi2', 'adilson', 'Tonhão! Seis meses! Cadê meu carro?!')]),
+    ('oficina', 'O MECÂNICO DO BAIRRO', [
                                         ('ton1', 'tonhao', 'Tá quase pronto, meu rei... só falta a peça chegar.'),
                                         ('ton2', 'tonhao', 'Semana que vem. Sem falta, meu rei.')]),
     ('truco', 'TRUCO VALENDO A SAIDEIRA', [('fir1', 'firmino', 'TRUCO, minino! Vale a saideira!'),
@@ -35,7 +36,8 @@ BLOCOS = [
                                        ('cot2', 'cotinha', 'O Adilson tá devendo a pensão!')]),
     ('pensao', 'O SARGENTO DA PENSÃO!', [('adi4', 'adilson', 'Me esconde! O sargento tá vindo com o mandado da pensão!'),
                                         ('fir3', 'firmino', 'Entra no meio da roda de truco, sô, que eu tampo ocê com o boné.'),
-                                        ('cot3', 'cotinha', 'Ó, eu não falei nada, hein?')]),
+                                        ]),
+    ('fofoca2', 'A FOFOQUEIRA DA RUA', [('cot3', 'cotinha', 'Ó, eu não falei nada, hein?')]),
     ('conquista', 'PASSE A PERNA NO CARIOCA', [('nel1', 'nelsinho', 'Qual foi, mermão? Tô com um rolo bom aqui, ó...'),
                                                ('nel2', 'nelsinho', 'Tu me passou a perna, rapaz?!')]),
     ('novela', None, [('gum1', 'gumercindo', 'Bah, tchê! Isso aqui é melhor que novela!')]),
@@ -121,15 +123,30 @@ d.text((60, 120), 'Ganhou do carioca no caô', font=BANG_S, fill=(255, 255, 255)
 d.text((60, 200), '+10 MALANDRAGEM', font=BANG_S, fill=(126, 214, 98), stroke_width=4, stroke_fill=(30, 14, 8))
 nao = cap('NÃO.', tilt=6)
 
+STILL = {n: Image.open(f'{T}/src2/{n}.png').convert('RGB') for n in ['nelsinho', 'gumercindo', 'osvaldo_gen']}
+_sc = {}
+def still(n, u):  # leve zoom (passo de 2%) para a imagem parada ganhar vida
+    z = round((1.0 + 0.08 * min(1.0, max(0.0, u))) * 50) / 50
+    k = (n, z)
+    if k not in _sc:
+        im = STILL[n]; w, h = im.size; cw, ch = int(w / z), int(h / z)
+        _sc[k] = im.crop(((w - cw) // 2, (h - ch) // 2, (w - cw) // 2 + cw, (h - ch) // 2 + ch))
+    return _sc[k], f's{n}{z}'
+
 def visual(nome, t, t0, t1):
     u = (t - t0) / max(0.01, t1 - t0)
     if nome == 'oficina': return anim_frame('junta', t, t0)
+    if nome == 'oficina0': return cap_frame('escolha', t, t0)
+    if nome == 'fofoca2': return cap_frame('cot', t, t0 + 3)
+    if nome == 'bebado': return still('osvaldo_gen', u)
+    if nome == 'conquista': return still('nelsinho', u)
+    if nome == 'novela': return still('gumercindo', u)
     if nome == 'largou': return anim_frame('largou', t, t0, fps=8)
     if nome == 'truco': return anim_frame('truco', t, t0, fps=10)
     if nome == 'caramelo': return cap_frame('espa', t, t0 - 1.0, fps=5)
     if nome == 'bebado': return anim_frame('vassoura', t, t0, fps=11)
     if nome == 'fofoca': return cap_frame('cot', t, t0)
-    if nome == 'pensao': return anim_frame('pensao', t, t0, fps=9) if u < 0.55 else cap_frame('pen', t, t0 + (t1 - t0) * 0.55)
+    if nome == 'pensao': return anim_frame('pensao', t, t0, fps=9)
     if nome == 'conquista': return cap_frame('escolha', t, t0)
     if nome == 'novela': return cap_frame('fuga', t, t0)
     if nome == 'vidareal': return cap_frame('bike', t, t0)
