@@ -7,6 +7,9 @@ RPG 2D de comédia e simulação social ambientado no Brasil cotidiano. Campanha
 - [Passagem criativa completa ao Claude](docs/LEIA-PRIMEIRO-CLAUDE.md)
 - [Prompt mestre: implementar protótipo jogável](docs/PROMPT-CLAUDE.md)
 
+## Assets do protótipo
+- [Entrega Lote 01 — 22 imagens e instruções de integração](https://github.com/andrervarella/BOTECO-SIMULATOR/blob/prototype/vertical-slice/pedidos-chatgpt/ENTREGA-LOTE-01.md) (branch `prototype/vertical-slice`).
+
 ## Documentação
 - [Resumo executivo](docs/RESUMO.md)
 - [Game design e decisões de projeto](docs/GAME-DESIGN.md)
