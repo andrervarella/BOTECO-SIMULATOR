@@ -28,3 +28,6 @@ Garantia até a esquina; O último a saber; CPF em recuperação; Furto de pican
 
 ## Novo núcleo de eventos
 Ver [NUCLEO-MUSICAL-E-FIRMINO.md](NUCLEO-MUSICAL-E-FIRMINO.md): Naldo Serenata, Bira FM e Seu Firmino do Boné. Missões de serenata, som, locução/fofoca, baile flashback e disputas de truco e resenha; evento cruzado "Dedicatória de merda".
+
+## Causos de Gumercindo
+Ver [GUMERCINDO-DO-GALPAO.md](GUMERCINDO-DO-GALPAO.md) para missões de conselhos, contradições, truco/resenha e debates sobre futebol; cruzar com Firmino, Valdir, Adilson, Osvaldo e Bira FM.
