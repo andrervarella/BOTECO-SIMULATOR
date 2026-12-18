@@ -366,6 +366,8 @@ func _npc_bar(pid: String) -> void:
 		opts.append({"t": "Pedir um conselho de gaúcho", "id": "conselho"})
 	if _fofocas_novas(me, pid).size() > 0:
 		opts.append({"t": "Puxar uma fofoca", "id": "ouvir"})
+	if pid == "genivaldo" and M.map_id == "bar":
+		opts.append({"t": "Botar uma sofrência pro Genivaldo chorar", "id": "sofrencia"})
 	opts.append({"t": "Só passar e cumprimentar", "id": "nada"})
 	var vk: String = {"firmino": "senta", "gumercindo": "tche", "genivaldo": "sentimental", "naldo": "arranhado", "nelsinho": "rolo", "beto": "qualquer"}.get(pid, "")
 	if vk != "": Sfx.say(pid, vk)
@@ -378,6 +380,12 @@ func _npc_bar(pid: String) -> void:
 		"rolo": await _rolo()
 		"conselho": await _conselho()
 		"ouvir": await _ouvir(pid)
+		"sofrencia":
+			Sfx.music("sofrencia")
+			Sfx.say("genivaldo", "teamo")
+			var asp2: String = {"adilson": "paquera", "tonhao": "marra", "osvaldo": "resenha"}[GS.current]
+			await M.desfecho("Sofrência no talo", "Três minutos de sanfona chorando. O Genivaldo ligou pra ex, a ex ligou pra mãe, a mãe ligou pro Osvaldo pedindo pra abaixar o som. O bar inteiro cantou junto, de olho fechado.", {asp2: 10, "moral": 5})
+			await _acao("botou sofrência no bar")
 		_: pass
 
 func _saudacao(pid: String) -> String:

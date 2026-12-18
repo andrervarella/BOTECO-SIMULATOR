@@ -196,7 +196,7 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 	_apply_light()
 	match id:
 		"rua": Sfx.music("praca" if player and player.global_position.x > 1820 else "rua"); Sfx.amb("")
-		"bar": Sfx.music("noite" if (GS.step == "semana" and int(GS.f("turno", 0)) == 2) else "bar"); Sfx.amb("amb_bar")
+		"bar": Sfx.music(bar_music()); Sfx.amb("amb_bar")
 		"oficina": Sfx.music("oficina"); Sfx.amb("")
 	if on_bike and id != "rua":
 		set_bike(false)
@@ -221,6 +221,12 @@ func _apply_light() -> void:
 	if map_id != "rua":
 		col = col.lerp(Color(1, 0.97, 0.9), 0.6)
 	tint.color = col
+
+## Rádio do bar: de dia o forró do bar; à noite, na semana, revezam brega, sertanejo sofrência e flashback.
+func bar_music() -> String:
+	if GS.step == "semana" and int(GS.f("turno", 0)) == 2:
+		return ["noite", "sofrencia", "flashback"][int(GS.f("dia", 2)) % 3]
+	return "bar"
 
 func add_npc(pid: String, pos: Vector2, face := "s") -> Node:
 	if npcs.has(pid):
