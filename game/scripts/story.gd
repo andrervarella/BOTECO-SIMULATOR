@@ -184,7 +184,7 @@ func start() -> void:
 	M.state = "busy"
 	M.fader.color.a = 1.0
 	await M.fade_in()
-	await M.narrate("Santa Rita do Brejo. Duas da tarde. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.")
+	await M.narrate("Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.")
 	M.player.face("e")
 	await M.say("adilson", "Seis meses. Seis meses que meu Del Rey tá na oficina do Tonhão. E eu aqui, de ônibus, divorciado e com doze e cinquenta no bolso.", "aideus")
 	await M.say("adilson", "Rico é o caralho, tenho que comer até sexta.", "rico")

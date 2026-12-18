@@ -27,7 +27,7 @@ func _dim(alpha := 0.75) -> Control:
 func _btn(parent: Node, text: String, cb: Callable, w := 200, disabled := false) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(w, 34)
+	b.custom_minimum_size = Vector2(w, 36)
 	b.disabled = disabled
 	b.pressed.connect(func(): Sfx.play("clique", -8); cb.call())
 	parent.add_child(b)
@@ -36,39 +36,55 @@ func _btn(parent: Node, text: String, cb: Callable, w := 200, disabled := false)
 # ------------------------------------------------------------ TÍTULO
 func open_title() -> void:
 	var L := _dim(0.0)
+	var art := "res://assets/ui/title_keyart.png"
 	var bg := TextureRect.new()
-	bg.texture = load("res://assets/props/fachada_bar.png")
+	bg.texture = load(art if ResourceLoader.exists(art) else "res://assets/props/fachada_bar.png")
 	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.modulate = Color(0.55, 0.45, 0.5)
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
 	L.add_child(bg)
-	var shade := ColorRect.new(); shade.color = Color(0.1, 0.06, 0.08, 0.45); shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fit_title_bg(bg)
+	get_viewport().size_changed.connect(_fit_title_bg.bind(bg))
+	# escurece só a lateral direita, onde ficam os botões
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.08, 0.05, 0.06, 0.0)); grad.set_color(1, Color(0.08, 0.05, 0.06, 0.78))
+	grad.set_offset(0, 0.62)
+	var gt := GradientTexture2D.new(); gt.gradient = grad; gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(1, 0)
+	var shade := TextureRect.new(); shade.texture = gt; shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	L.add_child(shade)
-	var cc := CenterContainer.new(); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	L.add_child(cc)
-	var v := VBoxContainer.new()
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 6)
-	cc.add_child(v)
-	var t1 := UiTheme.label("BOTECO", 44, UiTheme.YELLOW, 8)
-	t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var t2 := UiTheme.label("SIMULATOR", 26, UiTheme.RED.lightened(0.2), 7)
-	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var t3 := UiTheme.label("Só mais uma e eu vou embora!", 13, UiTheme.CREAM, 4)
+	var t3 := UiTheme.label("Só mais uma e eu vou embora!", 12, UiTheme.YELLOW, 4)
+	t3.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t1); v.add_child(t2); v.add_child(t3)
-	var sp := Control.new(); sp.custom_minimum_size = Vector2(0, 10); v.add_child(sp)
-	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 220, not GS.has_save())
-	_btn(v, "Novo jogo", _new_game_pressed, 220)
-	_btn(v, "Créditos", open_credits, 220)
-	var tag := UiTheme.label("VERSÃO DE TESTE • protótipo vertical slice", 10, Color(UiTheme.CREAM, 0.7), 3)
+	t3.anchor_left = 1.0; t3.anchor_right = 1.0; t3.anchor_top = 1.0; t3.anchor_bottom = 1.0
+	t3.offset_left = -172; t3.offset_right = -6; t3.offset_top = -176; t3.offset_bottom = -140
+	L.add_child(t3)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	v.anchor_left = 1.0; v.anchor_right = 1.0; v.anchor_top = 1.0; v.anchor_bottom = 1.0
+	v.offset_left = -164; v.offset_right = -14; v.offset_top = -136; v.offset_bottom = -14
+	L.add_child(v)
+	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 150, not GS.has_save())
+	var novo := _btn(v, "Novo jogo", _new_game_pressed, 150)
+	_btn(v, "Créditos", open_credits, 150)
+	var tag := UiTheme.label("VERSÃO DE TESTE • protótipo", 9, Color(UiTheme.CREAM, 0.75), 3)
 	L.add_child(tag)
-	tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 8)
+	tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 6)
 	await get_tree().process_frame
-	(cont if not cont.disabled else v.get_child(5)).grab_focus()
+	(cont if not cont.disabled else novo).grab_focus()
 	Sfx.music("bar")
+
+## Arte do título: cobre a tela inteira sem cortar a placa do logo (corta mais embaixo que em cima).
+func _fit_title_bg(bg: TextureRect) -> void:
+	if not is_instance_valid(bg) or bg.texture == null:
+		return
+	var vs: Vector2 = bg.get_viewport_rect().size
+	var ts: Vector2 = bg.texture.get_size()
+	var k: float = max(vs.x / ts.x, vs.y / ts.y)
+	var sz := ts * k
+	bg.size = sz
+	bg.position = Vector2((vs.x - sz.x) * 0.5, (vs.y - sz.y) * 0.3)
 
 func _new_game_pressed() -> void:
 	if GS.has_save():
@@ -113,7 +129,7 @@ func open_pause(page := "missao") -> void:
 	_pause_root(page)
 
 func _pause_root(page := "missao") -> void:
-	var L := _dim(0.7)
+	var L := _dim(0.92)
 	var h := HBoxContainer.new(); h.position = Vector2(16, 14); L.add_child(h)
 	var v := VBoxContainer.new(); h.add_child(v)
 	v.add_child(UiTheme.label("PAUSA", 22, UiTheme.YELLOW, 4))

@@ -50,7 +50,7 @@ func music(name: String) -> void:
 	if name == current_music:
 		return
 	current_music = name
-	var s := _load("res://assets/audio/music/%s.ogg" % name)
+	var s := _load("res://assets/audio/music/%s.wav" % name)
 	if s == null:
 		return
 	if s is AudioStreamOggVorbis:

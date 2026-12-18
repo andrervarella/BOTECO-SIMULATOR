@@ -23,6 +23,27 @@ static func box(bg := BG, border := CREAM, bw := 2, radius := 6, alpha := 0.94) 
 	s.content_margin_top = 4; s.content_margin_bottom = 4
 	return s
 
+static var _title_font: Font = null
+static func title_font() -> Font:
+	if _title_font == null and ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf"):
+		_title_font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	return _title_font
+
+## Botão com cara de placa de boteco: fundo escuro, borda grossa, "degrau" embaixo e sombra.
+static func btn_box(bg: Color, border: Color, step := 4, pressed := false) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(2)
+	s.border_width_bottom = 2 if pressed else step
+	s.set_corner_radius_all(5)
+	s.shadow_color = Color(0, 0, 0, 0.55)
+	s.shadow_size = 0 if pressed else 3
+	s.shadow_offset = Vector2(0, 2)
+	s.content_margin_left = 12; s.content_margin_right = 12
+	s.content_margin_top = 5 + (2 if pressed else 0); s.content_margin_bottom = 5
+	return s
+
 static func make() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = 13
@@ -31,16 +52,21 @@ static func make() -> Theme:
 	t.set_constant("outline_size", "Label", 0)
 	t.set_stylebox("panel", "Panel", box())
 	t.set_stylebox("panel", "PanelContainer", box())
-	t.set_stylebox("normal", "Button", box(BG2, CREAM, 2, 6))
-	t.set_stylebox("hover", "Button", box(Color("3d322b"), YELLOW, 2, 6))
-	t.set_stylebox("pressed", "Button", box(Color("4a3c32"), YELLOW, 3, 6))
-	t.set_stylebox("focus", "Button", box(Color("3d322b"), YELLOW, 2, 6, 0.0))
-	t.set_stylebox("disabled", "Button", box(Color("1a1613"), Color("6a5a4a"), 2, 6))
+	t.set_stylebox("normal", "Button", btn_box(Color("2a221d"), CREAM.darkened(0.08)))
+	t.set_stylebox("hover", "Button", btn_box(Color("3a2f22"), YELLOW))
+	t.set_stylebox("pressed", "Button", btn_box(Color("4a3b26"), YELLOW, 4, true))
+	var fb := btn_box(Color(0, 0, 0, 0), YELLOW); fb.shadow_size = 0; fb.draw_center = false
+	t.set_stylebox("focus", "Button", fb)
+	t.set_stylebox("disabled", "Button", btn_box(Color("1c1815", 0.9), Color("5a4c40"), 3))
+	if title_font() != null:
+		t.set_font("font", "Button", title_font())
 	t.set_color("font_color", "Button", CREAM)
 	t.set_color("font_hover_color", "Button", YELLOW)
 	t.set_color("font_pressed_color", "Button", YELLOW)
 	t.set_color("font_disabled_color", "Button", Color("7a6a5a"))
-	t.set_font_size("font_size", "Button", 13)
+	t.set_font_size("font_size", "Button", 15)
+	t.set_color("font_outline_color", "Button", Color(0, 0, 0, 0.85))
+	t.set_constant("outline_size", "Button", 3)
 	var pb_bg := box(Color("120f0d"), Color("5a4a3a"), 1, 3)
 	pb_bg.content_margin_top = 0; pb_bg.content_margin_bottom = 0
 	var pb_fill := box(BLUE, BLUE, 0, 3, 1.0)
@@ -55,6 +81,8 @@ static func label(text: String, size := 13, color := CREAM, outline := 0) -> Lab
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
+	if size >= 18 and title_font() != null:
+		l.add_theme_font_override("font", title_font())
 	if outline > 0:
 		l.add_theme_constant_override("outline_size", outline)
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
