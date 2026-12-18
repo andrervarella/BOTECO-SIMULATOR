@@ -29,8 +29,19 @@ Desenhar cada um com silhueta reconhecível em preto e branco, inclusive de cost
 | Fiado | Cachorro caramelo; rouba comida, invade jogos, acompanha moradores. | Amarelo caramelo, orelhas caídas, mancha branca no peito, focinho escuro, cauda levemente curva. | Latidos; curiosidade. |
 | Louro Fofoqueiro | Papagaio repete segredos no pior momento. | Verde com testa amarela, bico escuro. | Frases curtas aprendidas. |
 
+## NPCs importantes adicionados ao elenco
+As três novas fichas completas, rotinas, falas, missões e pesquisa estão em [NUCLEO-MUSICAL-E-FIRMINO.md](NUCLEO-MUSICAL-E-FIRMINO.md).
+
+| Nome | Função e personalidade | Identidade visual |
+|---|---|---|
+| Naldo Serenata | Cantor romântico de brega, duplo sentido, serenatas e repercussão musical das fofocas. | Cabelo cacheado preto volumoso, bigode preto espesso, camisa vinho estampada, jeans reto, sapato caramelo e joias douradas. |
+| Bira FM | Locutor nostálgico, rádio fictícia do bairro, notícias, dedicatórias e baile flashback. | Cabelo cacheado volumoso com franja, rosto arredondado sem bigode, regata turquesa, camisa xadrez e calça azul; microfone. |
+| Seu Firmino do Boné | Aposentado debochado, rival de truco e resenha, provocações e comentários de bairro. | Bigode branco comprido, boné vermelho sem inscrição política, cabelo branco, rosto envelhecido, camisa azul clara, calça escura. |
+
+Os três são NPCs recorrentes da campanha principal, totalizando 25 personagens com estudos visuais previstos, dos quais 23 humanos e 2 animais. Mantêm-se os três protagonistas existentes.
+
 ## Candidatos adicionais (backlog; não considerados elenco inicial)
-Osvaldo Pinguço (renomear para não confundir), Nelsinho Brega (renomear), Tião do Papel, Rubão Buchada, Baixinho do Taco, Wanderson Sem Noção, Márcia Unha de Gel, Cida do Bingo, Rosângela Fiscal, Valquíria Caminhoneira, Kelly do Fitness, Dona Lourdes, Edmilson do Gás, Jurandir Eletricista, Pardal Eletrônica, Bigode Barbeiro, Washington Mototáxi, Gilson Chaveiro, Alemão do Frango, Claudinei do Rolo, Seu Antero, Pastor Valdemar, Nenzinho Boiadeiro, Juninho Agro, Seu Juvenal, Chico da Viola, Vardão Caminhoneiro, Pitoco (pinscher), Princesa (cadela), Delegado (gato), Pé de Pano (cavalo), Ronaldo (galo). Dona Marlene pode ser esposa/participante das operações; **o dono jogável do bar é homem, Osvaldo**. Expandir fichas e criar artes apenas quando forem promovidos para produção.
+Osvaldo Pinguço (renomear para não confundir), Tião do Papel, Rubão Buchada, Baixinho do Taco, Wanderson Sem Noção, Márcia Unha de Gel, Cida do Bingo, Rosângela Fiscal, Valquíria Caminhoneira, Kelly do Fitness, Dona Lourdes, Edmilson do Gás, Jurandir Eletricista, Pardal Eletrônica, Bigode Barbeiro, Washington Mototáxi, Gilson Chaveiro, Alemão do Frango, Claudinei do Rolo, Seu Antero, Pastor Valdemar, Nenzinho Boiadeiro, Juninho Agro, Seu Juvenal, Chico da Viola, Vardão Caminhoneiro, Pitoco (pinscher), Princesa (cadela), Delegado (gato), Pé de Pano (cavalo), Ronaldo (galo). Dona Marlene pode ser esposa/participante das operações; **o dono jogável do bar é homem, Osvaldo**. Expandir fichas e criar artes apenas quando forem promovidos para produção.
 
 ## Direção de voz
 Pesquisar gravações/entrevistas locais, vocabulário e contexto, sem inventar atribuição, copiar letras ou transcrever piadas de artistas. As expressões acima são sugestões, não descrição universal das regiões. Humor de convívio, palavrões naturais sem encher cada frase, pausa, olhar, interrupção, deboche e reação. Regionalismos podem se misturar por convivência. As referências de Dicró e Bezerra da Silva: sátira do subúrbio, dinheiro, casamento, vizinhança, sogra e duplo sentido; Paulinho Gogó: histórias contadas com ritmo e malícia.

@@ -7,6 +7,7 @@ RPG 2D de comédia e simulação social ambientado no Brasil cotidiano. Campanha
 - [Resumo executivo](docs/RESUMO.md)
 - [Game design e decisões de projeto](docs/GAME-DESIGN.md)
 - [Elenco, fichas e linguagem](docs/PERSONAGENS.md)
+- [Novos NPCs: Naldo Serenata, Bira FM e Seu Firmino](docs/NUCLEO-MUSICAL-E-FIRMINO.md)
 - [Direção artística e referências](docs/DIRECAO-ARTISTICA.md)
 - [Banco de missões e situações](docs/MISSOES.md)
 - [Instruções para Claude e agentes](AGENTS.md)

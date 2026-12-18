@@ -25,3 +25,6 @@ Garantia até a esquina; O último a saber; CPF em recuperação; Furto de pican
 — Tonhão, cê mexeu no meu carro? — Mexi. — E por que tá no mesmo lugar? — Porque eu mexi por dentro, animal.
 — Osvaldo, anota duas aí. — Anotar onde? Acabou a folha dessa porra. — Vira o caderno, ué. — Vira é homem e paga essa merda!
 — Duvido, porra! Joga essa merda aí! — Mas bah, tu tá gritando por quê, vivente? — Uai, deixa ele gritar. Quem tem carta boa num precisa desse escândalo, não.
+
+## Novo núcleo de eventos
+Ver [NUCLEO-MUSICAL-E-FIRMINO.md](NUCLEO-MUSICAL-E-FIRMINO.md): Naldo Serenata, Bira FM e Seu Firmino do Boné. Missões de serenata, som, locução/fofoca, baile flashback e disputas de truco e resenha; evento cruzado "Dedicatória de merda".
