@@ -195,8 +195,8 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 	camera.reset_smoothing()
 	_apply_light()
 	match id:
-		"rua": Sfx.music("rua"); Sfx.amb("")
-		"bar": Sfx.music("bar"); Sfx.amb("amb_bar")
+		"rua": Sfx.music("praca" if player and player.global_position.x > 1820 else "rua"); Sfx.amb("")
+		"bar": Sfx.music("noite" if (GS.step == "semana" and int(GS.f("turno", 0)) == 2) else "bar"); Sfx.amb("amb_bar")
 		"oficina": Sfx.music("oficina"); Sfx.amb("")
 	if on_bike and id != "rua":
 		set_bike(false)
@@ -233,7 +233,22 @@ func add_npc(pid: String, pos: Vector2, face := "s") -> Node:
 	a.global_position = pos
 	a.face(face)
 	npcs[pid] = a
+	if pid == "fiado" and not auto:
+		_fiado_passeia(a, pos)
 	return a
+
+## O Fiado passeia sozinho perto de onde está: anda um pouco, para, cheira o chão, volta.
+## Só anda quando o jogo está livre (não durante conversas), e nunca para longe do ponto de origem.
+func _fiado_passeia(a: Node, base: Vector2) -> void:
+	while is_instance_valid(a) and a.is_inside_tree():
+		await get_tree().create_timer(randf_range(2.5, 6.0)).timeout
+		if not is_instance_valid(a) or not a.is_inside_tree(): return
+		if state != "play" or a.has_meta("cena"): continue
+		var alvo := base + Vector2(randf_range(-22, 22), randf_range(-6, 6))
+		if a.has_method("test_move") and a.test_move(Transform2D(0, a.global_position), alvo - a.global_position): continue
+		a.set_meta("passeando", true)
+		await a.walk_to(alvo, 34.0)
+		if is_instance_valid(a): a.remove_meta("passeando")
 
 func remove_npc(pid: String) -> void:
 	if npcs.has(pid):
@@ -245,8 +260,12 @@ func npc(pid: String):
 
 # ================================================================= LOOP
 func _physics_process(delta: float) -> void:
+
 	if player == null or not player.is_inside_tree():
 		return
+	# trilha da praça: troca suave ao cruzar para a Praça do Coreto (só andando livre)
+	if map_id == "rua" and state == "play" and Engine.get_physics_frames() % 20 == 0:
+		Sfx.music("praca" if player.global_position.x > 1820 else "rua")
 	camera.global_position = player.global_position + Vector2(0, -20)
 	prompt.visible = false
 	if state != "play":
@@ -489,6 +508,18 @@ const DESFECHO_ART := {
 	"Show de cobrança": "res://assets/endings/desfecho_show_cobranca.jpg",
 	"Dedicatória no ar": "res://assets/endings/desfecho_dedicatoria.jpg",
 	"Cerveja estupidamente gelada": "res://assets/endings/desfecho_freezer.jpg",
+	# lote 02 (semana): entram sozinhas quando os arquivos chegarem (o cartão checa se existem)
+	"Vassoura voadora": "res://assets/endings/desfecho_vassoura.jpg",
+	"A famosa junta do cabeçote": "res://assets/endings/desfecho_junta_cabecote.jpg",
+	"Pego pela Bira FM": "res://assets/endings/desfecho_bira_picareta.jpg",
+	"Furo de reportagem": "res://assets/endings/desfecho_furo_reportagem.jpg",
+	"Desmentido ao vivo": "res://assets/endings/desfecho_desmentido.jpg",
+	"Suborno gelado": "res://assets/endings/desfecho_suborno_gelado.jpg",
+	"Coração de graxa": "res://assets/endings/desfecho_coracao_graxa.jpg",
+	"Osvaldo 2028": "res://assets/endings/desfecho_osvaldo_2028.jpg",
+	"Saiu à francesa": "res://assets/endings/desfecho_saiu_francesa.jpg",
+	"Deu o seu time": "res://assets/endings/desfecho_futebol_tv.jpg",
+	"Seu time perdeu": "res://assets/endings/desfecho_futebol_tv.jpg",
 }
 
 ## Cartão de desfecho: conta em texto o que aconteceu e mostra o que subiu e o que caiu.
@@ -520,8 +551,14 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art.custom_minimum_size = Vector2(300, 169)
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.clip_contents = true
 		frame.add_child(art); row.add_child(frame)
 		frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		# "câmera" lenta sobre a ilustração: dá vida sem custar vídeo
+		art.resized.connect(func(): art.pivot_offset = art.size / 2)
+		var kb := art.create_tween().set_loops(2)
+		kb.tween_property(art, "scale", Vector2(1.08, 1.08), 3.5).set_trans(Tween.TRANS_SINE)
+		kb.tween_property(art, "scale", Vector2.ONE, 3.5).set_trans(Tween.TRANS_SINE)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); row.add_child(v)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(UiTheme.label("DESFECHO", 10, Color(UiTheme.CREAM, 0.6)))

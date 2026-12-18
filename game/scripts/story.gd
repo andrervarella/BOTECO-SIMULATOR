@@ -482,6 +482,7 @@ func _cobrar_tonhao() -> void:
 			M.shake(6, 0.8)
 			await M.wait(2.6)
 			var dog = M.npc("fiado")
+			if dog: dog.set_meta("cena", true)
 			await M.narrate("O Del Rey tosse, engasga e solta um BUM pelo escapamento. O Fiado, que dormia debaixo do carro, sai correndo com alguma coisa brilhando na boca.")
 			if dog:
 				Sfx.play("latido")

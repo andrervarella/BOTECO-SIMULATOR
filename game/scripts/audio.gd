@@ -13,16 +13,16 @@ var _cache := {}
 
 ## Falas disponíveis por personagem (arquivos em assets/audio/vox/<pid>/<chave>.ogg).
 const VOX := {
-	"adilson": ["rico", "carro", "agoravai", "aideus", "truco", "seis"],
-	"tonhao": ["pronto", "pordentro", "chave", "semana"],
-	"osvaldo": ["paga", "fiado", "folha", "balcao"],
-	"nelsinho": ["qualfoi", "duvido", "cao", "sacanagem"],
-	"firmino": ["provoca", "truco", "seis", "cao", "aprende"],
-	"gumercindo": ["bah", "barbaridade", "discussao", "louco"],
-	"genivaldo": ["reflexivo", "maisuma", "meama"],
-	"bira": ["noar", "casal", "pausa"],
-	"naldo": ["escondido", "coracao", "disco"],
-	"beto": ["proposta", "doido", "caminhonete"],
+	"adilson": ["rico", "carro", "agoravai", "aideus", "truco", "seis", "denovo", "pendura", "ganhei"],
+	"tonhao": ["pronto", "pordentro", "chave", "semana", "gelada", "montar", "junta"],
+	"osvaldo": ["paga", "fiado", "folha", "balcao", "vassoura", "caderneta", "prefeito"],
+	"nelsinho": ["qualfoi", "duvido", "cao", "sacanagem", "rolo", "cochicho"],
+	"firmino": ["provoca", "truco", "seis", "cao", "aprende", "senta", "pagou"],
+	"gumercindo": ["bah", "barbaridade", "discussao", "louco", "tche", "empresta"],
+	"genivaldo": ["reflexivo", "maisuma", "meama", "sentimental", "teamo"],
+	"bira": ["noar", "casal", "pausa", "urgente", "boletim"],
+	"naldo": ["escondido", "coracao", "disco", "arranhado", "ex"],
+	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta"],
 }
 
 func _ready() -> void:

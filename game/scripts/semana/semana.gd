@@ -173,7 +173,10 @@ func _sorteio_do_dia() -> void:
 func _comecar_turno() -> void:
 	var t: int = _f("turno")
 	var pid: String = ORDER[t]
-	if t == 0: _sorteio_do_dia()
+	if t == 0:
+		_sorteio_do_dia()
+		var nd: int = _f("dia")
+		M._banner("DIA %d DE 6" % (nd - 1), DIAS.get(nd, "").to_upper() + ("-FEIRA" if nd < 6 else ""))
 	_sf("acoes", ACOES_POR_TURNO)
 	GS.minutes = [8 * 60, 13 * 60, 19 * 60][t]
 	var map: String = ["rua", "oficina", "bar"][t]
@@ -242,6 +245,7 @@ func _fim_dia() -> void:
 
 func _boletim() -> String:
 	var espalhadas: Array = GS.f("fofocas_espalhadas", [])
+	Sfx.say("bira", "boletim")
 	var l := "BIRA FM, BOLETIM DA MEIA-NOITE: "
 	if espalhadas.size() > 0:
 		var ft: String = _fofoca(espalhadas[randi() % espalhadas.size()])["t"]
@@ -292,7 +296,7 @@ func layout(map: String) -> Array:
 		L.append({"pid": "tonhao", "pos": S.R(186, 118), "face": "w"})
 		L.append({"pid": "fiado", "pos": S.R(70, 204), "face": "e"})
 		if me == "tonhao":
-			if _f("dr_pendente"): L.append({"pid": "adilson", "pos": S.R(150, 206), "face": "n"})
+			if _f("dr_pendente") or int(_f("adilson_deve_tonhao", 0)) > 0: L.append({"pid": "adilson", "pos": S.R(150, 206), "face": "n"})
 			if not _f("cliente_feito"): L.append({"pid": _f("cliente"), "pos": S.R(70, 150), "face": "e"})
 	# sem duplicatas e sem o próprio jogador
 	var out := []; var seen := {}
@@ -363,6 +367,8 @@ func _npc_bar(pid: String) -> void:
 	if _fofocas_novas(me, pid).size() > 0:
 		opts.append({"t": "Puxar uma fofoca", "id": "ouvir"})
 	opts.append({"t": "Só passar e cumprimentar", "id": "nada"})
+	var vk: String = {"firmino": "senta", "gumercindo": "tche", "genivaldo": "sentimental", "naldo": "arranhado", "nelsinho": "rolo", "beto": "qualquer"}.get(pid, "")
+	if vk != "": Sfx.say(pid, vk)
 	var id := await _menu(pid, _saudacao(pid), opts)
 	match id:
 		"chato": await _chato(pid)
@@ -400,6 +406,7 @@ func _ouvir(fonte: String) -> void:
 		await M.say(fonte, "Fofoca acabou, rapaz. O bairro tá chato.")
 		return
 	var x: Dictionary = novas[randi() % novas.size()]
+	if fonte == "nelsinho": Sfx.say("nelsinho", "cochicho")
 	await M.say(fonte, "Chega mais... [baixinho] " + x["t"])
 	Sfx.play("ooh", -4)
 	var k: Array = known().duplicate(); k.append(x["id"]); GS.setf("fofocas", k)
@@ -425,7 +432,7 @@ func _espalhar() -> void:
 	var x := _fofoca(id)
 	esp.append(id); GS.setf("fofocas_espalhadas", esp)
 	_inc("st_fofocas")
-	await M.say("bira", "ATENÇÃO, BAIRRO! URGENTE! " + x["t"], "noar")
+	await M.say("bira", "ATENÇÃO, BAIRRO! URGENTE! " + x["t"], "urgente")
 	if x["v"]:
 		Sfx.play("ooh", -2)
 		_fofoca_add(25)
@@ -503,6 +510,7 @@ func _truco() -> void:
 func _resultado_aposta(me: String, win: bool, valor: float, jogo: String, contra: String) -> void:
 	var asp: String = {"adilson": "malandragem", "tonhao": "marra", "osvaldo": "resenha"}[me]
 	if win:
+		if me == "adilson": Sfx.say("adilson", "ganhei")
 		GS.add_money(valor, me, "aposta na " + jogo)
 		_inc("st_apostas_g")
 		var t := ["%s pagou chorando e ainda pediu pra dividir em três vezes." % contra,
@@ -510,6 +518,7 @@ func _resultado_aposta(me: String, win: bool, valor: float, jogo: String, contra
 			"%s disse que a mesa tava torta. A mesa tá torta desde 1987, pra todo mundo." % contra]
 		await M.desfecho("Ganhou, levou", t[randi() % t.size()], {asp: 15, "moral": 5})
 	else:
+		if contra == "Seu Firmino": Sfx.say("firmino", "pagou")
 		_pagar(me, valor, "", "aposta perdida")
 		_inc("st_apostas_p")
 		var t2 := ["%s comemorou subindo na cadeira. A cadeira não aguentou. Mas a grana é dele." % contra,
@@ -539,6 +548,7 @@ func _adilson_cobra_delrey() -> void:
 				_amz(4)
 		return
 	var defeito: String = _f("dr_defeito")
+	Sfx.say("adilson", "denovo")
 	var opts := [
 		{"t": "Tonhão, é só %s. HOJE, né?" % defeito, "tag": "DUVIDO!", "id": "pressao"},
 		{"t": "Te pago uma gelada se sair agora.", "id": "cerveja"},
@@ -563,7 +573,7 @@ func _adilson_cobra_delrey() -> void:
 		"cerveja":
 			if _pagar("adilson", 9.0, "", "uma gelada pro Tonhão"):
 				_inc("st_cervejas")
-			await M.say("tonhao", "Agora tu falou a língua do motor. Gelada é aditivo.")
+			await M.say("tonhao", "Agora tu falou a língua do motor. Gelada é aditivo.", "gelada")
 			_consertado()
 			_amz(8)
 			GS.mexe({"marra": 5}, "ganhou uma gelada", "tonhao")
@@ -623,8 +633,10 @@ func _falar_osvaldo() -> void:
 		var id := await _menu("osvaldo", "Bom dia é de graça. O resto é na caderneta. Tua conta: %s." % GS.brl(dv), opts)
 		match id:
 			"pendura":
+				Sfx.say("adilson", "pendura")
 				if _check("adilson", "malandragem", 0.35, 0.08, "Pendura"):
 					GS.fiado["Adilson"] = dv + 9.0
+					Sfx.say("osvaldo", "caderneta")
 					await M.desfecho("Mais uma na conta", "O Osvaldo anotou resmungando. Você bebeu de graça. O seu eu do futuro vai pagar. Coitado do seu eu do futuro.", {"malandragem": 15})
 				else:
 					await M.desfecho("Fiado só amanhã", "O Osvaldo apontou pra placa. Você leu em voz alta. O bar inteiro repetiu em coro.", {"moral": -5, "malandragem": 3})
@@ -710,7 +722,7 @@ func _rolo() -> void:
 		{"t": "Nem a pau, Nelsinho."},
 	])
 	if c == 1:
-		await M.say("nelsinho", "Depois não chora quando vir no braço do Prefeito.")
+		await M.say("nelsinho", "Depois não chora quando vir no braço do Prefeito.", "rolo")
 		return
 	if not _pagar(me, 15.0, "", "relógio do Nelsinho"):
 		pass
@@ -756,16 +768,61 @@ func _pastel() -> void:
 func _conselho() -> void:
 	var L := [
 		["Tchê, mulher e carro: quanto mais tu mexe, mais estraga.", {"paciencia" if GS.current == "osvaldo" else "moral": 8}],
-		["Bah, quem empresta dinheiro pra amigo perde os dois. Eu perdi três.", {"moral": 8}],
+		["Bah, quem empresta dinheiro pra amigo perde os dois. Eu perdi três.", {"moral": 8}, "empresta"],
 		["O segredo do churrasco é o mesmo da vida: muito sal e ninguém mexendo no teu fogo.", {"moral": 8}],
 	]
 	var x: Array = L[randi() % L.size()]
-	await M.say("gumercindo", x[0], "bah")
+	await M.say("gumercindo", x[0], x[2] if x.size() > 2 else "bah")
 	await M.desfecho("Sabedoria de galpão", "Você não entendeu nada, mas saiu se sentindo mais sábio. E com cheiro de fumaça.", x[1])
 	await _acao("ouviu um conselho de gaúcho")
 
 # ------------------------------------------------------------------ TONHÃO
+func _tonhao_cobra_adilson() -> void:
+	var dv: int = int(_f("adilson_deve_tonhao", 0))
+	var c: int = await M.choose("tonhao", "O magrelo te deve %s do conserto." % GS.brl(dv), [
+		{"t": "Cobrar na moral: 'acerta aí, compadre.'", "id": "moral"},
+		{"t": "Cobrar com juros de mecânico", "tag": "BOTA PILHA"},
+		{"t": "Trocar a dívida por uma gelada", "tag": "HONESTO"},
+		{"t": "Deixa pra depois"},
+	])
+	match c:
+		0:
+			var p := minf(float(dv), GS.c("adilson")["money"])
+			if p > 0:
+				GS.add_money(-p, "adilson"); GS.add_money(p, "tonhao")
+				_sf("adilson_deve_tonhao", int(dv - p))
+				await M.desfecho("Acerto de compadre", "O Adilson pagou %s em notas amassadas, uma delas com telefone de mulher anotado. Você ligou. Era a mãe dele." % GS.brl(p), {"labia": 10, "honestidade": 5})
+				_amz(1)
+			else:
+				await M.desfecho("Bolso furado", "O Adilson virou os bolsos: dois clipes e um bilhete do jogo do bicho. 'Deu cachorro ontem, quase.'", {"labia": 3})
+		1:
+			if _check("tonhao", "marra", 0.3, 0.1, "Marra"):
+				var p2 := minf(float(dv) * 1.3, GS.c("adilson")["money"])
+				if p2 <= 0.0:
+					await M.desfecho("Juros sobre o nada", "Você calculou juros com toda a pompa. O Adilson não tinha um centavo. Agora ele te deve a dívida, os juros e um pedido de desculpas.", {"marra": 5})
+					await _acao("tentou cobrar o Adilson")
+					return
+				GS.add_money(-p2, "adilson"); GS.add_money(p2, "tonhao")
+				_sf("adilson_deve_tonhao", maxi(0, int(ceil(dv * 1.3 - p2))))
+				await M.desfecho("Juros de oficina", "Trinta por cento de juros 'pela demora'. O Adilson pagou chorando e prometeu nunca mais quebrar o carro. Quebra amanhã.", {"marra": 15, "honestidade": -5})
+				_amz(-5)
+			else:
+				await M.desfecho("Juros recusados", "O Adilson riu: 'juros? tu me deve vinte desde março!'. Ninguém sabe mais quem deve quem.", {"marra": 3, "moral": -3})
+				_amz(-2)
+		2:
+			_sf("adilson_deve_tonhao", 0)
+			_pagar("adilson", 9.0, "", "gelada pro Tonhão")
+			_inc("st_cervejas")
+			Sfx.play("risada", -4)
+			await M.desfecho("Dívida líquida", "A dívida virou uma gelada. A gelada virou duas. A amizade virou irmandade. A caderneta do Osvaldo virou um romance.", {"honestidade": 10, "moral": 10})
+			_amz(8)
+		_: return
+	await _acao("acertou as contas com o Adilson")
+
 func _tonhao_enrola_adilson() -> void:
+	if int(_f("adilson_deve_tonhao", 0)) > 0 and not _f("dr_pendente"):
+		await _tonhao_cobra_adilson()
+		return
 	if not _f("dr_pendente"):
 		await M.say("adilson", "Hoje eu vim só pra visitar. E pra ver se tu não mexeu no meu carro sem eu ver.")
 		return
@@ -780,6 +837,7 @@ func _tonhao_enrola_adilson() -> void:
 	var id := await _menu("adilson", "Tonhão, o Del Rey tá %s. Pelo amor de Deus." % _f("dr_defeito"), opts)
 	match id:
 		"enrola":
+			Sfx.say("tonhao", "montar")
 			if _check("tonhao", "labia", 0.35, 0.08, "Enrolação"):
 				_inc("st_enrolacoes")
 				await M.desfecho("Só falta montar (desde 2019)", "O Adilson saiu convencido de que a peça vem 'do Paraguai, via Japão'. E ainda te pagou um café.", {"labia": 15, "honestidade": -10})
@@ -846,11 +904,13 @@ func _cliente_oficina(pid: String) -> void:
 			else:
 				await M.desfecho("Levou pro Juvenal", "O %s foi pro Juvenal da outra rua. O Juvenal é pior que você, mas pelo menos atende." % GS.NAMES[pid], {"labia": -5, "moral": -5})
 		"caro":
+			Sfx.say("tonhao", "junta")
 			if randf() < 0.55:
 				GS.add_money(90.0 * sexta, "tonhao", "junta do cabeçote")
 				await M.desfecho("A famosa junta do cabeçote", "O %s pagou noventa por uma peça que o carro nem tem. Você comprou um pastel pra cada um da oficina. A oficina é você e o Fiado." % GS.NAMES[pid], {"marra": 15, "honestidade": -20})
 			else:
 				Sfx.play("fracasso", -2)
+				if pid == "beto": Sfx.say("beto", "picareta")
 				await M.desfecho("Pego pela Bira FM", "O %s pesquisou no celular do neto: aquilo nem tem junta. Ligou ao vivo na Bira FM. O bairro inteiro ouviu a palavra 'picareta'." % GS.NAMES[pid], {"honestidade": -10, "moral": -15})
 		"fofoca":
 			await M.say("tonhao", "...e cá entre nós: \"%s\"" % _curta(_fofoca(fof)["t"]))
@@ -949,6 +1009,7 @@ func _chato(pid: String) -> void:
 				Sfx.play("tumtss", -2)
 				await M.desfecho("Piada de tiozão", "Ninguém riu. Só o %s, que riu tanto que pediu outra cerveja pra comemorar." % GS.NAMES[pid], {"resenha": 5, "paciencia": 5})
 		"vassoura":
+			Sfx.say("osvaldo", "vassoura")
 			Sfx.play("tombo", -2); M.shake(5, 0.5)
 			_inc("st_expulsoes")
 			await M.desfecho("Vassoura voadora", "%s saiu correndo, tropeçou no Fiado, levantou, fez reverência e sumiu na esquina. Sem um arranhão. A vassoura não resistiu." % GS.NAMES[pid], {"pulso": 20, "moral": -5})
@@ -1010,7 +1071,8 @@ func _politica() -> void:
 			_pagar("osvaldo", 12.0, "", "copo quebrado")
 			await M.desfecho("Debate acalorado", "Quebraram um copo, uma cadeira e a amizade de 40 anos. A amizade voltou em 10 minutos. O copo não.", {"resenha": 20, "moral": -5})
 		2:
-			Sfx.play("risada", -2)
+			Sfx.say("osvaldo", "prefeito")
+			Sfx.play("risada", -6)
 			_sf("candidato", true)
 			await M.desfecho("Osvaldo 2028", "O Bira já anunciou a candidatura. Slogan: 'Fiado zero, cerveja gelada'. O Genivaldo é o vice. Ninguém perguntou ao Genivaldo.", {"resenha": 15, "moral": 15, "pulso": 5})
 	_sf("politica_feita", true)
@@ -1046,6 +1108,11 @@ func _final() -> void:
 	}
 	var txt: String = FINAIS[nome][0]
 	var art: String = FINAIS[nome][1]
+	# artes próprias dos finais (lote 02), quando existirem
+	var proprio: String = {"CPF EM RECUPERAÇÃO": "res://assets/endings/desfecho_final_cpf.jpg", "LENDA DO BAIRRO": "res://assets/endings/desfecho_final_lenda.jpg",
+		"OSVALDO PREFEITO": "res://assets/endings/desfecho_osvaldo_2028.jpg", "IRMÃOS DE GRAXA": "res://assets/endings/desfecho_coracao_graxa.jpg",
+		"CENTRAL DE NOTÍCIAS": "res://assets/endings/desfecho_furo_reportagem.jpg"}.get(nome, "")
+	if proprio != "" and ResourceLoader.exists(proprio): art = proprio
 	_sf("final_nome", nome)
 	M.state = "busy"
 	await M.go_map("bar", "porta", false, false)

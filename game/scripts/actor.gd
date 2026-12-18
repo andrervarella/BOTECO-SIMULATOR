@@ -131,7 +131,10 @@ func _process(delta: float) -> void:
 ## Caminha até um ponto (para cenas). Use com await.
 func walk_to(target: Vector2, spd := 70.0) -> void:
 	var guard := 0
+	var passeio := has_meta("passeando")
 	while global_position.distance_to(target) > 3.0 and guard < 600:
+		if passeio and (not has_meta("passeando") or has_meta("cena") or get_tree().current_scene.state != "play"):
+			play_idle(); return
 		var v := (target - global_position).normalized()
 		facing = _dir_of(v)
 		if sprite.animation != "walk_" + facing:

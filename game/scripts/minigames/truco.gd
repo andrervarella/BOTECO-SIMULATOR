@@ -4,6 +4,7 @@ extends Control
 ## TRUCO (3) -> SEIS -> NOVE -> DOZE, correr dá os pontos ao outro. Partida até `target`.
 ## Simplificações do protótipo: sem "mão de onze" e sem carta coberta.
 
+var _prev_music := ""
 signal finished(result: Dictionary)
 signal _act(kind: String, data: int)
 
@@ -46,7 +47,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = ThemeDB.fallback_font
-	Sfx.music("truco")
+	_prev_music = Sfx.current_music; Sfx.music("truco")
 	var bh := HBoxContainer.new()
 	bh.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	bh.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -184,7 +185,7 @@ func _run() -> void:
 	var win: bool = score[0] >= target
 	_say_msg("VOCÊ VENCEU O TRUCO!" if win else "O Firmino venceu...", UiTheme.YELLOW if win else UiTheme.RED)
 	await _wait(1.8)
-	Sfx.music("bar")
+	Sfx.music(_prev_music if _prev_music != "" else "bar")
 	finished.emit({"win": win, "pts": score.duplicate()})
 
 func _turn(who: int) -> void:
