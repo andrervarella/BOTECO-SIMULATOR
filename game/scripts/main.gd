@@ -96,7 +96,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -114,9 +114,11 @@ func _debug_scene(c: String) -> void:
 			player.global_position = Vector2(1660, 730); camera.reset_smoothing()
 			state = "play"; refresh_objective()
 			return
-		if c == "tijolo":
+		if c in ["tijolo", "tijoloauto"]:
 			await go_map("rua", "inicio", false)
-			await run_minigame(load("res://scripts/minigames/tijolo.gd").new("Assentar tijolo no prumo", 1))
+			var mgt = load("res://scripts/minigames/tijolo.gd").new("Assentar tijolo no prumo", 1)
+			mgt.autoplay = c == "tijoloauto"
+			await run_minigame(mgt)
 			return
 		if c == "obra":
 			GS.setf("obra_pct", 88)
