@@ -297,6 +297,11 @@ func _abertura(t: int) -> void:
 		if int(b.get("dia", 0)) == d - 1 and b.has("t"):
 			Sfx.say("expedito", "plantao")
 			await M.narrate("PLANTÃO DO EXPEDITO, na porta da padaria: \"%s! O %s protagonizou ontem a cena do dia: '%s'! Tá todo mundo comentando!\"" % [["URGENTE", "BOMBA", "EXCLUSIVO"][randi() % 3], GS.NAMES.get(b["quem"], b["quem"]), b["t"]])
+	if t == 0: MO.aviso_bico()
+	if t == 1 and d == 4 and not _f("vassoura_feita", false):
+		await MO.vassoura(self, M)
+	if t == 2 and d == 6 and not _f("disjuntor_feito", false):
+		await MO.disjuntor(self, M)
 	if t == 0 and d == 5 and not _f("velorio_feito", false):
 		await MO.velorio(self, M)
 	if t == 1 and d == 7 and _f("var_inscrito", false) and not _f("var_jogado", false):

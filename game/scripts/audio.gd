@@ -49,6 +49,7 @@ const VOX := {
 	"padre": ["oi0", "oi1", "oi2", "menu", "confessa", "tchau"],
 	"zuleide": ["oi0", "oi1", "menu", "p0", "p1", "p2", "p3", "p4", "p5", "conchas", "tchau"],
 	"lourival": ["convite", "joelho", "boa", "menu", "tatica", "prelecao", "pos0", "pos1"],
+	"uelinton": ["oi0", "oi1", "menu", "tchau"],
 	"dico": ["oi_adilson", "oi_tonhao", "oi_osvaldo", "s0", "s1", "s2", "s3", "menu", "fiscal", "estoque", "velorio", "praca"],
 	"paredao": ["fechada", "barrado", "oi_adilson", "oi_tonhao", "oi_osvaldo", "porta", "passa", "cochila", "socio", "chamou", "janela", "calcada"],
 	"neide": ["oi0", "oi1", "oi2", "menu", "anotado", "fiado"],

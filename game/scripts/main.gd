@@ -126,7 +126,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -157,13 +157,15 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
 			match c:
 				"novos": pass
 				"velorio": await MO.velorio(story.semana, self)
+				"vassoura": await MO.vassoura(story.semana, self)
+				"disjuntor": await MO.disjuntor(story.semana, self)
 				"jogo":
 					GS.setf("var_inscrito", true); GS.setf("var_time", 3); GS.setf("var_torcida", 3)
 					await MO.jogo(story.semana, self)
@@ -226,6 +228,7 @@ func _debug_scene(c: String) -> void:
 		return
 	match c:
 		"truco": await run_minigame(load("res://scripts/minigames/truco.gd").new(6, false, "a saideira"))
+		"goleiro": await run_minigame(load("res://scripts/minigames/goleiro.gd").new())
 		"penalti": await run_minigame(load("res://scripts/minigames/penalti.gd").new(2))
 		"bingo": await run_minigame(load("res://scripts/minigames/bingo.gd").new())
 		"buzios": await run_minigame(load("res://scripts/minigames/buzios.gd").new())
@@ -910,6 +913,7 @@ func run_minigame(mg: Control) -> Dictionary:
 	touch.show()
 	GS.setf("mgv_" + mk, vezes + 1)
 	if not auto: _mg_recorde(mk, r)
+	MO.dopamina(self, mk, r)
 	return r
 
 ## Surpresa no meio do minigame: alguém do bairro atrapalha (só piada, não trava o jogo).

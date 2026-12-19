@@ -93,8 +93,8 @@ func _resolve() -> void:
 		marcou = true; gols += 1
 		msg = ["GOOOOL! É do Unidos do Fiado!", "GOL! A rede furou de novo!", "GOLAÇO! O Bira já tá narrando em três rádios!"][randi() % 3]
 	msg_col = UiTheme.GREEN if marcou else UiTheme.RED
-	if marcou: Sfx.play("vitoria", -8)
-	else: Sfx.play("fracasso", -8)
+	if marcou: Sfx.play("torcida_gol", -2)
+	else: Sfx.play("torcida_uuh", -2)
 	placar.append(marcou)
 	kick += 1
 	fase = "fim"

@@ -61,3 +61,15 @@ Código: game/scripts/semana/momentos.gd + minigames penalti.gd, bingo.gd, buzio
 - PENDÊNCIAS: voz do Uélinton (aguarda escolha, 2ª rodada); falas dos desfechos e menus novos sem voz além das listadas;
   placa "PRIZE" em inglês na arte da igreja (trocar); testes automáticos não entram nos personagens novos (testados por cena, em modo demo);
   nada testado em celular real; forró e pagode do Bira; campeonato de dança com prêmio; "dopamina" nos minigames (combo, sequência, baú do dia).
+
+## STATUS em 19/12, 18h20
+- FEITO: minigame "Genivaldo no gol" (goleiro.gd): arrasta o dedo, defende com a cara, a cara vai ficando arrebentada; arte de herói no desfecho de campeão.
+- FEITO: voz do Uélinton (rodada 3, voz 1) com 4 falas.
+- FEITO: camada de recompensa em TODOS os minigames (momentos.gd, func dopamina): sequência "tá embalado" com bônus, bico do dia (+R$ 8),
+  prêmio surpresa (bala, R$ 3, sorte), "quase!", recorde do bairro contra um personagem. Sons: combo, premio, torcida_gol, torcida_uuh.
+- FEITO: "A vassoura do Osvaldo sumiu" (quinta à tarde, investigação com 3 pistas) e "Guerra do disjuntor" (sábado à noite).
+- FEITO: plaquinha em inglês da igreja removida; robô de teste tools/testa_cenas.sh; docs/PROCESSO-ESTUDIO.md.
+- Causos reprovados pelo André (não fazer): galo das 4h, fumaça do espetinho, Fiado fofoqueiro, guerra dos capachos.
+- PENDÊNCIAS: revisar "mete o louco" nas conversas antigas; combo/efeito DENTRO de cada minigame antigo (hoje a recompensa é no fim);
+  falas novas (vassoura, disjuntor, velório, desfechos) sem voz; forró e pagode do Bira; campeonato de dança com prêmio;
+  polimento de layout/interface; nada testado em celular real.

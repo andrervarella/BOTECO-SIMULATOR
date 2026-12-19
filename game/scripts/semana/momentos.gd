@@ -8,6 +8,8 @@ extends RefCounted
 const Penalti := preload("res://scripts/minigames/penalti.gd")
 const Bingo := preload("res://scripts/minigames/bingo.gd")
 const Buzios := preload("res://scripts/minigames/buzios.gd")
+const Goleiro := preload("res://scripts/minigames/goleiro.gd")
+const ART_HEROI := "res://assets/endings/desfecho_genivaldo_heroi.jpg"
 
 const POS := {"padre": Vector2(2320, 396), "zuleide": Vector2(420, 396), "lourival": Vector2(1960, 724), "uelinton": Vector2(1110, 664)}
 const ART_IGREJA := "res://assets/ui/cenas/igreja_quermesse.png"
@@ -367,15 +369,17 @@ const ENTREGAS := [["Rua de baixo, casa rosa, a da janela que tem olho.", "Casa 
 static func uelinton(S, M) -> void:
 	var me: String = GS.current
 	var d: int = int(GS.f("dia", 2))
-	await M.say("uelinton", ["Fala, tio! Tô com entrega atrasada desde ontem. Mas o cliente nem sabe, eu desliguei o celular.", "Qual foi, coroa! Eu conheço cada buraco dessa rua. Uns eu que fiz."][randi() % 2])
+	var uo: int = randi() % 2
+	await M.say("uelinton", ["Fala, tio! Tô com entrega atrasada desde ontem. Mas o cliente nem sabe, eu desliguei o celular.", "Qual foi, coroa! Eu conheço cada buraco dessa rua. Uns eu que fiz."][uo], "oi%d" % uo)
 	var opts: Array = []
 	if int(GS.f("entrega_dia", 0)) != d:
 		opts.append({"t": "Bico: fazer 3 entregas de bicicleta (R$ 6 cada)", "id": "bico", "tag": "BICO"})
 		opts.append({"t": "Fazer as 3 entregas de olho fechado, valendo o dobro", "id": "louco", "tag": "METE O LOUCO"})
 	opts.append({"t": "Só mandando um salve.", "id": "nada"})
+	Sfx.say("uelinton", "menu")
 	var id: String = await S._menu("uelinton", "E aí, tio? Quer pegar umas entregas? O endereço é meio na base da fé.", opts)
 	if id == "nada":
-		await M.say("uelinton", "Valeu, tio! Se precisar de atalho, eu sei um que passa por dentro da casa do Firmino.")
+		await M.say("uelinton", "Valeu, tio! Se precisar de atalho, eu sei um que passa por dentro da casa do Firmino.", "tchau")
 		return
 	GS.setf("entrega_dia", d)
 	var louco := (id == "louco")
@@ -515,9 +519,19 @@ static func jogo(S, M) -> void:
 	await M.narrate("Zero a zero aos 44 do segundo tempo. O jogo só tem um tempo, mas o juiz deu 44. PÊNALTIS!")
 	await M.narrate("Problema: o goleiro do Unidos foi num batizado. O único que sobrou foi o Genivaldo, que tava dormindo encostado na trave. Deram uma luva pra ele. Ele botou na mão errada e não largou a latinha.")
 	await M.say("genivaldo", "Eu não tô bêbado... eu tô concentrado. Pode chutar que eu pego. Qual das três bolas é a de verdade?")
-	await M.narrate("Primeira cobrança do Real Matismo: uma bomba. A bola pegou em cheio na cara do Genivaldo, subiu, bateu no travessão e saiu. Ele defendeu sem saber. E continuou em pé por pura falta de reflexo. Agora é com você, contra o goleiro deles: o Beto do Rolo, que joga de luva e de olho no ponto do bar.")
+	await M.narrate("O Real Matismo bate primeiro. São seis cobranças. Tática do Lourival: 'bota a cara na frente, Genivaldo, que a cara tu não usa pra nada mesmo'.")
+	var rg: Dictionary = await M.run_minigame(Goleiro.new())
+	var defs: int = int(rg["defesas"])
+	GS.setf("var_defesas", defs)
+	var gols_deles: int = 6 - defs
+	if defs >= 3:
+		await M.narrate("O Genivaldo pegou %d com a cara. Tá com um olho de cada cor, um galo na testa e sorrindo sem um dente. Perguntou quanto tava o jogo e quem era ele." % defs)
+	else:
+		await M.narrate("O Genivaldo pegou só %d. Em compensação, a cara dele tá quase intacta. Ele acha que isso é vitória." % defs)
+	await M.narrate("Agora é com você: o Real Matismo fez %d. Do outro lado, o goleiro deles é o Beto do Rolo, que joga de luva e de olho no ponto do bar." % gols_deles)
 	var f: int = clampi(forca() + bonus + (1 if torcida() >= 3 else 0), 0, 6)
-	var r: Dictionary = await M.run_minigame(Penalti.new(f))
+	var precisa: int = clampi(gols_deles + 1, 1, 5)
+	var r: Dictionary = await M.run_minigame(Penalti.new(f, 5, precisa))
 	var win: bool = bool(r["win"])
 	# 4. confusão
 	await M.narrate("Depois do último pênalti, alguém gritou 'FOI ROUBADO!'. Ninguém sabe quem. Os dois times partiram pra cima. 'SEGURA EU! SEGURA EU!'")
@@ -549,9 +563,10 @@ static func jogo(S, M) -> void:
 		GS.setf("var_res", "campeao")
 		GS.add_money(25.0, me, "bicho do título")
 		zap_add("Bira FM", "É CAMPEÃO! O Unidos do Fiado ganhou do Real Matismo nos pênaltis! O troféu é uma garrafa. Vazia. Mas é nossa!")
+		if ResourceLoader.exists(ART_HEROI): M.DESFECHO_ART_EXTRA["Campeão do bairro"] = ART_HEROI
 		zap_add("Dona Cotinha", "Gente, o Genivaldo defendeu pênalti COM A CARA. Tá sendo carregado no ombro. Derrubaram ele duas vezes, mas tão carregando.")
-		await M.desfecho("Campeão do bairro", "O Unidos do Fiado é campeão! O herói foi o Genivaldo, que defendeu um pênalti com a cara e só descobriu no dia seguinte. O troféu é uma garrafa pintada de dourado. Ele já bebeu o que tinha dentro.", {"moral": 18, String(CORAGEM[me]): 12})
-	elif int(r["gols"]) >= 2:
+		await M.desfecho("Campeão do bairro", "O Unidos do Fiado é campeão! O herói foi o Genivaldo, que defendeu pênalti com a cara e só descobriu no dia seguinte. Tá sendo carregado no ombro, todo arrebentado e rindo. O troféu é uma garrafa pintada de dourado. Ele já bebeu o que tinha dentro.", {"moral": 18, String(CORAGEM[me]): 12})
+	elif int(r["gols"]) >= 2 or int(GS.f("var_defesas", 0)) >= 3:
 		GS.setf("var_res", "vice")
 		await M.desfecho("Vice honroso", "Perdeu nos pênaltis por um gol. O Lourival disse que 'vice é o primeiro dos últimos', e depois pagou uma rodada. No fiado.", {"moral": 5, String(CORAGEM[me]): 6})
 	else:
@@ -591,3 +606,116 @@ static func apagao_truco(S, M, valor: float) -> void:
 			else:
 				S._pagar(me, valor, "", "pego com a mão na mesa")
 				await M.desfecho("Apagão: mão boba", "A luz voltou na hora exata. Você, de pé, com a mão no dinheiro e a outra no copo do Firmino. O bar inteiro aplaudiu. De raiva.", {"moral": -14, String(CORAGEM[me]): 4})
+
+# ================================================================== DOPAMINA NOS MINIGAMES (sequência, bico do dia, prêmio surpresa, recorde do bairro)
+const MG_NOME := {"truco": "Truco", "sinuca": "Sinuca", "atendimento": "Balcão do bar", "conserto": "Conserto na oficina", "tijolo": "Obra do Vardeci",
+	"espetinho": "Espetinho", "danca": "Baile", "bingo": "Bingo da quermesse", "buzios": "Búzios", "penalti": "Pênalti", "goleiro": "Genivaldo no gol", "brasa": "Brasa"}
+const BICOS_DIA := ["atendimento", "conserto", "tijolo", "bingo", "sinuca", "truco"]
+const RECORDE_BAIRRO := {"penalti": ["o Nelsinho", 3], "goleiro": ["o Genivaldo sóbrio", 2], "bingo": ["a Dona Cotinha", 5], "buzios": ["o Padre Quirino", 2],
+	"conserto": ["o Tonhão de ressaca", 2], "tijolo": ["o Vardeci", 6], "atendimento": ["o Seu Osvaldo", 8]}
+
+static func bico_do_dia() -> String:
+	var d: int = int(GS.f("dia", 2))
+	if int(GS.f("bico_dia_d", 0)) != d:
+		GS.setf("bico_dia_d", d); GS.setf("bico_dia", BICOS_DIA[(d * 7 + int(GS.f("seed_bico", 3))) % BICOS_DIA.size()])
+	return String(GS.f("bico_dia", "atendimento"))
+
+static func aviso_bico() -> void:
+	GS.toast.emit("BICO DO DIA: %s paga R$ 8 a mais hoje!" % String(MG_NOME.get(bico_do_dia(), bico_do_dia())), "xp")
+
+## Chamado depois de todo minigame. Só recompensa e anima: não muda o resultado da partida.
+static func dopamina(M, mk: String, r: Dictionary) -> void:
+	if GS.step != "semana": return
+	var me: String = GS.current
+	var pts: int = int(r.get("score", r.get("gols", 0)))
+	var win: bool = bool(r.get("win", pts > 0))
+	if r.get("apagao", false): return
+	var seq: int = int(GS.f("mg_seq", 0))
+	if win:
+		seq += 1; GS.setf("mg_seq", seq)
+		if seq >= 2:
+			var bonus: float = minf(10.0, 2.0 * seq)
+			GS.add_money(bonus, me, "embalado")
+			GS.toast.emit("TÁ EMBALADO! %d seguidas: +%s" % [seq, GS.brl(bonus)], "xp")
+			Sfx.play("combo", -3)
+		if mk == bico_do_dia() and int(GS.f("bico_pago_d", 0)) != int(GS.f("dia", 2)):
+			GS.setf("bico_pago_d", int(GS.f("dia", 2)))
+			GS.add_money(8.0, me, "bico do dia")
+			GS.toast.emit("BICO DO DIA! Pagou R$ 8,00 a mais", "xp")
+			Sfx.play("premio", -3)
+		if randf() < 0.22:
+			match randi() % 3:
+				0:
+					GS.setf("balas", int(GS.f("balas", 0)) + 2)
+					GS.toast.emit("Prêmio surpresa: 2 balas do Zizico (bala é dinheiro que adoça)", "xp")
+				1:
+					GS.add_money(3.0, me, "achou no chão do bar")
+					GS.toast.emit("Prêmio surpresa: achou R$ 3,00 no chão. Ninguém viu.", "xp")
+				_:
+					GS.setf("sorte_dia", int(GS.f("dia", 2))); GS.setf("sorte_val", maxi(1, int(GS.f("sorte_val", 0))))
+					GS.toast.emit("Prêmio surpresa: a Dona Zuleide te benzeu de longe (+sorte hoje)", "xp")
+			Sfx.play("premio", -5)
+	else:
+		if seq >= 2: GS.toast.emit("Acabou a sequência de %d. O bar inteiro fez 'aaah'." % seq, "loss")
+		GS.setf("mg_seq", 0)
+		if pts > 0: GS.toast.emit("Quase! Faltou pouco. Tenta de novo que hoje sai.", "info")
+	if RECORDE_BAIRRO.has(mk):
+		var rb: Array = RECORDE_BAIRRO[mk]
+		if pts > int(rb[1]) and not GS.f("recb_" + mk, false):
+			GS.setf("recb_" + mk, true)
+			GS.toast.emit("RECORDE DO BAIRRO! Você passou %s em %s" % [String(rb[0]), String(MG_NOME.get(mk, mk))], "xp")
+			zap_add("Bira FM", "A Bira FM informa: o %s bateu o recorde d%s em %s. Ele já tá pedindo revanche." % [String(GS.NAMES[me]).split(" ")[0], String(rb[0]), String(MG_NOME.get(mk, mk))])
+			Sfx.play("combo", -2)
+
+# ================================================================== A VASSOURA DO OSVALDO SUMIU (investigação de bairro)
+static func vassoura(S, M) -> void:
+	GS.setf("vassoura_feita", true)
+	var me: String = GS.current
+	await M.narrate("CRIME NO BAIRRO. Sumiu a vassoura do Seu Osvaldo. A mesma que expulsa bêbado desde 1989. Sem ela, o bar não fecha: ninguém sai.")
+	if me != "osvaldo": await M.say("osvaldo", "Minha vassoura! Vinte anos comigo! Tu vai descobrir quem foi, ou eu ponho na TUA conta.")
+	else: await M.narrate("O Osvaldo olhou o canto vazio atrás do freezer e sentiu um vazio também. Hoje ele mesmo vai investigar.")
+	await M.say("cotinha", "Eu não vi nada. Só vi um homem de saia preta, comprida, saindo de fininho com um cabo debaixo do braço. Mas não vi nada.")
+	await M.say("jurandir", "De madrugada passou um vulto varrendo a calçada e cantando baixinho. No fim ele falou 'amém' pra vassoura. Eu fingi que tava dormindo.")
+	await M.say("dico", "Égua, macho! Ontem veio um freguês comprar vela e sabão em pó. Fiado. Disse que Deus pagava. Até agora Deus não passou aqui.")
+	var id: String = await S._menu(me, "Três pistas. Quem levou a vassoura do Osvaldo?", [{"t": "O Nelsinho Caô (ele sempre é culpado de alguma coisa)", "id": "nelsinho"},
+		{"t": "O Padre Quirino", "id": "padre"}, {"t": "O Genivaldo, que achou que era um microfone", "id": "genivaldo"},
+		{"t": "Acusar a Dona Cotinha na frente do bairro inteiro", "id": "cotinha", "tag": "METE O LOUCO"}])
+	match id:
+		"padre":
+			GS.add_money(15.0, me, "recompensa da vassoura")
+			await M.say("padre", "Meu filho... foi um empréstimo. Um empréstimo de fé. A igreja tava imunda e a vassoura do Osvaldo já viu mais pecado que a minha.")
+			await M.desfecho("Detetive de boteco", "Caso resolvido! O Padre devolveu a vassoura benta e lavada. O Osvaldo pagou a recompensa e reclamou que agora ela não assusta mais ninguém.", {"moral": 12, S._asp_papo(me): 12})
+		"cotinha":
+			if S._check(me, String(CORAGEM[me]), 0.25, 0.08, "Acusar a Cotinha"):
+				await M.desfecho("Acusou e acertou por tabela", "A Cotinha ficou tão ofendida que entregou o Padre na hora, com data, hora e a cor da meia dele. Caso resolvido pelo método errado.", {"moral": 4, String(CORAGEM[me]): 14})
+			else:
+				await M.desfecho("Processado pela Cotinha", "Você acusou a Dona Cotinha. Em dez minutos o bairro inteiro sabia de três segredos seus. Dois eram verdade. O terceiro ela inventou na hora, e é o que pegou.", {"moral": -14, String(CORAGEM[me]): 4})
+		_:
+			var quem: String = "O Nelsinho" if id == "nelsinho" else "O Genivaldo"
+			await M.desfecho("Inocente pela primeira vez", "%s era inocente. Pela primeira vez na vida. Ele chorou de emoção e pediu o documento por escrito. A vassoura apareceu domingo, na missa, varrendo sozinha." % quem, {"moral": -6, S._asp_papo(me): 4})
+
+# ================================================================== GUERRA DO DISJUNTOR (paredão x caixa de som da igreja)
+static func disjuntor(S, M) -> void:
+	GS.setf("disjuntor_feito", true)
+	var me: String = GS.current
+	await M.narrate("SÁBADO À NOITE. De um lado, o paredão do baile, tremendo a janela da Cotinha. Do outro, a caixa de som da quermesse, com o Padre cantando parabéns pra santo. Cada um aumenta mais que o outro.")
+	await M.say("padre", "Em nome do Pai, abaixa esse som! ...Não abaixou? Então o Senhor vai aumentar o Dele.")
+	await M.narrate("Aí alguém teve a ideia: desligar o disjuntor do quarteirão. Caiu tudo. O paredão, a quermesse, o freezer do Osvaldo e a novela da Cotinha, bem no último capítulo.")
+	var id: String = await S._menu(me, "O bairro inteiro no escuro. E agora?", [{"t": "Religar o disjuntor e pedir pros dois abaixarem um pouco", "id": "paz"},
+		{"t": "Juntar os dois sons: forró de igreja no paredão", "id": "junta", "tag": "DUVIDO!"},
+		{"t": "Religar só o freezer do bar e vender gelada no escuro pelo dobro", "id": "louco", "tag": "METE O LOUCO"}])
+	match id:
+		"paz":
+			await M.desfecho("Paz de quinze minutos", "Você religou e pediu calma. Durou quinze minutos. Depois o Padre descobriu o botão do grave. Mas a Cotinha viu o fim da novela, e isso salvou vidas.", {"moral": 10})
+		"junta":
+			if S._check(me, S._asp_papo(me), 0.4, 0.1, "Juntar os dois sons"):
+				GS.add_money(12.0, me, "caixinha do forró de igreja")
+				await M.desfecho("Forró de sacristia", "Deu certo: o paredão tocou hino em ritmo de forró. O Padre dançou. Disse que era 'louvor com movimento'. A quermesse nunca arrecadou tanto.", {"moral": 14, S._asp_papo(me): 12})
+			else:
+				await M.desfecho("Microfonia do além", "Você ligou um som no outro. Deu uma microfonia que estourou três lâmpadas e fez o Fiado uivar em lá menor. Os dois lados agora brigam com você.", {"moral": -8, S._asp_papo(me): 4})
+		"louco":
+			if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Vender gelada no escuro"):
+				GS.add_money(25.0, me, "gelada no apagão")
+				await M.desfecho("Rei do apagão", "Você vendeu gelada pelo dobro pro baile e pra quermesse ao mesmo tempo. No escuro ninguém viu o preço. Nem o troco. Nem que metade era guaraná.", {"moral": -5, String(CORAGEM[me]): 14})
+			else:
+				await M.desfecho("Pego pelo disjuntor", "A luz voltou com você agachado no relógio de energia, com o fio na mão. O bairro inteiro concluiu que foi você que desligou. Não foi. Mas agora foi.", {"moral": -12, String(CORAGEM[me]): 4})
