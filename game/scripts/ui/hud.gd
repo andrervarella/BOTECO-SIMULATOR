@@ -7,6 +7,9 @@ var lvl_l: Label
 var xp_bar: ProgressBar
 var title_l: Label
 var money_l: Label
+var lata_box: VBoxContainer
+var lata_l: Label
+var lata_bar: ProgressBar
 var clock_l: Label
 var obj_l: Label
 var obj_panel: PanelContainer
@@ -84,11 +87,27 @@ func _ready() -> void:
 	rp.position = Vector2(-150, 6)
 	rp.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(rp)
+	var rv := VBoxContainer.new(); rv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rv.add_theme_constant_override("separation", 2)
+	rp.add_child(rv)
 	var rh := HBoxContainer.new()
-	rp.add_child(rh)
+	rv.add_child(rh)
 	money_l = UiTheme.label("R$ 0,00", 13, UiTheme.GREEN)
 	clock_l = UiTheme.label("14:00", 13)
 	rh.add_child(money_l); rh.add_child(clock_l)
+	# meta da semana: a lata do bar (Salve o bar)
+	lata_box = VBoxContainer.new(); lata_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lata_box.add_theme_constant_override("separation", 0)
+	rv.add_child(lata_box)
+	lata_l = UiTheme.label("SALVE O BAR", 9, UiTheme.YELLOW, 3)
+	lata_box.add_child(lata_l)
+	lata_bar = ProgressBar.new(); lata_bar.show_percentage = false
+	lata_bar.custom_minimum_size = Vector2(0, 7); lata_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fg := StyleBoxFlat.new(); fg.bg_color = UiTheme.GREEN
+	var bgs := StyleBoxFlat.new(); bgs.bg_color = Color(0, 0, 0, 0.5)
+	lata_bar.add_theme_stylebox_override("fill", fg); lata_bar.add_theme_stylebox_override("background", bgs)
+	lata_box.add_child(lata_bar)
+	lata_box.visible = false
 	# MENU fica no alto, ao lado do cartão do personagem: no canto direito os balões de resposta
 	# e os avisos cobriam o botão.
 	pause_btn = Button.new()
@@ -139,6 +158,12 @@ func refresh() -> void:
 	xp_bar.max_value = pr[1]; xp_bar.value = pr[0]
 	money_l.text = GS.brl(ch["money"])
 	clock_l.text = GS.clock()
+	if lata_box:
+		var meta: float = load("res://scripts/semana/despejo.gd").META
+		var v: float = float(GS.f("lata_bar", 0.0))
+		lata_box.visible = GS.step == "semana"
+		lata_bar.max_value = meta; lata_bar.value = minf(v, meta)
+		lata_l.text = "BAR SALVO!" if v >= meta else "SALVE O BAR: %d/%d" % [int(v), int(meta)]
 	var path := "res://assets/portraits/%s.png" % pid
 	if ResourceLoader.exists(path):
 		portrait.texture = load(path)
