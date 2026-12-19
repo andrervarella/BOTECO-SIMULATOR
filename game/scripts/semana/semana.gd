@@ -532,7 +532,7 @@ func _ouvir(fonte: String) -> void:
 		return
 	var x: Dictionary = novas[randi() % novas.size()]
 	if fonte == "nelsinho": Sfx.say("nelsinho", "cochicho")
-	await M.say(fonte, "Chega mais... [baixinho] " + x["t"])
+	await M.say(fonte, "Chega mais, que é segredo... " + x["t"])
 	Sfx.play("ooh", -4)
 	var k: Array = known().duplicate(); k.append(x["id"]); GS.setf("fofocas", k)
 	_fofoca_add(5)

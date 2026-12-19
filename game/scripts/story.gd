@@ -347,7 +347,19 @@ func _nelsinho() -> void:
 		await M.say("adilson", "Agora preciso de dinheiro. O Seu Osvaldo sempre tem um servicinho... ou uma bronca.")
 		await M.narrate("Dica: o botão BIKE (ou B) sobe e desce da bicicleta. Na rua ela é bem mais rápida.")
 	else:
-		await M.say("nelsinho", ["Qual foi? Tô vendo o jogo aqui. Mentira, tô vendo nada.", "Duvido, porra! Duvido que o Tonhão te entrega esse carro esse ano!", "Tá de sacanagem? Me cobra na sexta. Que sexta, eu não sei."][randi() % 3], ["qualfoi", "duvido", "sacanagem"][randi() % 3])
+		# falas de calçada ligadas à história: quem fala e em que pé está a semana
+		var ln: Array = []
+		match GS.current:
+			"adilson":
+				ln = [["Qual é, meu irmão? Tá de bobeira, de volta na cidade e a mulher largou de tu. Bem-vindo ao clube, rapá. A mensalidade é uma gelada.", "clube"],
+					["Duvido, porra! Duvido que o Tonhão te entrega esse carro esse ano!", "duvido"]]
+				if GS.f("bike"): ln.append(["Ó, cuida da minha magrela, hein. Se voltar com pneu furado, quem fura é tu.", "magrela"])
+			"tonhao":
+				ln = [["Fala, Tonhão! E o Del Rey do Adilson, sai quando? No dia de São Nunca, né, rapá?", "tonhao"]]
+			_:
+				ln = [["Tá de sacanagem? Me cobra na sexta. Que sexta, eu não sei.", "sacanagem"]]
+		var pk: Array = ln[randi() % ln.size()]
+		await M.say("nelsinho", pk[0], pk[1])
 
 func _osvaldo() -> void:
 	var s := GS.step
@@ -630,7 +642,8 @@ func _depois_beto() -> void:
 	M.refresh_objective()
 
 func _beto_talk() -> void:
-	await M.say("beto", ["Faz uma proposta!", "Cê tá doido, rapaz do céu?"][randi() % 2], ["proposta", "doido"][randi() % 2])
+	var ib := randi() % 2
+	await M.say("beto", ["Faz uma proposta!", "Cê tá doido, rapaz do céu?"][ib], ["proposta", "doido"][ib])
 
 func _search(id: String) -> void:
 	var done: Array = GS.f("searched_list", [])
@@ -865,7 +878,8 @@ func _genivaldo() -> void:
 		GS.setf("cobrou_geni")
 		await _check_cobrancas()
 		return
-	await M.say("genivaldo", ["Mais uma e eu vou embora!", "Eu não tô bêbado... tô reflexivo.", "Me dá dez conto aí pra tomar uma. Não vou mentir: se fosse pra outra coisa eu falava!"][randi() % 3], ["maisuma", "reflexivo", "maisuma"][randi() % 3])
+	var ig := randi() % 3
+	await M.say("genivaldo", ["Mais uma e eu vou embora!", "Eu não tô bêbado... tô reflexivo.", "Me dá dez conto aí pra tomar uma. Não vou mentir: se fosse pra outra coisa eu falava!"][ig], ["maisuma", "reflexivo", "dezconto"][ig])
 	if me == "adilson" and GS.step.begins_with("a1") and not GS.f("geni_dica"):
 		await M.say("genivaldo", "Ô Adilson... o Tonhão é bom mecânico. O problema é que ele é melhor ainda contando desculpa.")
 		GS.setf("geni_dica")
@@ -906,7 +920,11 @@ func _firmino() -> void:
 				GS.mexe({"malandragem": 5, "moral": -3}, "perdeu pro véio")
 				await M.say("firmino", "Ô meu fio... senta aí e aprende, sô.", "aprende")
 		return
-	await M.say("firmino", ["Ô, meu fio, se falar besteira desse tamanho desse dinheiro, ocê já tava aposentado, uai.", "Eu tô véio, num tô morto, porra!", "Isso aí é caô!"][randi() % 3], ["aprende", "provoca", "cao"][randi() % 3])
+	# o Firmino comenta o que está acontecendo com quem chegou na mesa dele
+	var lf: Array = {"adilson": ["Ô, meu fio... divorciado, sem carro e de bicicleta emprestada. Ocê tá pior que eu, uai. E eu tô véio.", "adilson"],
+		"tonhao": ["Ô Tonhão, o carro do Adilson ainda tá aí? Ocê conserta carro ou cria, sô?", "tonhao"],
+		"osvaldo": ["Esse bar é meu sofá, Osvaldo. Se fechar, eu jogo truco onde, trem?", "osvaldo"]}.get(me, ["Ô meu fio... senta aí e aprende, sô.", "aprende"])
+	await M.say("firmino", lf[0], lf[1])
 
 func _gumercindo() -> void:
 	var me := GS.current
@@ -933,7 +951,8 @@ func _gumercindo() -> void:
 		GS.setf("conselho")
 		GS.record("Ouviu um conselho do Gumercindo")
 		return
-	await M.say("gumercindo", ["Mas bah, tchê!", "Barbaridade, vivente!", "Tu tá louco, guri?"][randi() % 3], ["bah", "barbaridade", "louco"][randi() % 3])
+	var iu := randi() % 3
+	await M.say("gumercindo", ["Mas bah, tchê!", "Barbaridade, vivente!", "Tu tá louco, guri?"][iu], ["bah", "barbaridade", "louco"][iu])
 
 func _bira() -> void:
 	if GS.current == "adilson" and GS.step.begins_with("a1") and not GS.f("bira_falou"):
@@ -956,10 +975,12 @@ func _bira() -> void:
 				await M.say("bira", "Deu pane? Não deu, não! Isso é pausa artística!", "pausa")
 		GS.setf("bira_falou")
 		return
-	await M.say("bira", ["Tá no ar! Bira FM, a rádio do bairro!", "Deu pane? Não deu, não! Isso é pausa artística!"][randi() % 2], ["noar", "pausa"][randi() % 2])
+	var ir := randi() % 2
+	await M.say("bira", ["Tá no ar! Bira FM, a rádio do bairro!", "Deu pane? Não deu, não! Isso é pausa artística!"][ir], ["noar", "pausa"][ir])
 
 func _naldo() -> void:
-	await M.say("naldo", ["Ai, ai, ai... coração!", "Não tô sofrendo, não. Tô investindo no próximo disco.", "Essa aqui é pra quem ama escondido!"][randi() % 3], ["coracao", "disco", "escondido"][randi() % 3])
+	var inl := randi() % 3
+	await M.say("naldo", ["Ai, ai, ai... coração!", "Não tô sofrendo, não. Tô investindo no próximo disco.", "Essa aqui é pra quem ama escondido!"][inl], ["coracao", "disco", "escondido"][inl])
 
 func _radio() -> void:
 	Sfx.play("clique")

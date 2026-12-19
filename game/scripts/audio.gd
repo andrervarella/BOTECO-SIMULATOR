@@ -17,7 +17,7 @@ const RADIO := [
 	["praca", "Praça do coreto"], ["noite", "Noite no bar"], ["sofrencia", "Sofrência de corno"],
 	["flashback", "Flashback anos 80"], ["flashback2", "Flashback: disco europeia 80"],
 	["flashback3", "Flashback: dance anos 90"], ["flashback4", "Flashback: ítalo disco 80"], ["vaneirao", "Vaneirão do Gumercindo"], ["modao", "Modão romântico: Copo Americano"], ["pagode", "Pagode: Feijoada no Fiado"], ["malandro", "Samba malandro: Olha o Malandro"],
-	["brega2", "Brega romântico (instrumental)"], ["rancheira", "Sertanejo de rancheira (instrumental)"], ["porteira", "Sertanejo: A Porteira da Comadre"],
+	["brega2", "Brega romântico (instrumental)"], ["rancheira", "Sertanejo de rancheira (instrumental)"],
 	["forro", "Forró malicioso"], ["brega", "Brega da madrugada"], ["truco", "Mesa de truco"],
 ]
 var radio_pick := ""
@@ -34,10 +34,10 @@ const VOX := {
 	"adilson": ["rico", "carro", "agoravai", "aideus", "truco", "seis", "denovo", "pendura", "ganhei"],
 	"tonhao": ["pronto", "pordentro", "chave", "semana", "gelada", "montar", "junta", "pede"],
 	"osvaldo": ["paga", "fiado", "folha", "balcao", "vassoura", "caderneta", "prefeito"],
-	"nelsinho": ["qualfoi", "duvido", "cao", "sacanagem", "rolo", "cochicho", "pede"],
-	"firmino": ["provoca", "truco", "seis", "cao", "aprende", "senta", "pagou", "pede"],
+	"nelsinho": ["qualfoi", "duvido", "cao", "sacanagem", "rolo", "cochicho", "pede", "clube", "magrela", "tonhao"],
+	"firmino": ["provoca", "truco", "seis", "cao", "aprende", "senta", "pagou", "pede", "adilson", "tonhao", "osvaldo"],
 	"gumercindo": ["bah", "barbaridade", "discussao", "louco", "tche", "empresta", "pede"],
-	"genivaldo": ["reflexivo", "maisuma", "sentimental", "pede"],
+	"genivaldo": ["reflexivo", "maisuma", "sentimental", "pede", "dezconto"],
 	"bira": ["noar", "casal", "pausa", "urgente", "boletim"],
 	"naldo": ["escondido", "coracao", "disco", "arranhado", "ex", "pede"],
 	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta", "aviso", "medindo", "fica", "capinhas"],
