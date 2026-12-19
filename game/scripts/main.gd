@@ -28,6 +28,12 @@ var in_car := false
 var carrying := ""
 var _exit_cool := 0.0
 var auto := false            # teste automático (sem toque)
+var demo := false            # gravação de trailer: avança falas sozinho, no tempo da voz
+var demo_picks: Array = []   # escolhas pré-definidas para a gravação
+var demo_walk := Vector2.ZERO
+var demo_zoom := 1.0
+var demo_prefer := ""   # gravação: escolhe a opção com esse id, se existir
+var demo_goto: Array = []   # gravação: anda até esses NPCs/lugares e interage
 var auto_choice: Callable    # (opts) -> índice
 
 var _root_ui: Control
@@ -71,6 +77,23 @@ func _ready() -> void:
 	story = StoryScript.new(); story.M = self
 	story.semana = story.SemanaScript.new(); story.semana.M = self; story.semana.S = story
 	hud.hide(); touch.hide()
+	var demo_cena := ""
+	for a in OS.get_cmdline_user_args():
+		if a == "--demo": demo = true; GS.demo = true
+		if a.begins_with("--cena="): demo_cena = a.split("=")[1]
+		if a.begins_with("--picks="):
+			for x in a.split("=")[1].split(","): demo_picks.append(int(x))
+		if a.begins_with("--zoom="):
+			demo_zoom = float(a.split("=")[1])
+		if a.begins_with("--prefer="): demo_prefer = a.split("=")[1]
+		if a.begins_with("--goto="):
+			demo_goto = Array(a.split("=")[1].split(","))
+		if a.begins_with("--walk="):
+			var w := a.split("=")[1].split(","); demo_walk = Vector2(float(w[0]), float(w[1]))
+	if demo_cena != "":
+		if demo_cena == "novo": new_game()
+		else: _debug_scene(demo_cena)
+		return
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--autotest"):
 			auto = true
@@ -99,7 +122,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -149,6 +172,11 @@ func _debug_scene(c: String) -> void:
 		if c == "mapa": open_map()
 		if c == "sinuca": await run_minigame(load("res://scripts/minigames/sinuca.gd").new("Nelsinho Caô", 0.45, 3, "R$ 10,00"))
 		if c == "share": menus.open_ending(["FINAL: IRMÃOS DE GRAXA"], "FIM DA SEMANA"); menus.open_share()
+		if c == "cap":
+			var A = load("res://scripts/semana/arco.gd")
+			var cc: Dictionary = A.CAPS[5]
+			await chapter_card(cc["n"], cc["t"], cc["intro"], cc["meta"], A.ART % cc["img"])
+			return
 		if c == "fim":
 			GS.setf("dia", 7); GS.setf("turno", 2); GS.setf("acoes", 1)
 			await story.semana._final()
@@ -244,7 +272,7 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 	for n in story.layout(id):
 		add_npc(n["pid"], n["pos"], n.get("face", "s"))
 	var b: Rect2 = map_data["bounds"]
-	var z := 1.0 if id == "rua" else 1.3
+	var z := (1.0 if id == "rua" else 1.3) * demo_zoom
 	camera.zoom = Vector2(z, z)
 	var vs := get_viewport().get_visible_rect().size / z
 	if b.size.x < vs.x:
@@ -348,6 +376,19 @@ func _physics_process(delta: float) -> void:
 		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	if kv != Vector2.ZERO:
 		v = kv.normalized()
+	if demo and demo_walk != Vector2.ZERO: v = demo_walk.normalized()
+	if demo and demo_goto.size() > 0:
+		var gid: String = demo_goto[0]
+		var tp := Vector2.INF
+		if npcs.has(gid): tp = npcs[gid].global_position
+		else:
+			for sp in map_data.get("spots", []) + story.extra_spots(map_id):
+				if sp["id"] == gid: tp = sp["pos"]
+		if tp != Vector2.INF:
+			if tp.distance_to(player.global_position) > 30.0: v = (tp - player.global_position).normalized()
+			elif near_id == gid:
+				demo_goto.pop_front(); v = Vector2.ZERO
+				_on_action.call_deferred()
 	var spd := 78.0
 	if on_bike: spd = 150.0 if not GS.f("pneu_murcho") else 118.0
 	if in_car: spd = 210.0
@@ -521,6 +562,12 @@ func say(pid: String, text: String, vox := "") -> void:
 	if auto:
 		print("  [%s] %s" % [who, text])
 		await get_tree().process_frame
+	elif demo:
+		await get_tree().create_timer(0.25).timeout
+		var t := 0.9 + text.length() * 0.032
+		if Sfx.voice and Sfx.voice.playing and Sfx.voice.stream:
+			t = maxf(t * 0.7, Sfx.voice.stream.get_length() - Sfx.voice.get_playback_position() + 0.35)
+		await get_tree().create_timer(minf(t, 7.0)).timeout
 	else:
 		await dlg.advanced
 	dlg.close()
@@ -537,6 +584,13 @@ func choose(pid: String, text: String, opts: Array) -> int:
 		dlg.close()
 		return k
 	dlg.show_choices(opts)
+	if demo:
+		await get_tree().create_timer(1.6).timeout
+		var k2: int = clampi(int(demo_picks.pop_front()) if demo_picks.size() > 0 else 0, 0, opts.size() - 1)
+		for j in opts.size():
+			if demo_prefer != "" and str(opts[j].get("id", "")) == demo_prefer: k2 = j
+		dlg.close()
+		return k2
 	var i: int = await dlg.chosen
 	dlg.close()
 	return i
@@ -700,6 +754,9 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	dim.queue_free(); cc.queue_free()
 
 func _tap_on(dim: Control, cc: Control, card: Control) -> void:
+	if demo:
+		await get_tree().create_timer(3.4).timeout
+		return
 	cc.mouse_filter = Control.MOUSE_FILTER_STOP
 	var done := [false]
 	var f := func(e: InputEvent):
@@ -710,6 +767,50 @@ func _tap_on(dim: Control, cc: Control, card: Control) -> void:
 		if Input.is_action_just_pressed("ui_interact") or Input.is_action_just_pressed("ui_accept"):
 			break
 		await get_tree().process_frame
+
+## Cartão de abertura de capítulo: arte em tela cheia, número, título, situação e meta.
+func chapter_card(n: int, titulo: String, intro: String, meta: String, art: String) -> void:
+	if auto:
+		print("  CAPÍTULO %d: %s — %s" % [n, titulo, meta])
+		return
+	state = "busy"
+	touch.release_all()
+	var root := Control.new(); root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(root)
+	var bg := ColorRect.new(); bg.color = Color.BLACK; bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.add_child(bg)
+	if ResourceLoader.exists(art):
+		var tr := TextureRect.new(); tr.texture = load(art)
+		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		root.add_child(tr)
+	var band := ColorRect.new(); band.color = Color(0.05, 0.03, 0.02, 0.82)
+	band.anchor_left = 0; band.anchor_right = 1; band.anchor_top = 0.62; band.anchor_bottom = 1
+	root.add_child(band)
+	var v := VBoxContainer.new(); v.anchor_left = 0.04; v.anchor_right = 0.96; v.anchor_top = 0.64; v.anchor_bottom = 0.98
+	v.add_theme_constant_override("separation", 2); root.add_child(v)
+	var a := UiTheme.label("CAPÍTULO %d DO ADILSON" % n, 11, UiTheme.YELLOW, 3)
+	var b := UiTheme.label(titulo.to_upper(), 22, UiTheme.CREAM, 4)
+	var c := UiTheme.label(intro, 11, UiTheme.CREAM, 2); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var d := UiTheme.label("META: " + meta, 11, UiTheme.GREEN, 2); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for x in [a, b, c, d]: v.add_child(x)
+	root.modulate.a = 0.0
+	var tw := create_tween(); tw.tween_property(root, "modulate:a", 1.0, 0.4)
+	Sfx.play("tumtss", -6)
+	await get_tree().create_timer(0.6).timeout
+	if demo:
+		await get_tree().create_timer(4.0).timeout
+	else:
+		var done := [false]
+		root.gui_input.connect(func(e: InputEvent):
+			if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed: done[0] = true)
+		while not done[0]:
+			if Input.is_action_just_pressed("ui_interact") or Input.is_action_just_pressed("ui_accept"): break
+			await get_tree().process_frame
+	var tw2 := create_tween(); tw2.tween_property(root, "modulate:a", 0.0, 0.3)
+	await tw2.finished
+	root.queue_free()
 
 ## Faixa de subida de nível geral, com o título novo (não trava o jogo).
 func _level_banner(pid: String, lv: int, title: String) -> void:
@@ -751,10 +852,51 @@ func run_minigame(mg: Control) -> Dictionary:
 	state = "busy"
 	touch.release_all()
 	touch.hide()
-	if auto:
+	if auto or demo:
 		mg.set("autoplay", true)
+	# curva de dificuldade: cada vez que joga o mesmo minigame fica um pouco mais difícil (até 4 vezes)
+	var mk: String = str(mg.get_script().resource_path).get_file().get_basename()
+	var vezes: int = int(GS.f("mgv_" + mk, 0))
+	GS.setf("mg_handicap", float(GS.f("mg_handicap", 0.0)) + 0.12 * mini(vezes, 4))
 	overlay.add_child(mg)
+	if not auto: _mg_surpresa(mg, mk)
 	var r: Dictionary = await mg.finished
 	mg.queue_free()
 	touch.show()
+	GS.setf("mgv_" + mk, vezes + 1)
+	if not auto: _mg_recorde(mk, r)
 	return r
+
+## Surpresa no meio do minigame: alguém do bairro atrapalha (só piada, não trava o jogo).
+const MG_SURPRESAS := {
+	"atendimento": ["O Fiado pulou no balcão e lambeu o copo do Firmino!", "O Genivaldo pediu 'a de sempre'. Ninguém sabe qual é."],
+	"tijolo": ["A betoneira do Vardeci engasgou e soltou um peido de cimento!", "O Vardeci gritou da rede: 'TÁ TORTO, PATRÃO!'"],
+	"truco": ["O Zé Maria grita do balcão: 'Ô Firmino, tu joga com a mão ou com o pé?'", "A Dona Cotinha espiou tuas cartas pela janela. Já contou pro bairro."],
+	"espetinho": ["O carro do ovo passou e todo mundo virou pra ver o preço!", "O Severino espirrou e o espeto quase caiu!"],
+	"sinuca": ["O Genivaldo encostou na mesa bem na hora da tacada!", "A Bira FM tocou a música da ex do Nelsinho. Ele ficou abalado."],
+	"conserto": ["O Fiado sumiu com a chave 13 de novo!", "O cliente pergunta pela quinta vez: 'vai demorar?'"],
+	"danca": ["O Naldo trocou pra sofrência no meio da música!", "O fio da caixa de som tá bem no meio da pista..."],
+	"fuga": ["O Genivaldo ronca alto. Será que ajuda ou atrapalha?", "O Firmino gritou TRUCO só pra distrair!"],
+	"brasa": ["Ventou e a fumaça foi toda pra cara do freguês!", "O Fiado tá de olho no espeto mais gordo."],
+	"caminho_casa": ["Um carro do ovo passa buzinando: 'OLHA O OVO!'", "A vizinha acendeu a luz da varanda. Disfarça!"],
+}
+func _mg_surpresa(mg: Node, mk: String) -> void:
+	var L: Array = MG_SURPRESAS.get(mk, [])
+	if L.is_empty() or randf() > 0.55: return
+	await get_tree().create_timer(randf_range(5.0, 9.0)).timeout
+	if not is_instance_valid(mg) or not mg.is_inside_tree(): return
+	Sfx.play("ooh", -6)
+	_banner("SURPRESA!", L[randi() % L.size()])
+
+## Recorde por minigame (mostrado quando bate).
+func _mg_recorde(mk: String, r: Dictionary) -> void:
+	var sc := 0.0
+	for k in ["money", "pontos", "score", "got", "served", "dist", "ok", "me"]:
+		if r.has(k): sc = float(r[k]); break
+	if sc <= 0.0: return
+	var best: float = float(GS.f("mgr_" + mk, 0.0))
+	if sc > best:
+		GS.setf("mgr_" + mk, sc)
+		if best > 0.0: GS.toast.emit("NOVO RECORDE! (antes: %s)" % str(snappedf(best, 0.01)), "level")
+	else:
+		GS.toast.emit("Recorde: %s" % str(snappedf(best, 0.01)), "xp")

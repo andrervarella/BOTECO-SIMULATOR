@@ -47,7 +47,7 @@ func _ready() -> void:
 
 func _novo() -> void:
 	t = randf() * 2.0
-	speed = clampf(0.85 + rows.size() * 0.12 - bonus * 0.05, 0.6, 1.9)
+	speed = clampf(0.85 + rows.size() * 0.12 - bonus * 0.05 + 0.1 * float(GS.f("mg_handicap", 0.0)), 0.6, 2.1)
 
 func _pos_x() -> float:
 	## posição esquerda do tijolo que balança

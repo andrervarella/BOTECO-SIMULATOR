@@ -111,7 +111,7 @@ func _play_game() -> void:
 		_end(); return
 	_vp.stream = s; _vp.visible = true; _vp.play()
 	_hint.visible = true
-	_guard(100.0, "game")
+	_guard(70.0, "game")
 
 
 func _guard(sec: float, st: String) -> void:

@@ -331,9 +331,9 @@ func open_ending(lines: Array, titulo := "FIM DO PRIMEIRO DIA") -> void:
 		var ch: Dictionary = GS.chars[pid]
 		_wl(v, "%s: nível %d — %s (%d XP, %s)" % [GS.NAMES[pid], ch["level"], GS.title(pid), ch["xp"], GS.brl(ch["money"])], 12, UiTheme.GREEN)
 		var best := ""; var bx := -1
-		for asp in ch["asp"]:
-			if int(ch["asp"][asp]) > bx:
-				bx = int(ch["asp"][asp]); best = asp
+		for asp in GS.ASPECTS.get(pid, ch["asp"].keys()):
+			if int(ch["asp"].get(asp, 0)) > bx:
+				bx = int(ch["asp"].get(asp, 0)); best = asp
 		_wl(v, "   No bairro é conhecido como: \"%s\"" % GS.asp_title(best, GS.asp_level(bx)), 11, UiTheme.YELLOW)
 	_wl(v, "Conquistas: " + ", ".join(GS.achievements), 12, UiTheme.BLUE)
 	var h := HBoxContainer.new()

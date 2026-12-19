@@ -233,7 +233,7 @@ func _turn(who: int) -> void:
 
 func _await_act() -> Array:
 	if autoplay:
-		await _wait(0.2)
+		await _wait(1.0 if GS.demo else 0.2)
 		if randf() < 0.12 and _can_raise(0): return ["truco", 0]
 		return ["card", randi() % hands[0].size()]
 	waiting_player = true
@@ -289,7 +289,7 @@ func _mao_de_onze() -> bool:
 
 func _player_choice(opts: Array) -> String:
 	if autoplay:
-		await _wait(0.2)
+		await _wait(1.0 if GS.demo else 0.2)
 		return opts[randi() % opts.size()][1]
 	for c in resp_box.get_children(): c.queue_free()
 	var result := [""]
@@ -358,7 +358,7 @@ func _truco_flow(caller: int) -> void:
 
 func _player_respond(proposed: int) -> String:
 	if autoplay:
-		await _wait(0.2)
+		await _wait(1.0 if GS.demo else 0.2)
 		return ["accept", "accept", "run", "raise"][randi() % (4 if proposed < 12 else 3)]
 	for c in resp_box.get_children(): c.queue_free()
 	var opts := [["Aceitar (%d)" % proposed, "accept"], ["Correr", "run"]]

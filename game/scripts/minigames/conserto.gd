@@ -36,7 +36,7 @@ func _ready() -> void:
 
 func _new_zone() -> void:
 	zone_c = randf_range(0.2 + zone_w / 2, 0.8 - zone_w / 2)
-	speed = 1.0 + hits * 0.25
+	speed = 1.0 + hits * 0.25 + 0.12 * float(GS.f("mg_handicap", 0.0))
 
 func _process(delta: float) -> void:
 	if not done:

@@ -23,11 +23,22 @@ const TITLES := {
 }
 
 ## Aspectos: cada escolha dá ou tira XP de um ou mais deles. Cada aspecto tem 6 níveis com título próprio.
+## 19/12: enxugado para 4 por personagem. Aspectos antigos continuam valendo nos desfechos,
+## mas viram um dos 4 (ASP_ALIAS): malandragem -> lábia, honestidade -> moral, negociação -> pulso.
 const ASPECTS := {
-	"adilson": ["labia", "malandragem", "paquera", "coragem", "moral"],
-	"tonhao": ["gambiarra", "labia", "marra", "honestidade", "moral"],
-	"osvaldo": ["negociacao", "resenha", "paciencia", "pulso", "moral"],
+	"adilson": ["labia", "paquera", "coragem", "moral"],
+	"tonhao": ["gambiarra", "labia", "marra", "moral"],
+	"osvaldo": ["pulso", "resenha", "paciencia", "moral"],
 }
+const ASP_ALIAS := {"malandragem": "labia", "honestidade": "moral", "negociacao": "pulso"}
+
+## Converte um aspecto antigo no aspecto que o personagem tem hoje ("" = não se aplica a ele).
+static func canon(pid: String, a: String) -> String:
+	var lst: Array = ASPECTS.get(pid, [])
+	if a in lst: return a
+	var b: String = ASP_ALIAS.get(a, "")
+	if b in lst: return b
+	return ""
 const ASP_LEVELS := [0, 30, 80, 150, 240, 350]
 const ASP_TITLES := {
 	"labia": ["Gago de Boteco", "Papo Reto", "Bom de Conversa", "Língua de Ouro", "Vende Gelo pra Pinguim", "Convence até a Sogra"],
@@ -52,19 +63,20 @@ const NAMES := {
 
 ## O que cada aspecto muda no jogo (mostrado em Habilidades).
 const ASP_EFFECT := {
-	"labia": "chance do DUVIDO! e das desculpas", "gambiarra": "faixa verde do conserto", "paciencia": "tempo do freguês",
+	"labia": "DUVIDO!, desculpas, acordos e rolos", "gambiarra": "faixa verde do conserto", "paciencia": "tempo do freguês",
 	"negociacao": "chance de cobrar o fiado", "marra": "desconfiança do cliente sobe menos", "coragem": "título de METE O LOUCO",
-	"moral": "como o bairro te trata", "malandragem": "acordos e rolos", "paquera": "dedicatórias e encontros",
-	"honestidade": "clientes fiéis", "resenha": "fofoca a seu favor", "pulso": "quem paga sem chorar",
+	"moral": "como o bairro te trata (e se confia em você)", "malandragem": "acordos e rolos", "paquera": "dedicatórias e encontros",
+	"honestidade": "clientes fiéis", "resenha": "fofoca a seu favor", "pulso": "cobrar o fiado e fazer pagar sem chorar",
 }
 
 const ATTR_NAMES := {
-	"labia": "Lábia", "malandragem": "Malandragem", "paquera": "Paquera", "gambiarra": "Gambiarra",
+	"labia": "Lábia e Malandragem", "malandragem": "Malandragem", "paquera": "Paquera", "gambiarra": "Gambiarra",
 	"marra": "Marra", "negociacao": "Negociação", "resenha": "Resenha", "paciencia": "Paciência",
-	"coragem": "Coragem", "honestidade": "Honestidade", "pulso": "Pulso", "moral": "Moral no Bairro",
+	"coragem": "Coragem", "honestidade": "Honestidade", "pulso": "Pulso e Negociação", "moral": "Moral no Bairro",
 }
 signal aspect_changed(pid: String, aspect: String, old_level: int, new_level: int)
 
+var demo := false   # gravação de trailer
 var current := "adilson"
 var chars := {}
 var flags := {}
@@ -110,11 +122,11 @@ func new_game() -> void:
 	log_choices = []
 	chars = {
 		"adilson": {"xp": 0, "level": 1, "money": 12.5, "rep": 0, "inv": ["Chave do Del Rey", "Mala"],
-			"asp": _asp({"labia": 2, "malandragem": 1, "paquera": 1, "coragem": 1, "moral": 2})},
+			"asp": _asp({"labia": 2, "paquera": 1, "coragem": 1, "moral": 2})},
 		"tonhao": {"xp": 0, "level": 1, "money": 30.0, "rep": 0, "inv": ["Macacão sujo"],
-			"asp": _asp({"gambiarra": 3, "labia": 2, "marra": 2, "honestidade": 1, "moral": 2})},
+			"asp": _asp({"gambiarra": 3, "labia": 2, "marra": 2, "moral": 2})},
 		"osvaldo": {"xp": 0, "level": 1, "money": 150.0, "rep": 10, "inv": ["Caderneta de fiado", "Toalha"],
-			"asp": _asp({"negociacao": 3, "resenha": 2, "paciencia": 2, "pulso": 2, "moral": 3})},
+			"asp": _asp({"pulso": 3, "resenha": 2, "paciencia": 2, "moral": 3})},
 	}
 	fiado = {"Tonhão": 85.0, "Genivaldo 51": 147.5, "Nelsinho Caô": 62.0, "Adilson": 0.0}
 	changed.emit()
@@ -149,6 +161,12 @@ func mexe(deltas: Dictionary, reason := "", pid: String = "") -> Array:
 	var asp: Dictionary = chars[pid]["asp"]
 	var lines := []
 	var net := 0
+	var dd0 := {}
+	for a0 in deltas:
+		var ca := canon(pid, a0)
+		if ca == "": ca = a0 if not ASP_ALIAS.has(a0) else ASP_ALIAS[a0]
+		dd0[ca] = int(dd0.get(ca, 0)) + int(deltas[a0])
+	deltas = dd0
 	for a in deltas:
 		var d: int = int(deltas[a])
 		if d == 0:
@@ -189,7 +207,8 @@ func c(pid: String = "") -> Dictionary:
 	return chars[pid if pid != "" else current]
 
 func attr(pid: String, a: String) -> int:
-	return asp_level(int(chars[pid]["asp"].get(a, 0)))
+	var ca := canon(pid, a)
+	return asp_level(int(chars[pid]["asp"].get(ca if ca != "" else a, 0)))
 
 func level_for(xp: int) -> int:
 	var lv := 1
@@ -314,6 +333,13 @@ func load_game() -> bool:
 			for a in ASPECTS[pid]:
 				lv[a] = int(chars[pid].get("attrs", {}).get(a, 1))
 			chars[pid]["asp"] = _asp(lv)
+		# save de antes do enxugamento: aspecto antigo soma no aspecto que ficou
+		var asd: Dictionary = chars[pid]["asp"]
+		for a in asd.keys():
+			if not (a in ASPECTS.get(pid, [])):
+				var ca := canon(pid, a)
+				if ca != "": asd[ca] = maxi(int(asd.get(ca, 0)), int(asd[a]))
+				asd.erase(a)
 	changed.emit()
 	return true
 

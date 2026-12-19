@@ -84,7 +84,7 @@ func _ready() -> void:
 	queue = ORDERS.duplicate()
 	queue.shuffle()
 	queue = queue.slice(0, 5)
-	time_max = 5.0 + 0.6 * paciencia
+	time_max = maxf(3.0, 5.0 + 0.6 * paciencia - 0.8 * float(GS.f("mg_handicap", 0.0)))
 	_next()
 
 func _draw() -> void:
@@ -124,13 +124,13 @@ func _next() -> void:
 		return
 	var o: Array = queue[idx]
 	_cli = load("res://assets/chars/%s.png" % o[0]); _cli_pid = o[0]; _hop = 0.0
-	if not autoplay: Sfx.say(o[0], "pede")
+	if not autoplay or GS.demo: Sfx.say(o[0], "pede")
 	who_l.text = GS.NAMES[o[0]]
 	said_l.text = "\"%s\"" % o[2]
 	time_left = time_max
 	busy = false
 	if autoplay:
-		get_tree().create_timer(0.5).timeout.connect(func(): _serve(o[1] if randf() < 0.75 else "pinga"))
+		get_tree().create_timer(1.6 if GS.demo else 0.5).timeout.connect(func(): _serve(o[1] if randf() < 0.75 else "pinga"))
 	info_l.text = "Pedido %d de %d  •  Acertos %d  •  Caixa %s" % [idx + 1, queue.size(), ok, GS.brl(money)]
 
 func _process(delta: float) -> void:

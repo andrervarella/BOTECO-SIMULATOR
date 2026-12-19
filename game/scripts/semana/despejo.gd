@@ -6,9 +6,9 @@ extends RefCounted
 const META := 250.0
 
 const AVISO := [
-	"Terça, sete da manhã. Tem um papel colado com fita crepe na porta do bar: 'AVISO DE DESPEJO. O aluguel atrasado deste estabelecimento foi comprado por Beto do Rolo Negócios & Afins.'",
-	"Embaixo, escrito de caneta: 'R$ 250 até domingo ou aqui vira BETO CELULARES & CAPINHAS. Atenciosamente, Beto. PS: aceito Pix.'",
-	"O Seu Osvaldo leu três vezes, rasgou, colou de volta e pendurou uma lata de leite em pó no balcão: 'SALVE O BAR'. Agora é com vocês três.",
+	"Terça, sete da manhã. Na porta do bar, com fita crepe: 'AVISO DE DESPEJO. Assinado: Beto do Rolo Negócios & Afins.'",
+	"'R$ 250 até domingo ou aqui vira BETO CELULARES & CAPINHAS. PS: aceito Pix.'",
+	"O Osvaldo leu, rasgou, colou de volta e pendurou uma lata no balcão: 'SALVE O BAR'.",
 ]
 
 ## Lembrete de manhã, conforme o dia (3 = quarta ... 7 = domingo).
@@ -20,9 +20,9 @@ const LEMBRETE := {
 	7: "Domingo. Hoje à noite o Beto vem contar a lata.",
 }
 
-const ENTREGA_OK := "Domingo à noite, o Beto do Rolo despeja a lata no balcão: nota amassada, moeda de cinco centavos, um vale-gás e uma figurinha da Copa. Conta duas vezes. Deu %s. O Bar do Osvaldo continua de porta aberta. O fiado também, infelizmente."
+const ENTREGA_OK := "O Beto vira a lata no balcão: nota amassada, moeda, um vale-gás e uma figurinha da Copa. Deu %s. O bar fica. O fiado também, infelizmente."
 const ENTREGA_FALHA := "Domingo à noite, o Beto conta a lata: %s. Faltou %s. Na segunda-feira, o letreiro novo sobe: BETO CELULARES & CAPINHAS."
-const FINAL_DESPEJO := "O Bar do Osvaldo virou Beto Celulares & Capinhas. Durou nove dias: o bairro entrava, sentava no balcão e pedia uma gelada. O Beto, sem saída, botou um freezer atrás das capinhas. Hoje o Osvaldo trabalha lá de 'consultor'. O fiado continua, agora em doze vezes sem juros."
+const FINAL_DESPEJO := "Virou Beto Celulares & Capinhas. O bairro continuou entrando e pedindo gelada. O Beto botou um freezer atrás das capinhas e contratou o Osvaldo de 'consultor'."
 
 ## Frases de quem bota dinheiro na lata.
 const DEPOSITO := {
