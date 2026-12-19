@@ -2,7 +2,7 @@
 
 Escrito pelo Claude em 18/12/2026. São as artes do que vem na próxima etapa:
 - **Vida de peão** (`docs/VIDA-DE-PEAO.md`);
-- os dois personagens novos (Valdeci Meia-Colher, o pedreiro, e Tio Juvenal do Pavê, o tiozão das piadas de duplo sentido);
+- os dois personagens novos (Vardeci Meia-Colher, o pedreiro, e Tio Juvenal do Pavê, o tiozão das piadas de duplo sentido);
 - o pagode com feijoada;
 - o vaneirão das tias;
 - a Casa das Primas.
@@ -18,7 +18,7 @@ Gere **um pedido por vez**, na ordem. Os sprites de andar desses personagens o C
 - Nada de nudez nem cena sexual: tudo sugerido pelo humor.
 - Salvar no Drive em `BOTECO SIMULATOR / imagens do ChatGPT / lote-03`, com o **nome exato**.
 
-## 01. Retrato do Valdeci Meia-Colher (pedreiro)
+## 01. Retrato do Vardeci Meia-Colher (pedreiro)
 - **Contexto:** Pedreiro do bairro que nunca entrega a obra. Por volta de 55 anos, magro e queimado de sol.
   - Regata branca manchada de cimento, bermuda velha e um boné desbotado.
   - Lápis atrás da orelha e uma trena presa na cintura.
@@ -28,7 +28,7 @@ Gere **um pedido por vez**, na ordem. Os sprites de andar desses personagens o C
 - **Salvar como:** `retrato_valdeci.png`
 
 ```
-Retrato em pixel art caprichado para caixa de diálogo de jogo, mesmo estilo dos retratos do Boteco Simulator (ver game/assets/portraits/tonhao.png e game/assets/portraits/firmino.png no repositório). Personagem original: Valdeci Meia-Colher, pedreiro brasileiro de bairro com cerca de 55 anos, magro e queimado de sol, regata branca manchada de cimento, bermuda velha, boné desbotado, lápis atrás da orelha, trena presa na cintura, sorriso confiante faltando um dente, expressão de quem promete terminar a obra "semana que vem". Enquadramento do peito para cima, olhando de leve para a direita de quem vê, luz quente de boteco. Fundo transparente, PNG 512x512, sem texto, sem marcas.
+Retrato em pixel art caprichado para caixa de diálogo de jogo, mesmo estilo dos retratos do Boteco Simulator (ver game/assets/portraits/tonhao.png e game/assets/portraits/firmino.png no repositório). Personagem original: Vardeci Meia-Colher, pedreiro brasileiro de bairro com cerca de 55 anos, magro e queimado de sol, regata branca manchada de cimento, bermuda velha, boné desbotado, lápis atrás da orelha, trena presa na cintura, sorriso confiante faltando um dente, expressão de quem promete terminar a obra "semana que vem". Enquadramento do peito para cima, olhando de leve para a direita de quem vê, luz quente de boteco. Fundo transparente, PNG 512x512, sem texto, sem marcas.
 ```
 
 ## 02. Retrato do Tio Juvenal do Pavê (tiozão do duplo sentido)
@@ -84,11 +84,11 @@ Ilustração de comédia brasileira em estilo pintado e cinematográfico, igual 
 ## 06. A obra que nunca termina
 - **Contexto:** A casa do Adilson está em obra eterna: tijolo à vista, laje por fazer, monte de areia com um cachorro dormindo em cima.
   - Um calendário na parede tem várias semanas riscadas.
-  - O Valdeci Meia-Colher tira um cochilo dentro do carrinho de mão, com o boné no rosto.
+  - O Vardeci Meia-Colher tira um cochilo dentro do carrinho de mão, com o boné no rosto.
   - O Adilson aponta indignado para a parede torta.
 - **Anexar/ler:** `game/assets/portraits/adilson.png` e o retrato do pedido 01 (`retrato_valdeci.png`) se já existir
 - **Salvar como:** `cena_obra_valdeci.png`
 
 ```
-Ilustração de comédia brasileira em estilo pintado e cinematográfico, igual às ilustrações do lote 01 do Boteco Simulator (ver pedidos-chatgpt/PEDIDOS-LOTE-01.md, seção B). Cena: casa de bairro em obra eterna, tijolo à vista, laje por fazer, monte de areia com um cachorro dormindo em cima, um calendário na parede com várias semanas riscadas, o pedreiro Valdeci Meia-Colher (magro, queimado de sol, regata manchada de cimento, boné desbotado) cochilando dentro do carrinho de mão com o boné no rosto, e o Adilson apontando indignado para uma parede torta. Use a referência do repositório game/assets/portraits/adilson.png sem mudar rosto, idade nem roupa (e retrato_valdeci.png se já existir). Comédia pastelão, sem nenhuma marca ou logotipo real, sem texto escrito. Formato 16:9, 1280x720 px, PNG.
+Ilustração de comédia brasileira em estilo pintado e cinematográfico, igual às ilustrações do lote 01 do Boteco Simulator (ver pedidos-chatgpt/PEDIDOS-LOTE-01.md, seção B). Cena: casa de bairro em obra eterna, tijolo à vista, laje por fazer, monte de areia com um cachorro dormindo em cima, um calendário na parede com várias semanas riscadas, o pedreiro Vardeci Meia-Colher (magro, queimado de sol, regata manchada de cimento, boné desbotado) cochilando dentro do carrinho de mão com o boné no rosto, e o Adilson apontando indignado para uma parede torta. Use a referência do repositório game/assets/portraits/adilson.png sem mudar rosto, idade nem roupa (e retrato_valdeci.png se já existir). Comédia pastelão, sem nenhuma marca ou logotipo real, sem texto escrito. Formato 16:9, 1280x720 px, PNG.
 ```

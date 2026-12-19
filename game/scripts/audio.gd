@@ -25,6 +25,8 @@ const THEMES := {"gumercindo": "vaneirao", "nelsinho": "malandro", "tonhao": "fo
 	"firmino": "modao", "beto": "modao", "naldo": "brega", "genivaldo": "sofrencia", "cotinha": "pagode", "bira": "flashback"}
 var _theme_prev := ""
 var _wanted := ""
+var _xf: Tween
+var _duck: Tween
 
 ## Falas disponíveis por personagem (arquivos em assets/audio/vox/<pid>/<chave>.ogg).
 const VOX := {
@@ -42,42 +44,43 @@ const VOX := {
 	"severino": ["cade"],
 }
 
-## Volume por canal (0..1), salvo em user://opcoes.cfg. Cada canal é um bus de áudio.
+## Volume por canal (0..1), salvo em user://opcoes.cfg.
+## Sem buses criados em tempo de execução: no navegador do celular (modo "samples" do Godot web)
+## bus novo não é registrado e o som some. Aqui o volume é somado direto em cada player.
 const CANAIS := {"Master": "Volume geral", "Musica": "Música e ambiente", "Efeitos": "Efeitos sonoros", "Vozes": "Vozes"}
 var volumes := {"Master": 1.0, "Musica": 0.8, "Efeitos": 1.0, "Vozes": 1.0}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for b in ["Musica", "Efeitos", "Vozes"]:
-		if AudioServer.get_bus_index(b) < 0:
-			AudioServer.add_bus()
-			var i := AudioServer.bus_count - 1
-			AudioServer.set_bus_name(i, b)
-			AudioServer.set_bus_send(i, "Master")
-	music_a = _mk(-10.0, "Musica"); music_b = _mk(-80.0, "Musica"); ambience = _mk(-16.0, "Musica"); voice = _mk(-2.0, "Vozes")
+	music_a = _mk(-10.0); music_b = _mk(-80.0); ambience = _mk(-16.0); voice = _mk(-2.0)
 	for i in 6:
-		sfx_pool.append(_mk(-4.0, "Efeitos"))
+		sfx_pool.append(_mk(-4.0))
 	var cf := ConfigFile.new()
 	if cf.load("user://opcoes.cfg") == OK:
-		for k in volumes: volumes[k] = float(cf.get_value("volume", k, volumes[k]))
-	for k in volumes: set_volume(k, volumes[k], false)
+		for k in volumes: volumes[k] = clampf(float(cf.get_value("volume", k, volumes[k])), 0.0, 1.0)
+	_apply_volumes()
+
+## Ganho em dB de um canal (já com o volume geral).
+func g(canal: String) -> float:
+	var v: float = float(volumes.get(canal, 1.0)) * float(volumes["Master"])
+	return linear_to_db(maxf(v, 0.0001)) if v > 0.001 else -80.0
+
+func _apply_volumes() -> void:
+	if music_a and music_a.playing: music_a.volume_db = -10.0 + g("Musica")
+	if ambience: ambience.volume_db = (-16.0 if music_on else -80.0) + g("Musica")
 
 func set_volume(canal: String, v: float, salvar := true) -> void:
 	volumes[canal] = clampf(v, 0.0, 1.0)
-	var i := AudioServer.get_bus_index(canal)
-	if i >= 0:
-		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(volumes[canal], 0.0001)))
-		AudioServer.set_bus_mute(i, volumes[canal] <= 0.001)
+	_apply_volumes()
 	if salvar:
 		var cf := ConfigFile.new()
 		cf.load("user://opcoes.cfg")
 		for k in volumes: cf.set_value("volume", k, volumes[k])
 		cf.save("user://opcoes.cfg")
 
-func _mk(db: float, bus := "Master") -> AudioStreamPlayer:
+func _mk(db: float) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.volume_db = db
-	p.bus = bus
 	add_child(p)
 	return p
 
@@ -108,16 +111,20 @@ func music(name: String) -> void:
 		return
 	if s is AudioStreamOggVorbis:
 		s.loop = true
+	# troca rápida de música: mata o fade anterior, senão ele continua abaixando a música nova
+	if _xf and _xf.is_valid():
+		_xf.kill()
 	var old := music_a
 	music_a = music_b; music_b = old
 	music_a.stream = s
 	music_a.volume_db = -40.0
 	if music_on:
 		music_a.play()
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(music_a, "volume_db", -10.0, 1.2)
-	tw.tween_property(music_b, "volume_db", -60.0, 1.2)
-	tw.chain().tween_callback(music_b.stop)
+	var saindo := music_b
+	_xf = create_tween().set_parallel(true)
+	_xf.tween_property(music_a, "volume_db", -10.0 + g("Musica"), 1.2)
+	_xf.tween_property(saindo, "volume_db", -60.0, 1.2)
+	_xf.chain().tween_callback(func(): if saindo != music_a: saindo.stop())
 
 func theme(pid: String) -> void:
 	if radio_pick != "":
@@ -149,7 +156,7 @@ func set_music_on(v: bool) -> void:
 	music_on = v
 	if v:
 		if music_a.stream: music_a.play()
-		ambience.volume_db = -16.0
+		ambience.volume_db = -16.0 + g("Musica")
 	else:
 		music_a.stop(); music_b.stop()
 		ambience.volume_db = -80.0
@@ -169,7 +176,7 @@ func play(name: String, db := 0.0) -> void:
 		return
 	for p in sfx_pool:
 		if not p.playing:
-			p.stream = s; p.volume_db = -4.0 + db; p.play(); return
+			p.stream = s; p.volume_db = -4.0 + db + g("Efeitos"); p.play(); return
 	sfx_pool[0].stream = s; sfx_pool[0].play()
 
 ## Toca uma fala curta. key vazia = aleatória do personagem.
@@ -182,9 +189,13 @@ func say(pid: String, key := "") -> void:
 	if s == null:
 		return
 	voice.stream = s
+	voice.volume_db = -2.0 + g("Vozes")
 	voice.play()
 	# abaixa a música enquanto fala
-	var tw := create_tween()
-	tw.tween_property(music_a, "volume_db", -20.0, 0.15)
-	tw.tween_interval(maxf(0.3, s.get_length() - 0.2))
-	tw.tween_property(music_a, "volume_db", -10.0, 0.4)
+	if _duck and _duck.is_valid(): _duck.kill()
+	if _xf and _xf.is_running(): return      # no meio de uma troca de música não abaixa
+	var alvo := music_a
+	_duck = create_tween()
+	_duck.tween_property(alvo, "volume_db", -20.0 + g("Musica"), 0.15)
+	_duck.tween_interval(maxf(0.3, s.get_length() - 0.2))
+	_duck.tween_property(alvo, "volume_db", -10.0 + g("Musica"), 0.4)

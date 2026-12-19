@@ -39,6 +39,7 @@ func _init(p_opp: String, p_skill: float, p_mao: int, p_stake: String) -> void:
 	opp_name = p_opp; opp_skill = p_skill; mao = p_mao; stake = p_stake
 
 func _ready() -> void:
+	bebado = int(GS.f("mg_bebado", 0))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = ThemeDB.fallback_font
@@ -55,8 +56,18 @@ func _layout() -> void:
 		for xx in [_table.position.x, _table.position.x + tw / 2, _table.end.x]:
 			_pockets.append(Vector2(xx, yy))
 
+var bebado := 0
 func _tol() -> float:
-	return clampf(0.16 + 0.05 * mao, 0.18, 0.5)   # metade da faixa boa da mira (em -1..1)
+	# bebida: a mira treme (faixa menor); mas um pouco relaxa na bola decisiva
+	var tol := clampf(0.16 + 0.05 * mao, 0.18, 0.5) - 0.03 * bebado
+	if _decisiva():
+		if bebado in [1, 2]: tol += 0.08       # relaxado: não treme na bola decisiva
+		elif bebado == 0: tol -= 0.04          # sóbrio: bate o nervoso
+	return maxf(0.1, tol)
+
+## Bola decisiva: a que fecha a partida (aí o nervoso bate em quem tá sóbrio).
+func _decisiva() -> bool:
+	return me_pts == need - 1
 
 func _new_shot() -> void:
 	t = 0.0
@@ -72,7 +83,7 @@ func _new_shot() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	match phase:
-		"aim": aim_err = sin(t * 2.6)
+		"aim": aim_err = sin(t * (2.6 + 0.5 * bebado)) + (0.18 * bebado * sin(t * 7.3) if bebado > 0 else 0.0)
 		"power": power = 0.5 - 0.5 * cos(t * 3.2)
 		"roll", "opp":
 			_anim_t += delta * 1.4

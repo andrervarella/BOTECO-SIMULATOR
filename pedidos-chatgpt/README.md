@@ -17,7 +17,7 @@ Esta pasta é a ponte de imagens do BOTECO SIMULATOR.
 
 | Lote | Arquivo | Itens | Status |
 |---|---|---|---|
-| 03 | PEDIDOS-LOTE-03.md | 2 retratos (pedreiro Valdeci, Tio Juvenal) + 4 cenas (pagode com feijoada, vaneirão das tias, Casa das Primas, obra que nunca termina) | **pendente** |
+| 03 | PEDIDOS-LOTE-03.md | 2 retratos (pedreiro Vardeci, Tio Juvenal) + 4 cenas (pagode com feijoada, vaneirão das tias, Casa das Primas, obra que nunca termina) | **pendente** |
 | 02 | PEDIDOS-LOTE-02.md | 12 ilustrações de desfecho e finais da semana | pendente |
 | 01 | PEDIDOS-LOTE-01.md | 11 retratos + 9 ilustrações de desfecho + 2 cartões | entregue 22/22; integrado no jogo em 18/12 pelo Claude (marcas removidas: louros da camisa do Beto e emblema do Del Rey; boneco do Beto recolorido para polo verde e boné bege, conforme a ficha) |
 

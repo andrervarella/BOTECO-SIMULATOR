@@ -43,7 +43,7 @@ Todo dia o protagonista precisa **ganhar dinheiro num bico** para **comer, dormi
 - **Tiozão do duplo sentido** (personagem novo).
 - Situações virais brasileiras: pesquisar sempre (gíria, situação real de bairro). Usar só como inspiração, escrevendo piadas originais.
 
-## Personagem novo: Valdeci "Meia-Colher" (pedreiro)
+## Personagem novo: Vardeci "Meia-Colher" (pedreiro)
 - "Meia-colher" é como chamam o pedreiro meia-boca.
 - Nunca entrega a obra, fala tudo meio errado e confiante:
   - "Isso aí é pobrema estrutural, patrão."
@@ -97,7 +97,7 @@ Todo dia o protagonista precisa **ganhar dinheiro num bico** para **comer, dormi
 ## Ordem sugerida de implementação
 1. Barras e ciclo do dia: bico, contas, rolê, dormir e ressaca, usando os minigames atuais.
 2. Ingressos dos eventos, mais o forró/vaneirão das tias.
-3. Valdeci Meia-Colher e o minigame da obra.
+3. Vardeci Meia-Colher e o minigame da obra.
 4. Tiozão e o "Corta o tiozão".
 5. Pagode com feijoada (sábado) e Casa das Primas.
 6. Missões em sequência ligadas ao mapa.

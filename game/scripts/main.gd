@@ -677,6 +677,15 @@ func _banner(top: String, title: String) -> void:
 
 ## Executa um minigame (Control com sinal "finished(result)").
 func run_minigame(mg: Control) -> Dictionary:
+	# estado do personagem (bebida, ressaca, fome) chega no minigame
+	var sem = story.semana if story else null
+	if GS.step == "semana" and sem:
+		GS.setf("mg_bebado", sem.nivel_bebado(GS.current))
+		GS.setf("mg_handicap", sem.handicap(GS.current))
+		if sem.ressaca(GS.current) > 0: GS.toast.emit("De ressaca: tá tudo mais difícil hoje", "loss")
+		elif sem.barriga(GS.current) == 0 and GS.current != "osvaldo": GS.toast.emit("Com fome: a mão treme", "loss")
+	else:
+		GS.setf("mg_bebado", 0); GS.setf("mg_handicap", 0.0)
 	state = "busy"
 	touch.release_all()
 	touch.hide()

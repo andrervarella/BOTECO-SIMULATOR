@@ -22,6 +22,7 @@ var vira := {}
 var manilha := 0
 var value := 1
 var raiser := -1
+var bebado := 0              # 0 sóbrio, 1 alegre, 2 calibrado, 3 chumbado (vem da semana)
 var onze := -1                # -1 normal; 0/1 = quem está na mão de onze; 2 = mão de ferro
 var mao := 0                 # quem começa a mão
 var tricks := []             # resultado de cada vaza: 0, 1 ou -1 (empate)
@@ -46,6 +47,7 @@ func _init(p_target: int, p_tilt: bool, p_stake: String) -> void:
 	target = p_target; tilt = p_tilt; stake = p_stake
 
 func _ready() -> void:
+	bebado = int(GS.f("mg_bebado", 0))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = ThemeDB.fallback_font
@@ -328,7 +330,7 @@ func _truco_flow(caller: int) -> void:
 			await _wait(0.6)
 			match resp:
 				"accept": firmino_line = ["Desce, sô!", "Cai dentro, pato!", "Aceito, minino. Num tenho medo de cara feia.", "Manda vê, que o zap tá aqui, uai!"][randi() % 4]
-				"run": firmino_line = ["Corro. Mas é estratégia, sô.", "Essa eu deixo... por educação.", "Tchau, brigado! A próxima é minha."][randi() % 3]
+				"run": firmino_line = (["Ih, o magrelo bebeu e tá com cara de zap... corro, uai.", "Com esse bafo de cachaça ele tá trucando com fé. Deixa."][randi() % 2] if bebado in [1, 2] else ["Corro. Mas é estratégia, sô.", "Essa eu deixo... por educação.", "Tchau, brigado! A próxima é minha."][randi() % 3])
 				"raise": pass
 		else:
 			resp = await _player_respond(proposed)
@@ -408,6 +410,9 @@ func _ai_wants_truco() -> bool:
 func _ai_respond(proposed: int) -> String:
 	var s := _ai_strength()
 	var acc := 0.38 if tilt else 0.5
+	# bebeu um pouco: o truco sai com convicção e o Firmino corre mais fácil
+	if bebado in [1, 2]:
+		acc += 0.07 * bebado
 	var rai := 0.68 if tilt else 0.8
 	acc += (proposed - 3) * 0.03
 	# leitura de blefe: às vezes paga pra ver
@@ -454,7 +459,8 @@ func _wait(t: float) -> void:
 	await get_tree().create_timer(t).timeout
 
 func _process(_d: float) -> void:
-	pass
+	if bebado >= 3:
+		for b in card_btns: b.queue_redraw()
 
 func _draw() -> void:
 	var W := size.x; var H := size.y
@@ -499,12 +505,21 @@ func _card(r: Rect2, c: Dictionary, dim: bool) -> void:
 	_card_ci(self, r, c, dim)
 
 func _card_ci(ci: CanvasItem, r: Rect2, c: Dictionary, dim: bool) -> void:
+	if bebado >= 3 and ci != self:
+		# chumbado: a carta embaça e dobra (visão dupla)
+		var sh := Vector2(4.0 * sin(Time.get_ticks_msec() * 0.003), 2.0)
+		_card_face(ci, Rect2(r.position + sh, r.size), c, dim, 0.35)
+		_card_face(ci, r, c, dim, 0.75)
+		return
+	_card_face(ci, r, c, dim, 1.0)
+
+func _card_face(ci: CanvasItem, r: Rect2, c: Dictionary, dim: bool, a: float) -> void:
 	var is_m: bool = c["r"] == manilha
-	ci.draw_rect(r.grow(1), Color(0, 0, 0, 0.5))
-	ci.draw_rect(r, Color("f6efdf") if not dim else Color("cfc6b4"))
-	ci.draw_rect(r, UiTheme.YELLOW if is_m else Color("5a4a3a"), false, 3.0 if is_m else 1.5)
+	ci.draw_rect(r.grow(1), Color(0, 0, 0, 0.5 * a))
+	ci.draw_rect(r, Color(Color("f6efdf") if not dim else Color("cfc6b4"), a))
+	ci.draw_rect(r, Color(UiTheme.YELLOW if is_m else Color("5a4a3a"), a), false, 3.0 if is_m else 1.5)
 	var red: bool = c["s"] in [0, 2]
-	var col := Color("c0302a") if red else Color("1a1a1a")
+	var col := Color(Color("c0302a") if red else Color("1a1a1a"), a)
 	var fs := int(r.size.y * 0.26)
 	ci.draw_string(_font, r.position + Vector2(5, fs + 2), RANKS[c["r"]], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 	_suit(ci, c["s"], r.get_center() + Vector2(0, r.size.y * 0.12), r.size.x * 0.22, col)

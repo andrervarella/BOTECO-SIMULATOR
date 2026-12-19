@@ -116,7 +116,10 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _win() -> float:
-	return WIN_OK + 0.01 * clampi(gingado, 0, 6)
+	# um pouquinho de bebida solta o quadril; chumbado perde o compasso; ressaca atrapalha
+	var b := int(GS.f("mg_bebado", 0))
+	var extra := 0.02 if b in [1, 2] else (-0.04 if b == 3 else 0.0)
+	return maxf(0.08, WIN_OK + 0.01 * clampi(gingado, 0, 6) + extra - 0.03 * float(GS.f("mg_handicap", 0.0)))
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:

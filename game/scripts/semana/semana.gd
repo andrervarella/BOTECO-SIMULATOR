@@ -59,6 +59,57 @@ func _f(k: String, d = 0): return GS.f(k, d)
 func _sf(k: String, v) -> void: GS.setf(k, v)
 func _inc(k: String, d := 1) -> void: GS.setf(k, int(GS.f(k, 0)) + d)
 
+# ------------------------------------------------------------------ VIDA DE PEÃO (bebida, barriga, ressaca)
+## Bebida: 1-2 doses = alegrinho (trucar e chavecar fica mais fácil), 3 = calibrado,
+## 4+ = chumbado (carta embaça, mulher dá fora, sinuca treme). Bebeu 3+ = ressaca no dia seguinte.
+## Barriga: 2 cheia, 1 beliscando, 0 roncando (cai um nível por dia; roncando atrapalha o bico).
+const NIVEL_BEBADO := ["Sóbrio", "Alegrinho", "Calibrado", "Chumbado"]
+const BARRIGA := ["Roncando", "Beliscando", "Cheia"]
+func doses(pid: String) -> int: return int(_f(pid + "_doses", 0))
+func nivel_bebado(pid: String) -> int:
+	var d := doses(pid)
+	return 0 if d == 0 else (1 if d <= 2 else (2 if d == 3 else 3))
+func ressaca(pid: String) -> int: return int(_f(pid + "_ressaca", 0))
+func barriga(pid: String) -> int: return int(_f(pid + "_barriga", 2))
+func handicap(pid: String) -> float: return 0.5 * ressaca(pid) + (0.5 if barriga(pid) == 0 else 0.0)
+
+func _beber(pid: String, n := 1) -> void:
+	var antes := nivel_bebado(pid)
+	_sf(pid + "_doses", doses(pid) + n)
+	Sfx.play("garrafa", -6)
+	var nv := nivel_bebado(pid)
+	if nv != antes:
+		GS.toast.emit("%s tá %s" % [GS.NAMES[pid], NIVEL_BEBADO[nv].to_lower()], "loss" if nv == 3 else "xp")
+
+func _comer(pid: String, n := 2) -> void:
+	_sf(pid + "_barriga", mini(2, barriga(pid) + n))
+	GS.toast.emit("Barriga: %s" % BARRIGA[barriga(pid)].to_lower(), "xp")
+
+func status_vida(pid: String) -> String:
+	var t := "Barriga %s • %s" % [BARRIGA[barriga(pid)].to_lower(), NIVEL_BEBADO[nivel_bebado(pid)].to_lower()]
+	if ressaca(pid) > 0: t += " • ressaca %s" % ("braba" if ressaca(pid) >= 2 else "leve")
+	return t
+
+## Vira o dia: quem bebeu acorda de ressaca, a barriga esvazia. Devolve o texto da manhã.
+func _virada_vida() -> String:
+	var linhas := []
+	for pid in ["adilson", "tonhao", "osvaldo"]:
+		var d := doses(pid)
+		var r := 2 if d >= 4 else (1 if d == 3 else 0)
+		_sf(pid + "_ressaca", r)
+		_sf(pid + "_doses", 0)
+		if pid != "osvaldo":       # o Osvaldo belisca da estufa: barriga dele nunca ronca
+			_sf(pid + "_barriga", maxi(0, barriga(pid) - 1))
+		if r == 2:
+			linhas.append(["%s acordou no banco da praça, de ressaca braba, com o Fiado de travesseiro.",
+				"%s acordou de ressaca braba, de um sapato só, abraçado num cone.",
+				"%s acordou de ressaca braba e jura que viu dois Osvaldos no balcão."][randi() % 3] % GS.NAMES[pid])
+		elif r == 1:
+			linhas.append("%s acordou com ressaca leve e um gosto de arrependimento." % GS.NAMES[pid])
+		if pid != "osvaldo" and barriga(pid) == 0:
+			linhas.append("A barriga do %s tá roncando mais alto que a caixa de som do Bira." % GS.NAMES[pid])
+	return " ".join(linhas)
+
 func amizade() -> int: return int(GS.f("amizade", 55))
 func _amz(d: int, por := "") -> void:
 	var a := clampi(amizade() + d, 10, 100)   # nunca viram inimigos: o piso é 10
@@ -105,9 +156,22 @@ func _sabe_de(alvo: String) -> String:
 
 func _check(pid: String, attr: String, base: float, per := 0.1, label := "") -> bool:
 	var lv := GS.attr(pid, attr)
-	var chance := clampf(base + per * lv, 0.05, 0.92)
+	var chance := base + per * lv
+	var nb := nivel_bebado(pid)
+	var bonus := ""
+	if attr in ["paquera", "labia", "coragem", "resenha", "marra"]:
+		if nb in [1, 2]:
+			chance += 0.1 if nb == 1 else 0.12; bonus = " +bebida"
+		elif nb == 3:
+			if attr in ["paquera", "labia"]: chance -= 0.25; bonus = " -bêbado demais"
+			else: chance += 0.05; bonus = " +bebida"
+	if ressaca(pid) > 0: chance -= 0.06 * ressaca(pid); bonus += " -ressaca"
+	if barriga(pid) == 0 and pid != "osvaldo": chance -= 0.05; bonus += " -fome"
+	chance = clampf(chance, 0.05, 0.92)
 	var ok := randf() < chance
-	GS.toast.emit("%s (%s %d → %d%%): %s" % [label if label != "" else "Teste", GS.ATTR_NAMES.get(attr, attr), lv, int(chance * 100), "deu certo!" if ok else "não colou"], "xp" if ok else "loss")
+	if not ok and nb == 3 and attr == "paquera":
+		GS.toast.emit("Bêbado demais: levou um fora!", "loss")
+	GS.toast.emit("%s (%s %d%s → %d%%): %s" % [label if label != "" else "Teste", GS.ATTR_NAMES.get(attr, attr), lv, bonus, int(chance * 100), "deu certo!" if ok else "não colou"], "xp" if ok else "loss")
 	return ok
 
 func _menu(pid: String, text: String, opts: Array) -> String:
@@ -243,6 +307,9 @@ func _fim_dia() -> void:
 		await _final()
 		return
 	_sf("dia", d + 1); _sf("turno", 0)
+	var manha := _virada_vida()
+	if manha != "":
+		await M.narrate(manha)
 	await _comecar_turno()
 
 func _boletim() -> String:
@@ -276,7 +343,7 @@ func objective() -> String:
 			dica = ("O cliente do dia e o Adilson estão na oficina. Enrolar ou consertar?" if _f("dr_pendente") else "O cliente do dia está na oficina. Enrolar ou consertar?")
 		"osvaldo":
 			dica = "Balcão, caderneta, o chato do dia (%s), futebol na TV e política." % GS.NAMES[_f("chato")]
-	return "%s, %s — %s. %s" % [DIAS.get(d, "Dia"), TURNO_NOME[t].to_lower(), _plural(int(_f("acoes")), "ação", "ações"), dica]
+	return "%s, %s — %s. %s\n%s" % [DIAS.get(d, "Dia"), TURNO_NOME[t].to_lower(), _plural(int(_f("acoes")), "ação", "ações"), dica, status_vida(GS.current)]
 
 # ================================================================== MUNDO
 func layout(map: String) -> Array:
@@ -386,7 +453,7 @@ func _npc_bar(pid: String) -> void:
 	if pid == "genivaldo" and M.map_id == "bar":
 		opts.append({"t": "Botar uma sofrência pro Genivaldo chorar", "id": "sofrencia"})
 	if pid == "naldo" and M.map_id == "bar" and int(_f("turno")) == 2 and not _f("baile_feito"):
-		opts.append({"t": "Pedir um flashback e abrir a pista de dança", "id": "baile", "tag": "METE O LOUCO"})
+		opts.append({"t": "Ingresso do baile flashback (R$ 10) e abrir a pista", "id": "baile", "tag": "METE O LOUCO"})
 	opts.append({"t": "Só passar e cumprimentar", "id": "nada"})
 	var vk: String = {"firmino": "senta", "gumercindo": "tche", "genivaldo": "sentimental", "naldo": "arranhado", "nelsinho": "rolo", "beto": "qualquer"}.get(pid, "")
 	if vk != "": Sfx.say(pid, vk)
@@ -663,6 +730,7 @@ func _adilson_cobra_delrey() -> void:
 		"cerveja":
 			if _pagar("adilson", 9.0, "", "uma gelada pro Tonhão"):
 				_inc("st_cervejas")
+				_beber("tonhao")
 			await M.say("tonhao", "Agora tu falou a língua do motor. Gelada é aditivo.", "gelada")
 			_consertado()
 			_amz(8)
@@ -711,22 +779,62 @@ func _consertado() -> void:
 	_sf("dr_pendente", false)
 	_inc("st_consertos")
 
+## Comer e beber no balcão do Osvaldo. "varrer" é o bico de graça que nunca deixa ninguém travado.
+func _osvaldo_serve(me: String, id: String) -> void:
+	match id:
+		"gelada":
+			if not _pagar(me, 8.0, "osvaldo", "uma gelada"):
+				await M.say("osvaldo", "Anotei. Tua conta tá ficando mais comprida que a novela das oito.")
+			_inc("st_cervejas")
+			_beber(me)
+			var falas := {1: ["Desceu redondo.", "Agora sim, o dia começou."], 2: ["Tá ficando bonito o bar, né?", "Eu amo esse bar. Eu amo o senhor, Seu Osvaldo."],
+				3: ["Seu Osvaldo... cê sabia que tem dois do senhor?", "Eu vou cantar. Ninguém me segura. Cadê o microfone?"]}
+			var nv := nivel_bebado(me)
+			if nv > 0:
+				await M.say(me, falas[mini(nv, 3)][randi() % 2])
+			await _acao("tomou uma gelada")
+		"pf":
+			_pagar(me, 15.0, "osvaldo", "um PF")
+			_comer(me, 2)
+			await M.desfecho("PF do Osvaldo", "Arroz, feijão, bife acebolado e uma salada que ninguém pediu. A barriga parou de reclamar.", {"moral": 3})
+			await _acao("almoçou no bar")
+		"varrer":
+			_comer(me, 2)
+			Sfx.play("cadeira", -6)
+			await M.desfecho("Pago em vassoura", "Você varreu o bar inteiro, achou três tampinhas, um dente e um bilhete de loteria vencido. O Osvaldo pagou com um PF e um 'não fez mais que obrigação'.", {"paciencia": 8, "moral": 4})
+			await _acao("varreu o bar em troca de comida")
+
 func _falar_osvaldo() -> void:
 	var me := GS.current
+	if me == "tonhao":
+		var ot := [{"t": "Uma gelada, Seu Osvaldo (R$ 8)", "id": "gelada"}]
+		ot.append({"t": "Um PF caprichado (R$ 15)", "id": "pf"} if GS.c("tonhao")["money"] >= 15.0 else {"t": "Varrer o bar em troca de um PF (bico de graça)", "id": "varrer"})
+		ot.append({"t": "Só dar bom dia", "id": "nada"})
+		var it := await _menu("osvaldo", "Fala, Tonhão. A peça chegou ou é só sede?", ot)
+		if it != "nada": await _osvaldo_serve("tonhao", it)
+		return
 	if me == "adilson":
 		var dv: float = GS.fiado.get("Adilson", 0.0)
 		var opts := [{"t": "Pendura mais uma, Seu Osvaldo.", "tag": "BOTA PILHA", "id": "pendura"},
 			{"t": "Sair de fininho sem pagar nada", "tag": "METE O LOUCO", "id": "fuga"}]
 		if dv > 0 and GS.c("adilson")["money"] > 0: opts.append({"t": "Pagar o que der da conta (%s)" % GS.brl(dv), "id": "pagar"})
 		opts.append({"t": "Lavar copo em troca de desconto", "id": "lavar"})
+		opts.insert(0, {"t": "Uma gelada, Seu Osvaldo (R$ 8)", "id": "gelada"})
+		if GS.c("adilson")["money"] >= 15.0:
+			opts.insert(1, {"t": "Um PF caprichado (R$ 15)", "id": "pf"})
+		else:
+			opts.insert(1, {"t": "Varrer o bar em troca de um PF (bico de graça)", "id": "varrer"})
 		opts.append({"t": "Só dar bom dia", "id": "nada"})
 		var id := await _menu("osvaldo", "Bom dia é de graça. O resto é na caderneta. Tua conta: %s." % GS.brl(dv), opts)
 		match id:
+			"gelada", "pf", "varrer":
+				await _osvaldo_serve("adilson", id)
 			"pendura":
 				Sfx.say("adilson", "pendura")
 				if _check("adilson", "malandragem", 0.35, 0.08, "Pendura"):
 					GS.fiado["Adilson"] = dv + 9.0
 					Sfx.say("osvaldo", "caderneta")
+					_beber("adilson")
 					await M.desfecho("Mais uma na conta", "O Osvaldo anotou resmungando. Você bebeu de graça. O seu eu do futuro vai pagar. Coitado do seu eu do futuro.", {"malandragem": 15})
 				else:
 					await M.desfecho("Fiado só amanhã", "O Osvaldo apontou pra placa. Você leu em voz alta. O bar inteiro repetiu em coro.", {"moral": -5, "malandragem": 3})
@@ -833,6 +941,7 @@ func _pastel() -> void:
 		{"t": "Pedir o pastel de vento e reclamar que veio vazio", "tag": "BOTA PILHA"},
 		{"t": "Soltar o Fiado na churrasqueira do Seu Severino", "tag": "METE O LOUCO"},
 		{"t": "Pegar um bico na brasa do Seu Severino (hora do rush)"},
+		{"t": "Comer um espetinho com farofa (R$ 7)"},
 		{"t": "Deixar pra depois"},
 	])
 	var asp: String = {"adilson": "malandragem", "tonhao": "labia", "osvaldo": "resenha"}[me]
@@ -878,10 +987,19 @@ func _pastel() -> void:
 			else:
 				await M.desfecho("Fumaça e lucro pouco", "Metade saiu no ponto, metade virou carvão. O Severino pagou %s e descontou a fumaça." % GS.brl(ganho), {asp: 5, "moral": 2})
 			await _acao("trabalhou na brasa do Severino")
+		5:
+			if not _pagar(me, 7.0, "", "um espetinho"):
+				await M.say("severino", "Fiado? Oxente... vá lá, mas só porque tu tem cara de fome, visse!")
+			_comer(me, 1)
+			await M.say(me, ["Isso aqui é melhor que churrascaria de rodízio.", "Quem precisa de talher tendo palito?"][randi() % 2])
 		_: pass
 
 func _baile() -> void:
 	var me := GS.current
+	if GS.c(me)["money"] < 10.0:
+		await M.say("naldo", "Ingresso é dez conto, meu bem. Flashback não é casa da mãe Joana. Vai fazer um bico e volta!")
+		return
+	GS.add_money(-10.0, me, "ingresso do baile flashback")
 	_sf("baile_feito", true)
 	Sfx.say("naldo", "disco")
 	await M.say("naldo", "Larga essa sofrência, povo! Hoje é FLASHBACK! Afasta as mesas que a pista é nossa!")
@@ -895,6 +1013,8 @@ func _baile() -> void:
 			"Foi tão bonito que o Naldo esqueceu de cantar a de corno. Pela primeira vez em 1987 dias."]
 		await M.desfecho("Rei da pista", t[randi() % t.size()], {asp: 18, "moral": 10})
 		GS.achieve("Rei do flashback")
+		_beber(me)
+		GS.toast.emit("Pagaram uma rodada pro rei da pista!", "xp")
 	else:
 		Sfx.play("meme_trombone", -4)
 		var t2 := ["Tropeçou no fio da caixa de som e desligou o baile. Silêncio total. Só o Fiado latiu.",
@@ -950,6 +1070,7 @@ func _tonhao_cobra_adilson() -> void:
 			_sf("adilson_deve_tonhao", 0)
 			_pagar("adilson", 9.0, "", "gelada pro Tonhão")
 			_inc("st_cervejas")
+			_beber("adilson"); _beber("tonhao")
 			Sfx.play("risada", -4)
 			await M.desfecho("Dívida líquida", "A dívida virou uma gelada. A gelada virou duas. A amizade virou irmandade. A caderneta do Osvaldo virou um romance.", {"honestidade": 10, "moral": 10})
 			_amz(8)
@@ -998,6 +1119,7 @@ func _tonhao_enrola_adilson() -> void:
 		"cerveja":
 			_pagar("adilson", 9.0, "", "gelada pro Tonhão")
 			_inc("st_cervejas")
+			_beber("tonhao")
 			var r: Dictionary = await M.run_minigame(Conserto.new("Consertar o Del Rey (%s)" % _f("dr_defeito"), 3, GS.attr("tonhao", "gambiarra")))
 			_consertado()
 			_amz(5)

@@ -49,12 +49,14 @@ func _ready() -> void:
 	_mao = load("res://assets/ui/minigames/mao_pegador.png")
 	_prato = load("res://assets/ui/minigames/prato_espetinho.png")
 	_dog = load("res://assets/ui/minigames/fiado_sheet.png")
+	var h := float(GS.f("mg_handicap", 0.0))
+	tempo -= 6.0 * h                      # ressaca/fome: menos tempo
 	for i in 4:
 		sk.append(_novo())
 	Sfx.play("embaralhar", -12)
 
 func _novo() -> Dictionary:
-	return {"a": 0.0, "b": 0.0, "up": 0, "rate": randf_range(0.17, 0.27), "pop": 0.0}
+	return {"a": 0.0, "b": 0.0, "up": 0, "rate": randf_range(0.17, 0.27) * (1.0 + 0.15 * float(GS.f("mg_handicap", 0.0))), "pop": 0.0}
 
 func _process(delta: float) -> void:
 	if _done:
