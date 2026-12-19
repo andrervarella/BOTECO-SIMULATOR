@@ -112,6 +112,18 @@ func _ready() -> void:
 	root_ui.add_child(intro)
 	intro.done.connect(func(): menus.open_title(true))
 
+## Volta pra tela de início sem recarregar a cena.
+func volta_titulo() -> void:
+	state = "title"
+	touch.release_all()
+	hud.hide(); touch.hide()
+	for c in overlay.get_children(): c.queue_free()
+	if dlg and dlg.has_method("close"): dlg.call("close")
+	fader.color.a = 0.0
+	Sfx.theme("")
+	Sfx.music("bar")
+	menus.open_title(true)
+
 ## Atalho de teste visual: ?cena=bar|oficina|truco|atender|conserto|final
 func _debug_scene(c: String) -> void:
 	GS.new_game()

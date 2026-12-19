@@ -36,3 +36,9 @@ velório do devedor; churrasco na laje só com refrigerante; pix na conta errada
 Personagens: Padre Quirino (quermesse, bingo, confessionário = fofoca lendária);
 Dona Zuleide (benzedeira/cartomante, previsão do dia, búzios); Uélinton (motoboy, entregas de bicicleta);
 Seu Lourival (técnico do time de várzea, pelada de domingo, pênalti).
+
+
+## Ideia guardada para depois (pedido do André em 19/12, NÃO implementar agora)
+- Máquina caça-níquel no bar, mais adiante no jogo. Regra dele: o jogador mais perde do que ganha.
+- Em troca, prêmios e benefícios que só dá para conseguir ganhando na máquina (itens ou vantagens exclusivas).
+- Em aberto: o que são esses prêmios e em que capítulo a máquina aparece.

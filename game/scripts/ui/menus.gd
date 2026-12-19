@@ -172,7 +172,7 @@ func _pause_root(page := "missao") -> void:
 	_btn(v, "Inventário", func(): show.call(_page_inv), 170)
 	_btn(v, "Caderneta", func(): show.call(_page_fiado), 170)
 	_btn(v, "Opções", func(): show.call(_page_opcoes), 170)
-	_btn(v, "Salvar e ir pro menu inicial", func(): GS.save_game(); get_tree().reload_current_scene(), 170)
+	_btn(v, "Salvar e ir pro menu inicial", func(): GS.save_game(); main.volta_titulo(), 170)
 	show.call(_page_hab if page == "hab" else _page_missao)
 	v.get_child(1).grab_focus()
 
@@ -275,7 +275,7 @@ func _page_opcoes() -> Control:
 	vx.toggled.connect(func(b): Sfx.voices_on = b); v.add_child(vx)
 	_radio_list(v)
 	_wl(v, "Controles: analógico à esquerda, AÇÃO à direita. Teclado: WASD/setas, E ou Espaço, B = bicicleta, Esc = pausa.", 11)
-	_btn(v, "Reiniciar do começo", func(): _confirm("Apagar o progresso e recomeçar?", func(): GS.delete_save(); get_tree().reload_current_scene()), 220)
+	_btn(v, "Reiniciar do começo", func(): _confirm("Apagar o progresso e recomeçar?", func(): GS.delete_save(); main.volta_titulo()), 220)
 	return r[0]
 
 ## Rádio do Boteco: lista de músicas; a escolhida toca no jogo todo até voltar pro automático.
@@ -344,7 +344,7 @@ func open_ending(lines: Array, titulo := "FIM DO PRIMEIRO DIA") -> void:
 	_btn(h, "Cartão EU VIREI", func(): open_share(), 150)
 	if GS.step == "livre":
 		_btn(h, "Explorar", func(): _clear(); main.state = "play"; main.refresh_objective(), 110)
-	_btn(h, "Jogar de novo", func(): GS.delete_save(); get_tree().reload_current_scene(), 140)
+	_btn(h, "Jogar de novo", func(): GS.delete_save(); main.volta_titulo(), 140)
 	await get_tree().process_frame
 	if not is_instance_valid(h): return
 	h.reset_size()

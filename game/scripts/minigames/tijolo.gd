@@ -8,6 +8,8 @@ signal finished(result: Dictionary)
 const TOTAL := 7
 const MIN_W := 0.035          # largura mínima (fração da área) pro tijolo parar em pé
 
+var cseq := 0
+var cseq_t := 9.0
 var title := ""
 var bonus := 0                 # nível do aspecto: deixa o tijolo mais lento
 var rows: Array = []           # [{x, w}] em fração da largura da área (0..1)
@@ -58,6 +60,7 @@ func _process(delta: float) -> void:
 	if not done:
 		t += delta * speed
 	_flash = maxf(0, _flash - delta * 3)
+	cseq_t += delta
 	for c in _cut:
 		c["vy"] += delta * 900.0
 		c["y"] += c["vy"] * delta
@@ -95,6 +98,7 @@ func _soltar() -> void:
 		Sfx.play("tombo", -6)
 		var ic := randi() % FALAS_CAIU.size(); msg = FALAS_CAIU[ic]; Sfx.say("vardeci", "tj_caiu%d" % ic)
 		_flash = 1.0; _flash_col = UiTheme.RED
+		cseq = 0
 	else:
 		if x < l: _cut.append({"x": x, "w": l - x, "y": 0.0, "vy": 0.0, "row": lvl})
 		if x + cur_w > r: _cut.append({"x": r, "w": x + cur_w - r, "y": 0.0, "vy": 0.0, "row": lvl})
@@ -111,6 +115,8 @@ func _soltar() -> void:
 			Sfx.play("soco_mesa", -10)
 		_flash = 1.0
 		rows.append({"x": l, "w": w})
+		cseq += 1; cseq_t = 0.0
+		if cseq >= 2: Sfx.play("combo", -6)
 		cur_w = w
 	_novo()
 	if rows.size() - 1 >= TOTAL or caidos >= 3:
@@ -168,6 +174,8 @@ func _draw() -> void:
 	_text("TOQUE EM QUALQUER LUGAR PRA SOLTAR O TIJOLO", Vector2(W / 2, H - 8), 11, Color(UiTheme.CREAM, 0.8))
 
 ## Uma fiada: tijolos do sprite lado a lado (sem esticar), cortada na largura da fiada, com massa embaixo.
+	MgUi.combo(self, Vector2(size.x * 0.82, size.y * 0.40), cseq, cseq_t)
+
 func _fiada(x: float, y: float, w: float, h: float, alpha := 1.0, base := false) -> void:
 	if w <= 1.0: return
 	var mod := Color(1, 1, 1, alpha) if not base else Color(0.75, 0.72, 0.68, alpha)

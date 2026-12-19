@@ -64,7 +64,7 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	_tex = load("res://assets/chars/%s.png" % pid)
 	_tex_p = load("res://assets/chars/%s.png" % partner)
-	_bg = load("res://assets/ui/minigames/baile_bg.png")
+	_bg = load("res://assets/ui/minigames/baile_festa_bg.png" if estilo in ["forro", "pagode"] else "res://assets/ui/minigames/baile_bg.png")
 	for c in ["genivaldo", "gumercindo", "firmino", "bira", "beto"]:
 		if c != pid and c != partner and ResourceLoader.exists("res://assets/chars/%s.png" % c):
 			_crowd.append(load("res://assets/chars/%s.png" % c))

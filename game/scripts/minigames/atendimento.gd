@@ -17,6 +17,8 @@ const ORDERS := [
 ]
 const WRONG := ["Eu pedi isso? Eu tenho cara de quem pede isso?", "Errou, Osvaldo! Tá ficando velho!", "Leva de volta, isso aí é pro vizinho.", "Hã? Tá surdo?"]
 
+var cseq := 0
+var cseq_t := 9.0
 var paciencia := 2
 var queue := []
 var idx := 0
@@ -113,6 +115,7 @@ func _draw() -> void:
 		draw_rect(pr.grow(1), Color(0, 0, 0, 0.7))
 		var frac := clampf(time_left / time_max, 0.0, 1.0)
 		draw_rect(Rect2(pr.position, Vector2(pw * frac, 7)), UiTheme.GREEN.lerp(UiTheme.RED, 1.0 - frac))
+	MgUi.combo(self, Vector2(size.x / 2, size.y * 0.42), cseq, cseq_t)
 
 func _next() -> void:
 	if idx >= queue.size():
@@ -134,7 +137,7 @@ func _next() -> void:
 	info_l.text = "Pedido %d de %d  •  Acertos %d  •  Caixa %s" % [idx + 1, queue.size(), ok, GS.brl(money)]
 
 func _process(delta: float) -> void:
-	_t += delta; _hop += delta
+	_t += delta; _hop += delta; cseq_t += delta
 	queue_redraw()
 	if busy:
 		return
@@ -145,6 +148,7 @@ func _process(delta: float) -> void:
 		react_l.add_theme_color_override("font_color", UiTheme.RED)
 		react_l.text = "Demorou! O freguês foi pegar sozinho e não pagou."
 		Sfx.play("fracasso", -10)
+		cseq = 0
 		idx += 1
 		await get_tree().create_timer(1.1).timeout
 		react_l.text = ""
@@ -157,6 +161,8 @@ func _serve(k: String) -> void:
 	var o: Array = queue[idx]
 	if k == o[1]:
 		ok += 1
+		cseq += 1; cseq_t = 0.0
+		if cseq >= 2: Sfx.play("combo", -6)
 		money += ITEMS[k][1]
 		react_l.add_theme_color_override("font_color", UiTheme.GREEN)
 		react_l.text = "Certinho! +%s" % GS.brl(ITEMS[k][1])
@@ -165,6 +171,7 @@ func _serve(k: String) -> void:
 		react_l.add_theme_color_override("font_color", UiTheme.RED)
 		react_l.text = WRONG[randi() % WRONG.size()]
 		Sfx.play("soco_mesa", -8)
+		cseq = 0
 	idx += 1
 	await get_tree().create_timer(0.9).timeout
 	react_l.text = ""

@@ -86,3 +86,12 @@ Código: game/scripts/semana/momentos.gd + minigames penalti.gd, bingo.gd, buzio
 - FEITO: missão "As três do Seu Firmino" (dentadura, causo da onça, sinaleiro do truco contra o Prefeito).
 - PENDÊNCIAS: fundo do baile diz "FLASHBACK" também no forró e no pagode; falas sem voz: Tonhão 44, Osvaldo 31, Adilson 28, Vardeci 12, Expedito 8;
   enxugar diálogos pouco engraçados; selo de sequência no truco, sinuca, balcão, tijolo e espetinho; nada testado em celular real.
+
+
+## Status 19/12 (noite) — polimento
+- Resolução: hidpi religado com teto de 2x (script no head dos dois presets web e no index do artifact). Texto nítido nos prints; peso no celular ainda NÃO medido por mim (depende do teste do André).
+- "Salvar e ir pro menu inicial": não recarrega mais a cena (main.volta_titulo). Testado no navegador de teste: volta em tela cheia e "Continuar" retoma. O bug original (tela pequena no canto) não foi reproduzido aqui.
+- Protagonistas: 4 falas cortadas, 4 encurtadas, 89 falas novas com voz (chaves v19_XX; Adilson 25, Osvaldo 30, Tonhão 34). Cortes por tempo de palavra; NÃO ouvidas uma a uma.
+- Selo de sequência (MgUi.combo) agora também em truco, sinuca, atendimento, tijolo e espetinho.
+- Forró e pagode usam baile_festa_bg.png (bandeirinhas, sem a placa FLASHBACK).
+- Ideia futura registrada em EVENTOS-GRANA-E-IDEIAS: caça-níquel no bar.

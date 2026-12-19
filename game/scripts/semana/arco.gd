@@ -96,7 +96,7 @@ static func _guincho(S, M) -> void:
 	if not GS.f("delrey_ok"):
 		GS.setf("delrey_resgatado", true)
 		return
-	await M.say("adilson", "Ô moço! Moço do guincho! Esse carro tem dono! O dono sou eu! De cueca, mas sou eu!")
+	await M.say("adilson", "Ô moço! Moço do guincho! Esse carro tem dono! O dono sou eu! De cueca, mas sou eu!", "v19_01")
 	var tem := dinheiro() >= 40.0
 	var opts := [
 		{"t": "Ir no pátio e pagar a multa (R$ 40)" if tem else "Ir no pátio e pagar a multa (R$ 40: você não tem)"},
@@ -144,17 +144,17 @@ static func _sandra(S, M) -> void:
 			GS.add_money(-5.0, "adilson", "dedicatória na Bira FM")
 			ok = randf() < 0.45 + 0.1 * GS.attr("adilson", "paquera")
 			await M.say("bira", "Atenção, bairro! Uma dedicatória do Adilson... ex-Del Rey, ex-marido, ex-tudo... pra Sandra Furacão: 'te espero no flashback'. Que lindo. Que triste. Que lindo.")
-			if ok: await M.say("adilson", "Ela riu! Riu de nervoso ou riu de mim? Tanto faz, riu!")
-			else: await M.say("adilson", "Ela trocou de calçada. A calçada de lá nem tem sombra.")
+			if ok: await M.say("adilson", "Ela riu! Riu de nervoso ou riu de mim? Tanto faz, riu!", "v19_02")
+			else: await M.say("adilson", "Ela trocou de calçada. A calçada de lá nem tem sombra.", "v19_03")
 		1:
 			ok = randf() < 0.2
-			await M.say("adilson", "Ô Sandra... teu pai é mecânico? Porque tu deixou meu motor batendo.")
-			if ok: await M.say("adilson", "Ela gargalhou! Disse que foi a cantada mais ruim que ela já ouviu. Ruim de um jeito bom!")
-			else: await M.say("adilson", "Ela disse que o pai dela é pastor. E que o meu motor é problema meu.")
+			await M.say("adilson", "Ô Sandra... teu pai é mecânico? Porque tu deixou meu motor batendo.", "v19_04")
+			if ok: await M.say("adilson", "Ela gargalhou! Disse que foi a cantada mais ruim que ela já ouviu. Ruim de um jeito bom!", "v19_05")
+			else: await M.say("adilson", "Ela disse que o pai dela é pastor. E que o meu motor é problema meu.", "v19_06")
 		_:
 			ok = randf() < 0.5 + 0.08 * GS.attr("adilson", "moral")
-			await M.say("adilson", "Sandra, vou ser sincero: tô quebrado, durmo num sofá e meu carro foi guinchado ontem. Mas dois pra lá, dois pra cá eu ainda sei.")
-			if ok: await M.say("adilson", "Ela disse que homem sincero no bairro é mais raro que fiado pago. Hoje à noite tem flashback!")
-			else: await M.say("adilson", "Ela disse que sinceridade demais também assusta. E foi comprar pão.")
+			await M.say("adilson", "Sandra, vou ser sincero: tô quebrado, durmo num sofá e meu carro foi guinchado ontem. Mas dois pra lá, dois pra cá eu ainda sei.", "v19_07")
+			if ok: await M.say("adilson", "Ela disse que homem sincero no bairro é mais raro que fiado pago. Hoje à noite tem flashback!", "v19_08")
+			else: await M.say("adilson", "Ela disse que sinceridade demais também assusta. E foi comprar pão.", "v19_09")
 	GS.setf("sandra_ok", ok)
 	if ok: GS.toast.emit("A Sandra topou o baile flashback!", "level")

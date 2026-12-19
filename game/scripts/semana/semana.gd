@@ -853,7 +853,7 @@ func _lata_add(me: String, v: float) -> void:
 func _lata_deposito(me: String) -> void:
 	var din: float = GS.c(me)["money"]
 	if din < 5.0:
-		await M.say("osvaldo", "Com esse bolso aí tu ajuda mais rezando. Vai fazer um bico e volta.")
+		await M.say("osvaldo", "Com esse bolso aí tu ajuda mais rezando. Vai fazer um bico e volta.", "v19_01")
 		return
 	var opts := []
 	for v in [10.0, 20.0, 50.0]:
@@ -878,7 +878,7 @@ func _pagode_feijoada() -> void:
 		{"t": "Abre o pagode! Tudo que vender vai pra lata", "id": "sim", "tag": "SALVE O BAR"},
 		{"t": "Pagode? Aqui é bar sério. (Não abrir)", "id": "nao"}])
 	if r0 == "nao":
-		await M.say("osvaldo", "Feijoada no sábado e pagode? Aqui não é casamento. ...Mas que o cheiro tá bom, tá.")
+		await M.say("osvaldo", "Feijoada no sábado e pagode? Aqui não é casamento. ...Mas que o cheiro tá bom, tá.", "v19_02")
 		return
 	Sfx.theme("zemaria")   # pagode
 	await M.say("naldo", "Boa noite, minha gente! Hoje o pagode é beneficente: cada garfada salva um copo americano!")
@@ -910,7 +910,7 @@ func _lata_osvaldo() -> void:
 	var r := await _menu("osvaldo", "%s. %s. Quanto do caixa vai pra lata?" % [DP.barra(), quando], opts)
 	var v := float(r)
 	if v <= 0.0:
-		await M.say("osvaldo", "Amanhã eu boto. Amanhã é um dia lindo pra botar dinheiro na lata.")
+		await M.say("osvaldo", "Amanhã eu boto. Amanhã é um dia lindo pra botar dinheiro na lata.", "v19_03")
 		return
 	await M.say("osvaldo", DP.DEPOSITO["osvaldo"][randi() % DP.DEPOSITO["osvaldo"].size()])
 	_lata_add("osvaldo", v)
@@ -1309,13 +1309,13 @@ func _adilson_cobra_delrey() -> void:
 	match id:
 		"pressao":
 			if _check("adilson", "labia", 0.3, 0.1, "DUVIDO!"):
-				await M.say("tonhao", "Tá bom, tá bom! Faço agora, mas vinte conto e ninguém fala comigo por dez minutos.")
+				await M.say("tonhao", "Tá bom, tá bom! Faço agora, mas vinte conto e ninguém fala comigo por dez minutos.", "v19_01")
 				_pagar("adilson", 20.0, "tonhao", "conserto do Del Rey")
 				_consertado()
 				await M.desfecho("Prazo encurtado na marra", "Vinte minutos depois o Del Rey voltou a funcionar. O Tonhão ficou de cara amarrada até a hora do almoço. Depois pediu marmita.", {"labia": 15, "coragem": 5})
 				_amz(-2)
 			else:
-				await M.say("tonhao", "Hoje? Hoje é dia de São... de algum santo. Não pode mexer em motor. Semana que vem.")
+				await M.say("tonhao", "Hoje? Hoje é dia de São... de algum santo. Não pode mexer em motor. Semana que vem.", "v19_02")
 				await M.desfecho("Semana que vem", "Você saiu da oficina a pé e com a certeza de que 'semana que vem' é um lugar, não uma data.", {"labia": 5})
 		"cerveja":
 			if _pagar("adilson", 9.0, "", "uma gelada pro Tonhão"):
@@ -1333,7 +1333,7 @@ func _adilson_cobra_delrey() -> void:
 				await M.desfecho("Desconto de compadre", "\"Só porque é tu, magrelo.\" Quinze reais e um tapinha nas costas que deslocou teu ombro.", {"labia": 10, "malandragem": 15})
 				_amz(3)
 			else:
-				await M.say("tonhao", "Desconto? Agora é trinta. Pela ofensa.")
+				await M.say("tonhao", "Desconto? Agora é trinta. Pela ofensa.", "v19_03")
 				_pagar("adilson", 30.0, "tonhao", "conserto com 'taxa de ofensa'")
 				_consertado()
 				await M.desfecho("Taxa de ofensa", "Pediu desconto pra quem não é teu compadre ainda. Pagou o dobro e ainda ouviu sermão.", {"malandragem": 5, "moral": -5})
@@ -1346,7 +1346,7 @@ func _adilson_cobra_delrey() -> void:
 			_amz(-1)
 		"fofoca":
 			await M.say("adilson", "Ô Tonhão... é verdade que \"%s\"?" % _curta(_fofoca(fof)["t"]))
-			await M.say("tonhao", "...Fala baixo, porra! Tá, tá: faço de graça. E tu nunca ouviu isso.")
+			await M.say("tonhao", "...Fala baixo, porra! Tá, tá: faço de graça. E tu nunca ouviu isso.", "v19_04")
 			_consertado()
 			_amz(-8)
 			await M.desfecho("Chantagem de compadre", "Conserto de graça e um mecânico que agora te olha igual o Fiado olha pra carteiro.", {"malandragem": 20, "moral": -5})
@@ -1374,7 +1374,7 @@ func _osvaldo_serve(me: String, id: String) -> void:
 	match id:
 		"gelada":
 			if not _pagar(me, 8.0, "osvaldo", "uma gelada"):
-				await M.say("osvaldo", "Anotei. Tua conta tá ficando mais comprida que a novela das oito.")
+				await M.say("osvaldo", "Anotei. Tua conta tá ficando mais comprida que a novela das oito.", "v19_04")
 			_inc("st_cervejas")
 			_beber(me)
 			var falas := {1: ["Desceu redondo.", "Agora sim, o dia começou."], 2: ["Tá ficando bonito o bar, né?", "Seu Osvaldo, o senhor é meu amigo de verdade. Põe mais uma no meu nome."],
@@ -1482,7 +1482,7 @@ func _falar_osvaldo() -> void:
 				await _acao("fez um bico no bar")
 			_: pass
 	else:
-		await M.say("osvaldo", "Falando sozinho de novo, Osvaldo. Vai trabalhar.")
+		await M.say("osvaldo", "Falando sozinho de novo, Osvaldo. Vai trabalhar.", "v19_05")
 
 func _delrey_rua() -> void:
 	if _f("dr_pendente"):
@@ -1679,7 +1679,7 @@ func _tonhao_enrola_adilson() -> void:
 		await _tonhao_cobra_adilson()
 		return
 	if not _f("dr_pendente"):
-		await M.say("adilson", "Hoje eu vim só pra visitar. E pra ver se tu não mexeu no meu carro sem eu ver.")
+		await M.say("adilson", "Hoje eu vim só pra visitar. E pra ver se tu não mexeu no meu carro sem eu ver.", "v19_10")
 		return
 	var opts := [
 		{"t": "Tá pronto, só falta montar.", "tag": "BOTA PILHA", "id": "enrola"},
@@ -1728,7 +1728,7 @@ func _tonhao_enrola_adilson() -> void:
 			await M.desfecho("Coração de graxa", "De graça! O Adilson te abraçou sujo de graxa e chorou. Você também chorou, mas disse que era cebola. Não tinha cebola.", {"honestidade": 20, "gambiarra": 5 + 5 * int(r2["score"] >= 3), "moral": 10})
 		"fofoca":
 			await M.say("tonhao", "Ô Adilson... é verdade que \"%s\"?" % _curta(_fofoca(fof)["t"]))
-			await M.say("adilson", "...Tá. Pago trinta e tu esquece isso. Pra sempre.")
+			await M.say("adilson", "...Tá. Pago trinta e tu esquece isso. Pra sempre.", "v19_11")
 			var p30 := minf(30.0, GS.c("adilson")["money"])
 			GS.add_money(-p30, "adilson"); GS.add_money(p30, "tonhao")
 			_consertado()
@@ -1889,7 +1889,7 @@ func _chato(pid: String) -> void:
 
 func _futebol() -> void:
 	if _f("futebol_feito"):
-		await M.say("osvaldo", "O jogo já acabou. Agora tão passando os melhores momentos dos piores momentos.")
+		await M.say("osvaldo", "O jogo já acabou. Agora tão passando os melhores momentos dos piores momentos.", "v19_06")
 		return
 	var c: int = await M.choose("osvaldo", "Na TV: UNIDOS DA VÁRZEA x ESPORTE CLUBE FIADO. O bar rachou no meio.", [
 		{"t": "Torcer pro Unidos da Várzea"},

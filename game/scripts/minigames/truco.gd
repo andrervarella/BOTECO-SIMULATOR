@@ -5,6 +5,8 @@ extends Control
 ## Partida até 12 tem "mão de onze" (quem chega a 11 vê as cartas e decide jogar valendo 3 ou correr)
 ## e "mão de ferro" (11 a 11: vale 1, sem truco). Sem carta coberta.
 
+var cseq := 0
+var cseq_t := 9.0
 var _prev_music := ""
 signal finished(result: Dictionary)
 signal _act(kind: String, data: int)
@@ -201,11 +203,14 @@ func _run() -> void:
 			hand_winner = mao
 		score[hand_winner] += value
 		if hand_winner == 0:
+			cseq += 1; cseq_t = 0.0
+			if cseq >= 2: Sfx.play("combo", -6)
 			_say_msg("Você ganhou a mão! +%d" % value, UiTheme.GREEN)
 			if value >= 3: Sfx.play("vitoria", -4)
 			firmino_line = ["Uai, sô! Sorte de principiante!", "Tá bão, tá bão... a próxima cê num leva.", "Ô meu fio... aproveita, que dura pouco.", "Essa foi na sorte, mas tá valendo, sô."][randi() % 4]
 			if value >= 3: Sfx.say("firmino", "cao")
 		else:
+			cseq = 0
 			_say_msg("Firmino ganhou a mão. +%d pra ele" % value, UiTheme.RED)
 			firmino_line = ["Senta aí e aprende, sô!", "Tchau, brigado!", "Véio é véio, uai! Brigado, vorta sempre!", "Mais um pra conta, magrelo.", "Isso aí é carta de pato, sô!"][randi() % 5]
 			if value >= 3: Sfx.say("firmino", "aprende")
@@ -474,6 +479,8 @@ func _wait(t: float) -> void:
 	await get_tree().create_timer(t).timeout
 
 func _process(_d: float) -> void:
+	cseq_t += _d
+	if cseq_t < 1.8: queue_redraw()
 	if bebado >= 3:
 		for b in card_btns: b.queue_redraw()
 
@@ -509,6 +516,7 @@ func _draw() -> void:
 	if played[0] != null: _card(Rect2(W / 2 - 20, 176, 48, 68), played[0], false)
 	var any_card: bool = played[0] != null or played[1] != null
 	_text(msg, Vector2(W / 2 + 190, 160) if any_card else Vector2(W / 2, 150), 14, msg_col)
+	MgUi.combo(self, Vector2(size.x / 2, size.y * 0.36), cseq, cseq_t)
 
 func _draw_card_on(b: Button, i: int) -> void:
 	if i >= hands[0].size():

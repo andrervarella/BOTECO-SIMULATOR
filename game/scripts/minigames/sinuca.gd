@@ -6,6 +6,8 @@ extends Control
 
 signal finished(result: Dictionary)
 
+var cseq := 0
+var cseq_t := 9.0
 var opp_name := "Nelsinho"
 var opp_skill := 0.45
 var mao := 2            # nível do atributo usado (1-6)
@@ -88,6 +90,7 @@ func _new_shot() -> void:
 	cue.y = clampf(cue.y, _table.position.y + 14, _table.end.y - 14)
 
 func _process(delta: float) -> void:
+	cseq_t += delta
 	t += delta
 	match phase:
 		"aim": aim_err = sin(t * (2.6 + 0.5 * bebado)) + (0.18 * bebado * sin(t * 7.3) if bebado > 0 else 0.0)
@@ -143,8 +146,13 @@ func _end_shot() -> void:
 	phase = "wait"
 	if _anim_ok:
 		Sfx.play("cacapa", -2)
-		if _anim_by_me: me_pts += 1
+		if _anim_by_me:
+			me_pts += 1
+			cseq += 1; cseq_t = 0.0
+			if cseq >= 2: Sfx.play("combo", -6)
 		else: opp_pts += 1
+	elif _anim_by_me:
+		cseq = 0
 	await get_tree().create_timer(0.7).timeout
 	if me_pts >= need or opp_pts >= need:
 		done = true; phase = "end"
@@ -218,6 +226,7 @@ func _draw() -> void:
 	MgUi.faixa(self, H - 44, 44, W, 0.6)
 	_text(msg, Vector2(W / 2, H - 25), 14, UiTheme.CREAM)
 	_text(hint, Vector2(W / 2, H - 8), 11, Color(UiTheme.CREAM, 0.7))
+	MgUi.combo(self, Vector2(size.x / 2, size.y * 0.30), cseq, cseq_t)
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

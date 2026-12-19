@@ -22,6 +22,8 @@ const COVER := [0.22, 0.31]      # isopor
 const TABLE := 0.47              # mesa dos clientes
 const PLATE := 0.80              # prato de espetinhos ao lado da brasa
 
+var cseq := 0
+var cseq_t := 9.0
 var got := 0
 var need := 3
 var lives := 3
@@ -89,6 +91,7 @@ func _visible_to_sev() -> bool:
 func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta * 3)
 	_pop = maxf(0.0, _pop - delta)
+	cseq_t += delta
 	_coitado_lock = maxf(0.0, _coitado_lock - delta)
 	_anim += delta
 	if randf() < delta * 3: _smoke.append([randf_range(-10, 10), 0.0])
@@ -153,6 +156,8 @@ var _f_recent_theft := false
 
 func _deposit(texto: String) -> void:
 	carrying = false; got += 1
+	cseq += 1; cseq_t = 0.0
+	if cseq >= 2: Sfx.play("combo", -6)
 	_pop = 0.9; _pop_txt = "+1 ESPETINHO"
 	Sfx.play("meme_tada", -6)
 	sub = texto
@@ -160,6 +165,7 @@ func _deposit(texto: String) -> void:
 
 func _flagra() -> void:
 	_flash = 1.0
+	cseq = 0
 	if carrying:
 		sev = "perseguindo"; chase = 0.15; sev_x = 0.86
 		Sfx.play("meme_apito", -4)
@@ -330,6 +336,7 @@ func _draw() -> void:
 	if _flash > 0:
 		draw_rect(Rect2(0, 0, W, H), Color(1, 0.2, 0.1, _flash * 0.3))
 	draw_string(ThemeDB.fallback_font, Vector2(0, H - 8), "SEGURE pra andar  •  pare na mesa pra fazer carinha de coitado  •  atrás do isopor ninguém te vê", HORIZONTAL_ALIGNMENT_CENTER, W, 11, Color(UiTheme.CREAM, 0.85))
+	MgUi.combo(self, Vector2(size.x / 2, size.y * 0.30), cseq, cseq_t)
 
 func _prop(key: String, cx: float, ground: float, h: float, pad_bottom: int) -> void:
 	# desenha uma imagem pela altura, com o pé no chão (pad_bottom = linhas transparentes embaixo)

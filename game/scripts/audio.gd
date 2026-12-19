@@ -32,9 +32,9 @@ var _duck: Tween
 
 ## Falas disponíveis por personagem (arquivos em assets/audio/vox/<pid>/<chave>.ogg).
 const VOX := {
-	"adilson": ["rico", "carro", "agoravai", "aideus", "truco", "seis", "denovo", "pendura", "ganhei", "lascado", "x01", "x02"],
-	"tonhao": ["pronto", "pordentro", "chave", "semana", "gelada", "montar", "junta", "pede", "x21", "x22", "x23"],
-	"osvaldo": ["paga", "fiado", "folha", "balcao", "vassoura", "caderneta", "prefeito", "x07", "x08", "x09", "x10", "x11", "x12", "x13", "x14", "x15"],
+	"adilson": ["rico", "carro", "agoravai", "aideus", "truco", "seis", "denovo", "pendura", "ganhei", "lascado", "x01", "x02", "v19_01", "v19_02", "v19_03", "v19_04", "v19_05", "v19_06", "v19_07", "v19_08", "v19_09", "v19_10", "v19_11", "v19_12", "v19_13", "v19_14", "v19_15", "v19_16", "v19_17", "v19_18", "v19_19", "v19_20", "v19_21", "v19_22", "v19_23", "v19_24", "v19_25"],
+	"tonhao": ["pronto", "pordentro", "chave", "semana", "gelada", "montar", "junta", "pede", "x21", "x22", "x23", "v19_01", "v19_02", "v19_03", "v19_04", "v19_05", "v19_06", "v19_07", "v19_08", "v19_09", "v19_10", "v19_11", "v19_12", "v19_13", "v19_14", "v19_15", "v19_16", "v19_17", "v19_18", "v19_19", "v19_20", "v19_21", "v19_22", "v19_23", "v19_24", "v19_25", "v19_26", "v19_27", "v19_28", "v19_29", "v19_30", "v19_31", "v19_32", "v19_33", "v19_34"],
+	"osvaldo": ["paga", "fiado", "folha", "balcao", "vassoura", "caderneta", "prefeito", "x07", "x08", "x09", "x10", "x11", "x12", "x13", "x14", "x15", "v19_01", "v19_02", "v19_03", "v19_04", "v19_05", "v19_06", "v19_07", "v19_08", "v19_09", "v19_10", "v19_11", "v19_12", "v19_13", "v19_14", "v19_15", "v19_16", "v19_17", "v19_18", "v19_19", "v19_20", "v19_21", "v19_22", "v19_23", "v19_24", "v19_25", "v19_26", "v19_27", "v19_28", "v19_29", "v19_30"],
 	"nelsinho": ["qualfoi", "duvido", "cao", "sacanagem", "rolo", "cochicho", "pede", "clube", "magrela", "tonhao", "x04", "x05", "x06"],
 	"firmino": ["provoca", "truco", "seis", "cao", "aprende", "senta", "pagou", "pede", "adilson", "tonhao", "osvaldo", "x16", "x17", "x18", "x19", "x20"],
 	"gumercindo": ["bah", "barbaridade", "discussao", "louco", "tche", "empresta", "pede", "x30"],
