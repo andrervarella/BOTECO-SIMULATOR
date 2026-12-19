@@ -8,6 +8,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+func _unhandled_key_input(ev: InputEvent) -> void:
+	if ev.is_pressed() and has_meta("start_abrir"):
+		var f: Callable = get_meta("start_abrir"); remove_meta("start_abrir"); f.call()
+
 func _clear() -> void:
 	if layer:
 		layer.queue_free()
@@ -34,7 +38,7 @@ func _btn(parent: Node, text: String, cb: Callable, w := 200, disabled := false)
 	return b
 
 # ------------------------------------------------------------ TÍTULO
-func open_title() -> void:
+func open_title(start := false) -> void:
 	var L := _dim(0.0)
 	var art := "res://assets/ui/title_keyart.png"
 	var bg := TextureRect.new()
@@ -73,9 +77,30 @@ func open_title() -> void:
 	var tag := UiTheme.label("VERSÃO DE TESTE • protótipo", 9, Color(UiTheme.CREAM, 0.75), 3)
 	L.add_child(tag)
 	tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 6)
+	Sfx.music("bar")
+	if start:
+		# tela de START: só a arte e "TOQUE PARA COMEÇAR"; o toque (ou qualquer tecla) abre o menu
+		v.visible = false; t3.visible = false; shade.visible = false
+		var go := UiTheme.label("TOQUE PARA COMEÇAR", 18, UiTheme.YELLOW, 4)
+		go.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		go.anchor_left = 0.0; go.anchor_right = 1.0; go.anchor_top = 1.0; go.anchor_bottom = 1.0
+		go.offset_top = -64; go.offset_bottom = -30
+		L.add_child(go)
+		var tw := go.create_tween().set_loops()
+		tw.tween_property(go, "modulate:a", 0.25, 0.7); tw.tween_property(go, "modulate:a", 1.0, 0.7)
+		var abrir := func():
+			if not is_instance_valid(go) or not go.visible: return
+			go.visible = false; tw.kill()
+			v.visible = true; t3.visible = true; shade.visible = true
+			Sfx.play("clique")
+			await get_tree().process_frame
+			(cont if not cont.disabled else novo).grab_focus()
+		L.gui_input.connect(func(ev: InputEvent):
+			if (ev is InputEventScreenTouch or ev is InputEventMouseButton) and ev.is_pressed(): abrir.call())
+		set_meta("start_abrir", abrir)
+		return
 	await get_tree().process_frame
 	(cont if not cont.disabled else novo).grab_focus()
-	Sfx.music("bar")
 
 ## Arte do título: cobre a tela inteira sem cortar a placa do logo (corta mais embaixo que em cima).
 func _fit_title_bg(bg: TextureRect) -> void:

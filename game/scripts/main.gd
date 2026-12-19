@@ -81,7 +81,10 @@ func _ready() -> void:
 		if typeof(q) == TYPE_STRING and q.contains("cena="):
 			_debug_scene(q.split("cena=")[1].split("&")[0])
 			return
-	menus.open_title()
+	# abertura: vinheta AV Games + vídeo do jogo, depois a tela de START
+	var intro := preload("res://scripts/ui/intro.gd").new()
+	root_ui.add_child(intro)
+	intro.done.connect(func(): menus.open_title(true))
 
 ## Atalho de teste visual: ?cena=bar|oficina|truco|atender|conserto|final
 func _debug_scene(c: String) -> void:
