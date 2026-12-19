@@ -17,7 +17,7 @@ Esta pasta é a ponte de imagens do BOTECO SIMULATOR.
 
 | Lote | Arquivo | Itens | Status |
 |---|---|---|---|
-| 03 | PEDIDOS-LOTE-03.md | 2 retratos (pedreiro Vardeci, Zé Maria) + 4 cenas (pagode com feijoada, vaneirão das tias, Casa das Primas, obra que nunca termina) | **pendente** |
+| 03 | PEDIDOS-LOTE-03.md | retratos (Vardeci e Zé Maria já feitos no PixelLab) + cenas (pagode com feijoada, vaneirão das tias, Casa das Primas, obra que nunca termina) + 2 finais da meta "Salve o bar" (07 bar salvo, 08 Beto Celulares & Capinhas) | **pendente** |
 | 02 | PEDIDOS-LOTE-02.md | 12 ilustrações de desfecho e finais da semana | pendente |
 | 01 | PEDIDOS-LOTE-01.md | 11 retratos + 9 ilustrações de desfecho + 2 cartões | entregue 22/22; integrado no jogo em 18/12 pelo Claude (marcas removidas: louros da camisa do Beto e emblema do Del Rey; boneco do Beto recolorido para polo verde e boné bege, conforme a ficha) |
 

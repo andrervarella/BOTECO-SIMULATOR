@@ -410,3 +410,91 @@ func _save_share() -> void:
 		GS.toast.emit("Imagem salva em: " + path, "level")
 	else:
 		GS.toast.emit("Não consegui salvar a imagem neste aparelho. Tire um print da tela.", "loss")
+
+# ------------------------------------------------------------------ MANDA NO ZAP (cartão da cilada do Zé Maria)
+## Cartão 1080x1350 com a cilada: o que o Zé perguntou, o que você respondeu e como acabou.
+func _zap_compose(c: Dictionary, me: String, r: String) -> Control:
+	var root := Control.new()
+	root.theme = UiTheme.make()
+	root.size = Vector2(1080, 1350)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg := TextureRect.new()
+	bg.texture = load("res://assets/ui/cenas/zemaria_cilada.png")
+	bg.size = Vector2(1080, 1350); bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.modulate = Color(0.45, 0.4, 0.38)
+	root.add_child(bg)
+	var caiu := r == "cair"
+	var box := VBoxContainer.new()
+	box.position = Vector2(60, 60); box.size = Vector2(960, 1230)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 22)
+	root.add_child(box)
+	var mk := func(t: String, fs: int, col: Color) -> void:
+		var l := Label.new(); l.text = t
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(960, 0)
+		l.add_theme_font_size_override("font_size", fs)
+		l.add_theme_color_override("font_color", col)
+		l.add_theme_constant_override("outline_size", 14)
+		l.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.95))
+		box.add_child(l)
+	mk.call("CAÍ NA DO ZÉ MARIA!" if caiu else "QUEBREI O ZÉ MARIA!", 92, UiTheme.RED if caiu else UiTheme.GREEN)
+	var pr := TextureRect.new()
+	pr.texture = load("res://assets/portraits/zemaria.png")
+	pr.custom_minimum_size = Vector2(300, 300); pr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(pr)
+	mk.call("ZÉ MARIA: \"%s\"" % c["s"], 46, UiTheme.CREAM)
+	mk.call("%s: \"%s\"" % [GS.NAMES.get(me, me).to_upper(), c[r]], 46, UiTheme.YELLOW)
+	if caiu: mk.call("ZÉ MARIA: \"%s\"" % c["p"], 50, UiTheme.ORANGE)
+	else: mk.call("O bar inteiro aplaudiu. O Zé ficou sem resposta.", 44, UiTheme.GREEN)
+	mk.call("E você, ia cair?", 44, UiTheme.CREAM)
+	var lg := TextureRect.new()
+	lg.texture = load("res://assets/ui/logo.png")
+	lg.custom_minimum_size = Vector2(420, 170); lg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	lg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	lg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(lg)
+	return root
+
+func manda_zap(c: Dictionary, me: String, r: String) -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(1080, 1350)
+	vp.transparent_bg = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	vp.add_child(_zap_compose(c, me, r))
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	var buf := img.save_jpg_to_buffer(0.88)
+	var nome := "cilada-ze-maria.jpg"
+	if OS.has_feature("web"):
+		var pode: bool = JavaScriptBridge.eval("!!(navigator.canShare && navigator.share)", true)
+		if pode:
+			var b64 := Marshalls.raw_to_base64(buf)
+			JavaScriptBridge.eval("""(function(b){try{var s=atob(b);var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+var f=new File([u],'%s',{type:'image/jpeg'});var d={files:[f],text:'Olha a cilada do Zé Maria! Boteco Simulator'};
+if(navigator.canShare(d)){navigator.share(d).catch(function(){});}else{throw 0;}}catch(e){var a=document.createElement('a');a.href='data:image/jpeg;base64,'+b;a.download='%s';a.click();}})('%s')""" % [nome, nome, b64], true)
+			GS.toast.emit("Escolha o WhatsApp e manda pro grupo!", "level")
+			return
+		JavaScriptBridge.download_buffer(buf, nome, "image/jpeg")
+		GS.toast.emit("Imagem baixada! Manda no grupo do zap.", "level")
+		return
+	var dir := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
+	var path := (dir + "/" + nome) if dir != "" else ("user://" + nome)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		path = "user://" + nome
+		f = FileAccess.open(path, FileAccess.WRITE)
+	if f:
+		f.store_buffer(buf); f.close()
+		GS.toast.emit("Imagem salva em Imagens. Manda no grupo do zap!", "level")
+	else:
+		GS.toast.emit("Não consegui salvar a imagem neste aparelho. Tire um print da tela.", "loss")

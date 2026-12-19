@@ -86,9 +86,33 @@ Ilustração de comédia brasileira em estilo pintado e cinematográfico, igual 
   - Um calendário na parede tem várias semanas riscadas.
   - O Vardeci Meia-Colher tira um cochilo dentro do carrinho de mão, com o boné no rosto.
   - O Adilson aponta indignado para a parede torta.
-- **Anexar/ler:** `game/assets/portraits/adilson.png` e o retrato do pedido 01 (`retrato_valdeci.png`) se já existir
-- **Salvar como:** `cena_obra_valdeci.png`
+- **Anexar/ler:** `game/assets/portraits/adilson.png`, `game/assets/portraits/vardeci.png` (retrato oficial do Vardeci, feito no PixelLab em 19/12) e `game/assets/ui/cenas/obra_casa.png` (a obra como está no jogo)
+- **Salvar como:** `cena_obra_vardeci.png`
 
 ```
-Ilustração de comédia brasileira em estilo pintado e cinematográfico, igual às ilustrações do lote 01 do Boteco Simulator (ver pedidos-chatgpt/PEDIDOS-LOTE-01.md, seção B). Cena: casa de bairro em obra eterna, tijolo à vista, laje por fazer, monte de areia com um cachorro dormindo em cima, um calendário na parede com várias semanas riscadas, o pedreiro Vardeci Meia-Colher (magro, queimado de sol, regata manchada de cimento, boné desbotado) cochilando dentro do carrinho de mão com o boné no rosto, e o Adilson apontando indignado para uma parede torta. Use a referência do repositório game/assets/portraits/adilson.png sem mudar rosto, idade nem roupa (e retrato_valdeci.png se já existir). Comédia pastelão, sem nenhuma marca ou logotipo real, sem texto escrito. Formato 16:9, 1280x720 px, PNG.
+Ilustração de comédia brasileira em estilo pintado e cinematográfico, igual às ilustrações do lote 01 do Boteco Simulator (ver pedidos-chatgpt/PEDIDOS-LOTE-01.md, seção B). Cena: casa de bairro em obra eterna, tijolo à vista, laje por fazer, monte de areia com um cachorro dormindo em cima, um calendário na parede com várias semanas riscadas, o pedreiro Vardeci Meia-Colher (uns 60 anos, pele queimada de sol, bigode grisalho fino, dente de ouro, lápis atrás da orelha, chapéu dobrado de saco de cimento, regata branca manchada de cimento) cochilando dentro do carrinho de mão com o chapéu no rosto, e o Adilson apontando indignado para uma parede torta. Use as referências do repositório sem mudar rosto, idade nem roupa: game/assets/portraits/adilson.png, game/assets/portraits/vardeci.png; a casa deve parecer a de game/assets/ui/cenas/obra_casa.png. Comédia pastelão, sem nenhuma marca ou logotipo real, sem texto escrito. Formato 16:9, 1280x720 px, PNG.
+```
+
+## 07. Final: O bar ficou!
+- **Contexto:** Domingo à noite, a meta da semana foi cumprida.
+  - O Beto do Rolo despeja no balcão do bar uma lata de leite em pó cheia de nota amassada, moeda, um vale-gás e uma figurinha.
+  - Atrás do balcão, o Seu Osvaldo cruza os braços com cara de vitória.
+  - O Adilson e o Tonhão comemoram brindando, e o bairro aplaude ao fundo.
+- **Anexar/ler:** `game/assets/portraits/osvaldo.png`, `game/assets/portraits/beto.png`, `game/assets/portraits/adilson.png`, `game/assets/portraits/tonhao.png`
+- **Salvar como:** `desfecho_bar_salvo.jpg` (vai para `game/assets/endings/`)
+
+```
+Ilustração de comédia brasileira em estilo pintado e cinematográfico, igual às ilustrações do lote 01 do Boteco Simulator (ver pedidos-chatgpt/PEDIDOS-LOTE-01.md, seção B). Cena: domingo à noite dentro de um boteco de bairro brasileiro lotado; o negociante Beto do Rolo, contrariado, despeja no balcão uma lata de leite em pó cheia de notas amassadas, moedas, um vale-gás e uma figurinha; atrás do balcão o dono do bar, Seu Osvaldo, cruza os braços com cara de vitória; na frente, Adilson e Tonhão brindam com copo americano; os fregueses aplaudem ao fundo e um cachorro caramelo abana o rabo. Use estas referências do repositório sem mudar rosto, idade nem roupa: game/assets/portraits/osvaldo.png, game/assets/portraits/beto.png, game/assets/portraits/adilson.png, game/assets/portraits/tonhao.png. Sem nenhuma marca ou logotipo real, sem texto escrito. Formato 16:9, 1280x720 px, JPG.
+```
+
+## 08. Final: Beto Celulares & Capinhas
+- **Contexto:** A meta falhou e o bar virou loja de capinha de celular, mas o bairro continua indo lá beber.
+  - Fachada do antigo bar com letreiro novo e brega: "BETO CELULARES & CAPINHAS".
+  - Dentro, vitrine de capinhas com glitter e, atrás dela, um freezer de cerveja escondido.
+  - Os fregueses de sempre sentados em banquinhos entre as capinhas, de copo na mão. O Seu Osvaldo, de crachá de "consultor", serve uma gelada escondido. O Beto do Rolo coça a cabeça sem entender.
+- **Anexar/ler:** `game/assets/portraits/osvaldo.png`, `game/assets/portraits/beto.png`, `game/assets/portraits/genivaldo.png`
+- **Salvar como:** `desfecho_beto_capinhas.jpg` (vai para `game/assets/endings/`)
+
+```
+Ilustração de comédia brasileira em estilo pintado e cinematográfico, igual às ilustrações do lote 01 do Boteco Simulator (ver pedidos-chatgpt/PEDIDOS-LOTE-01.md, seção B). Cena: um antigo boteco de bairro brasileiro transformado em loja de capinha de celular, com letreiro novo e brega escrito "BETO CELULARES & CAPINHAS"; dentro, vitrines de capinhas com glitter e, atrás delas, um freezer de cerveja escondido; os fregueses de sempre sentados em banquinhos entre as capinhas, de copo americano na mão; o antigo dono, Seu Osvaldo, com um crachá escrito "CONSULTOR", serve uma cerveja escondido; o negociante Beto do Rolo coça a cabeça sem entender. Use estas referências do repositório sem mudar rosto, idade nem roupa: game/assets/portraits/osvaldo.png, game/assets/portraits/beto.png, game/assets/portraits/genivaldo.png. Sem nenhuma marca ou logotipo real; os únicos textos são o letreiro "BETO CELULARES & CAPINHAS" e o crachá "CONSULTOR". Formato 16:9, 1280x720 px, JPG.
 ```

@@ -117,3 +117,17 @@ Todo dia o protagonista precisa **ganhar dinheiro num bico** para **comer, dormi
 - **Obra 100%:** entrega "do jeito dele" (janela do banheiro dá pra sala, escada termina no teto), conquista "A obra acabou (mais ou menos)" e moral +15.
 - Valores (hipótese, testar): nos autotestes a obra às vezes termina dentro da semana jogando bastante nela.
 - Voz: o Vardeci ainda fala só por texto. Falta escolher a voz dele (mandar amostras ao André).
+
+## Meta da semana "Salve o bar" (19/12/2026)
+- Terça cedo: aviso de despejo. O Beto do Rolo comprou o aluguel atrasado. Meta: R$ 250 na lata até domingo (hipótese; jogando aleatório o teste automático junta ~R$ 180).
+- O Osvaldo decide toda noite quanto do caixa vai pra lata; o Adilson e o Tonhão botam pelo Seu Osvaldo (não gasta ação). Lembrete diário de manhã e "Lata do bar" no objetivo.
+- Domingo: "O BAR FICOU!" (segue o final normal da semana) ou "DESPEJADOS!" com final próprio "BETO CELULARES & CAPINHAS". Artes dos dois: pedidos 07 e 08 do lote 03.
+- Vozes do Beto (aprovada): aviso, medindo, fica, capinhas.
+
+## O bairro lembra (19/12/2026)
+- A pior burrada do dia (desfecho com moral negativa) vira "Plantão do Expedito" na manhã seguinte.
+- O Zé Maria zoa, uma vez, quem caiu na cilada dele num dia anterior (com voz e plateia).
+- Coleção visível das ciladas foi retirada (pedido do André).
+
+## Manda no zap (19/12/2026)
+- Depois de cair ou quebrar o Zé Maria: "Manda no zap!" gera um cartão 1080x1350 (pergunta, resposta, desfecho, logo). No navegador do celular abre o compartilhar do sistema (WhatsApp); se não der, baixa a imagem. No APK salva em Imagens.

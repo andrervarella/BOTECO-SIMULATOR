@@ -219,6 +219,7 @@ func comecar() -> void:
 	GS.step = "semana"
 	if not GS.flags.has("amizade"): _sf("amizade", 55)
 	_sf("dia", 2); _sf("turno", 0)
+	_sf("lata_bar", 0.0)
 	_sf("dr_pendente", false)
 	await _comecar_turno()
 
@@ -270,6 +271,19 @@ func _ponte(t: int) -> String:
 func _abertura(t: int) -> void:
 	var d: int = _f("dia")
 	if t == 0 and d == 2:
+		await M.narrate(DP.AVISO[0])
+		Sfx.say("beto", "aviso")
+		await M.narrate(DP.AVISO[1])
+		await M.narrate(DP.AVISO[2])
+	if t == 0 and d > 2:
+		var b: Dictionary = _f("burrada", {})
+		if int(b.get("dia", 0)) == d - 1 and b.has("t"):
+			Sfx.say("expedito", "plantao")
+			await M.narrate("PLANTÃO DO EXPEDITO, na porta da padaria: \"%s! O %s protagonizou ontem a cena do dia: '%s'! Tá todo mundo comentando!\"" % [["URGENTE", "BOMBA", "EXCLUSIVO"][randi() % 3], GS.NAMES.get(b["quem"], b["quem"]), b["t"]])
+	if t == 0 and d > 2 and DP.LEMBRETE.has(d):
+		if d == 4: Sfx.say("beto", "medindo")
+		await M.narrate(DP.LEMBRETE[d] + " (" + DP.barra() + ")")
+	if t == 0 and d == 2:
 		await M.narrate("A SEMANA NO BAIRRO: de terça a domingo, cada dia tem a manhã do Adilson, a tarde do Tonhão e a noite do Seu Osvaldo. Cada um tem 3 ações por turno. Conversar à toa é de graça.")
 		await M.narrate("Tudo vale: apostar, enrolar, cobrar, fofocar. Cada escolha sobe ou derruba alguma coisa. No domingo, o bairro decide quem você virou.")
 	if t == 0 and d == 7 and GS.f("aposta_delrey") and not GS.f("truco_venceu"):
@@ -280,6 +294,7 @@ func _abertura(t: int) -> void:
 		if d == 5: await M.narrate("SEXTOU! O bar tá cheio: hoje tudo dá mais grana e mais confusão.")
 		if d == 4 and _f("pensao_feita") == 0:
 			await _pensao()
+		await _lata_osvaldo()
 	_sf("ponte", "")
 
 func _acao(ponte := "") -> void:
@@ -345,6 +360,7 @@ func objective() -> String:
 			dica = ("O cliente do dia e o Adilson estão na oficina. Enrolar ou consertar?" if _f("dr_pendente") else "O cliente do dia está na oficina. Enrolar ou consertar?")
 		"osvaldo":
 			dica = "Balcão, caderneta, o chato do dia (%s), futebol na TV e política." % GS.NAMES[_f("chato")]
+	dica += (" BAR SALVO!" if DP.salvo() else " " + DP.barra() + " até domingo.")
 	if _pauta() != "": dica += " Pauta do Expedito: fofoca do %s." % GS.NAMES.get(_pauta(), _pauta())
 	return "%s, %s — %s. %s\n%s" % [DIAS.get(d, "Dia"), TURNO_NOME[t].to_lower(), _plural(int(_f("acoes")), "ação", "ações"), dica, status_vida(GS.current)]
 
@@ -591,6 +607,13 @@ func _zemaria() -> void:
 		await M.say("zemaria", t[randi() % t.size()])
 		return
 	_sf("ze_turno", chave)
+	# o Zé lembra de quem caiu num dia anterior
+	var caiu_dia: int = int(_f("ze_caiu_" + me, 0))
+	if caiu_dia > 0 and caiu_dia < int(_f("dia", 2)) and not _f("ze_zoou_" + me, false):
+		_sf("ze_zoou_" + me, true)
+		Sfx.say("zemaria", "zoa")
+		await M.say("zemaria", "Ô, olha quem voltou! O que caiu ontem! Hoje tu tá mais esperto, é, meu fíi?")
+		Sfx.plateia_depois()
 	var vistas: Array = _f("ze_vistas", [])
 	var pool := []
 	for c in ZM.CILADAS:
@@ -612,8 +635,8 @@ func _zemaria() -> void:
 			await M.say("zemaria", c["p"])
 			if not (c["id"] in vistas):
 				vistas.append(c["id"]); _sf("ze_vistas", vistas)
-			GS.toast.emit("Cilada do Zé Maria %d/%d na coleção" % [vistas.size(), ZM.CILADAS.size()], "level")
 			_inc("st_ze_caiu")
+			_sf("ze_caiu_" + me, int(_f("dia", 2)))
 			await M.desfecho("Caiu na do Zé Maria!", ZM.BAR_CAIU[randi() % ZM.BAR_CAIU.size()], {"moral": -8, asp: -3})
 		"empate":
 			Sfx.say("zemaria", "r_empate")
@@ -628,6 +651,10 @@ func _zemaria() -> void:
 			await M.say("zemaria", ZM.ZE_QUEBROU)
 			_inc("st_ze_quebrou")
 			await M.desfecho("Quebrou o Zé Maria!", ZM.BAR_QUEBROU[randi() % ZM.BAR_QUEBROU.size()], {asp: 15, "moral": 8})
+	if r in ["cair", "quebrar"] and not M.auto:
+		var z := await _menu(me, "Essa merece ir pro grupo...", [
+			{"t": "Manda no zap!", "id": "zap", "tag": "ZAP"}, {"t": "Deixa quieto", "id": "nao"}])
+		if z == "zap": await M.menus.manda_zap(c, me, r)
 	await _acao("encarou o Zé Maria")
 
 ## Expedito, o repórter do bairro (ver expedito.gd).
@@ -717,7 +744,59 @@ func _expedito() -> void:
 			await _acao("deu o furo do Fusca pro Expedito")
 		_: pass
 
+
+## ------------------------------------------------------------------ SALVE O BAR (ver despejo.gd)
+func _lata_add(me: String, v: float) -> void:
+	GS.add_money(-v, me, "lata do bar")
+	_sf("lata_bar", DP.lata() + v)
+	Sfx.play("moedas", -3)
+	GS.toast.emit(DP.barra() if not DP.salvo() else "A LATA ENCHEU! O bar tá salvo!", "xp")
+
+## Adilson ou Tonhão bota dinheiro na lata (não gasta ação: dinheiro é a escolha).
+func _lata_deposito(me: String) -> void:
+	var din: float = GS.c(me)["money"]
+	if din < 5.0:
+		await M.say("osvaldo", "Com esse bolso aí tu ajuda mais rezando. Vai fazer um bico e volta.")
+		return
+	var opts := []
+	for v in [10.0, 20.0, 50.0]:
+		if din >= v: opts.append({"t": "Botar %s" % GS.brl(v), "id": str(v)})
+	opts.append({"t": "Botar tudo que tem (%s)" % GS.brl(din), "id": str(din), "tag": "CORAÇÃO DE OURO"})
+	opts.append({"t": "Deixa pra depois", "id": "nao"})
+	var r := await _menu("osvaldo", "%s. Falta %s pro Beto não botar capinha aqui." % [DP.barra(), GS.brl(DP.falta())], opts)
+	if r == "nao": return
+	var v := minf(float(r), din)
+	await M.say(me, DP.DEPOSITO[me][randi() % DP.DEPOSITO[me].size()])
+	_lata_add(me, v)
+	var asp := "moral"
+	if v >= din and din >= 20.0:
+		await M.desfecho("Coração de ouro", "Você esvaziou o bolso na lata. O Osvaldo fingiu que tinha cisco no olho. O Genivaldo puxou um aplauso. Errou o tempo, aplaudiu sozinho.", {asp: 6})
+	elif v >= 20.0:
+		await M.desfecho("Pelo bar!", "A lata fez um barulho bonito. O Fiado abanou o rabo. O bairro viu e comentou.", {asp: 3})
+
+## Toda noite o Osvaldo decide quanto do caixa vai pra lata.
+func _lata_osvaldo() -> void:
+	if DP.salvo(): return
+	var din: float = GS.c("osvaldo")["money"]
+	if din < 10.0:
+		await M.narrate("O Osvaldo olha pra lata, olha pro caixa vazio e suspira. Hoje não dá. %s." % DP.barra())
+		return
+	var opts := [{"t": "Nada hoje: o caixa tá magro", "id": "0"}]
+	for v in [20.0, 50.0]:
+		if din >= v: opts.append({"t": "Tirar %s do caixa pra lata" % GS.brl(v), "id": str(v)})
+	opts.append({"t": "Metade do caixa (%s)" % GS.brl(snappedf(din / 2.0, 0.5)), "id": str(snappedf(din / 2.0, 0.5)), "tag": "PELO BAR"})
+	var dias := maxi(0, 7 - int(_f("dia")))
+	var quando := "É HOJE que o Beto conta a lata" if dias == 0 else ("Falta 1 dia" if dias == 1 else "Faltam %d dias" % dias)
+	var r := await _menu("osvaldo", "%s. %s. Quanto do caixa vai pra lata?" % [DP.barra(), quando], opts)
+	var v := float(r)
+	if v <= 0.0:
+		await M.say("osvaldo", "Amanhã eu boto. Amanhã é um dia lindo pra botar dinheiro na lata.")
+		return
+	await M.say("osvaldo", DP.DEPOSITO["osvaldo"][randi() % DP.DEPOSITO["osvaldo"].size()])
+	_lata_add("osvaldo", v)
+
 ## Obra do Vardeci "Meia-Colher" (ver vardeci.gd): casa do Adilson, que nunca termina.
+const DP := preload("res://scripts/semana/despejo.gd")
 const VD := preload("res://scripts/semana/vardeci.gd")
 const Tijolo := preload("res://scripts/minigames/tijolo.gd")
 func _obra_add(n: int) -> void:
@@ -1162,8 +1241,10 @@ func _falar_osvaldo() -> void:
 	if me == "tonhao":
 		var ot := [{"t": "Uma gelada, Seu Osvaldo (R$ 8)", "id": "gelada"}]
 		ot.append({"t": "Um PF caprichado (R$ 15)", "id": "pf"} if GS.c("tonhao")["money"] >= 15.0 else {"t": "Varrer o bar em troca de um PF (bico de graça)", "id": "varrer"})
+		if not DP.salvo(): ot.insert(0, {"t": "Botar dinheiro na lata: salvar o bar", "id": "lata", "tag": "SALVE O BAR"})
 		ot.append({"t": "Só dar bom dia", "id": "nada"})
 		var it := await _menu("osvaldo", "Fala, Tonhão. A peça chegou ou é só sede?", ot)
+		if it == "lata": await _lata_deposito("tonhao"); return
 		if it != "nada": await _osvaldo_serve("tonhao", it)
 		return
 	if me == "adilson":
@@ -1177,9 +1258,12 @@ func _falar_osvaldo() -> void:
 			opts.insert(1, {"t": "Um PF caprichado (R$ 15)", "id": "pf"})
 		else:
 			opts.insert(1, {"t": "Varrer o bar em troca de um PF (bico de graça)", "id": "varrer"})
+		if not DP.salvo(): opts.insert(0, {"t": "Botar dinheiro na lata: salvar o bar", "id": "lata", "tag": "SALVE O BAR"})
 		opts.append({"t": "Só dar bom dia", "id": "nada"})
 		var id := await _menu("osvaldo", "Bom dia é de graça. O resto é na caderneta. Tua conta: %s." % GS.brl(dv), opts)
 		match id:
+			"lata":
+				await _lata_deposito("adilson")
 			"gelada", "pf", "varrer":
 				await _osvaldo_serve("adilson", id)
 			"pendura":
@@ -1705,6 +1789,7 @@ func _politica() -> void:
 # ================================================================== FINAL DA SEMANA
 func _final() -> void:
 	GS.step = "fim_semana"
+	var bar_salvo := DP.salvo()
 	var adf: float = GS.fiado.get("Adilson", 0.0)
 	var moral := 0
 	for pid in ORDER: moral += int(GS.chars[pid]["asp"].get("moral", 0))
@@ -1721,6 +1806,7 @@ func _final() -> void:
 	for k in cand:
 		if float(cand[k]) >= best:
 			best = float(cand[k]); nome = k
+	if not bar_salvo: nome = "BETO CELULARES & CAPINHAS"
 	var FINAIS := {
 		"LENDA DO BAIRRO": ["Domingo à noite, o bairro faz uma festa surpresa no Bar do Osvaldo. Adilson, Tonhão e Osvaldo ganham uma placa: 'Patrimônio Imaterial do Bairro'. A placa foi paga no fiado.", "res://assets/endings/desfecho_seis_meses.jpg"],
 		"CENTRAL DE NOTÍCIAS": ["A Bira FM te contrata como 'correspondente especial'. Salário: fiado liberado. Metade do bairro não fala mais com você. A outra metade só fala com você.", "res://assets/endings/desfecho_dedicatoria.jpg"],
@@ -1728,6 +1814,7 @@ func _final() -> void:
 		"CPF EM RECUPERAÇÃO": ["Com %s pendurados, o Adilson tenta fugir de Del Rey. O Del Rey não pega. Ele foge de ônibus. O Osvaldo pendura a foto dele na parede: 'Procura-se: devedor simpático'." % GS.brl(adf), "res://assets/endings/desfecho_caramelo.jpg"],
 		"OSVALDO PREFEITO": ["A candidatura de brincadeira virou abaixo-assinado. O Prefeito Zé Promessa, com medo, finalmente tapou o buraco da esquina. O bairro comemorou no bar. Fiado zero durou dez minutos.", "res://assets/endings/desfecho_show_cobranca.jpg"],
 		"MAL FALADO OFICIAL": ["O bairro faz um abaixo-assinado contra vocês três. Tem 47 assinaturas. 30 são do Nelsinho com letras diferentes. Mesmo assim, ninguém deixa de ir no bar.", "res://assets/endings/desfecho_procissao.jpg"],
+		"BETO CELULARES & CAPINHAS": [DP.FINAL_DESPEJO, "res://assets/endings/desfecho_procissao.jpg"],
 		"MAIS UM DOMINGO NO BAIRRO": ["Ninguém ficou rico, ninguém foi preso, o Del Rey funciona às terças. O bar fecha às duas, reabre às duas e cinco. O bairro segue lindo.", "res://assets/endings/desfecho_truco_vitoria.jpg"],
 	}
 	var txt: String = FINAIS[nome][0]
@@ -1735,13 +1822,23 @@ func _final() -> void:
 	# artes próprias dos finais (lote 02), quando existirem
 	var proprio: String = {"CPF EM RECUPERAÇÃO": "res://assets/endings/desfecho_final_cpf.jpg", "LENDA DO BAIRRO": "res://assets/endings/desfecho_final_lenda.jpg",
 		"OSVALDO PREFEITO": "res://assets/endings/desfecho_osvaldo_2028.jpg", "IRMÃOS DE GRAXA": "res://assets/endings/desfecho_coracao_graxa.jpg",
-		"CENTRAL DE NOTÍCIAS": "res://assets/endings/desfecho_furo_reportagem.jpg"}.get(nome, "")
+		"CENTRAL DE NOTÍCIAS": "res://assets/endings/desfecho_furo_reportagem.jpg",
+		"BETO CELULARES & CAPINHAS": "res://assets/endings/desfecho_beto_capinhas.jpg"}.get(nome, "")
 	if proprio != "" and ResourceLoader.exists(proprio): art = proprio
 	_sf("final_nome", nome)
 	M.state = "busy"
 	await M.go_map("bar", "porta", false, false)
 	M.state = "busy"
 	await M.fade_in()
+	_sf("bar_salvo", bar_salvo)
+	if bar_salvo:
+		Sfx.say("beto", "fica")
+		if ResourceLoader.exists("res://assets/endings/desfecho_bar_salvo.jpg"): M.DESFECHO_ART_EXTRA["O BAR FICOU!"] = "res://assets/endings/desfecho_bar_salvo.jpg"
+		await M.desfecho("O BAR FICOU!", DP.ENTREGA_OK % GS.brl(DP.lata()), {}, "salve o bar", "osvaldo")
+	else:
+		Sfx.say("beto", "capinhas")
+		Sfx.play("fracasso", -2)
+		await M.desfecho("DESPEJADOS!", DP.ENTREGA_FALHA % [GS.brl(DP.lata()), GS.brl(DP.falta())], {}, "salve o bar", "osvaldo")
 	Sfx.play("vitoria", -2)
 	M.DESFECHO_ART_EXTRA[nome] = art
 	await M.desfecho(nome, txt, {}, "final da semana", "adilson")
@@ -1755,6 +1852,7 @@ func _linhas_final() -> Array:
 	var adf: float = GS.fiado.get("Adilson", 0.0)
 	var lines := []
 	lines.append("FINAL: " + String(_f("final_nome", "")))
+	lines.append("Salve o bar: %s (%s de %s)" % ["BAR SALVO" if _f("bar_salvo", false) else "DESPEJADOS", GS.brl(DP.lata()), GS.brl(DP.META)])
 	lines.append("Amizade Adilson & Tonhão: %s (%d)" % [amizade_titulo(), amizade()])
 	lines.append("Fofoca: %s (%d pontos)" % [fofoca_titulo_de(fofoca_pts()), fofoca_pts()])
 	lines.append("Apostas: %s, %s • Fofocas espalhadas: %d (mentiras: %d)" % [_plural(int(_f("st_apostas_g")), "ganha", "ganhas"), _plural(int(_f("st_apostas_p")), "perdida", "perdidas"), int(_f("st_fofocas")), int(_f("st_mentiras"))])

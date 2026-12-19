@@ -96,7 +96,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -113,6 +113,12 @@ func _debug_scene(c: String) -> void:
 			await go_map("rua", "inicio", false)
 			player.global_position = Vector2(1660, 730); camera.reset_smoothing()
 			state = "play"; refresh_objective()
+			return
+		if c == "zapcard":
+			await go_map("bar", "porta", false)
+			var cz = menus._zap_compose(load("res://scripts/semana/zemaria.gd").CILADAS[16], "adilson", "cair")
+			cz.scale = Vector2(0.28, 0.28); cz.position = Vector2(20, 10)
+			overlay.add_child(cz)
 			return
 		if c in ["tijolo", "tijoloauto"]:
 			await go_map("rua", "inicio", false)
@@ -611,6 +617,13 @@ const DESFECHO_ART := {
 ## Economiza sprites: o resultado das escolhas é narrado aqui, não encenado.
 func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid := "") -> void:
 	var lines: Array = GS.mexe(deltas, reason if reason != "" else title, pid)
+	# o bairro lembra: a maior burrada do dia vira manchete do Expedito na manhã seguinte
+	var mo: int = int(deltas.get("moral", 0))
+	if GS.step == "semana" and mo < 0:
+		var b: Dictionary = GS.f("burrada", {})
+		var dia: int = int(GS.f("dia", 2))
+		if int(b.get("dia", 0)) != dia or mo < int(b.get("moral", 0)):
+			GS.setf("burrada", {"dia": dia, "quem": pid if pid != "" else GS.current, "t": title, "moral": mo})
 	if auto:
 		print("  DESFECHO: %s | %s | %s" % [title, text, lines])
 		return

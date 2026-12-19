@@ -40,11 +40,11 @@ const VOX := {
 	"genivaldo": ["reflexivo", "maisuma", "sentimental"],
 	"bira": ["noar", "casal", "pausa", "urgente", "boletim"],
 	"naldo": ["escondido", "coracao", "disco", "arranhado", "ex"],
-	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta"],
+	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta", "aviso", "medindo", "fica", "capinhas"],
 	"cotinha": ["psiu", "maior", "credo", "naofalei"],
 	"severino": ["cade"],
-	"expedito": ["oi_adilson", "oi_tonhao", "oi_osvaldo", "bordao1", "bordao2", "bordao3", "menu", "manda", "atencao", "paga1", "paga2", "desmente", "pauta", "fusca", "parado"],
-	"zemaria": ["bicicleta_s", "bicicleta_p", "carona_s", "carona_p", "coxa_s", "coxa_p", "chiclete_s", "chiclete_p", "mangueira_s", "mangueira_p", "sentar_s", "sentar_p", "come_s", "come_p", "gargalo_s", "gargalo_p", "laje_s", "laje_p", "traseira_s", "traseira_p", "rosca_s", "rosca_p", "bisnaga_s", "bisnaga_p", "espeto_s", "espeto_p", "sosia_s", "sosia_p", "bananeira_s", "bananeira_p", "caderneta_s", "caderneta_p", "fusca_s", "fusca_p", "cafe_s", "cafe_p", "passarinho_s", "passarinho_p", "mandioca_s", "mandioca_p", "saideira_s", "saideira_p", "r_empate", "r_sacar", "r_quebrar", "r_caiu"],
+	"expedito": ["oi_adilson", "oi_tonhao", "oi_osvaldo", "bordao1", "bordao2", "bordao3", "menu", "manda", "atencao", "paga1", "paga2", "desmente", "pauta", "fusca", "parado", "plantao"],
+	"zemaria": ["bicicleta_s", "bicicleta_p", "carona_s", "carona_p", "coxa_s", "coxa_p", "chiclete_s", "chiclete_p", "mangueira_s", "mangueira_p", "sentar_s", "sentar_p", "come_s", "come_p", "gargalo_s", "gargalo_p", "laje_s", "laje_p", "traseira_s", "traseira_p", "rosca_s", "rosca_p", "bisnaga_s", "bisnaga_p", "espeto_s", "espeto_p", "sosia_s", "sosia_p", "bananeira_s", "bananeira_p", "caderneta_s", "caderneta_p", "fusca_s", "fusca_p", "cafe_s", "cafe_p", "passarinho_s", "passarinho_p", "mandioca_s", "mandioca_p", "saideira_s", "saideira_p", "r_empate", "r_sacar", "r_quebrar", "r_caiu", "zoa"],
 }
 
 ## Volume por canal (0..1), salvo em user://opcoes.cfg.
