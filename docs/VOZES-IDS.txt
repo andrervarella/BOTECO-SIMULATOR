@@ -69,3 +69,8 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 #   Prefeito Zé Promessa (manauara): voz1 Q1KXE4JU1eU8diEv6Lnj | voz2 joLw5IRKicjxLGbCXMOq | voz3 BpPibaNfBJDHUEnelggQ
 # prefeito   Q1KXE4JU1eU8diEv6Lnj  Prefeito Zé Promessa, manauara de palanque — APROVADA pelo André 19/12 ("voz 1"). 6 falas em vox/prefeito.
 # zizico     (NÃO SALVA: limite 30/30 de vozes) André aprovou a "voz 2" = amostra egE7hXPipCI1Lvk0QO1a. Fala "égua, macho". Salvar assim que liberar 1 vaga.
+# zizico(dico) egE7hXPipCI1Lvk0QO1a  Zizico da Vendinha, paraense "égua, macho" — APROVADA 19/12 (voz 2). 12 falas em vox/dico.
+# padre      2y5hHWD0YPBCjyoLY9Wi  Padre Quirino, orador mineiro — APROVADA 19/12 (voz 1). 6 falas em vox/padre.
+# zuleide    uD94QtBQGZaUnQnxtxe6  Dona Zuleide, benzedeira baiana calma — APROVADA 19/12 (voz 1). 11 falas em vox/zuleide.
+# lourival   x6w1dEURwrE6u0S0lxdr  Seu Lourival, técnico gaúcho rouco — APROVADA 19/12 (voz 2). 8 falas em vox/lourival.
+# uelinton   (aguardando) 1ª rodada reprovada: tem que ser mais fina e irritante. 2ª rodada: FthtvlhbRBQ66ZEjwvL9 | ctJYP2p6cghY9dCC0bK2 | ItpEmPmTzbLC2tXmfyyu

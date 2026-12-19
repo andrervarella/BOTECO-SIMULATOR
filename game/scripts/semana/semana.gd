@@ -48,6 +48,7 @@ const FOFOCAS := [
 ]
 const CT := preload("res://scripts/semana/catacao.gd")
 const VN := preload("res://scripts/semana/vendinha.gd")
+const MO := preload("res://scripts/semana/momentos.gd")
 func raridade(id: String) -> int: return int(_fofoca(id).get("r", 0))
 func _tag_raro(id: String) -> String: return ["", "BOMBA", "LENDÁRIA"][raridade(id)]
 const FOFOCA_LV := [0, 20, 50, 90, 140, 200]
@@ -175,6 +176,7 @@ func _check(pid: String, attr: String, base: float, per := 0.1, label := "") -> 
 			if attr in ["paquera", "labia"]: chance -= 0.25; bonus = " -bêbado demais"
 			else: chance += 0.05; bonus = " +bebida"
 	if ressaca(pid) > 0: chance -= 0.06 * ressaca(pid); bonus += " -ressaca"
+	if MO.sorte() != 0: chance += 0.07 * MO.sorte(); bonus += (" +benzido" if MO.sorte() > 0 else " -olho gordo")
 	if barriga(pid) == 0 and pid != "osvaldo": chance -= 0.05; bonus += " -fome"
 	chance = clampf(chance, 0.05, 0.92)
 	var ok := randf() < chance
@@ -295,6 +297,10 @@ func _abertura(t: int) -> void:
 		if int(b.get("dia", 0)) == d - 1 and b.has("t"):
 			Sfx.say("expedito", "plantao")
 			await M.narrate("PLANTÃO DO EXPEDITO, na porta da padaria: \"%s! O %s protagonizou ontem a cena do dia: '%s'! Tá todo mundo comentando!\"" % [["URGENTE", "BOMBA", "EXCLUSIVO"][randi() % 3], GS.NAMES.get(b["quem"], b["quem"]), b["t"]])
+	if t == 0 and d == 5 and not _f("velorio_feito", false):
+		await MO.velorio(self, M)
+	if t == 1 and d == 7 and _f("var_inscrito", false) and not _f("var_jogado", false):
+		await MO.jogo(self, M)
 	if t == 0 and d > 2 and DP.LEMBRETE.has(d):
 		if d == 4: Sfx.say("beto", "medindo")
 		await M.narrate(DP.LEMBRETE[d] + " (" + DP.barra() + ")")
@@ -335,6 +341,7 @@ func _fim_turno() -> void:
 func _fim_dia() -> void:
 	var d: int = _f("dia")
 	await ARCO.fecha(self, M, d)
+	await MO.zap_tela(M)
 	await M.narrate(_boletim())
 	await M.fade_out()
 	if d >= 7:
@@ -395,6 +402,11 @@ func layout(map: String) -> Array:
 		L.append({"pid": "expedito", "pos": Vector2(1660, 660), "face": "s"})
 		L.append({"pid": "jurandir", "pos": CT.POS_JURANDIR, "face": "s"})
 		L.append({"pid": "dico", "pos": VN.POS_DICO, "face": "s"})
+		L.append({"pid": "lourival", "pos": MO.POS["lourival"], "face": "s"})
+		L.append({"pid": "uelinton", "pos": MO.POS["uelinton"], "face": "s"})
+		if t < 2:
+			L.append({"pid": "padre", "pos": MO.POS["padre"], "face": "s"})
+			L.append({"pid": "zuleide", "pos": MO.POS["zuleide"], "face": "s"})
 		if t < 2: L.append({"pid": "prefeito", "pos": VN.POS_PREFEITO, "face": "s"})
 		if t < 2:
 			L.append({"pid": "firmino", "pos": Vector2(2300, 712), "face": "e"})
@@ -442,6 +454,10 @@ func label_for(id: String) -> String:
 		"jurandir": return "Jurandir Latinha"
 		"dico", "mercearia": return "Vendinha do Zizico"
 		"prefeito": return "Prefeito Zé Promessa"
+		"padre": return "Padre Quirino (quermesse)"
+		"zuleide": return "Dona Zuleide (benzedeira)"
+		"lourival": return "Seu Lourival (Unidos do Fiado)"
+		"uelinton": return "Uélinton (entregas)"
 		"ferrovelho": return "Ferro-velho" if me == "adilson" else ""
 	if id.begins_with("lata_"): return "Catar latinha"
 	return "?"   # usa o rótulo padrão da história
@@ -449,6 +465,9 @@ func label_for(id: String) -> String:
 # ================================================================== INTERAÇÕES
 ## Retorna true se a semana tratou a interação.
 func interact(id: String) -> bool:
+	if MO.ovo_pode(self, M, id):     # o carro do ovo interrompe a conversa séria
+		await MO.carro_do_ovo(self, M, id)
+		return true
 	Sfx.theme(id)                    # música da terra do personagem durante a conversa
 	var r := await _interact(id)
 	Sfx.theme("")
@@ -483,6 +502,10 @@ func _interact(id: String) -> bool:
 		"jurandir": await _jurandir(); return true
 		"dico", "mercearia": await _vendinha(); return true
 		"prefeito": await _prefeito(); return true
+		"padre": await MO.padre(self, M); return true
+		"zuleide": await MO.zuleide(self, M); return true
+		"lourival": await MO.lourival(self, M); return true
+		"uelinton": await MO.uelinton(self, M); return true
 		"ferrovelho": await _ferrovelho(); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
@@ -548,6 +571,8 @@ func _saudacao(pid: String) -> String:
 		"tonhao": ["Fala, chefia. Se for cobrança, eu tô em reunião.", "Tô descansando a vista. Mecânico também é gente."],
 	}
 	var a: Array = L.get(pid, ["E aí?"])
+	var ap := MO.apelido(GS.current)
+	if ap != "" and randf() < 0.45: return "Ó quem chegou: o %s! ...%s" % [ap, a[randi() % a.size()]]
 	return a[randi() % a.size()]
 
 # ------------------------------------------------------------------ FOFOCA
@@ -1196,6 +1221,10 @@ func _truco() -> void:
 	if tam == "12": valor *= 2.0
 	Sfx.play("embaralhar")
 	var r: Dictionary = await M.run_minigame(Truco.new(int(tam), false, GS.brl(valor)))
+	if r.get("apagao", false):
+		await MO.apagao_truco(self, M, valor)
+		await _acao("jogou truco no apagão")
+		return
 	await _resultado_aposta(me, r["win"], valor, "truco", "Seu Firmino")
 	await _acao("jogou truco com o Firmino")
 
@@ -1947,6 +1976,7 @@ func _final() -> void:
 	Sfx.play("vitoria", -2)
 	M.DESFECHO_ART_EXTRA[nome] = art
 	await M.desfecho(nome, txt, {}, "final da semana", "adilson")
+	await MO.caderneta_tela(M)
 	GS.save_game()
 	M.menus.open_ending(_linhas_final(), "FIM DA SEMANA")
 
@@ -1960,6 +1990,9 @@ func _linhas_final() -> Array:
 	lines.append(ARCO.linha_final())
 	lines.append(CT.linha_final())
 	lines.append(VN.linha_final())
+	lines.append(MO.linha_final())
+	for pid in ORDER:
+		if MO.apelido(pid) != "": lines.append("Apelido do bairro: %s" % MO.nome_com_apelido(pid))
 	lines.append("Salve o bar: %s (%s de %s)" % ["BAR SALVO" if _f("bar_salvo", false) else "DESPEJADOS", GS.brl(DP.lata()), GS.brl(DP.META)])
 	lines.append("Amizade Adilson & Tonhão: %s (%d)" % [amizade_titulo(), amizade()])
 	lines.append("Fofoca: %s (%d pontos)" % [fofoca_titulo_de(fofoca_pts()), fofoca_pts()])
@@ -2078,7 +2111,7 @@ func _asp_papo(me: String) -> String: return "resenha" if me == "osvaldo" else "
 func _vendinha() -> void:
 	var me := GS.current
 	if ResourceLoader.exists(VN.BG): _fundo_cena(VN.BG)
-	await M.say("dico", VN.OI_DICO.get(me, VN.OI_DICO["adilson"]))
+	await M.say("dico", VN.OI_DICO.get(me, VN.OI_DICO["adilson"]), "oi_" + (me if VN.OI_DICO.has(me) else "adilson"))
 	var opts := [{"t": "Pão com mortadela (R$ 4)", "id": "pao"}]
 	if VN.balas() >= 6: opts.append({"t": "Trocar 6 balas por uma fofoca do caderno do fiado", "id": "balas", "tag": "BOMBA"})
 	var p := VN.passo()
@@ -2086,6 +2119,7 @@ func _vendinha() -> void:
 	if p < 3 and not hoje:
 		opts.append({"t": ["O Zizico tá nervoso: 'vem fiscal aí!'", "O Zizico quer ajuda com o estoque 'maturado'", "O Prefeito quer derrubar a vendinha!"][p], "id": "enredo", "tag": "MISSÃO"})
 	opts.append({"t": "Só olhando, Zizico.", "id": "nada"})
+	Sfx.say("dico", "menu")
 	var id := await _menu("dico", "Vai levar o quê, macho? Fiado eu anoto, mas anoto com caneta.", opts)
 	match id:
 		"pao":
@@ -2108,11 +2142,12 @@ func _vendinha() -> void:
 			await _acao("ajudou (ou não) o Zizico na vendinha")
 			return
 		_:
-			await M.say("dico", VN.DICO_SOLTO[randi() % VN.DICO_SOLTO.size()])
+			var si: int = randi() % VN.DICO_SOLTO.size()
+			await M.say("dico", VN.DICO_SOLTO[si], "s%d" % si)
 	_fundo_fora()
 
 func _vend_balanca(me: String) -> void:
-	await M.say("dico", "Égua, macho, me ajuda! Vem aí o fiscal da prefeitura conferir a balança. E a minha balança... ela tem personalidade. Cobra cem grama de gorjeta.")
+	await M.say("dico", "Égua, macho, me ajuda! Vem aí o fiscal da prefeitura conferir a balança. E a minha balança... ela tem personalidade. Cobra cem grama de gorjeta.", "fiscal")
 	var c: int = await M.choose(me, "O fiscal tá descendo a rua de prancheta. O que fazer?", [
 		{"t": "Segurar o fiscal no papo até ele esquecer o que veio fazer", "tag": "DUVIDO!"},
 		{"t": "Trocar a balança pela do Severino do espetinho, rapidinho", "tag": "METE O LOUCO"},
@@ -2139,7 +2174,7 @@ func _vend_balanca(me: String) -> void:
 			await M.desfecho("Justiça de cem grama", "O fiscal lacrou a balança. O Zizico chorou, depois passou a pesar tudo 'no olho'. O olho dele rouba duzentas grama. Ele te pagou a honestidade com três balas.", {"moral": 10}, "", me)
 
 func _vend_vencido(me: String) -> void:
-	await M.say("dico", "Macho, tenho um estoque que tá... maturado. Iogurte de dois mil e dezenove, biscoito da Copa de catorze. Me ajuda a desovar isso, bora?")
+	await M.say("dico", "Macho, tenho um estoque que tá... maturado. Iogurte de dois mil e dezenove, biscoito da Copa de catorze. Me ajuda a desovar isso, bora?", "estoque")
 	var c: int = await M.choose(me, "O que fazer com o estoque 'maturado' do Zizico?", [
 		{"t": "Vender na praça como 'edição de colecionador'", "tag": "METE O LOUCO"},
 		{"t": "Convencer o Zizico a jogar fora"},
@@ -2155,14 +2190,14 @@ func _vend_vencido(me: String) -> void:
 				Sfx.play("fracasso", -4)
 				await M.desfecho("O iogurte se mexeu", "No meio da venda, o iogurte de 2019 se mexeu sozinho dentro do pote. A fila correu. O Expedito já tá fazendo plantão: 'CRIATURA NA VENDINHA'.", {_asp_papo(me): 4, "moral": -8}, "", me)
 		1:
-			await M.say("dico", "Jogar fora? Égua, tu tá doido, é? ...Tá. Mas eu vou fazer um velório.")
+			await M.say("dico", "Jogar fora? Égua, tu tá doido, é? ...Tá. Mas eu vou fazer um velório.", "velorio")
 			await M.desfecho("Velório do iogurte", "O Zizico enterrou o estoque no quintal com vela e discurso. O Naldo cantou uma de despedida. Foi o enterro mais bonito do bairro esse ano.", {"moral": 10, "paciencia" if me == "osvaldo" else "coragem": 5}, "", me)
 		_:
 			Sfx.play("latido", -4)
 			await M.desfecho("Até o Fiado recusou", "O Fiado cheirou o iogurte, olhou pra você com decepção e foi comer do lixo, que tava mais novo. O Zizico ficou ofendido. Com o cachorro.", {"moral": 4}, "", me)
 
 func _vend_praca(me: String) -> void:
-	await M.say("dico", "Égua, macho do céu! O Prefeito Zé Promessa quer derrubar a vendinha pra inaugurar a Praça Zé Promessa. Inaugurar! Ele nem vai construir, só quer cortar a fita!")
+	await M.say("dico", "Égua, macho do céu! O Prefeito Zé Promessa quer derrubar a vendinha pra inaugurar a Praça Zé Promessa. Inaugurar! Ele nem vai construir, só quer cortar a fita!", "praca")
 	var sabe: bool = known().has("prefeito_ponte")
 	var opts := [
 		{"t": "Abaixo-assinado no bar: a vendinha fica!"},

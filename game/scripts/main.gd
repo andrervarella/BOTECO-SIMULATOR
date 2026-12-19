@@ -4,6 +4,7 @@ extends Node
 const Actor := preload("res://scripts/actor.gd")
 const StoryScript := preload("res://scripts/story.gd")
 const Menus := preload("res://scripts/ui/menus.gd")
+const MO := preload("res://scripts/semana/momentos.gd")
 
 var world: Node2D
 var map_id := ""
@@ -125,7 +126,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -155,6 +156,27 @@ func _debug_scene(c: String) -> void:
 			var mgt = load("res://scripts/minigames/tijolo.gd").new("Assentar tijolo no prumo", 1)
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
+			return
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos"]:
+			await go_map("rua", "inicio", false); state = "play"
+			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
+			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
+			match c:
+				"novos": pass
+				"velorio": await MO.velorio(story.semana, self)
+				"jogo":
+					GS.setf("var_inscrito", true); GS.setf("var_time", 3); GS.setf("var_torcida", 3)
+					await MO.jogo(story.semana, self)
+				"zap":
+					MO.zap_comenta("Caiu na do Zé Maria", -8, "adilson"); MO.batiza(self, "Caiu na do Zé Maria", -8, "adilson")
+					await MO.zap_tela(self)
+				"caderneta":
+					GS.fiado["Adilson"] = 86.0; GS.fiado["Genivaldo 51"] = 212.5; GS.fiado["Nelsinho Caô"] = 140.0; GS.setf("apelido_adilson", "Pé-Frio")
+					await MO.caderneta_tela(self)
+				"ovo":
+					demo_cilada = "ovo"; await story.semana.interact("prefeito")
+				_: await story.semana.interact(c)
+			state = "play"
 			return
 		if c in ["vendinha", "prefeito"]:
 			await go_map("rua", "inicio", false); state = "play"
@@ -204,6 +226,9 @@ func _debug_scene(c: String) -> void:
 		return
 	match c:
 		"truco": await run_minigame(load("res://scripts/minigames/truco.gd").new(6, false, "a saideira"))
+		"penalti": await run_minigame(load("res://scripts/minigames/penalti.gd").new(2))
+		"bingo": await run_minigame(load("res://scripts/minigames/bingo.gd").new())
+		"buzios": await run_minigame(load("res://scripts/minigames/buzios.gd").new())
 		"fuga": await run_minigame(load("res://scripts/minigames/fuga.gd").new())
 		"fugasarg": await run_minigame(load("res://scripts/minigames/fuga.gd").new({"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!",
 			"spots": ["Balcão", "Roda de truco", "Mesa do Genivaldo", "Banheiro"], "piadas": {"Balcão": "a", "Roda de truco": "b", "Mesa do Genivaldo": "c", "Banheiro": "d"},
@@ -710,6 +735,10 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 		var dia: int = int(GS.f("dia", 2))
 		if int(b.get("dia", 0)) != dia or mo < int(b.get("moral", 0)):
 			GS.setf("burrada", {"dia": dia, "quem": pid if pid != "" else GS.current, "t": title, "moral": mo})
+	if GS.step == "semana":
+		var quem: String = pid if pid != "" else GS.current
+		MO.zap_comenta(title, mo, quem)
+		MO.batiza(self, title, mo, quem)
 	if auto:
 		print("  DESFECHO: %s | %s | %s" % [title, text, lines])
 		return

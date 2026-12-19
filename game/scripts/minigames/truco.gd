@@ -42,6 +42,7 @@ var b_correr: Button
 var resp_box: HBoxContainer
 var _closed := false
 var autoplay := false
+var _apagou := false
 
 func _init(p_target: int, p_tilt: bool, p_stake: String) -> void:
 	target = p_target; tilt = p_tilt; stake = p_stake
@@ -140,6 +141,19 @@ func _hand_decided() -> int:
 func _run() -> void:
 	firmino_line = ["Senta, magrelo, sô. Valendo %s.", "Embaralha direito, uai, que eu tô de olho. Valendo %s.", "Cê qué perder sentado ou em pé, minino? Valendo %s."][randi() % 3] % stake
 	while score[0] < target and score[1] < target:
+		# faltou luz bem na mão decisiva (uma vez por partida, às vezes)
+		if not _apagou and maxi(score[0], score[1]) >= target - 1 and randf() < 0.3:
+			_apagou = true
+			Sfx.play("apagao", -1)
+			var breu := ColorRect.new(); breu.color = Color(0, 0, 0, 0.0); breu.mouse_filter = Control.MOUSE_FILTER_STOP
+			add_child(breu); breu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			var lb := UiTheme.label("FALTOU LUZ!", 34, UiTheme.YELLOW, 4); lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; breu.add_child(lb); lb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			create_tween().tween_property(breu, "color:a", 0.96, 0.25)
+			await _wait(2.4)
+			Sfx.music(_prev_music if _prev_music != "" else "bar")
+			finished.emit({"win": false, "pts": score.duplicate(), "apagao": true})
+			return
 		_deal()
 		queue_redraw()
 		_say_msg("Nova mão! Vira: %s de %s. Manilha: %s." % [RANKS[vira["r"]], SUITS[vira["s"]], RANKS[manilha]], UiTheme.YELLOW)

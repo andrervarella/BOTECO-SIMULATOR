@@ -45,3 +45,19 @@ Mecânica "Domingo é dia de jogo" (evento que fecha a semana):
 - Desfechos: campeão do bairro (festa no bar, troféu de garrafa), vice honroso, W.O. por briga,
   jogo anulado porque a bola furou e ninguém tinha outra.
 - Cantos de torcida e bordões do Lourival ("futebol é simples, o difícil é vocês").
+
+## STATUS em 19/12, 18h (o que JÁ ESTÁ NO JOGO)
+Código: game/scripts/semana/momentos.gd + minigames penalti.gd, bingo.gd, buzios.gd.
+- FEITO: apelido do bairro (nasce de desfecho com moral <= -6; aparece no HUD, nas saudações, no zap e no final).
+- FEITO: grupo do bairro no zap (tela no fim de cada dia) e caderneta do Osvaldo (tela antes do fim da semana).
+- FEITO: carro do ovo (30% uma vez por dia, em conversa "séria" na rua; sprite, som, piada do Zé Maria).
+- FEITO: falta de luz na mão decisiva do truco (30%, uma vez por partida) com 3 saídas.
+- FEITO: velório do Seu Juvêncio Pindura (sexta de manhã) com 3 saídas.
+- FEITO: Padre Quirino (bingo, confessar, ouvir o confessionário), Dona Zuleide (previsão que mexe nos testes do dia, búzios, simpatia),
+  Uélinton (3 entregas por endereço de várzea), Seu Lourival (montar o time na semana; domingo à tarde o jogo em 5 momentos).
+- FEITO: goleiro do Unidos é o Genivaldo (defende com a cara); goleiro do Real Matismo é o Beto do Rolo.
+- FEITO: músicas-tema (igreja, varzea, benzedeira, motoboy) e vozes de Zizico, Padre, Zuleide e Lourival.
+- "Mete o louco": todo conteúdo novo tem; falta revisar as conversas antigas uma a uma. PENDÊNCIA.
+- PENDÊNCIAS: voz do Uélinton (aguarda escolha, 2ª rodada); falas dos desfechos e menus novos sem voz além das listadas;
+  placa "PRIZE" em inglês na arte da igreja (trocar); testes automáticos não entram nos personagens novos (testados por cena, em modo demo);
+  nada testado em celular real; forró e pagode do Bira; campeonato de dança com prêmio; "dopamina" nos minigames (combo, sequência, baú do dia).

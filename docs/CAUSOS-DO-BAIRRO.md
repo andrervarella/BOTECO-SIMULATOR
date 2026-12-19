@@ -35,3 +35,13 @@ Nada é copiado: cada causo vira uma cena original com os nossos personagens, se
 - Cada causo dá ou tira dinheiro/moral e pode ajudar no capítulo atual do Adilson.
 
 Fontes consultadas: Diário do Pará / Folha do Leste (briga com cachorros em Ananindeua), SíndicoNet (rinha de capachos; briga no Copan), Misturebas (homem entalado na chaminé, PR), Rádio Tupi (plano dos vizinhos pra tirar amigo de casa), Campo Grande News (recado pichado no portão), Banda B (buzinaço do motoboy).
+
+## Lote 19/12 (pesquisa nova, propostas para o André escolher; ainda NÃO feitas)
+| Semente real | Vira no jogo |
+|---|---|
+| Galo de vizinho cantando às 4h em bairro residencial, caso que vai parar na prefeitura (Correio Braziliense) | **O galo do Gumercindo:** canta às 4h, o bairro faz abaixo-assinado, o Prefeito promete "um galo municipal mais educado". Escolha: sequestrar o galo, comprar tampão de ouvido no Zizico ou botar o galo no time do Lourival. |
+| Guerra de som em churrasco: vizinho liga o som na mesma altura e o outro desliga o disjuntor geral (Tribuna de Jundiaí; no jogo só a parte cômica) | **Guerra do disjuntor:** Paredão x caixa de som da igreja; alguém desliga o disjuntor do quarteirão e cai a luz do truco, do freezer e da missa. |
+| Fumaça da churrasqueira no muro entrando no quarto do vizinho todo domingo (O Povo) | **Fumaça do Severino:** a fumaça do espetinho entra na janela da Cotinha; ela reclama, mas desce de prato na mão. |
+| Briga de vizinhos por causa do sumiço de uma vassoura (Banda B; no jogo sem violência) | **A vassoura do Osvaldo sumiu:** investigação de bairro com três suspeitos; estava com o Padre, emprestada desde a penitência. |
+| Cachorro flagrado espiando os vizinhos do condomínio (SíndicoNet) | **Fiado fofoqueiro:** o Fiado fica na janela junto com a Cotinha; fofoca "testemunhada pelo Fiado" vale mais no Expedito. |
+| Vizinhas trocando o tapete da porta por um maior a cada dia (SíndicoNet) | **Guerra dos capachos** (já estava no lote anterior): Cotinha x Tia Neide. |

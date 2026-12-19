@@ -151,7 +151,8 @@ func _ready() -> void:
 func refresh() -> void:
 	var pid := GS.current
 	var ch: Dictionary = GS.c()
-	name_l.text = GS.NAMES[pid]
+	var ap: String = String(GS.f("apelido_" + pid, ""))
+	name_l.text = GS.NAMES[pid] if ap == "" else "%s %s" % [String(GS.NAMES[pid]).split(" ")[0], ap]
 	lvl_l.text = "Nv. %d" % ch["level"]
 	title_l.text = GS.title(pid)
 	var pr := GS.xp_progress(pid)
