@@ -18,6 +18,7 @@ const RADIO := [
 	["flashback", "Flashback anos 80"], ["flashback2", "Flashback: disco europeia 80"],
 	["flashback3", "Flashback: dance anos 90"], ["flashback4", "Flashback: ítalo disco 80"], ["vaneirao", "Vaneirão do Gumercindo"], ["modao", "Modão romântico: Copo Americano"], ["pagode", "Pagode: Feijoada no Fiado"], ["malandro", "Samba malandro: Olha o Malandro"],
 	["brega2", "Brega romântico (instrumental)"], ["rancheira", "Sertanejo de rancheira (instrumental)"],
+	["dupla_pendura", "Dupla caipira: Pendura Aí, Seu Osvaldo"], ["dupla_pendura2", "Dupla caipira: Pendura Aí (versão 2)"], ["forro_sanfona", "Forró de sanfona (instrumental)"], ["viola_pagode", "Pagode de viola (instrumental)"],
 	["forro", "Forró malicioso"], ["brega", "Brega da madrugada"], ["truco", "Mesa de truco"],
 ]
 var radio_pick := ""

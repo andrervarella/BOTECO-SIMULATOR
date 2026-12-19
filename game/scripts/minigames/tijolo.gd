@@ -27,8 +27,8 @@ var _bg: Texture2D
 var _tij: Texture2D
 var _auto_t := 0.0
 
-const FALAS_PERFEITO := ["No prumo, patrão! Nem o nível acha defeito!", "Isso é arte! Põe na parede do museu!", "Mestre de obra! Vou te pagar... semana que vem."]
-const FALAS_OK := ["Torto, mas é estilo.", "Passa massa que ninguém vê.", "Tá bom. Pra parede do vizinho tá ótimo."]
+const FALAS_PERFEITO := ["No prumo, patrão! Nem o nível acha defeito!", "Isso é arte! Põe na parede do museu!", "Mestre de obra! Vô te pagá... semana que vem."]
+const FALAS_OK := ["Torto, mas é estilo.", "Passa massa que ninguém vê.", "Tá bão. Pra parede do vizinho tá ótimo."]
 const FALAS_CAIU := ["Caiu! O tijolo pediu demissão!", "Ó o pé! Ó o pé!", "Esse tijolo era de oito furo, tá explicado."]
 
 func _init(p_title: String, p_bonus: int) -> void:

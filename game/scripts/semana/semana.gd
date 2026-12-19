@@ -835,14 +835,14 @@ func _obra() -> void:
 	_fundo_cena("res://assets/ui/cenas/obra_casa.png")
 	if VD.pronta():
 		Sfx.say("vardeci", "pronta")
-		await M.say("vardeci", "A obra tá entregue, patrão. Agora só manutenção. Já começou a cair o reboco, mas é normal, é a casa respirando.")
+		await M.say("vardeci", "A obra tá entregue, patrão. Agora é só manutenção. Já começô a caí o reboco, mas é normar, é a casa respirano.")
 		_fundo_fora(); Sfx.theme(""); M.state = "play"
 		return
 	var chave := "%d_%d" % [int(_f("dia", 1)), int(_f("turno"))]
 	if _f("obra_turno", "") == chave:
 		var zi := randi() % 2
 		Sfx.say("vardeci", ["almoco", "rede"][zi])
-		await M.say("vardeci", ["Agora não, que eu tô no horário do almoço. Começou às nove.", "Zzz... tô conferindo o prumo da rede, patrão... zzz."][zi])
+		await M.say("vardeci", ["Agora num dá, que eu tô no horário do armoço. Começô às nove.", "Zzz... tô conferino o prumo da rede, patrão... zzz."][zi])
 		_fundo_fora(); Sfx.theme(""); M.state = "play"
 		return
 	Sfx.say("vardeci", "oi_" + me)
@@ -855,13 +855,13 @@ func _obra() -> void:
 		_inc("obra_mat_i")
 		await M.say(me, ["...Vardeci. Eu te dei dinheiro pra comprar a coisa CERTA.", "Isso aí não é material, é piada pronta.", "Tu comprou isso onde? Na feira do rolo?"][randi() % 3])
 		Sfx.say("vardeci", "intencao")
-		await M.say("vardeci", "Material é material, patrão. O importante é a intenção.")
+		await M.say("vardeci", "Materiar é materiar, patrão. O importante é a intenção.")
 	var opts := [
 		{"t": "Pegar um bico de servente: assentar tijolo", "id": "bico"},
 		{"t": "Cobrar: quando é que essa obra termina?", "id": "cobrar", "tag": "PRESSÃO"},
 		{"t": "Dar adiantamento pro material (%s)" % GS.brl(VD.ADIANTAMENTO), "id": "adiant", "disabled": GS.c(me)["money"] < VD.ADIANTAMENTO and me != "osvaldo"},
 		{"t": "Deixar o homem descansar na rede", "id": "nada"}]
-	var id := await _menu("vardeci", "A obra tá em %d%%. E aí, vai ajudar ou vai fiscalizar?" % VD.pct(), opts)
+	var id := await _menu("vardeci", "A obra tá em %d%%. E aí, vai ajudá ou vai fiscalizá?" % VD.pct(), opts)
 	match id:
 		"nada":
 			await M.say(me, ["Vou deixar. Se eu acordar ele, ele cobra hora extra.", "Bom descanso, Vardeci. Tu merece. De algum jeito."][randi() % 2])
@@ -882,7 +882,7 @@ func _obra() -> void:
 				GS.add_money(paga, me, "bico na obra do Vardeci")
 				Sfx.play("moedas", -4)
 			Sfx.say("vardeci", "comissao")
-			await M.say("vardeci", "Bom serviço! A outra metade é a comissão do mestre. O mestre sou eu.")
+			await M.say("vardeci", "Bom serviço! A outra metade é a comissão do mestre. O mestre sô eu.")
 			if paga > 0: GS.toast.emit("Você ganhou %s (metade foi de 'comissão')" % GS.brl(paga), "money")
 			if r.get("caidos", 0) >= 3:
 				await M.desfecho("Desabou", "A fiada caiu inteira no pé do Vardeci. Ele disse que foi o vento. Não ventava. O Fiado latiu pra parede, em protesto.", {asp: 2, "moral": -3})
@@ -921,7 +921,7 @@ func _obra() -> void:
 			_sf("obra_material", true)
 			_obra_add(10)
 			Sfx.say("vardeci", "loja")
-			await M.say("vardeci", "Valeu, patrão! Vou na loja agora. Pode deixar que eu sei exatamente o que comprar. Mais ou menos.")
+			await M.say("vardeci", "Valeu, patrão! Vô na loja agora. Pode deixá que eu sei exatamente o que comprá. Mais ou menos.")
 			await M.desfecho("Adiantamento", "O Vardeci saiu de bicicleta com o teu dinheiro e uma lista escrita no papel do pão. Volta 'já já'. Ninguém sabe quando é já já.", {"moral": 1})
 	if VD.pronta() and not _f("obra_entregue", false):
 		_sf("obra_entregue", true)

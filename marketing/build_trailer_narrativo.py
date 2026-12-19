@@ -12,7 +12,8 @@ def V(pid,k):
     if not os.path.exists(out):
         subprocess.run(['ffmpeg','-loglevel','error','-y','-i',G+f'audio/vox/{pid}/{k}.ogg','-af','silenceremove=stop_periods=-1:stop_duration=0.3:stop_threshold=-42dB,apad=pad_dur=0.05','-ar','44100','-ac','2',out],check=True)
     return out
-TXT={'adilson/lascado':'Ai, meu Deus do céu... a mulher ficou com a casa, com a geladeira e até com o cachorro. Tô lascado.',
+import sys as _s; _s.path.insert(0,'/home/claude/assets_raw/vox20'); from lines import VARDECI as _VD
+TXT={'vardeci/desc4':_VD['desc4'],'genivaldo/reflexivo':'Eu não tô bêbado... tô reflexivo.','osvaldo/fiado':'Fiado? Fiado só amanhã. E amanhã nunca chega.','adilson/lascado':'Ai, meu Deus do céu... a mulher ficou com a casa, com a geladeira e até com o cachorro. Tô lascado.',
  'adilson/x02':'Osvaldo! Me esconde! O sargento tá vindo com o mandado da pensão! Três meses atrasada!',
  'osvaldo/x15':'Três meses? Tu deve mais pra ex do que pra mim? ...Tá, entra. Mas isso vai pra caderneta.',
  'genivaldo/x28':'Deita aqui na minha mesa, Adilson. Eu finjo que tô desmaiado em cima. Sou profissional nisso.',
@@ -20,6 +21,18 @@ TXT={'adilson/lascado':'Ai, meu Deus do céu... a mulher ficou com a casa, com a
  'paredao/porta':'E aí? Vai entrar ou vai ficar de enfeite na calçada?'}
 def vtxt(pid,k): return TXT.get(f'{pid}/{k}') or VT.get(f'{pid}/{k}.ogg','')
 NARR={1:"Você cresceu jogando videogame.",2:"Samurai. Ninja. Herói americano.",3:"Mas ninguém nunca fez um jogo... sobre a sua vida.",4:"Sobre o bairro onde você cresceu.",5:"Esse é o Adilson. A mulher largou dele... e ficou com tudo.",6:"Agora ele precisa recomeçar a vida. Num bairro onde o mecânico nunca entrega o carro...",7:"o pedreiro nunca termina a obra...",8:"a fofoqueira da janela sabe de tudo...",9:"e o bêbado do bar é o filósofo da rua.",10:"Tem truco valendo a saideira...",11:"o caramelo roubando espetinho...",12:"a Casa das Primas...",13:"e o baile flashback de sábado!",14:"Um RPG da vida real brasileira. Pra quem jogava no fliperama... e hoje paga boleto.",15:"Boteco Simulator. Puro suco do Brasil."}
+BIO={'adilson':'Divorciado há seis meses. A ex ficou com a casa, a geladeira e o cachorro. Ele ficou com a bicicleta e as dívidas.',
+ 'nelsinho':'Vive tentando te pregar uma peça. Jura que nunca mentiu na vida. Mentiu agora.',
+ 'tonhao':'Mecânico. Teu carro tá "pronto amanhã" desde o ano passado.',
+ 'vardeci':'Pedreiro. Fala errado, cobra adiantado e a obra nunca acaba. Mas a rede dele tá no prumo.',
+ 'cotinha':'Sabe da tua vida antes de você. A janela dela pega melhor que o 5G.',
+ 'genivaldo':'O bêbado do bar. Filósofo depois da terceira. Jura que não tá bêbado, tá "reflexivo".',
+ 'osvaldo':'Dono do boteco. A placa diz "fiado só amanhã". O amanhã nunca chega.',
+ 'expedito':'Repórter do bairro. Briga de vizinho vira plantão urgente. Teu vexame vira manchete.',
+ 'zemaria':'Rei da pergunta de duplo sentido. Se ele te perguntar alguma coisa, NÃO responde.',
+ 'gumercindo':'Gaúcho de galpão. Empresta dinheiro com conselho de brinde. O conselho sai mais caro.',
+ 'firmino':'Joga truco desde 1970 e nunca perdeu. Segundo ele.',
+ 'paredao':'Segurança da Casa das Primas. Memória de elefante, braço de geladeira.'}
 NAMES={'adilson':('ADILSON','o divorciado (interior de SP)'),'nelsinho':('NELSINHO CAÔ','carioca da Baixada'),'tonhao':('TONHÃO','mecânico baiano'),'vardeci':('VARDECI','pedreiro manezinho'),'cotinha':('DONA COTINHA','a fofoqueira da janela'),'genivaldo':('GENIVALDO','o bêbado paranaense'),'osvaldo':('SEU OSVALDO','dono do boteco, cuiabano'),'expedito':('EXPEDITO','repórter maranhense'),'zemaria':('ZÉ MARIA','baiano das ciladas'),'gumercindo':('GUMERCINDO','gaúcho de galpão'),'firmino':('SEU FIRMINO','goiano do truco'),'paredao':('PAREDÃO','segurança da Casa das Primas'),'beto':('BETO DO ROLO','o senhorio')}
 # EDL: each shot = dict(kind, img, audio list [(path, offset)], dur, cap, who, music)
 E=[]
@@ -30,28 +43,34 @@ def char(pid,key,img=None,pad=0.35,extra=None):
     cap=vtxt(pid,key)
     if extra:
         a.append((V(extra[0],extra[1]),d+0.25)); d+=0.25+dur(V(*extra)); cap=cap+'  /  '+vtxt(*extra)
-    add(kind='char' if img is None else 'img',img=img,pid=pid,aud=a,dur=d+pad,cap=cap,who=pid)
+    if img is None:
+        d=max(d+pad, 0.6+len(BIO[pid])*0.03+1.6)
+        add(kind='char',img=None,pid=pid,aud=[(p,o+0.5) for p,o in a],dur=d+0.5,cap=cap,who=pid)
+    else:
+        add(kind='img',img=img,pid=pid,aud=a,dur=d+pad,cap=cap,who=pid)
 SHORT=len(sys.argv)>2 and sys.argv[2]=='short'
+P='/home/claude/assets_raw/trailer2/'
+def pens(pid,key,who):
+    add(kind='img',img=P+'img_pensao.png',aud=[(V(pid,key),0.15)],dur=dur(V(pid,key))+0.45,cap=vtxt(pid,key),who=who)
+# ---- abertura: o jogo primeiro
+narr(15,G+'ui/title_keyart.png',pad=0.6,title=True); E[-1]['cap']=None
+narr(14,G+'endings/desfecho_final_lenda.jpg',pad=0.4)
+add(kind='card',txt='VOCÊ CRESCEU JOGANDO VIDEOGAME',aud=[(N(1),0.1)],dur=dur(N(1))+0.3,cap=None,who=None)
+add(kind='strike',words=['SAMURAI','NINJA','HERÓI AMERICANO'],aud=[(N(2),0.05)],dur=dur(N(2))+0.4,cap=None,who=None)
+narr(3,S+'g_mapa.png')
 if SHORT:
-    add(kind='card',txt='VOCÊ CRESCEU JOGANDO VIDEOGAME',aud=[(N(1),0.1)],dur=dur(N(1))+0.3,cap=None,who=None)
-    add(kind='strike',words=['SAMURAI','NINJA','HERÓI AMERICANO'],aud=[(N(2),0.05)],dur=dur(N(2))+0.4,cap=None,who=None)
-    narr(3,S+'g_mapa.png'); narr(4,G+'endings/desfecho_final_lenda.jpg')
-    narr(5,G+'endings/desfecho_seis_meses.jpg')
+    narr(5,P+'img_largou.png',pad=0.5)
+    char('adilson','lascado')
     char('tonhao','pronto'); char('cotinha','credo'); char('genivaldo','reflexivo'); char('osvaldo','fiado')
     char('zemaria','saideira_s',extra=('zemaria','saideira_p'))
-    for f in ['g_truco','g_espetinho','g_primas','g_dancauto','g_fugasarg','g_tijolo']:
+    pens('adilson','x02','adilson'); pens('osvaldo','x15','osvaldo')
+    for f in ['g_truco','g_espetinho','g_primas','g_dancauto','g_tijolo','g_atender']:
         add(kind='img',img=S+f+'.png',aud=[],dur=0.9,cap=None,who=None,quick=True)
-    narr(14,G+'endings/desfecho_final_lenda.jpg',pad=0.5)
-    narr(15,G+'ui/title_keyart.png',pad=2.0,title=True); E[-1]['cap']=None
 else:
-    # ---- ATO 1: gancho
-    add(kind='card',txt='VOCÊ CRESCEU JOGANDO VIDEOGAME',aud=[(N(1),0.1)],dur=dur(N(1))+0.3,cap=None,who=None)
-    add(kind='strike',words=['SAMURAI','NINJA','HERÓI AMERICANO'],aud=[(N(2),0.05)],dur=dur(N(2))+0.4,cap=None,who=None)
-    narr(3,S+'g_mapa.png')
-    narr(4,G+'endings/desfecho_final_lenda.jpg')
-    # ---- ATO 2: o Adilson
-    narr(5,G+'endings/desfecho_seis_meses.jpg')
-    char('adilson','lascado',img=S+'g_bike.png')
+    narr(4,G+'endings/desfecho_furo_reportagem.jpg')
+    # ---- o Adilson
+    narr(5,P+'img_largou.png',pad=0.5)
+    char('adilson','lascado')
     char('nelsinho','clube')
     narr(6,G+'endings/desfecho_bum.jpg')
     char('tonhao','pronto',extra=('adilson','carro'))
@@ -65,32 +84,26 @@ else:
     char('expedito','bordao3')
     char('zemaria','saideira_s',extra=('zemaria','saideira_p'))
     char('gumercindo','empresta')
-    # ---- ATO 3: a vida no bairro
+    # ---- a vida no bairro
     narr(10,S+'g_truco.png')
-    char('firmino','truco',img=S+'g_truco.png',pad=0.2)
-    narr(11,S+'g_espetinho.png')
-    add(kind='img',img=G+'endings/desfecho_caramelo.jpg',aud=[],dur=1.6,cap=None,who=None)
-    narr(12,S+'g_primas.png')
+    char('firmino','truco')
+    narr(11,S+'g_espetinho.png',pad=0.9)
+    narr(12,G+'ui/cenas/primas_fachada.png')
     char('paredao','porta')
     narr(13,S+'g_dancauto.png',music='flash')
     add(kind='img',img=G+'endings/desfecho_dedicatoria.jpg',aud=[],dur=1.8,cap=None,who=None,music='flash')
-    # pensão: o bar esconde o Adilson
-    add(kind='img',img=S+'g_fugasarg.png',aud=[(V('adilson','x02'),0.15)],dur=dur(V('adilson','x02'))+0.45,cap=TXT['adilson/x02'],who='adilson')
-    char('osvaldo','x15')
-    char('genivaldo','x28',img=S+'g_fugasarg.png')
-    char('firmino','x20',img=S+'g_fugasarg.png')
-    # montagem rápida
-    for f in ['g_atender','g_tijolo','g_fuga','g_sinuca','g_conserto','g_zemaria']:
+    # pensão: o bar esconde o Adilson do sargento
+    pens('adilson','x02','adilson'); pens('osvaldo','x15','osvaldo'); pens('genivaldo','x28','genivaldo'); pens('firmino','x20','firmino')
+    for f in ['g_atender','g_tijolo','g_sinuca','g_conserto','g_zemaria','g_oficina']:
         add(kind='img',img=S+f+'.png',aud=[],dur=0.85,cap=None,who=None,quick=True)
-    narr(14,G+'endings/desfecho_final_lenda.jpg',pad=0.5)
-    narr(15,G+'ui/title_keyart.png',pad=3.0,title=True); E[-1]['cap']=None
+add(kind='img',img=G+'ui/title_keyart.png',aud=[],dur=3.2,cap=None,who=None,title=True,endcard=True)
 
 # ---------- timeline
 PRE=0.5; t=PRE
 for e in E: e['t0']=t; t+=e['dur']
 TOT=t+0.3
 print('shots',len(E),'total',round(TOT,1))
-fbig=ImageFont.truetype(FONT,64); fcap=ImageFont.truetype(FONT,36); fname=ImageFont.truetype(FONT,44); forig=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-SemiBold.otf',22)
+fbig=ImageFont.truetype(FONT,64); fcap=ImageFont.truetype(FONT,36); fname=ImageFont.truetype(FONT,44); forig=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-SemiBold.otf',24); fbio=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-SemiBold.otf',34)
 def draw_cap(dr,txt,col):
     lines=textwrap.wrap(txt,46)[:3]; y=H-34-len(lines)*44
     for ln in lines:
@@ -102,6 +115,9 @@ def overlay(e):
         for y in range(H): g.putpixel((0,y),int(max(0,(y-H*0.6)/(H*0.4))*170))
         o.paste((0,0,0,255),(0,0,W,H),g.resize((W,H)))
         draw_cap(dr,e['cap'],(255,255,255) if e.get('who') else (255,226,140))
+    if e.get('endcard'):
+        f2=ImageFont.truetype(FONT,40); t='VERSÃO DE TESTE JÁ PRA JOGAR'
+        bb=dr.textbbox((0,0),t,font=f2); dr.text(((W-(bb[2]-bb[0]))//2,H-80),t,font=f2,fill=(255,226,140),stroke_width=5,stroke_fill=(20,8,4))
     if e.get('who') and e['kind']=='img':
         nm,org=NAMES[e['who']]
         nl=len(textwrap.wrap(e.get('cap') or '',46)[:3]); y0=H-34-nl*44-70
@@ -120,7 +136,7 @@ def charbg(pid):
     nm,org=NAMES[pid]; big=ImageFont.truetype(FONT,72)
     dr.text((560,170),nm,font=big,fill=(255,226,140),stroke_width=6,stroke_fill=(30,10,5))
     dr.text((564,260),org.upper(),font=forig,fill=(240,230,210))
-    dr.rectangle((560,300,980,305),fill=(200,50,30))
+    dr.rectangle((560,300,1180,305),fill=(200,50,30))
     return cv2.cvtColor(np.array(im.convert('RGB')),cv2.COLOR_RGB2BGR)
 def card(txt):
     im=Image.new('RGB',(W,H),(12,8,10)); dr=ImageDraw.Draw(im)
@@ -148,6 +164,20 @@ def render(i,lt):
     if e['kind']=='img': fr=kb(load(e['img']),lt,D+0.3,i,e.get('title'))
     elif e['kind']=='char':
         fr=e['base'].copy()
+        n=int(max(0,lt-0.35)/0.03); txt=BIO[e['pid']][:n]
+        if txt:
+            im=Image.fromarray(cv2.cvtColor(fr,cv2.COLOR_BGR2RGB)); dr=ImageDraw.Draw(im)
+            y=330
+            for ln in textwrap.wrap(BIO[e['pid']],36):
+                part=ln[:max(0,len(txt)-(y-330)//46*0)] if False else None
+                y+=46
+            # typewriter across wrapped lines
+            lines=textwrap.wrap(BIO[e['pid']],36); left=len(txt); y=330
+            for ln in lines:
+                if left<=0: break
+                seg=ln[:left]; left-=len(ln)+1
+                dr.text((562,y),seg,font=fbio,fill=(255,245,225),stroke_width=3,stroke_fill=(20,8,4)); y+=46
+            fr=cv2.cvtColor(np.array(im),cv2.COLOR_RGB2BGR)
         # bob do retrato ao falar
     elif e['kind']=='card': fr=e['base'].copy()
     else:

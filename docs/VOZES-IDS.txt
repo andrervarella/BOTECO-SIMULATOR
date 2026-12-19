@@ -56,3 +56,10 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # 31 falas tocavam outra frase (ex.: abertura "Seis meses..." tocava "Ai, meu Deus, onde é que eu me escondo?").
 # Cada uma ganhou gravação própria com o texto exato, na voz aprovada do personagem: arquivos vox/<pid>/x01..x30.ogg e adilson/lascado.ogg.
 # Regra daqui pra frente: fala com voz só toca arquivo cujo texto seja o mesmo do balão (ou o começo dele).
+
+# 19/12 15h: conferência de timbre (pitch + MFCC) de todas as falas.
+# Osvaldo "fiado" e "caderneta" estavam com outra voz (bem mais grave) -> regravadas na voz fixa l6raVcoxP3HVHp1ZzVwW.
+# Genivaldo "reflexivo" falava "Não, carioca, ..." (fora de contexto) -> regravada sem "carioca"; "sentimental" regravada. Voz fixa Kiaz9gDAtNyy6RNOxL5F.
+# Beto caminhonete/doido/qualquer/picareta/proposta eram de antes da voz fixa -> regravadas em Ew4mvm4bDZF5HPD2Jfme.
+# Vardeci: as 37 falas reescritas "falando errado" (pobrema, nóis, pranta, armoço, trabaio...) e regravadas na mesma voz 1iqz4vx5bbhE216RFB4P. Texto do balão = texto falado.
+# Originais guardados em assets_raw/vox20/backup (fora do repo).
