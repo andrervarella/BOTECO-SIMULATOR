@@ -1083,6 +1083,8 @@ func _pensao() -> void:
 	await M.say("firmino", "Ou entra no meio da roda de truco, sô. Eu tampo ocê com o boné.", "senta")
 	var cfg := {
 		"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!", "cor": Color("2b3d6b"),
+		"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira.png", "chao": 370.0,
+		"spot_rects": [Rect2(78, 214, 142, 126), Rect2(238, 196, 178, 136), Rect2(424, 206, 132, 126), Rect2(586, 140, 80, 166)],
 		"intro": "O sargento da pensão entrou no bar. Toque num esconderijo para trocar o Adilson de lugar antes que ele chegue.",
 		"spots": ["Balcão", "Roda de truco", "Mesa do Genivaldo", "Banheiro"],
 		"piadas": {"Balcão": "Atrás do balcão, abraçado no engradado.", "Roda de truco": "O Firmino gritou TRUCO e ninguém olhou pra baixo da mesa.",

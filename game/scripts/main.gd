@@ -153,12 +153,16 @@ func _debug_scene(c: String) -> void:
 	await _begin()
 	var map := "rua"
 	if c in ["oficina", "conserto", "escolha"]: map = "oficina"
-	elif c in ["bar", "atender", "truco", "truco12", "final", "fuga", "pensao", "espetinho", "espauto", "danca", "dancauto", "caminho", "caminhoauto", "brasa", "brasauto"]: map = "bar"
+	elif c in ["bar", "atender", "truco", "truco12", "final", "fuga", "fugasarg", "pensao", "espetinho", "espauto", "danca", "dancauto", "caminho", "caminhoauto", "brasa", "brasauto"]: map = "bar"
 	await go_map(map, "porta" if map != "rua" else "oficina", false)
 	state = "play"
 	match c:
 		"truco": await run_minigame(load("res://scripts/minigames/truco.gd").new(6, false, "a saideira"))
 		"fuga": await run_minigame(load("res://scripts/minigames/fuga.gd").new())
+		"fugasarg": await run_minigame(load("res://scripts/minigames/fuga.gd").new({"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!",
+			"spots": ["Balcão", "Roda de truco", "Mesa do Genivaldo", "Banheiro"], "piadas": {"Balcão": "a", "Roda de truco": "b", "Mesa do Genivaldo": "c", "Banheiro": "d"},
+			"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira.png", "chao": 370.0,
+			"spot_rects": [Rect2(78, 214, 142, 126), Rect2(238, 196, 178, 136), Rect2(424, 206, 132, 126), Rect2(586, 140, 80, 166)]}))
 		"espetinho": await run_minigame(load("res://scripts/minigames/espetinho.gd").new())
 		"truco12": await run_minigame(load("res://scripts/minigames/truco.gd").new(12, false, "R$ 20,00"))
 		"danca", "dancauto":

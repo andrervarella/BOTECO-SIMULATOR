@@ -29,6 +29,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = ThemeDB.fallback_font
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	zone_w = clampf(0.12 + 0.03 * gamb, 0.12, 0.32)
 	_new_zone()
 	msg = "Toque na tela (ou E) quando o ponteiro estiver no verde!"
@@ -82,15 +83,21 @@ func _hit() -> void:
 		await get_tree().create_timer(1.0).timeout
 		finished.emit({"score": hits, "tries": tries})
 
+var _bg: Texture2D
 func _draw() -> void:
 	var W := size.x; var H := size.y
-	draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.05, 0.05, 0.86))
+	if _bg == null: _bg = load("res://assets/ui/minigames/motor_bg.png")
+	MgUi.cover(self, _bg, W, H)
 	var pw := minf(520.0, W - 40); var px := (W - pw) / 2
-	draw_rect(Rect2(px - 10, H * 0.18, pw + 20, H * 0.62), Color(UiTheme.BG, 0.98))
-	draw_rect(Rect2(px - 10, H * 0.18, pw + 20, H * 0.62), UiTheme.YELLOW, false, 2.0)
-	_text(title, Vector2(W / 2, H * 0.18 + 26), 18, UiTheme.YELLOW)
-	_text("Acertos %d/%d   •   Tentativas %d/%d   •   Gambiarra %d" % [hits, need, tries, max_tries, gamb], Vector2(W / 2, H * 0.18 + 50), 12, UiTheme.CREAM)
-	var by := H * 0.48; var bh := 26.0
+	MgUi.faixa(self, 0, 50, W)
+	_text(title, Vector2(W / 2, 22), 18, UiTheme.YELLOW)
+	_text("Acertos %d/%d   •   Tentativas %d/%d   •   Gambiarra %d" % [hits, need, tries, max_tries, gamb], Vector2(W / 2, 42), 12, UiTheme.CREAM)
+	var by := H * 0.2 + 18; var bh := 26.0
+	# o "timing" do distribuidor: plaqueta de metal sobre o motor
+	draw_rect(Rect2(px - 14, by - 22, pw + 28, bh + 44), Color(0.08, 0.06, 0.05, 0.78))
+	draw_rect(Rect2(px - 14, by - 22, pw + 28, bh + 44), Color("8a7a62"), false, 2.0)
+	for q in [Vector2(px - 8, by - 16), Vector2(px + pw + 8, by - 16), Vector2(px - 8, by + bh + 16), Vector2(px + pw + 8, by + bh + 16)]:
+		draw_circle(q, 3, Color("b8a888"))
 	draw_rect(Rect2(px, by, pw, bh), Color("3a302a"))
 	draw_rect(Rect2(px + pw * (zone_c - zone_w / 2), by, pw * zone_w, bh), UiTheme.GREEN)
 	draw_rect(Rect2(px + pw * (zone_c - zone_w / 6), by, pw * zone_w / 3, bh), UiTheme.GREEN.lightened(0.25))
@@ -99,8 +106,9 @@ func _draw() -> void:
 	draw_rect(Rect2(nx - 3, by - 10, 6, bh + 20), UiTheme.YELLOW)
 	draw_colored_polygon(PackedVector2Array([Vector2(nx - 8, by - 14), Vector2(nx + 8, by - 14), Vector2(nx, by - 4)]), UiTheme.YELLOW)
 	var col := UiTheme.CREAM.lerp(_flash_col, _flash)
-	_text(msg, Vector2(W / 2, by + bh + 36), 15, col)
-	_text("TOQUE EM QUALQUER LUGAR", Vector2(W / 2, H * 0.8 - 14), 11, Color(UiTheme.CREAM, 0.6))
+	MgUi.faixa(self, H - 46, 46, W, 0.6)
+	_text(msg, Vector2(W / 2, H - 26), 15, col)
+	_text("TOQUE EM QUALQUER LUGAR", Vector2(W / 2, H - 8), 11, Color(UiTheme.CREAM, 0.7))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

@@ -11,7 +11,7 @@ const MIN_W := 0.035          # largura mínima (fração da área) pro tijolo p
 var title := ""
 var bonus := 0                 # nível do aspecto: deixa o tijolo mais lento
 var rows: Array = []           # [{x, w}] em fração da largura da área (0..1)
-var cur_w := 0.30
+var cur_w := 0.56
 var t := 0.0
 var speed := 0.9
 var caidos := 0
@@ -24,6 +24,7 @@ var _flash_col := Color.WHITE
 var _cut: Array = []           # pedaços caindo: {x, w, y, vy, row}
 var autoplay := false
 var _bg: Texture2D
+var _tij: Texture2D
 var _auto_t := 0.0
 
 const FALAS_PERFEITO := ["No prumo, patrão! Nem o nível acha defeito!", "Isso é arte! Põe na parede do museu!", "Mestre de obra! Vou te pagar... semana que vem."]
@@ -38,8 +39,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_font = ThemeDB.fallback_font
-	_bg = load("res://assets/ui/cenas/obra_casa.png")
-	rows = [{"x": 0.35, "w": 0.30}]          # a fiada que já tava lá
+	_bg = load("res://assets/ui/minigames/tijolo_bg.png")
+	_tij = load("res://assets/ui/minigames/tijolo.png")
+	rows = [{"x": 0.22, "w": 0.56}]          # a fiada que já tava lá
 	_novo()
 	msg = "Toque na tela (ou E) pra soltar o tijolo em cima da fiada!"
 
@@ -91,7 +93,7 @@ func _soltar() -> void:
 		caidos += 1
 		_cut.append({"x": x, "w": cur_w, "y": 0.0, "vy": 0.0, "row": lvl})
 		Sfx.play("tombo", -6)
-		msg = FALAS_CAIU[randi() % FALAS_CAIU.size()]
+		var ic := randi() % FALAS_CAIU.size(); msg = FALAS_CAIU[ic]; Sfx.say("vardeci", "tj_caiu%d" % ic)
 		_flash = 1.0; _flash_col = UiTheme.RED
 	else:
 		if x < l: _cut.append({"x": x, "w": l - x, "y": 0.0, "vy": 0.0, "row": lvl})
@@ -100,11 +102,11 @@ func _soltar() -> void:
 		if perfeito:
 			w = base["w"]; l = base["x"]     # encaixe perfeito não perde nada
 			bons += 1
-			msg = FALAS_PERFEITO[randi() % FALAS_PERFEITO.size()]
+			var ip := randi() % FALAS_PERFEITO.size(); msg = FALAS_PERFEITO[ip]; Sfx.say("vardeci", "tj_perf%d" % ip)
 			_flash_col = UiTheme.GREEN
 			Sfx.play("chave", -2)
 		else:
-			msg = FALAS_OK[randi() % FALAS_OK.size()]
+			var io := randi() % FALAS_OK.size(); msg = FALAS_OK[io]; Sfx.say("vardeci", "tj_ok%d" % io)
 			_flash_col = UiTheme.YELLOW
 			Sfx.play("soco_mesa", -10)
 		_flash = 1.0
@@ -118,63 +120,68 @@ func _soltar() -> void:
 		elif bons >= 4: msg = "Parede no prumo! O Vardeci vai dizer que foi ele."
 		else: msg = "Tá de pé. Torta, mas de pé."
 		await get_tree().create_timer(1.2).timeout
-		finished.emit({"score": assentados, "bons": bons, "caidos": caidos, "prumo": cur_w / 0.30})
+		finished.emit({"score": assentados, "bons": bons, "caidos": caidos, "prumo": cur_w / 0.56})
+
+## Coordenadas do cenário (tijolo_bg.png, 688x384): o baldrame onde a parede sobe.
+const BG_X0 := 215.0
+const BG_X1 := 455.0
+const BG_CHAO := 270.0
+const BG_TIJ_H := 16.0
+const VARDECI := Vector2(560, 158)   # cabeça do Vardeci na rede (para o balão)
 
 func _draw() -> void:
 	var W := size.x; var H := size.y
-	draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.05, 0.05, 0.86))
-	var pw := minf(520.0, W - 40); var px := (W - pw) / 2
-	var top := H * 0.12; var ph := H * 0.76
-	draw_rect(Rect2(px - 10, top, pw + 20, ph), Color(UiTheme.BG, 0.98))
-	if _bg:   # a obra do Vardeci ao fundo, escurecida
-		var src_w := _bg.get_width() * minf(1.0, (pw + 20) / ph * _bg.get_height() / _bg.get_width())
-		var src := Rect2((_bg.get_width() - src_w) / 2, 0, src_w, _bg.get_height())
-		draw_texture_rect_region(_bg, Rect2(px - 10, top, pw + 20, ph), src, Color(0.42, 0.38, 0.36))
-		draw_rect(Rect2(px - 10, top, pw + 20, 64), Color(0, 0, 0, 0.45))
-	draw_rect(Rect2(px - 10, top, pw + 20, ph), UiTheme.YELLOW, false, 2.0)
-	_text(title, Vector2(W / 2, top + 26), 18, UiTheme.YELLOW)
-	var assent := rows.size() - 1
-	_text("Tijolos %d/%d   •   No prumo %d   •   Caíram %d/3" % [assent, TOTAL, bons, caidos], Vector2(W / 2, top + 50), 12, UiTheme.CREAM)
-	# chão de terra e área da parede
-	var bh := clampf(ph * 0.07, 18.0, 30.0)
-	var ground := top + ph - 70
-	draw_rect(Rect2(px, ground, pw, 14), Color("6b4a2f"))
-	draw_rect(Rect2(px, ground + 14, pw, 4), Color("4a3220"))
-	# fiadas assentadas
+	var kk: Array = MgUi.cover(self, _bg, W, H) if _bg else [1.0, Vector2.ZERO]
+	var k: float = kk[0]; var off: Vector2 = kk[1]
+	var px := off.x + BG_X0 * k
+	var pw := (BG_X1 - BG_X0) * k
+	var ground := off.y + BG_CHAO * k
+	var bh := BG_TIJ_H * k
+	# fiadas assentadas (a primeira é a fiada que o Vardeci já tinha feito)
 	for i in rows.size():
 		var rw: Dictionary = rows[i]
-		var y := ground - (i + 1) * bh
-		_tijolo(px + pw * rw["x"], y, pw * rw["w"], bh, i == 0)
-	# pedaços caindo
+		_fiada(px + pw * float(rw["x"]), ground - (i + 1) * bh, pw * float(rw["w"]), bh, 1.0, i == 0)
 	for c in _cut:
-		var y2: float = ground - (c["row"] + 1) * bh + c["y"]
-		_tijolo(px + pw * c["x"], y2, pw * c["w"], bh, false, 0.75)
-	# tijolo que balança (e o prumo: linha com peso)
+		var y2: float = ground - (float(c["row"]) + 1) * bh + float(c["y"])
+		_fiada(px + pw * float(c["x"]), y2, pw * float(c["w"]), bh, 0.85)
+	# o tijolo que balança, com o prumo (linha com peso) marcando a fiada de baixo
 	if not done:
-		var yb := ground - (rows.size() + 1) * bh - 18
-		var bx := px + pw * _pos_x()
+		var yb := ground - (rows.size() + 1) * bh - bh * 1.2
 		var base: Dictionary = rows[-1]
 		var lx: float = px + pw * float(base["x"])
-		draw_line(Vector2(lx, top + 62), Vector2(lx, ground - rows.size() * bh), Color(UiTheme.CREAM, 0.25), 1.0)
-		draw_circle(Vector2(lx, top + 66), 4, Color("9aa0a6"))
-		_tijolo(bx, yb, pw * cur_w, bh, false)
-	var col := UiTheme.CREAM.lerp(_flash_col, _flash)
-	_text(msg, Vector2(W / 2, ground + 44), 14, col)
-	_text("TOQUE EM QUALQUER LUGAR", Vector2(W / 2, top + ph - 8), 11, Color(UiTheme.CREAM, 0.6))
+		var rx: float = lx + pw * float(base["w"])
+		for xx in [lx, rx]:
+			draw_line(Vector2(xx, yb - bh * 2.5), Vector2(xx, ground - rows.size() * bh), Color(1, 1, 1, 0.35), 1.0)
+			draw_circle(Vector2(xx, yb - bh * 2.5), 3, Color("9aa0a6"))
+		_fiada(px + pw * _pos_x(), yb, pw * cur_w, bh, 1.0)
+	# HUD dentro da cena
+	MgUi.faixa(self, 0, 50, W)
+	_text(title, Vector2(W / 2, 22), 18, UiTheme.YELLOW)
+	var assent := rows.size() - 1
+	_text("Tijolos %d/%d   •   No prumo %d   •   Caíram %d/3" % [assent, TOTAL, bons, caidos], Vector2(W / 2, 42), 12, UiTheme.CREAM)
+	# o Vardeci comenta lá da rede
+	if msg != "":
+		MgUi.balao(self, off + VARDECI * k, msg, minf(260.0, W * 0.35), 13)
+	if _flash > 0.0:
+		draw_rect(Rect2(0, 0, W, H), Color(_flash_col, 0.12 * _flash))
+	MgUi.faixa(self, H - 26, 26, W, 0.45)
+	_text("TOQUE EM QUALQUER LUGAR PRA SOLTAR O TIJOLO", Vector2(W / 2, H - 8), 11, Color(UiTheme.CREAM, 0.8))
 
-func _tijolo(x: float, y: float, w: float, h: float, base: bool, alpha := 1.0) -> void:
-	var c := Color("b5562f") if not base else Color("8f8a80")
-	c.a = alpha
-	draw_rect(Rect2(x, y, w, h), c)
-	draw_rect(Rect2(x, y, w, 3), Color(c.lightened(0.18), alpha))
-	draw_rect(Rect2(x, y + h - 3, w, 3), Color(c.darkened(0.25), alpha))
-	# furos e massa escorrendo
-	if not base and w > 24:
-		var n := int(w / 22)
-		for k in n:
-			draw_rect(Rect2(x + 8 + k * 22, y + h * 0.35, 6, h * 0.3), Color(0.25, 0.1, 0.05, 0.55 * alpha))
-	draw_rect(Rect2(x, y + h - 1, w, 2), Color(0.85, 0.82, 0.74, 0.8 * alpha))
-	draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.6 * alpha), false, 1.5)
+## Uma fiada: tijolos do sprite lado a lado (sem esticar), cortada na largura da fiada, com massa embaixo.
+func _fiada(x: float, y: float, w: float, h: float, alpha := 1.0, base := false) -> void:
+	if w <= 1.0: return
+	var mod := Color(1, 1, 1, alpha) if not base else Color(0.75, 0.72, 0.68, alpha)
+	if _tij:
+		var tw := h * _tij.get_width() / float(_tij.get_height())
+		var xx := x
+		while xx < x + w - 0.5:
+			var cw := minf(tw, x + w - xx)
+			draw_texture_rect_region(_tij, Rect2(xx, y, cw, h), Rect2(0, 0, _tij.get_width() * cw / tw, _tij.get_height()), mod)
+			xx += tw
+	else:
+		draw_rect(Rect2(x, y, w, h), Color("b5562f", alpha))
+	draw_rect(Rect2(x, y + h - 2, w, 2), Color(0.82, 0.8, 0.74, 0.85 * alpha))   # massa
+	draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.35 * alpha), false, 1.0)
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

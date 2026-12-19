@@ -2,7 +2,8 @@ extends Control
 ## FUJA DO BRUTÃO: o namorado da Sandra Furacão (segurança, 1,98 m) ouviu a dedicatória na Bira FM
 ## e veio atrás do Adilson no bar. Quatro esconderijos; a cada rodada o Brutão fareja um deles e vai até lá.
 ## Toque num esconderijo para mudar de lugar antes que ele chegue. Nas últimas rodadas ele muda de ideia no meio.
-## Pego = desfecho de vergonha (sem violência). Sobreviveu às rodadas = fuga do século. Desenho todo em código.
+## Pego = desfecho de vergonha (sem violência). Sobreviveu às rodadas = fuga do século.
+## Cenário e caçador em pixel art do PixelLab; os esconderijos são as coisas de verdade do cenário.
 
 signal finished(result: Dictionary)
 
@@ -11,6 +12,17 @@ var hunter := "BRUTÃO"
 var titulo := "FUJA DO BRUTÃO!"
 var intro := "O namorado da Sandra é segurança e ouviu a rádio. Toque num esconderijo para trocar de lugar antes que ele chegue."
 var hunter_cor := Color("15151a")
+# cenário (PixelLab) e onde fica cada esconderijo na imagem 688x384
+var bg_path := "res://assets/ui/minigames/fuga_bg1.png"
+var sprite_path := "res://assets/ui/minigames/fuga_brutao.png"
+var spot_rects: Array = [Rect2(36, 222, 146, 104), Rect2(206, 228, 196, 84), Rect2(422, 104, 122, 206), Rect2(576, 124, 82, 184)]
+var chao := 352.0
+var _bg: Texture2D
+var _spr: Texture2D
+var _k := 1.0
+var _off := Vector2.ZERO
+var _dir := 0             # 0 parado (de frente), 1 direita, -1 esquerda
+var _anim := 0.0
 var PIADAS := {
 	"Freezer": "Tá gelado aqui... igual o coração da Sandra.",
 	"Mesa de sinuca": "Debaixo da mesa. Cheiro de giz e de chulé.",
@@ -38,8 +50,6 @@ var _font: Font
 var _boxes: Array = []
 var _shake := 0.0
 var _por: Texture2D
-var _sb: StyleBox = UiTheme.tex("btn")
-var _sb_hot: StyleBox = UiTheme.tex("btn_hi")
 
 ## Mesma brincadeira com outro caçador (ex.: o sargento da pensão). cfg: hunter, titulo, intro, spots, piadas, falas, cor.
 func _init(cfg := {}) -> void:
@@ -47,6 +57,8 @@ func _init(cfg := {}) -> void:
 	hunter = cfg.get("hunter", hunter); titulo = cfg.get("titulo", titulo); intro = cfg.get("intro", intro)
 	SPOTS = cfg.get("spots", SPOTS); PIADAS = cfg.get("piadas", PIADAS); FALAS = cfg.get("falas", FALAS)
 	hunter_cor = cfg.get("cor", hunter_cor)
+	bg_path = cfg.get("bg", bg_path); sprite_path = cfg.get("sprite", sprite_path)
+	spot_rects = cfg.get("spot_rects", spot_rects); chao = cfg.get("chao", chao)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -54,6 +66,9 @@ func _ready() -> void:
 	_font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 	if ResourceLoader.exists("res://assets/portraits/adilson.png"):
 		_por = load("res://assets/portraits/adilson.png")
+	if ResourceLoader.exists(bg_path): _bg = load(bg_path)
+	if ResourceLoader.exists(sprite_path): _spr = load(sprite_path)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	await get_tree().process_frame
 	_layout()
 	me = randi() % SPOTS.size()
@@ -66,10 +81,14 @@ func _ready() -> void:
 
 func _layout() -> void:
 	_boxes = []
-	var W := size.x; var n := SPOTS.size()
-	var bw := minf(130.0, (W - 40) / n - 10); var gap := (W - bw * n) / (n + 1)
-	for i in n:
-		_boxes.append(Rect2(gap + i * (bw + gap), size.y * 0.52, bw, 70))
+	var W := size.x; var H := size.y
+	if _bg:
+		_k = maxf(W / _bg.get_width(), H / _bg.get_height())
+		# preso embaixo: corta o teto (a faixa de texto fica lá) e mostra o chão onde o caçador anda
+		_off = Vector2((W - _bg.get_width() * _k) / 2.0, H - _bg.get_height() * _k)
+	for r in spot_rects:
+		var rr: Rect2 = r
+		_boxes.append(Rect2(_off + rr.position * _k, rr.size * _k))
 
 func _cx(i: int) -> float:
 	return _boxes[i].get_center().x
@@ -78,7 +97,7 @@ func _new_round() -> void:
 	rnd += 1
 	if rnd > rounds:
 		_end(true); return
-	phase = "walk"; t = 0.0
+	phase = "walk"; t = 0.0; _dir = 0
 	dur = maxf(1.25, 2.4 - 0.3 * (rnd - 1))
 	# ele quase sempre fareja onde você está: tem que trocar de lugar
 	target = me if randf() < 0.75 else (me + 1 + randi() % (SPOTS.size() - 1)) % SPOTS.size()
@@ -105,7 +124,10 @@ func _process(delta: float) -> void:
 			if sub != "Não... ali! ALI!":
 				sub = "Não... ali! ALI!"; from_x = brutao_x; Sfx.play("ooh", -8)
 			k = clampf((t - dur * 0.5) / (dur * 0.5), 0.0, 1.0)
-		brutao_x = lerpf(from_x, _cx(tg), k * k * (3 - 2 * k))
+		var nx := lerpf(from_x, _cx(tg), k * k * (3 - 2 * k))
+		_dir = 0 if absf(nx - brutao_x) < 0.15 else (1 if nx > brutao_x else -1)
+		_anim += delta * (9.0 if _dir != 0 else 0.0)
+		brutao_x = nx
 		if autoplay:
 			_auto_t += delta
 			if _auto_t > 0.4 and me == tg:
@@ -116,13 +138,13 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _check() -> void:
-	phase = "check"
+	phase = "check"; _dir = 2
 	var tg := _cur_target()
 	_shake = 1.0
 	if tg == me:
 		Sfx.play("fracasso", -2)
 		msg = "ACHEI!"
-		sub = "%s olhou %s e te achou." % [hunter.capitalize(), SPOTS[me].to_lower()]
+		sub = "%s foi direto em: %s. Te achou!" % [hunter.capitalize(), SPOTS[me]]
 		await get_tree().create_timer(1.6).timeout
 		_end(false)
 	else:
@@ -166,66 +188,75 @@ func _end(win: bool) -> void:
 # ------------------------------------------------------------------ DESENHO
 func _draw() -> void:
 	var W := size.x; var H := size.y
-	draw_rect(Rect2(0, 0, W, H), Color("1c1512"))
-	# chão de ladrilho do bar
-	for yy in range(int(H * 0.45), int(H), 16):
-		for xx in range(0, int(W), 16):
-			if ((xx + yy) / 16) % 2 == 0:
-				draw_rect(Rect2(xx, yy, 16, 16), Color("2a211c"))
 	var sh := Vector2(randf_range(-3, 3), randf_range(-2, 2)) * _shake
-	draw_string(_font, Vector2(0, 30) + sh, msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, UiTheme.YELLOW)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 54), sub, HORIZONTAL_ALIGNMENT_CENTER, W - 40, 13, UiTheme.CREAM)
-	# esconderijos
+	if _bg:
+		draw_texture_rect(_bg, Rect2(_off + sh, Vector2(_bg.get_width(), _bg.get_height()) * _k), false, Color(0.82, 0.8, 0.78))
+	else:
+		draw_rect(Rect2(0, 0, W, H), Color("1c1512"))
+	var tt := Time.get_ticks_msec() / 1000.0
+	# esconderijos: contorno discreto; o que o caçador farejou pisca vermelho
 	for i in _boxes.size():
-		var r: Rect2 = _boxes[i]
+		var r: Rect2 = (_boxes[i] as Rect2)
+		r.position += sh
 		var hot: bool = phase == "walk" and i == _cur_target()
-		draw_style_box(_sb_hot if hot else _sb, r)
-		draw_string(_font, Vector2(r.position.x, r.end.y + 16), SPOTS[i], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, UiTheme.CREAM)
-		_icon(i, r)
-		if i == me and _por:
-			var pr := Rect2(r.get_center() - Vector2(18, 26), Vector2(36, 36))
-			draw_texture_rect(_por, pr, false)
-			draw_string(ThemeDB.fallback_font, Vector2(r.position.x, r.position.y - 4), "você", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 11, UiTheme.YELLOW)
-	# Brutão: segurança enorme, óculos escuros, terno preto
-	var bx := brutao_x + sh.x
-	var by := H * 0.52 - 6
-	draw_rect(Rect2(bx - 22, by - 52, 44, 58), hunter_cor)                  # roupa
-	draw_rect(Rect2(bx - 4, by - 52, 8, 30), Color("e9e4da"))               # camisa
-	draw_rect(Rect2(bx - 2, by - 50, 4, 22), Color("b01c1c"))               # gravata
-	draw_circle(Vector2(bx, by - 66), 15, Color("8a5a3c"))                  # cabeça raspada
-	draw_rect(Rect2(bx - 13, by - 70, 26, 7), Color("050505"))              # óculos
-	draw_line(Vector2(bx - 8, by - 58), Vector2(bx + 8, by - 58), Color("3a1e10"), 2.0)  # boca brava
-	draw_string(_font, Vector2(bx - 80, by - 88), hunter, HORIZONTAL_ALIGNMENT_CENTER, 160, 12, UiTheme.RED)
+		if hot:
+			MgUi.glow_rect(self, r, UiTheme.RED, tt)
+		else:
+			draw_rect(r, Color(UiTheme.CREAM, 0.18 + (0.12 if i == me else 0.0)), false, 2.0)
+	# o caçador andando pelo bar (sprite PixelLab), pé no chão do cenário
+	_cacador(Vector2(brutao_x, minf(_off.y + chao * _k, H - 34)) + sh)
+	# nomes dos esconderijos por cima de tudo (o caçador não tampa)
+	for i in _boxes.size():
+		var rl: Rect2 = _boxes[i]
+		_etiqueta(Vector2(rl.get_center().x, minf(rl.end.y - 26, H - 62)) + sh, "%d  %s" % [i + 1, SPOTS[i]], UiTheme.YELLOW if i == me else UiTheme.CREAM)
+	# o Adilson espiando de dentro do esconderijo escolhido
+	if me < _boxes.size() and _por:
+		var r2: Rect2 = _boxes[me]
+		var bob := sin(tt * 5.0) * 3.0
+		var ps := clampf(r2.size.x * 0.5, 34.0, 54.0)
+		var pp := Vector2(r2.end.x - ps * 0.85, maxf(r2.position.y + 4, 90.0) + bob) + sh
+		draw_circle(pp + Vector2(ps, ps) / 2, ps * 0.62, Color(0, 0, 0, 0.45))
+		draw_texture_rect(_por, Rect2(pp, Vector2(ps, ps)), false)
+		draw_arc(pp + Vector2(ps, ps) / 2, ps * 0.6, 0, TAU, 32, UiTheme.YELLOW, 2.0, true)
+		_etiqueta(pp + Vector2(ps / 2, -16), "VOCÊ", UiTheme.YELLOW)
+	# textos em faixas
+	MgUi.faixa(self, 0, 76, W)
+	draw_string_outline(_font, Vector2(0, 28) + sh, msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, 4, Color(0, 0, 0, 0.8))
+	draw_string(_font, Vector2(0, 28) + sh, msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, UiTheme.YELLOW)
+	draw_multiline_string(ThemeDB.fallback_font, Vector2(20, 50), sub, HORIZONTAL_ALIGNMENT_CENTER, W - 40, 13, 2, UiTheme.CREAM)
 	if phase == "walk":
 		var k := clampf(t / dur, 0.0, 1.0)
-		draw_rect(Rect2(W * 0.25, H - 22, W * 0.5, 8), Color("120f0d"))
-		draw_rect(Rect2(W * 0.25, H - 22, W * 0.5 * (1.0 - k), 8), UiTheme.ORANGE)
+		MgUi.faixa(self, H - 30, 30, W, 0.5)
+		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5, 10), Color("120f0d"))
+		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5 * (1.0 - k), 10), UiTheme.ORANGE)
+		draw_string(ThemeDB.fallback_font, Vector2(0, H - 22), "toque num esconderijo para trocar de lugar", HORIZONTAL_ALIGNMENT_CENTER, W, 11, Color(UiTheme.CREAM, 0.8))
 
-func _icon(i: int, r: Rect2) -> void:
-	var c := r.get_center()
-	var nome: String = SPOTS[i]
-	i = {"Freezer": 0, "Mesa de sinuca": 1, "Engradados": 2, "Banheiro": 3}.get(nome, -1)
-	if i == -1:
-		match nome:
-			"Balcão":
-				draw_rect(Rect2(c.x - 34, c.y - 2, 68, 18), Color("8a5a32"))
-				for k in 4: draw_rect(Rect2(c.x - 26 + k * 14, c.y - 20, 6, 18), Color("6b3a1a") if k % 2 == 0 else Color("2f6b3a"))
-			"Roda de truco":
-				draw_rect(Rect2(c.x - 30, c.y - 6, 60, 20), Color("2f6b3a"))
-				for k in 3: draw_rect(Rect2(c.x - 18 + k * 12, c.y - 2, 9, 12), Color("f4e6cb"))
-				draw_circle(Vector2(c.x + 26, c.y - 16), 7, Color("c82828"))   # boné do Firmino
-			_:
-				draw_rect(Rect2(c.x - 28, c.y - 4, 56, 8), UiTheme.YELLOW)
-				draw_circle(Vector2(c.x - 20, c.y - 12), 6, Color("e0a88a"))
-				draw_rect(Rect2(c.x - 14, c.y - 16, 34, 9), Color("e8c23a"))     # Genivaldo deitado na mesa
-		return
-	match i:
-		0:  # freezer
-			draw_rect(Rect2(c.x - 22, c.y - 22, 44, 40), Color("c8d6dc")); draw_rect(Rect2(c.x - 18, c.y - 18, 36, 14), Color("7fb3c8"))
-		1:  # mesa de sinuca
-			draw_rect(Rect2(c.x - 30, c.y - 8, 60, 22), Color("2f6b3a")); draw_rect(Rect2(c.x - 30, c.y - 8, 60, 22), Color("5a3a22"), false, 3.0)
-		2:  # engradados
-			for k in 3:
-				draw_rect(Rect2(c.x - 24 + k * 16, c.y - 4 - (k % 2) * 14, 15, 14), Color("c0392b"))
-		3:  # banheiro
-			draw_rect(Rect2(c.x - 14, c.y - 24, 28, 44), Color("6b4a33")); draw_circle(Vector2(c.x + 8, c.y), 2, UiTheme.YELLOW)
+func _cacador(pe: Vector2) -> void:
+	var esc := 2.1 * _k
+	if _spr == null:
+		draw_rect(Rect2(pe.x - 22, pe.y - 70, 44, 70), hunter_cor); return
+	var row := 0; var col := 0
+	if _dir == 1: row = 1; col = int(_anim) % 6
+	elif _dir == -1: row = 2; col = int(_anim) % 6
+	elif _dir == 2: row = 0; col = 1        # de costas, olhando o esconderijo
+	var src := Rect2(col * 64, row * 64, 64, 64)
+	var sz := Vector2(64, 64) * esc
+	var dst := Rect2(pe.x - sz.x / 2, pe.y - 62 * esc, sz.x, sz.y)
+	draw_set_transform(Vector2(pe.x, pe.y), 0, Vector2(1, 0.3))
+	draw_circle(Vector2.ZERO, 22 * esc, Color(0, 0, 0, 0.35))
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect_region(_spr, dst, src)
+	var f := _font
+	var w := f.get_string_size(hunter, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var tp := Vector2(pe.x - w / 2, dst.position.y + 4 * esc)
+	draw_string_outline(f, tp, hunter, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.9))
+	draw_string(f, tp, hunter, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UiTheme.RED)
+
+func _etiqueta(centro_topo: Vector2, txt: String, cor: Color) -> void:
+	var f := ThemeDB.fallback_font
+	var fs := 12
+	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(centro_topo.x - w / 2 - 6, centro_topo.y, w + 12, fs + 8)
+	draw_rect(r, Color(0.05, 0.03, 0.02, 0.75))
+	draw_rect(r, Color(cor, 0.5), false, 1.0)
+	draw_string(f, Vector2(r.position.x + 6, r.position.y + fs + 2), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, cor)

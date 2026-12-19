@@ -37,41 +37,47 @@ var autoplay := false
 func _init(p_pac: int) -> void:
 	paciencia = p_pac
 
+var _bg: Texture2D
+var _cli: Texture2D
+var _cli_pid := ""
+var _t := 0.0
+var _hop := 0.0
+const BG_BALCAO := 300.0     # topo do balcão no cenário balcao_bg.png (688x384)
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new(); bg.color = Color(0.06, 0.05, 0.05, 0.85); bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.offset_left = 30; panel.offset_right = -30; panel.offset_top = 16; panel.offset_bottom = -16
-	add_child(panel)
-	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; panel.add_child(v)
-	var t := UiTheme.label("BALCÃO DO OSVALDO — Sexta, fim de tarde", 16, UiTheme.YELLOW)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
-	info_l = UiTheme.label("", 11); info_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(info_l)
-	var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(h)
-	portrait = TextureRect.new(); portrait.custom_minimum_size = Vector2(80, 80)
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	h.add_child(portrait)
-	var vv := VBoxContainer.new(); h.add_child(vv)
-	who_l = UiTheme.label("", 14, UiTheme.YELLOW); vv.add_child(who_l)
-	said_l = UiTheme.label("", 15); said_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	said_l.custom_minimum_size = Vector2(300, 40); vv.add_child(said_l)
-	bar = ProgressBar.new(); bar.show_percentage = false; bar.custom_minimum_size = Vector2(300, 10)
-	bar.add_theme_stylebox_override("fill", UiTheme.box(UiTheme.ORANGE, UiTheme.ORANGE, 0, 3, 1.0))
-	vv.add_child(bar)
-	vv.add_child(UiTheme.label("Paciência do freguês", 10, Color(UiTheme.CREAM, 0.6)))
-	react_l = UiTheme.label("", 13, UiTheme.GREEN); react_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(react_l)
-	var bh := HBoxContainer.new(); bh.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(bh)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_bg = load("res://assets/ui/minigames/balcao_bg.png")
+	# HUD: título e placar na faixa de cima
+	var top := VBoxContainer.new(); top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top.offset_top = 2; top.add_theme_constant_override("separation", 0); add_child(top)
+	var t := UiTheme.label("BALCÃO DO OSVALDO", 16, UiTheme.YELLOW, 4)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; top.add_child(t)
+	info_l = UiTheme.label("", 11, UiTheme.CREAM, 4); info_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; top.add_child(info_l)
+	# reação no meio da tela
+	react_l = UiTheme.label("", 15, UiTheme.GREEN, 5); react_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	react_l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); react_l.offset_top = -118; react_l.offset_bottom = -92
+	react_l.offset_left = -300; react_l.offset_right = 300; add_child(react_l)
+	# compatibilidade com o resto do código (texto vai no balão desenhado)
+	who_l = Label.new(); said_l = Label.new(); portrait = TextureRect.new()
+	bar = ProgressBar.new(); bar.visible = false; add_child(bar)
+	# os itens ficam em cima do balcão, cada um com seu desenho e preço
+	var bh := HBoxContainer.new(); bh.alignment = BoxContainer.ALIGNMENT_CENTER
+	bh.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); bh.offset_top = -86; bh.offset_bottom = -4
+	bh.add_theme_constant_override("separation", 8); add_child(bh)
 	for k in ITEMS:
 		var b := Button.new()
-		b.text = "%s\n%s" % [ITEMS[k][0], GS.brl(ITEMS[k][1])]
-		b.custom_minimum_size = Vector2(96, 52)
+		b.text = GS.brl(ITEMS[k][1])
+		b.tooltip_text = ITEMS[k][0]
+		b.icon = load("res://assets/ui/minigames/itens/%s.png" % k)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.custom_minimum_size = Vector2(78, 80)
+		b.add_theme_font_size_override("font_size", 11)
+		b.add_theme_constant_override("icon_max_width", 54)
+		b.focus_mode = Control.FOCUS_NONE
 		var key: String = k
 		b.pressed.connect(func(): _serve(key))
 		bh.add_child(b); btns.append(b)
@@ -80,6 +86,33 @@ func _ready() -> void:
 	queue = queue.slice(0, 5)
 	time_max = 5.0 + 0.6 * paciencia
 	_next()
+
+func _draw() -> void:
+	var W := size.x; var H := size.y
+	if _bg == null: return
+	var kk: Array = MgUi.cover(self, _bg, W, H)
+	var k: float = kk[0]; var off: Vector2 = kk[1]
+	var balcao_y := off.y + BG_BALCAO * k
+	# o freguês, de pé do outro lado do balcão
+	if _cli:
+		var sc := clampf((balcao_y - 150.0) / 50.0, 2.4, 3.5)
+		var dw := 64.0 * sc
+		var hop := -absf(sin(_hop * 10.0)) * 8.0 * minf(_hop, 1.0)
+		var r := Rect2(W / 2 - dw / 2, balcao_y - 50.0 * sc + hop, dw, dw)
+		draw_texture_rect_region(_cli, r, Rect2(0, 0, 64, 64))
+	# o balcão desenhado por cima (o freguês fica atrás dele)
+	var src := Rect2(0, BG_BALCAO, _bg.get_width(), _bg.get_height() - BG_BALCAO)
+	draw_texture_rect_region(_bg, Rect2(off.x, balcao_y, _bg.get_width() * k, src.size.y * k), src)
+	MgUi.faixa(self, 0, 46, W)
+	# balão com o pedido e a paciência do freguês
+	if _cli and said_l.text != "":
+		var sc2 := clampf((balcao_y - 150.0) / 50.0, 2.4, 3.5)
+		var head := Vector2(W / 2 + 18 * sc2, balcao_y - 50.0 * sc2 + 4)
+		var pw := 120.0; var pr := Rect2(head.x - pw / 2, head.y - 4, pw, 7)
+		MgUi.balao(self, head + Vector2(0, -8), "%s: %s" % [who_l.text, said_l.text], minf(300.0, W * 0.4), 13)
+		draw_rect(pr.grow(1), Color(0, 0, 0, 0.7))
+		var frac := clampf(time_left / time_max, 0.0, 1.0)
+		draw_rect(Rect2(pr.position, Vector2(pw * frac, 7)), UiTheme.GREEN.lerp(UiTheme.RED, 1.0 - frac))
 
 func _next() -> void:
 	if idx >= queue.size():
@@ -90,7 +123,8 @@ func _next() -> void:
 		finished.emit({"ok": ok, "total": queue.size(), "money": money})
 		return
 	var o: Array = queue[idx]
-	portrait.texture = load("res://assets/portraits/%s.png" % o[0])
+	_cli = load("res://assets/chars/%s.png" % o[0]); _cli_pid = o[0]; _hop = 0.0
+	if not autoplay: Sfx.say(o[0], "pede")
 	who_l.text = GS.NAMES[o[0]]
 	said_l.text = "\"%s\"" % o[2]
 	time_left = time_max
@@ -100,6 +134,8 @@ func _next() -> void:
 	info_l.text = "Pedido %d de %d  •  Acertos %d  •  Caixa %s" % [idx + 1, queue.size(), ok, GS.brl(money)]
 
 func _process(delta: float) -> void:
+	_t += delta; _hop += delta
+	queue_redraw()
 	if busy:
 		return
 	time_left -= delta

@@ -51,6 +51,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = ThemeDB.fallback_font
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_prev_music = Sfx.current_music; Sfx.music("truco")
 	var bh := HBoxContainer.new()
 	bh.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -462,12 +463,13 @@ func _process(_d: float) -> void:
 	if bebado >= 3:
 		for b in card_btns: b.queue_redraw()
 
+var _bg: Texture2D
 func _draw() -> void:
 	var W := size.x; var H := size.y
-	draw_rect(Rect2(0, 0, W, H), Color("1d3a26"))
-	for i in 40:
-		draw_line(Vector2(0, i * 10), Vector2(W, i * 10 + 6), Color(0, 0, 0, 0.05), 1.0)
-	draw_rect(Rect2(8, 8, W - 16, H - 16), Color("6b4a2b"), false, 6.0)
+	if _bg == null: _bg = load("res://assets/ui/minigames/truco_bg.png")
+	MgUi.cover(self, _bg, W, H)
+	draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, 0.12))
+	MgUi.faixa(self, 0, 52, W)
 	# placar
 	_text("VOCÊ %d  x  %d FIRMINO" % [score[0], score[1]], Vector2(W / 2 + 40, 26), 18, UiTheme.YELLOW)
 	_text("Partida até %d  •  Valendo %d  •  Prêmio: %s" % [target, value, stake], Vector2(W / 2 + 40, 44), 11, UiTheme.CREAM)

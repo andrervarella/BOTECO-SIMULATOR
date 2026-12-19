@@ -43,14 +43,21 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = ThemeDB.fallback_font
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	await get_tree().process_frame
 	_layout()
 	_new_shot()
 
+var _bg: Texture2D
+## Pano verde da mesa no cenário sinuca_bg.png (688x384).
+const FELT := Rect2(128, 73, 431, 240)
 func _layout() -> void:
 	var W := size.x; var H := size.y
-	var tw := minf(440.0, W - 120); var th := tw * 0.5
-	_table = Rect2((W - tw) / 2, H * 0.2, tw, th)
+	_bg = load("res://assets/ui/minigames/sinuca_bg.png")
+	var k := maxf(W / _bg.get_width(), H / _bg.get_height())
+	var off := Vector2((W - _bg.get_width() * k) / 2.0, (H - _bg.get_height() * k) / 2.0)
+	_table = Rect2(off + FELT.position * k, FELT.size * k)
+	var tw := _table.size.x
 	_pockets = []
 	for yy in [_table.position.y, _table.end.y]:
 		for xx in [_table.position.x, _table.position.x + tw / 2, _table.end.x]:
@@ -163,16 +170,13 @@ func _end_shot() -> void:
 
 func _draw() -> void:
 	var W := size.x; var H := size.y
-	draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.05, 0.05, 0.9))
+	if _bg: MgUi.cover(self, _bg, W, H)
+	else: draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.05, 0.05, 0.9))
+	MgUi.faixa(self, 0, H * 0.1 + 30, W)
 	_text("SINUCA — valendo %s" % stake, Vector2(W / 2, H * 0.1), 17, UiTheme.YELLOW)
 	_text("Você %d  x  %d %s   (primeiro a %d)" % [me_pts, opp_pts, opp_name, need], Vector2(W / 2, H * 0.1 + 20), 12, UiTheme.CREAM)
 	if _table.size == Vector2.ZERO: return
-	# mesa: madeira + pano verde
-	draw_rect(_table.grow(14), Color("5b3a24"))
-	draw_rect(_table.grow(14), Color("2a1608"), false, 3.0)
-	draw_rect(_table, Color("1f6b3a"))
-	draw_rect(_table.grow(-6), Color("247a43"), false, 1.0)
-	for p in _pockets: draw_circle(p, 9, Color("101010"))
+	# a mesa é a do cenário (pano, tabelas e caçapas desenhados no sinuca_bg.png)
 	# bolas
 	var c_pos := cue; var b_pos := ball
 	if phase in ["roll", "opp", "wait"] and _anim_t > 0.0:
@@ -183,10 +187,10 @@ func _draw() -> void:
 		b_pos = _anim_from_b.lerp(_anim_to_b, ease(k2, 0.5))
 	if not (_anim_ok and _anim_t >= 1.0 and phase == "wait"):
 		draw_circle(b_pos + Vector2(1, 2), 7, Color(0, 0, 0, 0.35))
-		draw_circle(b_pos, 7, Color("d9442b"))
+		draw_circle(b_pos, 9, Color("d9442b"))
 		draw_circle(b_pos + Vector2(-2, -2), 2, Color(1, 1, 1, 0.6))
 	draw_circle(c_pos + Vector2(1, 2), 7, Color(0, 0, 0, 0.35))
-	draw_circle(c_pos, 7, Color("f4efe0"))
+	draw_circle(c_pos, 9, Color("f4efe0"))
 	# mira: linha ideal (bola -> caçapa) e a seta que balança
 	if phase in ["aim", "power"]:
 		var ideal := (ball - cue).normalized()
@@ -211,8 +215,9 @@ func _draw() -> void:
 	match phase:
 		"aim": hint = "Toque pra travar a MIRA (verde = certo)"
 		"power": hint = "Toque pra travar a FORÇA (faixa verde)"
-	_text(msg, Vector2(W / 2, _table.end.y + 40), 14, UiTheme.CREAM)
-	_text(hint, Vector2(W / 2, _table.end.y + 60), 11, Color(UiTheme.CREAM, 0.7))
+	MgUi.faixa(self, H - 44, 44, W, 0.6)
+	_text(msg, Vector2(W / 2, H - 25), 14, UiTheme.CREAM)
+	_text(hint, Vector2(W / 2, H - 8), 11, Color(UiTheme.CREAM, 0.7))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
