@@ -17,9 +17,9 @@ var sk := []          # {a, b (cozimento de cada lado), up (lado de cima: 0 = a)
 var served := 0
 var perfect := 0
 var burnt := 0
-var msg := "Toque no espetinho para virar. Dourado dos dois lados? Toque e serve!"
+var msg := "Azul: VIRA. Amarelo: SERVE. Vermelho: joga fora. E de olho no Fiado!"
 var msg_col := Color.WHITE
-var sev_line := "Bora, que a fila tá grande, visse!"
+var sev_line := "Bora, que a fila tá dobrando a esquina, visse! Avexe!"
 var _font: Font
 var _bg: Texture2D
 var _mao: Texture2D
@@ -31,6 +31,10 @@ var _t := 0.0
 var _done := false
 var _smoke := []
 var autoplay := false
+var _dog: Texture2D
+var _paw := {}              # {i: espetinho alvo, t: tempo até roubar, y: subida}
+var _next_paw := 6.0
+var _fiado_tome := 0
 var _auto := 0.0
 
 func _init(p_meta := 8, p_gambi := 3) -> void:
@@ -44,6 +48,7 @@ func _ready() -> void:
 	_bg = load("res://assets/ui/minigames/brasa_bg.png")
 	_mao = load("res://assets/ui/minigames/mao_pegador.png")
 	_prato = load("res://assets/ui/minigames/prato_espetinho.png")
+	_dog = load("res://assets/ui/minigames/fiado_sheet.png")
 	for i in 4:
 		sk.append(_novo())
 	Sfx.play("embaralhar", -12)
@@ -66,7 +71,24 @@ func _process(delta: float) -> void:
 	for m in _smoke:
 		m["life"] -= delta * 0.8
 	_smoke = _smoke.filter(func(m): return m["life"] > 0)
+	# o Fiado aparece por baixo do balcão pra roubar um espetinho
+	_next_paw -= delta
+	if _paw.is_empty() and _next_paw <= 0.0:
+		_paw = {"i": randi() % 4, "t": 2.4, "y": 0.0}
+		sev_line = ["Oxente! Olha o Fiado, visse! Enxota esse cabra!", "Ê, o caramelo tá de olho! Bota ele pra correr!"][randi() % 2]
+		Sfx.play("latido", -6)
+	if not _paw.is_empty():
+		_paw["t"] = float(_paw["t"]) - delta
+		_paw["y"] = minf(1.0, float(_paw["y"]) + delta * 2.5)
+		if float(_paw["t"]) <= 0.0:
+			sk[int(_paw["i"])] = _novo()
+			_fiado_tome += 1
+			msg = "O Fiado levou um espetinho! Saiu de fininho."; msg_col = UiTheme.RED
+			sev_line = ["Vixe Maria! O bicho levou com palito e tudo!", "Esse cachorro é mais rápido que fiscal da prefeitura, visse!"][randi() % 2]
+			_paw = {}
+			_next_paw = randf_range(7.0, 11.0)
 	if autoplay:
+		if not _paw.is_empty() and float(_paw["t"]) < 0.5 and randf() < 0.1: _enxota()
 		_auto += delta
 		if _auto > 0.35:
 			_auto = 0.0
@@ -85,6 +107,8 @@ func _gui_input(e: InputEvent) -> void:
 	elif e is InputEventScreenTouch and e.pressed: pos = e.position
 	if pos.x < 0: return
 	accept_event()
+	if not _paw.is_empty() and _paw_rect().grow(16).has_point(pos):
+		_enxota(); return
 	for i in sk.size():
 		if _slot(i).grow(10).has_point(pos):
 			_toque(i); return
@@ -93,6 +117,20 @@ func _unhandled_input(e: InputEvent) -> void:
 	for i in 4:
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_1 + i:
 			_toque(i); get_viewport().set_input_as_handled()
+
+func _enxota() -> void:
+	if _paw.is_empty(): return
+	_paw = {}
+	_next_paw = randf_range(7.0, 11.0)
+	Sfx.play("meme_boing", -6)
+	msg = "Xô, Fiado! Espetinho salvo."; msg_col = UiTheme.GREEN
+	sev_line = ["Isso, cabra! Cachorro abusado da peste!", "Arretado! Esse aí só come se pagar, visse!"][randi() % 2]
+
+func _paw_rect() -> Rect2:
+	var r := _slot(int(_paw.get("i", 0)))
+	var sz := 96.0 * 1.3
+	var y := r.end.y + 40 - sz * float(_paw.get("y", 0.0)) * 0.85
+	return Rect2(Vector2(r.position.x + r.size.x / 2 - sz / 2, y), Vector2(sz, sz))
 
 func _toque(i: int) -> void:
 	if _done: return
@@ -103,7 +141,7 @@ func _toque(i: int) -> void:
 		burnt += 1
 		Sfx.play("fracasso", -10)
 		msg = ["Virou carvão!", "Esse foi pro Fiado.", "Tostado demais até pra estilo."][randi() % 3]; msg_col = UiTheme.RED
-		sev_line = ["Oxente! Queimou meu lucro!", "Espetinho tostado é estilo... mas esse aí é crime, visse!"][randi() % 2]
+		sev_line = ["Oxente! Queimou meu lucro, cabra!", "Espetinho tostado é estilo... mas esse aí é crime, visse!", "Virou tição! Vai vender pra quem, pro capeta?"][randi() % 3]
 		sk[i] = _novo()
 		return
 	if s["a"] >= DONE_MIN and s["b"] >= DONE_MIN:
@@ -112,7 +150,7 @@ func _toque(i: int) -> void:
 		if pf: perfect += 1
 		Sfx.play("moedas", -8)
 		msg = ("NO PONTO! " if pf else "Saiu! ") + "%d de %d" % [served, meta]; msg_col = UiTheme.YELLOW if pf else UiTheme.GREEN
-		sev_line = ["Ê, mainha! Assim que é!", "Tá aprendendo, cabra!", "Esse aí eu cobro dobrado, visse!", "Bonito que só!"][randi() % 4]
+		sev_line = ["Ê, mainha! Assim que é!", "Tá aprendendo, cabra!", "Esse aí eu cobro dobrado, visse!", "Bonito que só!", "Arretado! Tá melhor que meu genro!", "Bote pra torar, que a fila tá avexada!"][randi() % 6]
 		sk[i] = _novo()
 		sk[i]["pop"] = 1.0
 		return
@@ -127,7 +165,7 @@ func _finish() -> void:
 	msg_col = UiTheme.YELLOW if win else UiTheme.RED
 	sev_line = "Arretado! Volta amanhã, visse?" if win else "Vai ter que treinar mais, cabra. Mas tá pago."
 	await get_tree().create_timer(1.8).timeout
-	finished.emit({"win": win, "served": served, "perfect": perfect, "burnt": burnt})
+	finished.emit({"win": win, "fiado": _fiado_tome, "served": served, "perfect": perfect, "burnt": burnt})
 
 ## A imagem de fundo (688x384) cobre a tela; a grelha ocupa x 85..605, y 150..285 da imagem.
 func _xf() -> Array:
@@ -214,6 +252,18 @@ func _draw() -> void:
 		var r2 := _slot(m["i"])
 		var p2 := Vector2(r2.position.x + r2.size.x / 2 + m["dx"], r2.position.y - 40 * (1.0 - m["life"]))
 		draw_circle(p2, 10 + 10 * (1.0 - m["life"]), Color(0.3, 0.3, 0.3, 0.5 * m["life"]))
+	# destaque pulsando: o que dá pra tocar agora
+	for i in sk.size():
+		var s2: Dictionary = sk[i]
+		var r4 := _slot(i)
+		var cooking: float = s2["b"] if s2["up"] == 0 else s2["a"]
+		if (s2["a"] >= DONE_MIN and s2["b"] >= DONE_MIN) and s2["a"] <= BURNT and s2["b"] <= BURNT:
+			MgUi.glow_rect(self, r4.grow(6), UiTheme.YELLOW, _t)
+		elif s2["a"] > BURNT or s2["b"] > BURNT:
+			MgUi.glow_rect(self, r4.grow(6), UiTheme.RED, _t)
+		elif cooking >= DONE_MIN:
+			MgUi.glow_rect(self, r4.grow(6), Color("7fd0ff"), _t)
+			_text("VIRA!", Vector2(r4.position.x + r4.size.x / 2, r4.position.y - 6), 13, Color("7fd0ff"))
 	# a mão do churrasqueiro com o pegador (primeira pessoa)
 	if _mao:
 		var r0 := _slot(0); var r3 := _slot(3)
@@ -224,6 +274,12 @@ func _draw() -> void:
 		var hw := hh * src.size.x / src.size.y
 		var tip_y := r0.position.y + r0.size.y * 0.3 + 22.0 * (1.0 - _grab)
 		draw_texture_rect_region(_mao, Rect2(hx - hw * 0.7, tip_y, hw, hh), src)
+	# o Fiado subindo pela beirada pra roubar
+	if not _paw.is_empty() and _dog:
+		var pr := _paw_rect()
+		var fr := int(_t * 8) % 8
+		draw_texture_rect_region(_dog, pr, Rect2(fr * 96, 6 * 96, 96, 96))
+		MgUi.cap(self, pr.position + Vector2(pr.size.x * 0.75, 6), 22, Color("c8402e"), 0.0, fposmod(_t * 2.0, 1.0), "hand", "XÔ!")
 	# pratos servidos (no balcão)
 	for i in mini(served, meta):
 		var px := W - 44 - (i % 4) * 34; var py := 60 + (i / 4) * 26

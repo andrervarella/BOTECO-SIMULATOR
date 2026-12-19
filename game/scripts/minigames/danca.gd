@@ -36,6 +36,15 @@ var _prev_radio := ""
 var _lane_flash := [0.0, 0.0]
 var _pop := 0.0
 var autoplay := false
+var pontos := 0
+var fever := false
+var _shout := ""
+var _shout_t := 0.0
+var _shout_x := 0.3
+var _next_shout := 3.0
+const GRITOS := ["Ô %s, tá parecendo ventilador de teto!", "Desce até o chão, véio! Se não subir, a gente busca!", "Isso é passinho de 1987, rapaz!",
+	"Vai, %s, que a sogra tá filmando!", "Segura o tiozão do pavê!", "Esse aí dança igual geladeira descendo escada!",
+	"Ê lá em casa! Solta o quadril, %s!", "Pede música, %s! Pede música!", "Cuidado que a dentadura voa, hein!"]
 
 func _init(p_pid := "adilson", p_gingado := 3, p_partner := "naldo") -> void:
 	pid = p_pid; gingado = p_gingado; partner = p_partner
@@ -86,10 +95,19 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_lane_flash[0] = maxf(0, _lane_flash[0] - delta * 4); _lane_flash[1] = maxf(0, _lane_flash[1] - delta * 4)
 	_pop = maxf(0, _pop - delta * 3)
+	_shout_t = maxf(0.0, _shout_t - delta)
+	_next_shout -= delta
+	if _next_shout <= 0.0:
+		_next_shout = randf_range(3.0, 5.0)
+		var g: String = GRITOS[randi() % GRITOS.size()]
+		_shout = g % GS.NAMES.get(pid, "véio") if g.contains("%s") else g
+		_shout_t = 2.6
+		_shout_x = [0.25, 0.75][randi() % 2]
 	var now := _now()
 	for n in notes:
 		if n["hit"] == 0 and now - n["t"] > _win():
 			n["hit"] = -1; miss += 1; combo = 0
+			if fever: fever = false; msg = "Perdeu o embalo! Acabou o MODO FLASHBACK."; msg_col = UiTheme.RED
 			msg = ["Pisou no pé!", "Perdeu o compasso!", "Dois pra lá... três pra cá?"][randi() % 3]; msg_col = UiTheme.RED
 		if autoplay and n["hit"] == 0 and absf(now - n["t"]) < 0.06 and randf() < 0.85:
 			_tap(n["lane"])
@@ -129,6 +147,12 @@ func _tap(lane: int) -> void:
 		return  # toque à toa não pune: é baile, não prova
 	hits += 1; combo += 1; best_combo = maxi(best_combo, combo)
 	_pop = 1.0
+	pontos += (2 if bd <= WIN_PERF else 1) * (2 if fever else 1) * 50
+	if combo == 8 and not fever:
+		fever = true
+		Sfx.play("meme_tada", -6)
+		_shout = "MODO FLASHBACK! Pontos em dobro!"; _shout_t = 2.0; _shout_x = 0.5
+		return
 	if bd <= WIN_PERF:
 		best["hit"] = 2; perf += 1
 		msg = ["NO PONTO!", "Que gingado!", "Arrasou!", "Isso é baile!"][randi() % 4]; msg_col = UiTheme.YELLOW
@@ -147,7 +171,7 @@ func _finish() -> void:
 	await get_tree().create_timer(1.8).timeout
 	Sfx.radio_pick = _prev_radio
 	Sfx.music(_prev_music if _prev_music != "" else "bar")
-	finished.emit({"win": win, "score": hits, "perf": perf, "total": total, "combo": best_combo})
+	finished.emit({"win": win, "pontos": pontos, "score": hits, "perf": perf, "total": total, "combo": best_combo})
 
 # ------------------------------------------------------------------ DESENHO
 func _draw() -> void:
@@ -181,25 +205,27 @@ func _draw() -> void:
 	var spots := [Vector2(205, 300), Vector2(452, 300)]
 	for i in mini(_crowd.size(), spots.size()):
 		var tx: Texture2D = _crowd[i]
-		var hop := 4.0 * pulse * float(i % 2 == posmod(beat_i, 2))
+		var hop := (12.0 if fever else 4.0) * pulse * float(i % 2 == posmod(beat_i, 2))
 		var sp: Vector2 = spots[i]
-		_sprite(tx, off + sp * k - Vector2(0, hop), 0, posmod(beat_i + i, 4) + 1, 1.65 * k, Color(0.75, 0.7, 0.85))
+		_sprite(tx, off + sp * k - Vector2(0, hop), 0, posmod(beat_i + i, 4) + 1, 1.85 * k, Color(0.75, 0.7, 0.85))
 	# dançarinos no meio da pista
 	var dx := 10.0 * sin(now * PI * BPM / 60.0)
-	var sc := 1.9 * k
+	var sc := 2.15 * k
 	var fr := posmod(beat_i, 4) + 1
 	var fc := off + Vector2(322, 336) * k
-	_sprite(_tex, fc + Vector2(-46 * k + dx, -6 * pulse - 10 * _pop), 0, fr, sc, Color.WHITE)
-	_sprite(_tex_p, fc + Vector2(46 * k - dx, -6 * (1.0 - pulse)), 0, (fr + 1) % 4 + 1, sc * 0.95, Color.WHITE)
+	_sprite(_tex, fc + Vector2(-50 * k + dx, -6 * pulse - 10 * _pop), 0, fr, sc, Color.WHITE)
+	_sprite(_tex_p, fc + Vector2(50 * k - dx, -6 * (1.0 - pulse)), 0, (fr + 1) % 4 + 1, sc * 0.95, Color.WHITE)
 	# pistas
 	var lw := minf(110.0, W * 0.2)
 	var lx := [W * 0.18 - lw / 2, W * 0.82 - lw / 2]
-	var hit_y := H - 70.0
+	var hit_y := H - 84.0
+	if fever:
+		draw_rect(Rect2(0, 0, W, H), Color(cols[posmod(beat_i, 4)], 0.10 * pulse))
 	for l in 2:
-		draw_rect(Rect2(lx[l], 96, lw, hit_y - 66), Color(0, 0, 0, 0.28))
-		draw_rect(Rect2(lx[l], hit_y - 16, lw, 32), Color(UiTheme.YELLOW, 0.25 + 0.5 * _lane_flash[l]))
-		draw_rect(Rect2(lx[l], hit_y - 16, lw, 32), UiTheme.YELLOW, false, 2.0)
-		_text("« ESQUERDA" if l == 0 else "DIREITA »", Vector2(lx[l] + lw / 2, hit_y + 40), 13, Color(UiTheme.CREAM, 0.8))
+		var cxl: float = lx[l] + lw / 2
+		draw_rect(Rect2(cxl - 26, 96, 52, hit_y - 96), Color(0, 0, 0, 0.3))
+		draw_line(Vector2(cxl, 96), Vector2(cxl, hit_y - 34), Color(UiTheme.CREAM, 0.25), 2)
+		MgUi.cap(self, Vector2(cxl, hit_y), 34, Color("c8402e") if l == 0 else Color("2f78a8"), _lane_flash[l], fposmod(now * BPM / 60.0, 1.0), "left" if l == 0 else "right", "ESQUERDA" if l == 0 else "DIREITA")
 	for n in notes:
 		if n["hit"] > 0: continue
 		var dt: float = n["t"] - now
@@ -211,8 +237,17 @@ func _draw() -> void:
 	# HUD
 	draw_rect(Rect2(0, 0, W, 84), Color(0, 0, 0, 0.45))
 	_text("BAILE FLASHBACK", Vector2(W / 2, 24), 20, UiTheme.YELLOW)
-	_text("Passos %d/%d   •   No ponto %d   •   Sequência %d" % [hits, notes.size(), perf, combo], Vector2(W / 2, 46), 12, UiTheme.CREAM)
+	_text("Pontos %d   •   Passos %d/%d   •   Sequência %d%s" % [pontos, hits, notes.size(), combo, "   •   MODO FLASHBACK x2" if fever else ""], Vector2(W / 2, 46), 12, UiTheme.YELLOW if fever else UiTheme.CREAM)
 	_text(msg, Vector2(W / 2, 72), 16, msg_col)
+	if _shout_t > 0.0:
+		var sp2 := Vector2(W * _shout_x, H * 0.34)
+		var fs := 14
+		var tw2 := _font.get_string_size(_shout, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var br := Rect2(sp2 - Vector2(tw2 / 2 + 10, 20), Vector2(tw2 + 20, 30))
+		draw_rect(br, Color(1, 1, 1, 0.92))
+		draw_rect(br, Color.BLACK, false, 2.0)
+		draw_colored_polygon(PackedVector2Array([sp2 + Vector2(-6, 10), sp2 + Vector2(6, 10), sp2 + Vector2(0, 22)]), Color(1, 1, 1, 0.92))
+		draw_string(_font, Vector2(br.position.x + 10, sp2.y), _shout, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("1a1a1a"))
 
 func _shoe(c: Vector2, col: Color, flip: bool) -> void:
 	var s := -1.0 if flip else 1.0
