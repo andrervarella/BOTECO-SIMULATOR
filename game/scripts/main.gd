@@ -96,7 +96,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -113,6 +113,15 @@ func _debug_scene(c: String) -> void:
 			await go_map("rua", "inicio", false)
 			player.global_position = Vector2(1660, 730); camera.reset_smoothing()
 			state = "play"; refresh_objective()
+			return
+		if c == "tijolo":
+			await go_map("rua", "inicio", false)
+			await run_minigame(load("res://scripts/minigames/tijolo.gd").new("Assentar tijolo no prumo", 1))
+			return
+		if c == "obra":
+			GS.setf("obra_pct", 88)
+			await go_map("rua", "inicio", false); state = "play"
+			story.semana._obra()
 			return
 		if c == "primas":
 			GS.setf("dia", 4); GS.add_money(60.0, "adilson")
@@ -464,6 +473,9 @@ func open_map() -> void:
 		return
 	if pl.get("special", "") == "primas":
 		await story.semana._primas()
+		return
+	if pl.get("special", "") == "obra":
+		await story.semana._obra()
 		return
 	var tg: Array = pl["target"]
 	if tg[0] == map_id and map_id != "rua":

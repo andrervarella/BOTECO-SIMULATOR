@@ -399,6 +399,7 @@ func label_for(id: String) -> String:
 			return ""
 		"zemaria": return "Zé Maria (cilada!)"
 		"primas": return "Casa das Primas"
+		"obra": return "Obra do Vardeci"
 		"expedito": return "Expedito (Plantão)"
 	return "?"   # usa o rótulo padrão da história
 
@@ -432,6 +433,7 @@ func _interact(id: String) -> bool:
 		"cotinha": await _cotinha(); return true
 		"zemaria": await _zemaria(); return true
 		"primas": await _primas(); return true
+		"obra": await _obra(); return true
 		"expedito": await _expedito(); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
@@ -714,6 +716,101 @@ func _expedito() -> void:
 			await M.desfecho("O furo do Fusca", "O Expedito fez plantão na porta da Casa das Primas a noite inteira. O Zé Maria saiu de capacete, pra ninguém reconhecer. Todo mundo reconheceu.", {"moral": 4, ("resenha" if me == "osvaldo" else ("labia" if me == "tonhao" else "malandragem")): 15})
 			await _acao("deu o furo do Fusca pro Expedito")
 		_: pass
+
+## Obra do Vardeci "Meia-Colher" (ver vardeci.gd): casa do Adilson, que nunca termina.
+const VD := preload("res://scripts/semana/vardeci.gd")
+const Tijolo := preload("res://scripts/minigames/tijolo.gd")
+func _obra_add(n: int) -> void:
+	var antes := VD.pct()
+	_sf("obra_pct", clampi(antes + n, 0, 100))
+	if n != 0: GS.toast.emit("Obra da casa do Adilson: %d%%" % VD.pct(), "xp" if n > 0 else "loss")
+
+func _obra() -> void:
+	var me := GS.current
+	M.state = "busy"
+	Sfx.theme("obra")
+	_fundo_cena("res://assets/ui/cenas/obra_casa.png")
+	if VD.pronta():
+		await M.say("vardeci", "A obra tá entregue, patrão. Agora só manutenção. Já começou a cair o reboco, mas é normal, é a casa respirando.")
+		_fundo_fora(); Sfx.theme(""); M.state = "play"
+		return
+	var chave := "%d_%d" % [int(_f("dia", 1)), int(_f("turno"))]
+	if _f("obra_turno", "") == chave:
+		await M.say("vardeci", ["Agora não, que eu tô no horário do almoço. Começou às nove.", "Zzz... tô conferindo o prumo da rede, patrão... zzz."][randi() % 2])
+		_fundo_fora(); Sfx.theme(""); M.state = "play"
+		return
+	await M.say("vardeci", VD.OI.get(me, VD.OI["adilson"]))
+	if _f("obra_material", false):
+		_sf("obra_material", false)
+		await M.say("vardeci", VD.MATERIAL_ERRADO[int(_f("obra_mat_i", 0)) % VD.MATERIAL_ERRADO.size()])
+		_inc("obra_mat_i")
+		await M.say(me, ["...Vardeci. Eu te dei dinheiro pra comprar a coisa CERTA.", "Isso aí não é material, é piada pronta.", "Tu comprou isso onde? Na feira do rolo?"][randi() % 3])
+		await M.say("vardeci", "Material é material, patrão. O importante é a intenção.")
+	var opts := [
+		{"t": "Pegar um bico de servente: assentar tijolo", "id": "bico"},
+		{"t": "Cobrar: quando é que essa obra termina?", "id": "cobrar", "tag": "PRESSÃO"},
+		{"t": "Dar adiantamento pro material (%s)" % GS.brl(VD.ADIANTAMENTO), "id": "adiant", "disabled": GS.c(me)["money"] < VD.ADIANTAMENTO and me != "osvaldo"},
+		{"t": "Deixar o homem descansar na rede", "id": "nada"}]
+	var id := await _menu("vardeci", "A obra tá em %d%%. E aí, vai ajudar ou vai fiscalizar?" % VD.pct(), opts)
+	match id:
+		"nada":
+			await M.say(me, ["Vou deixar. Se eu acordar ele, ele cobra hora extra.", "Bom descanso, Vardeci. Tu merece. De algum jeito."][randi() % 2])
+			_fundo_fora(); Sfx.theme(""); M.state = "play"
+			return
+		"bico":
+			_sf("obra_turno", chave)
+			await M.say("vardeci", "Pega a colher e assenta aí. Eu supervisiono daqui da rede, que é onde o mestre fica.")
+			var asp := VD.asp(VD.ASP_BICO, me)
+			var r: Dictionary = await M.run_minigame(Tijolo.new("Assentar tijolo no prumo", GS.attr(me, asp)))
+			var n: int = r.get("score", 0)
+			var bons: int = r.get("bons", 0)
+			var bruto: float = (n + bons) * VD.PAGA_TIJOLO
+			var paga: float = snappedf(bruto * (1.0 - VD.COMISSAO), 0.5)
+			_obra_add(n * 2 + bons * 2)
+			if paga > 0:
+				GS.add_money(paga, me, "bico na obra do Vardeci")
+				Sfx.play("moedas", -4)
+			await M.say("vardeci", "Bom serviço! Toma %s. A outra metade é a comissão do mestre. O mestre sou eu." % GS.brl(paga))
+			if r.get("caidos", 0) >= 3:
+				await M.desfecho("Desabou", "A fiada caiu inteira no pé do Vardeci. Ele disse que foi o vento. Não ventava. O Fiado latiu pra parede, em protesto.", {asp: 2, "moral": -3})
+			else:
+				await M.desfecho("Servente de luxo", "Você assentou %d tijolos (%d no prumo). O Vardeci tirou foto da parede e mandou no grupo da família como se fosse dele." % [n, bons], {asp: 6 + bons * 2, "moral": 2})
+		"cobrar":
+			_sf("obra_turno", chave)
+			var di := int(_f("obra_desc_i", randi() % VD.DESCULPAS.size()))
+			_sf("obra_desc_i", di + 1)
+			await M.say("vardeci", VD.DESCULPAS[di % VD.DESCULPAS.size()])
+			var r2 := await _menu(me, "E aí?", [
+				{"t": "Aceitar a desculpa. Faz sentido... de algum jeito.", "id": "aceita"},
+				{"t": "Dar uma prensa: ou trabalha, ou não tem mais café!", "id": "prensa", "tag": "PRENSA"}])
+			if r2 == "aceita":
+				await M.say(me, "Tá certo, Vardeci. Respeita o tempo do rejunte.")
+				await M.desfecho("Patrão compreensivo", "O Vardeci te deu um abraço de cimento. A camisa nunca mais foi a mesma. A obra também não andou.", {"moral": 1})
+			else:
+				var asp2 := VD.asp(VD.ASP_PRENSA, me)
+				if _check(me, asp2, 0.35, 0.09, "Prensa no pedreiro"):
+					await M.say("vardeci", VD.PRENSA_OK[randi() % VD.PRENSA_OK.size()])
+					_obra_add(12)
+					await M.desfecho("A obra andou!", "O Vardeci trabalhou duas horas seguidas. O bairro saiu na janela pra ver. O Expedito quis fazer matéria.", {asp2: 10, "moral": 2})
+				else:
+					await M.say("vardeci", VD.PRENSA_FALHA[randi() % VD.PRENSA_FALHA.size()])
+					_obra_add(-3)
+					await M.desfecho("Ofendeu o profissional", "O Vardeci largou a colher e foi pro bar. Pendurou a cerveja no teu nome, com a justificativa: 'trauma de obra'.", {asp2: 3, "moral": -4})
+					GS.fiado[GS.NAMES[me]] = GS.fiado.get(GS.NAMES[me], 0.0) + 6.0
+		"adiant":
+			_sf("obra_turno", chave)
+			_pagar(me, VD.ADIANTAMENTO, "", "adiantamento pro Vardeci")
+			_sf("obra_material", true)
+			_obra_add(10)
+			await M.say("vardeci", "Valeu, patrão! Vou na loja agora. Pode deixar que eu sei exatamente o que comprar. Mais ou menos.")
+			await M.desfecho("Adiantamento", "O Vardeci saiu de bicicleta com o teu dinheiro e uma lista escrita no papel do pão. Volta 'já já'. Ninguém sabe quando é já já.", {"moral": 1})
+	if VD.pronta() and not _f("obra_entregue", false):
+		_sf("obra_entregue", true)
+		await M.say("vardeci", VD.ENTREGA)
+		GS.achieve("A obra acabou (mais ou menos)")
+		await M.desfecho("A OBRA ACABOU!", "Depois de anos, a casa do Adilson ficou pronta. A mãe do Adilson ligou pro bar chorando. O Vardeci chorou mais alto. O Fiado mijou na parede nova pra inaugurar.", {"moral": 15})
+	_fundo_fora(); Sfx.theme("")
+	await _acao("ajudou na obra do Vardeci")
 
 ## Casa das Primas (ver primas.gd): visita com fundo próprio, sem andar pelo mapa.
 const PR := preload("res://scripts/semana/primas.gd")

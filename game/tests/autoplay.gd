@@ -91,7 +91,7 @@ func _run() -> void:
 			var cand := _candidatos()
 			var pick: Array = cand[randi() % cand.size()]
 			await _go(pick[0], "inicio" if pick[0] == "rua" else "porta")
-			if pick[1] in ["sinuca", "balcao", "radio", "delrey", "bira", "primas"] or M.npcs.has(pick[1]):
+			if pick[1] in ["sinuca", "balcao", "radio", "delrey", "bira", "primas", "obra"] or M.npcs.has(pick[1]):
 				var antes: int = GS.f("acoes", 0)
 				var dia_antes: int = GS.f("dia", 0)
 				await _ia(pick[1])
@@ -116,10 +116,10 @@ func _candidatos() -> Array:
 	match GS.current:
 		"adilson":
 			return [["oficina", "tonhao"], ["oficina", "tonhao"], ["bar", "osvaldo"], ["bar", "sinuca"], ["bar", "firmino"],
-				["rua", "bira"], ["rua", "nelsinho"], ["rua", "gumercindo"], ["rua", "delrey"], ["rua", "genivaldo"], ["rua", "expedito"], ["bar", "zemaria"], ["bar", "primas"]]
+				["rua", "bira"], ["rua", "nelsinho"], ["rua", "gumercindo"], ["rua", "delrey"], ["rua", "genivaldo"], ["rua", "expedito"], ["bar", "zemaria"], ["bar", "primas"], ["rua", "obra"], ["rua", "obra"]]
 		"tonhao":
 			return [["oficina", "adilson"], ["oficina", GS.f("cliente", "beto")], ["oficina", GS.f("cliente", "beto")], ["bar", "osvaldo"],
-				["bar", "sinuca"], ["rua", "bira"], ["bar", "firmino"], ["rua", "gumercindo"], ["rua", "expedito"], ["bar", "zemaria"], ["bar", "primas"]]
+				["bar", "sinuca"], ["rua", "bira"], ["bar", "firmino"], ["rua", "gumercindo"], ["rua", "expedito"], ["bar", "zemaria"], ["bar", "primas"], ["rua", "obra"], ["rua", "obra"]]
 		_:
 			return [["bar", "balcao"], ["bar", GS.f("chato", "naldo")], ["bar", "radio"], ["bar", "gumercindo"], ["bar", "genivaldo"],
-				["bar", "nelsinho"], ["bar", "sinuca"], ["bar", "firmino"], ["bar", "tonhao"], ["bar", "zemaria"], ["bar", "primas"]]
+				["bar", "nelsinho"], ["bar", "sinuca"], ["bar", "firmino"], ["bar", "tonhao"], ["bar", "zemaria"], ["bar", "primas"], ["rua", "obra"], ["rua", "obra"]]

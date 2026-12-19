@@ -107,3 +107,13 @@ Todo dia o protagonista precisa **ganhar dinheiro num bico** para **comer, dormi
 - Porta: Paredão (segurança sonolento). Entrada R$ 10 ou de penetra (teste de malandragem/gambiarra/negociação). Falhou: barrado 1 dia, moral -6.
 - Dentro: Tia Neide (dona) e Kátia. Opções: pagar a rodada (R$ 30, +conquista), conquistar no papo (paquera/lábia/resenha; bebida ajuda um pouco, bêbado demais atrapalha; falhou = fora + Paredão, barrado 2 dias, moral -8), tomar umas e sair à francesa (falhou = expulso, barrado 3 dias, moral -12; deu certo = a conta vai pro Zé Maria), pedir fiado (zoeira, moral -3).
 - Música: brega romântico instrumental (brega2). Artes PixelLab: fachada (com placa) e salão; retratos da Tia Neide, Kátia e Paredão. Nada explícito.
+
+## Obra do Vardeci "Meia-Colher" — implementada (19/12/2026)
+- No mapa: "Obra da casa do Adilson" (abre na semana). Fundo próprio (PixelLab, placa "OBRA DO VARDECI") e retrato do Vardeci. Música: sofrência (o radinho da obra).
+- A obra começa em 35% e avança com o que o jogador faz. Uma ação por turno ("tô no horário do almoço").
+- **Bico de servente:** minigame novo "Assentar tijolo no prumo" (estilo empilhar: o tijolo vai e volta, o que sobra pra fora da fiada cai; encaixe perfeito não perde nada; 3 tijolos caídos e a fiada desaba). Paga R$ 3 por tijolo (+ bônus no prumo), e o Vardeci fica com metade de "comissão do mestre". Aspecto: Coragem (Adilson), Gambiarra (Tonhão), Paciência (Osvaldo).
+- **Cobrar:** o Vardeci solta uma desculpa (8, em ordem). Aceitar (moral +1) ou dar prensa (Coragem/Marra/Pulso): colou = obra +12; não colou = ele se ofende, vai pro bar e pendura a cerveja no teu nome.
+- **Adiantamento (R$ 20):** obra +10 e, na próxima visita, ele volta com material errado (azulejo de piscina com golfinho, porta de geladeira...).
+- **Obra 100%:** entrega "do jeito dele" (janela do banheiro dá pra sala, escada termina no teto), conquista "A obra acabou (mais ou menos)" e moral +15.
+- Valores (hipótese, testar): nos autotestes a obra às vezes termina dentro da semana jogando bastante nela.
+- Voz: o Vardeci ainda fala só por texto. Falta escolher a voz dele (mandar amostras ao André).

@@ -23,7 +23,7 @@ const RADIO := [
 var radio_pick := ""
 ## Música de cada personagem: ao conversar, toca o som da terra dele (o rádio escolhido manda mais).
 const THEMES := {"gumercindo": "vaneirao", "nelsinho": "malandro", "tonhao": "forro", "severino": "forro", "pastel": "forro",
-	"firmino": "modao", "beto": "rancheira", "naldo": "brega", "genivaldo": "sofrencia", "cotinha": "pagode", "bira": "flashback", "zemaria": "pagode", "primas": "brega2"}
+	"firmino": "modao", "beto": "rancheira", "naldo": "brega", "genivaldo": "sofrencia", "cotinha": "pagode", "bira": "flashback", "zemaria": "pagode", "primas": "brega2", "obra": "sofrencia"}
 var _theme_prev := ""
 var _wanted := ""
 var _xf: Tween

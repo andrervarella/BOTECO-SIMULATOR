@@ -11,7 +11,7 @@ const PLACES := [
 	{"id": "praca", "label": "Praça", "pos": Vector2(0.43, 0.62), "target": ["rua", "praca"]},
 	{"id": "brasa", "label": "Brasa do Severino", "pos": Vector2(0.37, 0.92), "target": ["rua", "praca"]},
 	{"id": "rua", "label": "Rua do bairro", "pos": Vector2(0.50, 0.45), "target": ["rua", "inicio"]},
-	{"id": "casa", "label": "Casa do Adilson", "pos": Vector2(0.28, 0.68), "lock": "A casa do Adilson ainda tá em obra. O Vardeci disse que termina 'semana que vem'."},
+	{"id": "casa", "label": "Obra da casa do Adilson", "pos": Vector2(0.28, 0.68), "special": "obra"},
 	{"id": "mercearia", "label": "Mercearia", "pos": Vector2(0.71, 0.68), "lock": "A mercearia abre em breve. O dono foi buscar troco em 2019."},
 	{"id": "campinho", "label": "Campinho", "pos": Vector2(0.60, 0.85), "lock": "O campinho tá alagado. Pelada só quando secar (em breve)."},
 	{"id": "primas", "label": "Casa das Primas", "pos": Vector2(0.935, 0.80), "special": "primas"},
@@ -26,6 +26,8 @@ func _places() -> Array:
 		if p2.get("special", "") == "primas":
 			var tv := PR.trava() if GS.step == "semana" else "A Casa das Primas abre durante a semana."
 			if tv != "": p2["lock"] = tv
+		elif p2.get("special", "") == "obra" and GS.step != "semana":
+			p2["lock"] = "A casa do Adilson ainda tá em obra. O Vardeci disse que termina 'semana que vem'."
 		out.append(p2)
 	return out
 
