@@ -55,6 +55,10 @@ Branch: `prototype/vertical-slice` • Código: `game/` • Data: 18/12/2026
 - As vozes foram escolhidas por análise de grave e rouquidão, sem audição humana. Vale você ouvir e me dizer quais trocar.
 
 ## 6. Pendências e sugestões para a próxima versão
+Atualização 18/12/2026 (noite):
+- Feito: item 1 (vozes aprovadas e fixas, ver VOZES-IDS.txt), item 2 (sinuca), item 3 (truco até 12 com mão de onze), parte do item 4 (Fiado com caminhada animada), 3 minigames novos do cotidiano (baile, brasa, caminho de casa) com cenário próprio do PixelLab.
+- Continua pendente: casa do Adilson (5), minimapa e diário de missões (6), Diretor de Resenha completo (7), teste em Android real feito por pessoa (8).
+
 1. Ouvir as vozes e trocar as que não combinarem (as vozes ficam salvas no ElevenLabs com o nome "BOTECO - …").
 2. Sinuca simplificada (mira e força) como 3º minigame, com a Patrícia do Depósito.
 3. Truco até 12 pontos com mão de onze, como opção.

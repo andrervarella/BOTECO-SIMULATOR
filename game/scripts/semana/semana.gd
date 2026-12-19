@@ -163,7 +163,7 @@ func _sorteio_do_dia() -> void:
 	_sf("cliente", cl[0]); _sf("cliente_feito", false)
 	var ch: Array = ["naldo", "genivaldo", "nelsinho", "gumercindo"]; ch.shuffle()
 	_sf("chato", ch[0]); _sf("chato_feito", false)
-	_sf("futebol_feito", false); _sf("politica_feita", false); _sf("perdoou_hoje", false)
+	_sf("futebol_feito", false); _sf("baile_feito", false); _sf("politica_feita", false); _sf("perdoou_hoje", false)
 	var op: Array = [["Nelsinho Caô", 0.5], ["Naldo Serenata", 0.42], ["Genivaldo 51", 0.35]]
 	_sf("sinuca_op", op[randi() % op.size()])
 	if GS.f("delrey_ok") and (randf() < 0.75 or _f("dia") == 2):
@@ -371,6 +371,8 @@ func _npc_bar(pid: String) -> void:
 		opts.append({"t": "Puxar uma fofoca", "id": "ouvir"})
 	if pid == "genivaldo" and M.map_id == "bar":
 		opts.append({"t": "Botar uma sofrência pro Genivaldo chorar", "id": "sofrencia"})
+	if pid == "naldo" and M.map_id == "bar" and int(_f("turno")) == 2 and not _f("baile_feito"):
+		opts.append({"t": "Pedir um flashback e abrir a pista de dança", "id": "baile", "tag": "METE O LOUCO"})
 	opts.append({"t": "Só passar e cumprimentar", "id": "nada"})
 	var vk: String = {"firmino": "senta", "gumercindo": "tche", "genivaldo": "sentimental", "naldo": "arranhado", "nelsinho": "rolo", "beto": "qualquer"}.get(pid, "")
 	if vk != "": Sfx.say(pid, vk)
@@ -383,6 +385,7 @@ func _npc_bar(pid: String) -> void:
 		"rolo": await _rolo()
 		"conselho": await _conselho()
 		"ouvir": await _ouvir(pid)
+		"baile": await _baile()
 		"sofrencia":
 			Sfx.music("sofrencia")
 			Sfx.say("genivaldo", "teamo")
@@ -572,8 +575,11 @@ func _sinuca() -> void:
 func _truco() -> void:
 	var me := GS.current
 	var valor := await _escolher_aposta(me, "Seu Firmino")
+	var tam := await _menu("firmino", "Rápida ou de verdade, sô?", [{"t": "Partida rápida (até 4 pontos)", "id": "4"},
+		{"t": "Partida de verdade (até 12, com mão de onze) — vale o dobro", "id": "12", "tag": "METE O LOUCO"}])
+	if tam == "12": valor *= 2.0
 	Sfx.play("embaralhar")
-	var r: Dictionary = await M.run_minigame(Truco.new(4, false, GS.brl(valor)))
+	var r: Dictionary = await M.run_minigame(Truco.new(int(tam), false, GS.brl(valor)))
 	await _resultado_aposta(me, r["win"], valor, "truco", "Seu Firmino")
 	await _acao("jogou truco com o Firmino")
 
@@ -812,6 +818,7 @@ func _pastel() -> void:
 		{"t": "Ficar na fila só pra ouvir a fofoca"},
 		{"t": "Pedir o pastel de vento e reclamar que veio vazio", "tag": "BOTA PILHA"},
 		{"t": "Soltar o Fiado na churrasqueira do Seu Severino", "tag": "METE O LOUCO"},
+		{"t": "Pegar um bico na brasa do Seu Severino (hora do rush)"},
 		{"t": "Deixar pra depois"},
 	])
 	var asp: String = {"adilson": "malandragem", "tonhao": "labia", "osvaldo": "resenha"}[me]
@@ -846,7 +853,40 @@ func _pastel() -> void:
 				await M.desfecho("Pego com a boca na botija", "O Severino pegou o Fiado e cobrou os espetinhos de quem? De você, o \"dono\". Fiado não tem dono, mas hoje teve.", {asp: 5, "moral": -3})
 				_pagar(me, 10.0, "", "espetinhos do Fiado")
 			await _acao("soltou o Fiado na churrasqueira")
+		4:
+			await M.say("severino", "Oxente, quer trabalhar? Então segura essa grelha que a fila tá dobrando a esquina, visse!")
+			var rb: Dictionary = await M.run_minigame(load("res://scripts/minigames/brasa.gd").new(8, GS.attr(me, "gambiarra") if me == "tonhao" else 3))
+			var ganho := 2.0 * int(rb.get("served", 0)) + 1.0 * int(rb.get("perfect", 0))
+			if ganho > 0: GS.add_money(ganho, me, "bico na brasa")
+			if rb.get("win", false):
+				Sfx.play("meme_tada", -4)
+				await M.desfecho("Churrasqueiro honorário", "Fila zerada. O Severino te pagou %s, te deu um espetinho de coração e disse que você tem futuro. No espetinho, não na vida." % GS.brl(ganho), {asp: 15, "moral": 8})
+			else:
+				await M.desfecho("Fumaça e lucro pouco", "Metade saiu no ponto, metade virou carvão. O Severino pagou %s e descontou a fumaça." % GS.brl(ganho), {asp: 5, "moral": 2})
+			await _acao("trabalhou na brasa do Severino")
 		_: pass
+
+func _baile() -> void:
+	var me := GS.current
+	_sf("baile_feito", true)
+	Sfx.say("naldo", "disco")
+	await M.say("naldo", "Larga essa sofrência, povo! Hoje é FLASHBACK! Afasta as mesas que a pista é nossa!")
+	var asp: String = {"adilson": "paquera", "tonhao": "marra", "osvaldo": "resenha"}[me]
+	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/danca.gd").new(me, GS.attr(me, asp), "naldo"))
+	_inc("st_bailes")
+	if r.get("win", false):
+		Sfx.play("risada", -4)
+		var t := ["O bar inteiro abriu roda. A Dona Cotinha filmou e mandou no grupo da igreja com a legenda 'o capeta dança assim'.",
+			"Dois pra lá, dois pra cá e um giro que ninguém entendeu. Aplauso de pé. O Genivaldo chorou de emoção.",
+			"Foi tão bonito que o Naldo esqueceu de cantar a de corno. Pela primeira vez em 1987 dias."]
+		await M.desfecho("Rei da pista", t[randi() % t.size()], {asp: 18, "moral": 10})
+		GS.achieve("Rei do flashback")
+	else:
+		Sfx.play("meme_trombone", -4)
+		var t2 := ["Tropeçou no fio da caixa de som e desligou o baile. Silêncio total. Só o Fiado latiu.",
+			"Dançou no tempo de outra música. Ninguém sabe qual. O Naldo trocou pra sofrência de pena."]
+		await M.desfecho("Dois pés esquerdos", t2[randi() % t2.size()], {asp: 5, "moral": -3})
+	await _acao("dançou flashback no bar")
 
 func _conselho() -> void:
 	var L := [
@@ -1077,6 +1117,8 @@ func _chato(pid: String) -> void:
 		{"t": "Na vassoura!", "tag": "METE O LOUCO", "id": "vassoura"},
 		{"t": "Cobrar taxa de chato: dez conto pra continuar", "tag": "BOTA PILHA", "id": "taxa"},
 	]
+	if pid == "genivaldo":
+		opts.insert(2, {"t": "Levar o Genivaldo em casa no braço", "id": "casa"})
 	var id := await _menu("osvaldo", "Resolver o %s:" % GS.NAMES[pid], opts)
 	match id:
 		"moral":
@@ -1096,6 +1138,16 @@ func _chato(pid: String) -> void:
 			Sfx.play("tombo", -2); M.shake(5, 0.5)
 			_inc("st_expulsoes")
 			await M.desfecho("Vassoura voadora", "%s saiu correndo, tropeçou no Fiado, levantou, fez reverência e sumiu na esquina. Sem um arranhão. A vassoura não resistiu." % GS.NAMES[pid], {"pulso": 20, "moral": -5})
+		"casa":
+			var rc: Dictionary = await M.run_minigame(load("res://scripts/minigames/caminho_casa.gd").new("osvaldo"))
+			if rc.get("win", false):
+				Sfx.play("risada", -4)
+				await M.desfecho("Entregue em domicílio", "O Genivaldo chegou inteiro, deitou no capacho e chamou o Osvaldo de 'pai'. No dia seguinte pagou dois dias de fiado 'pela corrida'.", {"paciencia": 15, "moral": 10})
+				GS.fiado["Genivaldo 51"] = maxf(0.0, GS.fiado.get("Genivaldo 51", 0.0) - 10.0)
+				GS.achieve("Uber de pobre")
+			else:
+				Sfx.play("meme_trombone", -4)
+				await M.desfecho("Dormiu no caminho", "O Genivaldo dormiu abraçado num cone da prefeitura. O Bira FM noticiou às seis da manhã: 'cone ganha namorado'.", {"paciencia": 5, "moral": -3})
 		"taxa":
 			GS.add_money(10.0, "osvaldo", "taxa de chato")
 			await M.desfecho("Taxa de chato", "%s pagou feliz e agora se sente um artista contratado. Vai cantar até de manhã. Pelo menos tá pago." % GS.NAMES[pid], {"negociacao": 15, "paciencia": -5})

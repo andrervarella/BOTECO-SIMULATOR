@@ -2,7 +2,8 @@ extends Control
 ## Truco paulista mano a mano (Adilson x Seu Firmino).
 ## Baralho de 40 cartas, vira e manilhas (paus > copas > espadas > ouros), melhor de 3 vazas,
 ## TRUCO (3) -> SEIS -> NOVE -> DOZE, correr dá os pontos ao outro. Partida até `target`.
-## Simplificações do protótipo: sem "mão de onze" e sem carta coberta.
+## Partida até 12 tem "mão de onze" (quem chega a 11 vê as cartas e decide jogar valendo 3 ou correr)
+## e "mão de ferro" (11 a 11: vale 1, sem truco). Sem carta coberta.
 
 var _prev_music := ""
 signal finished(result: Dictionary)
@@ -21,6 +22,7 @@ var vira := {}
 var manilha := 0
 var value := 1
 var raiser := -1
+var onze := -1                # -1 normal; 0/1 = quem está na mão de onze; 2 = mão de ferro
 var mao := 0                 # quem começa a mão
 var tricks := []             # resultado de cada vaza: 0, 1 ou -1 (empate)
 var hand_over := false
@@ -139,6 +141,17 @@ func _run() -> void:
 		queue_redraw()
 		_say_msg("Nova mão! Vira: %s de %s. Manilha: %s." % [RANKS[vira["r"]], SUITS[vira["s"]], RANKS[manilha]], UiTheme.YELLOW)
 		await _wait(0.9)
+		onze = -1
+		if target >= 12:
+			if score[0] == target - 1 and score[1] == target - 1: onze = 2
+			elif score[0] == target - 1: onze = 0
+			elif score[1] == target - 1: onze = 1
+		if onze >= 0 and not await _mao_de_onze():
+			# alguém correu da mão de onze
+			queue_redraw()
+			mao = 1 - mao
+			await _wait(1.4)
+			continue
 		var leader := mao
 		for t in 3:
 			played = [null, null]
@@ -234,7 +247,60 @@ func _play(who: int, idx: int) -> void:
 	for b in card_btns: b.queue_redraw()
 
 func _can_raise(who: int) -> bool:
-	return value < 12 and raiser != who
+	return onze < 0 and value < 12 and raiser != who
+
+## Mão de onze: devolve true se a mão vai ser jogada, false se alguém correu (ponto já marcado).
+func _mao_de_onze() -> bool:
+	if onze == 2:
+		_say_msg("MÃO DE FERRO! 11 a 11: vale 1 e ninguém pode trucar.", UiTheme.YELLOW)
+		firmino_line = "Agora é no escuro, sô. Reza pra Nossa Senhora do Zap."
+		await _wait(1.6)
+		return true
+	if onze == 0:
+		_say_msg("MÃO DE ONZE! Olhe suas cartas: jogar vale 3, correr dá 1 pro Firmino.", UiTheme.YELLOW)
+		firmino_line = "Ih, tá na de onze, magrelo. Vai encarar ou vai pedir pinico?"
+		queue_redraw()
+		for b in card_btns: b.queue_redraw()
+		var r: String = await _player_choice([["JOGAR (vale 3)", "accept"], ["Correr (Firmino +1)", "run"]])
+		if r == "run":
+			score[1] += 1
+			_say_msg("Você correu da mão de onze. Firmino +1.", UiTheme.RED)
+			firmino_line = "Correu, frango! Tchau, brigado!"
+			return false
+		value = 3
+		_say_msg("Vai pra cima! Valendo 3, sem truco.", UiTheme.GREEN)
+		await _wait(0.8)
+		return true
+	# Firmino na mão de onze
+	var s := _ai_strength()
+	if s >= 0.5 or randf() < 0.25:
+		value = 3
+		_say_msg("Firmino está na mão de onze e topou jogar: vale 3!", UiTheme.RED)
+		firmino_line = "Tô de onze e tô de zap, uai! Senta que lá vem."
+		await _wait(1.4)
+		return true
+	score[0] += 1
+	_say_msg("Firmino correu da mão de onze! Você +1.", UiTheme.GREEN)
+	firmino_line = "Essa num presta nem pra forrar gaiola. Corro, sô."
+	return false
+
+func _player_choice(opts: Array) -> String:
+	if autoplay:
+		await _wait(0.2)
+		return opts[randi() % opts.size()][1]
+	for c in resp_box.get_children(): c.queue_free()
+	var result := [""]
+	for o in opts:
+		var b := Button.new(); b.text = o[0]; b.custom_minimum_size = Vector2(130, 40)
+		if o[1] == "accept":
+			b.add_theme_stylebox_override("normal", UiTheme.tex("btn_hi", 7, 12, 6, 12, 8))
+		var kind: String = o[1]
+		b.pressed.connect(func(): result[0] = kind; resp_box.hide(); _act.emit("resp", 0))
+		resp_box.add_child(b)
+	resp_box.show()
+	_update_buttons(false)
+	await _act
+	return result[0]
 
 ## Pedido de truco/aumento. caller pede; o outro responde (aceitar, correr ou aumentar).
 func _truco_flow(caller: int) -> void:

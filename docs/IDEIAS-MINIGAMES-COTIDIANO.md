@@ -2,7 +2,7 @@
 
 Proposta para depois do piloto. Regra geral: minigame curto (30 a 60 s), um toque ou dois, e o que importa é o desfecho engraçado. Nada de violência: quem é pego passa vergonha, paga, canta ou vira fofoca.
 
-**Já no jogo (piloto):** truco, sinuca, atender o balcão, conserto, Fuja do Brutão (dedicatória da Sandra) e Esconde o Adilson (sargento da pensão, quinta à noite, o bar inteiro ajuda).
+**Já no jogo (piloto):** truco (rápido até 4 ou completo até 12 com mão de onze e mão de ferro), sinuca, atender o balcão, conserto, Fuja do Brutão (dedicatória da Sandra), Esconde o Adilson (sargento da pensão), Roubo do espetinho (Fiado), **Baile Flashback** (ritmo, no bar à noite pelo Naldo), **Hora do rush na brasa** (primeira pessoa, bico do Adilson na barraca do Severino) e **Achar o caminho de casa** (o Genivaldo volta pela sarjeta; o Osvaldo resolve o chato do dia).
 
 | Personagem | Minigame | Como joga | Desfecho engraçado |
 |---|---|---|---|
