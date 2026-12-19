@@ -345,6 +345,7 @@ func objective() -> String:
 			dica = ("O cliente do dia e o Adilson estão na oficina. Enrolar ou consertar?" if _f("dr_pendente") else "O cliente do dia está na oficina. Enrolar ou consertar?")
 		"osvaldo":
 			dica = "Balcão, caderneta, o chato do dia (%s), futebol na TV e política." % GS.NAMES[_f("chato")]
+	if _pauta() != "": dica += " Pauta do Expedito: fofoca do %s." % GS.NAMES.get(_pauta(), _pauta())
 	return "%s, %s — %s. %s\n%s" % [DIAS.get(d, "Dia"), TURNO_NOME[t].to_lower(), _plural(int(_f("acoes")), "ação", "ações"), dica, status_vida(GS.current)]
 
 # ================================================================== MUNDO
@@ -356,6 +357,7 @@ func layout(map: String) -> Array:
 		L.append({"pid": "bira", "pos": Vector2(1180, 376), "face": "s"})
 		L.append({"pid": "gumercindo", "pos": Vector2(705, 662), "face": "e"})
 		L.append({"pid": "fiado", "pos": Vector2(930, 604), "face": "s"})
+		L.append({"pid": "expedito", "pos": Vector2(1660, 660), "face": "s"})
 		if t < 2:
 			L.append({"pid": "firmino", "pos": Vector2(2300, 712), "face": "e"})
 			L.append({"pid": "naldo", "pos": Vector2(2030, 650), "face": "w"})
@@ -397,6 +399,7 @@ func label_for(id: String) -> String:
 			return ""
 		"zemaria": return "Zé Maria (cilada!)"
 		"primas": return "Casa das Primas"
+		"expedito": return "Expedito (Plantão)"
 	return "?"   # usa o rótulo padrão da história
 
 # ================================================================== INTERAÇÕES
@@ -429,6 +432,7 @@ func _interact(id: String) -> bool:
 		"cotinha": await _cotinha(); return true
 		"zemaria": await _zemaria(); return true
 		"primas": await _primas(); return true
+		"expedito": await _expedito(); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
 			return true
@@ -624,6 +628,80 @@ func _zemaria() -> void:
 			await M.desfecho("Quebrou o Zé Maria!", ZM.BAR_QUEBROU[randi() % ZM.BAR_QUEBROU.size()], {asp: 15, "moral": 8})
 	await _acao("encarou o Zé Maria")
 
+## Expedito, o repórter do bairro (ver expedito.gd).
+const EX := preload("res://scripts/semana/expedito.gd")
+func _pauta() -> String: return str(_f("ex_pauta", ""))
+func _nova_pauta() -> void:
+	var alvos := []
+	for x in FOFOCAS:
+		if x["alvo"] != "" and x["alvo"] != GS.current and not (x["id"] in known()) and not (x["alvo"] in alvos): alvos.append(x["alvo"])
+	_sf("ex_pauta", alvos[randi() % alvos.size()] if not alvos.is_empty() else "")
+
+func _expedito() -> void:
+	var me := GS.current
+	await M.say("expedito", EX.OI.get(me, EX.OI["adilson"]) + " " + EX.BORDAO[randi() % EX.BORDAO.size()])
+	var vend: Array = _f("ex_vendidas", [])
+	var tem_venda := false
+	for id in known():
+		if not (id in vend) and _fofoca(id)["alvo"] != me: tem_venda = true
+	var opts := []
+	if tem_venda: opts.append({"t": "Vender uma fofoca pro Plantão (cachê %s)" % GS.brl(EX.CACHE), "id": "vender"})
+	if _f("viu_fusca") and not _f("ex_fusca"):
+		opts.append({"t": "Contar de quem é o Fusca parado na Casa das Primas", "id": "fusca", "tag": "FURO"})
+	if _pauta() == "": opts.append({"t": "Pegar a pauta do dia", "id": "pauta"})
+	else: opts.append({"t": "Perguntar a pauta do dia (%s)" % GS.NAMES.get(_pauta(), _pauta()), "id": "pauta"})
+	opts.append({"t": "Só passar e acenar pra câmera", "id": "nada"})
+	var id := await _menu("expedito", "E aí? Tem novidade pro Plantão ou veio só aparecer na televisão?", opts)
+	match id:
+		"pauta":
+			if _pauta() == "": _nova_pauta()
+			if _pauta() == "":
+				await M.say("expedito", "Rapaz, o bairro tá tão parado que hoje eu vou entrevistar o Fiado.")
+				return
+			await M.say("expedito", "A pauta de hoje é o %s! Descobre o que tá acontecendo com ele e me traz. Furo da pauta eu pago o dobro: %s!" % [GS.NAMES.get(_pauta(), _pauta()), GS.brl(EX.CACHE_PAUTA)])
+		"vender":
+			var o2 := []
+			for fid in known():
+				if not (fid in vend) and _fofoca(fid)["alvo"] != me:
+					var fx := _fofoca(fid)
+					o2.append({"t": _curta(fx["t"], 60), "id": fid, "tag": "PAUTA" if fx["alvo"] == _pauta() else ""})
+			o2 = o2.slice(0, 3)
+			o2.append({"t": "Deixa pra lá.", "id": "nada"})
+			var fid2 := await _menu("expedito", "Manda! Tô gravando! Qual é a bomba?", o2)
+			if fid2 == "nada": return
+			var x := _fofoca(fid2)
+			vend.append(fid2); _sf("ex_vendidas", vend)
+			await M.say("expedito", "ATENÇÃO, BAIRRO! " + x["t"] + " ...É verdade?")
+			var nome: String = GS.NAMES.get(x["alvo"], "O Prefeito") if x["alvo"] != "" else "O Prefeito"
+			if x["v"]:
+				var na_pauta: bool = x["alvo"] == _pauta()
+				var valor: float = EX.CACHE_PAUTA if na_pauta else EX.CACHE
+				GS.add_money(valor, me, "cachê do Plantão do Expedito")
+				Sfx.play("moedas", -4)
+				_fofoca_add(15 if not na_pauta else 25)
+				_inc("st_fofocas")
+				if na_pauta: _sf("ex_pauta", "")
+				await M.say("expedito", EX.PAGA[randi() % EX.PAGA.size()])
+				var dd := {"moral": 2}
+				dd["resenha" if me == "osvaldo" else ("labia" if me == "tonhao" else "malandragem")] = 12 if na_pauta else 8
+				await M.desfecho("Furo da pauta!" if na_pauta else "Fofoca vendida", "%s entrou no Plantão do Expedito. Cachê de %s no bolso e o bairro inteiro sabendo antes da novela." % [nome, GS.brl(valor)], dd)
+			else:
+				Sfx.play("tombo", -2)
+				_inc("st_mentiras")
+				await M.say("expedito", EX.DESMENTE % nome)
+				await M.desfecho("Desmentido ao vivo", "Era mentira. O Expedito passou a reprise do desmentido três vezes, em câmera lenta, com música de suspense.", {"moral": -10})
+			await _acao("vendeu fofoca pro Expedito")
+		"fusca":
+			_sf("ex_fusca", true)
+			await M.say(me, "Aquele Fusca na porta da Casa das Primas? É do Zé Maria. Toda noite.")
+			await M.say("expedito", "PARA TUDO! O Zé Maria?! O homem que zoa o bairro inteiro?! Atenção, bairro... o feitiço virou contra o feiticeiro! Toma, cachê de furo!")
+			GS.add_money(EX.CACHE_FUSCA, me, "furo do Fusca")
+			Sfx.play("moedas", -4)
+			_fofoca_add(30)
+			await M.desfecho("O furo do Fusca", "O Expedito fez plantão na porta da Casa das Primas a noite inteira. O Zé Maria saiu de capacete, pra ninguém reconhecer. Todo mundo reconheceu.", {"moral": 4, ("resenha" if me == "osvaldo" else ("labia" if me == "tonhao" else "malandragem")): 15})
+			await _acao("deu o furo do Fusca pro Expedito")
+		_: pass
+
 ## Casa das Primas (ver primas.gd): visita com fundo próprio, sem andar pelo mapa.
 const PR := preload("res://scripts/semana/primas.gd")
 var _fundo: TextureRect
@@ -659,6 +737,9 @@ func _primas() -> void:
 	M.state = "busy"
 	Sfx.theme("primas")
 	_fundo_cena("res://assets/ui/cenas/primas_fachada.png")
+	if not _f("viu_fusca"):
+		_sf("viu_fusca", true)
+		GS.toast.emit("Tem um Fusca velho parado na porta... de quem será?", "xp")
 	await M.say("paredao", PR.PAREDAO_OI.get(me, PR.PAREDAO_OI["adilson"]))
 	var asp_f: String = PR.ASP_FUGA[me]
 	var asp_c: String = PR.ASP_CONQUISTA[me]

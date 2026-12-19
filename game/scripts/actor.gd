@@ -5,7 +5,7 @@ const DIRS := ["s", "e", "n", "w"]
 ## Altura relativa (fichas: Adilson 1,83 m; Tonhão 1,64 m...). Escala aplicada ao sprite 64 px.
 const SCALE := {
 	"adilson": 1.0, "tonhao": 0.86, "osvaldo": 0.92, "nelsinho": 0.94, "firmino": 0.88,
-	"gumercindo": 0.87, "genivaldo": 1.06, "beto": 0.97, "bira": 0.93, "naldo": 0.95, "fiado": 1.0, "zemaria": 0.9,
+	"gumercindo": 0.87, "genivaldo": 1.06, "beto": 0.97, "bira": 0.93, "naldo": 0.95, "fiado": 1.0, "zemaria": 0.9, "expedito": 0.95,
 }
 
 var pid := ""

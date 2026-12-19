@@ -96,7 +96,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -109,6 +109,11 @@ func _debug_scene(c: String) -> void:
 		if c == "cotinha":
 			player.global_position = Vector2(2064, 380); camera.reset_smoothing()
 			await story.semana._cotinha()
+		if c == "expedito":
+			await go_map("rua", "inicio", false)
+			player.global_position = Vector2(1660, 730); camera.reset_smoothing()
+			state = "play"; refresh_objective()
+			return
 		if c == "primas":
 			GS.setf("dia", 4); GS.add_money(60.0, "adilson")
 			await go_map("rua", "inicio", false); state = "play"
