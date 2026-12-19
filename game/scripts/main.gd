@@ -125,7 +125,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -155,6 +155,12 @@ func _debug_scene(c: String) -> void:
 			var mgt = load("res://scripts/minigames/tijolo.gd").new("Assentar tijolo no prumo", 1)
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
+			return
+		if c in ["vendinha", "prefeito"]:
+			await go_map("rua", "inicio", false); state = "play"
+			player.global_position = (Vector2(1420, 430) if c == "vendinha" else Vector2(2150, 760)); camera.reset_smoothing()
+			if c == "vendinha": story.semana._vendinha()
+			else: story.semana._prefeito()
 			return
 		if c == "obra":
 			GS.setf("obra_pct", 88)
@@ -398,6 +404,7 @@ func _physics_process(delta: float) -> void:
 			elif near_id == gid:
 				demo_goto.pop_front(); v = Vector2.ZERO
 				_on_action.call_deferred()
+		else: demo_goto.pop_front()
 	var spd := 78.0
 	if on_bike: spd = 150.0 if not GS.f("pneu_murcho") else 118.0
 	if in_car: spd = 210.0

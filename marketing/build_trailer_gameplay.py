@@ -58,21 +58,31 @@ def endcard(path):
 segs = []
 def clip(v, a, b, narr=None, g=1.0, cap=None, zoom=1.0):
     segs.append(dict(k='clip', v=GP + v + '.avi', a=a, b=b, narr=narr, g=g, cap=cap, zoom=zoom))
+def anim(folder, d, narr=None, cap=None, fps=6):
+    segs.append(dict(k='anim', folder=folder, d=d, narr=narr, cap=cap, fps=fps))
 def still(img, d, narr=None, cap=None, kb=True):
     segs.append(dict(k='still', img=img, d=d, narr=narr, cap=cap, kb=kb))
 
 # ------------------------------------------------------------------ roteiro v4
-NARR.update({16: "E é você quem escolhe a resposta. Pode ser na educação... ou metendo o louco.",
+NARR.update({19: "Aqui dá pra ganhar dinheiro no truco, apostando a saideira.",
+             20: "Dá pra ganhar dinheiro catando latinha... se o Jurandir deixar.",
+             21: "E dá pra vender fofoca quente pro repórter do bairro.",
+             22: "Tem o Bira, que jura que é o radialista da cidade. É ele quem arma o flashback, o forró e o pagode.",
+             23: "E o campeonato de dança também paga prêmio.",
+             24: "Dá pra ganhar dinheiro trabalhando no bar, fazendo bico na oficina e no mercadinho do Zizico.",
+             25: "E depois... gastar tudo no próprio bar.",
+             16: "E é você quem escolhe a resposta. Pode ser na educação... ou metendo o louco.",
              17: "E quando o sargento vem cobrar a pensão... o bar inteiro esconde.",
              18: "Tem bico pra fazer, fofoca pra espalhar... e fiado pra pendurar."})
-def abre():
-    still(G + 'ui/title_keyart.png', dur(NA + 'N15.wav') + 0.3, narr=15)
+def montagem():
     clip('novo', 62.0, 64.2, narr=14, g=0.25, cap=NARR[14])
     clip('truco', 3.0, 5.0, g=0.25, cap=NARR[14])
     clip('espauto', 8.0, 10.0, g=0.25, cap=NARR[14])
     clip('atender', 2.0, 4.0, g=0.25, cap=NARR[14])
-    # a história do Adilson logo de cara
-    still(OUT + 'cap1.png', dur(NA + 'N5.wav') + 0.4, narr=5, cap=NARR[5])
+def abre():
+    still(G + 'ui/title_keyart.png', dur(NA + 'N15.wav') + 0.6, narr=15)
+    # a história do Adilson logo depois do título, em cutscene animada
+    anim('/home/claude/trailer/anim/largou', dur(NA + 'N5.wav') + 0.6, narr=5, cap=NARR[5])
     clip('novo', 14.3, 22.0)                                  # "Ai, meu Deus do céu... tô lascado"
     clip('novo', 64.2, 67.6, narr=6, g=0.25, cap=NARR[6])      # vai recomeçar a vida...
     clip('cobrar', 0.6, 4.3, g=0.25, cap=NARR[6])              # ...o mecânico nunca entrega o carro
@@ -87,11 +97,13 @@ def mecanico(curto=False):
 abre()
 if SHORT:
     mecanico(True)
+    montagem()
     clip('zefusca', 0.4, 11.0)
     clip('pensao2', 10.0, 17.8)
     still(OUT + 'end.png', 2.6, kb=False)
 else:
     mecanico()
+    montagem()
     # o pedreiro
     clip('tijoloauto', 1.0, 3.9, narr=7, g=0.3, cap=NARR[7])
     clip('obra2', 7.4, 18.0)                                  # respostas na tela + "O rejunte tá secano desde 2019"
@@ -102,17 +114,22 @@ else:
     # o bêbado e o rei da cilada
     clip('atender', 6.0, 9.8, narr=9, g=0.3, cap=NARR[9])
     clip('zefusca', 0.4, 13.6)
-    # o que dá pra fazer
-    clip('tijoloauto', 4.0, 5.8, narr=18, g=0.3, cap=NARR[18])
-    clip('atender', 10.0, 11.8, g=0.3, cap=NARR[18])
-    clip('sinuca', 4.0, 5.9, g=0.3, cap=NARR[18])
-    clip('truco', 19.6, 22.4, narr=10, g=0.3, cap=NARR[10])
+    # dá pra ganhar dinheiro
+    clip('truco', 19.6, 24.1, narr=19, g=0.3, cap=NARR[19])
+    clip('latas', 1.0, 5.7, narr=20, g=0.3, cap=NARR[20])
+    clip('latas', 10.2, 14.2)                                 # Jurandir: "Ó o doutor da latinha aí!"
+    clip('cotinha', 7.2, 11.4, narr=21, g=0.3, cap=NARR[21])
+    clip('expedito', 14.2, 19.8)                              # "Furo da pauta eu pago o dobro"
+    clip('atender', 10.0, 12.2, narr=24, g=0.3, cap=NARR[24])
+    clip('conserto', 0.4, 2.6, g=0.3, cap=NARR[24])
+    clip('vendinha', 6.0, 8.4, g=0.3, cap=NARR[24])
+    clip('sinuca', 4.0, 8.4, narr=25, g=0.3, cap=NARR[25])
     clip('espauto', 11.5, 14.2, narr=11, g=0.3, cap=NARR[11])
     clip('espauto', 20.6, 23.0)
     clip('primas2', 1.6, 11.2)
     clip('primas', 14.0, 16.2, narr=12, g=0.3, cap=NARR[12])
-    clip('dancauto', 3.0, 6.4, narr=13, g=0.35, cap=NARR[13])
-    clip('dancauto', 6.4, 8.6)
+    clip('dancauto', 0.6, 8.3, narr=22, g=0.3, cap=NARR[22])
+    clip('dancauto', 8.3, 11.8, narr=23, g=0.35, cap=NARR[23])
     # a pensão
     clip('pensao2', 0.6, 4.0, narr=17, g=0.25, cap=NARR[17])
     still(OUT + 'pensao_hd.png', 1.4, cap=NARR[17], kb=True)
@@ -150,6 +167,12 @@ for i, s in enumerate(segs):
         inp = ['-ss', '%.3f' % s['a'], '-t', '%.3f' % d, '-i', s['v']]
         vf = '[0:v]scale=%d:%d,fps=30,setsar=1[v0]' % (W, H)
         af = '[0:a]aresample=44100,aformat=channel_layouts=stereo,volume=%.2f[a0]' % s['g']
+    elif s['k'] == 'anim':
+        d = s['d']
+        inp = ['-framerate', str(s['fps']), '-i', s['folder'] + '/%02d.png']
+        vf = '[0:v]scale=%d:%d:flags=neighbor,tpad=stop_mode=clone:stop_duration=30,fps=30,trim=duration=%.3f,setsar=1[v0]' % (W, H, d)
+        inp += ['-f', 'lavfi', '-t', '%.3f' % d, '-i', 'anullsrc=r=44100:cl=stereo']
+        af = '[1:a]anull[a0]'
     else:
         d = s['d']
         inp = ['-loop', '1', '-t', '%.3f' % d, '-i', s['img']]
@@ -180,9 +203,14 @@ for s2, f in zip(segs, files):
     if s2.get('narr'): narrs.append((t + 0.12, NA + 'N%d.wav' % s2['narr']))
     t += dur(f)
 inp = ['-i', TMP + 'base.mp4']; fc = ['[0:a]volume=1.0[g]']; mix = '[g]'
+T_TIT = dur(files[0])
+TOTAL = sum(dur(f) for f in files)
 for j, (t0, f) in enumerate(narrs):
     inp += ['-i', f]; ms = int(t0 * 1000)
     fc.append('[%d:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.6,adelay=%d|%d[n%d]' % (j + 1, ms, ms, j)); mix += '[n%d]' % j
-fc.append('%samix=inputs=%d:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11[a]' % (mix, len(narrs) + 1))
+inp += ['-stream_loop', '-1', '-i', '/home/claude/assets_raw/music_wav_backup/bar.wav']
+fc.append("[%d:a]aresample=44100,aformat=channel_layouts=stereo,atrim=0:%.2f,volume='if(lt(t,%.2f),0.55,if(gt(t,%.2f),0.45,0.10))':eval=frame,afade=t=in:d=0.4,afade=t=out:st=%.2f:d=1.2[mus]" % (len(narrs) + 1, TOTAL, T_TIT, TOTAL - 3.4, TOTAL - 1.3))
+mix += '[mus]'
+fc.append('%samix=inputs=%d:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11[a]' % (mix, len(narrs) + 2))
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + inp + ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ar', '44100', OUT + name + '.mp4'], check=True)
 print('ok', name, round(dur(OUT + name + '.mp4'), 1), 'seg', len(files))

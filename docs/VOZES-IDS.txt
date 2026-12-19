@@ -63,3 +63,9 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # Beto caminhonete/doido/qualquer/picareta/proposta eram de antes da voz fixa -> regravadas em Ew4mvm4bDZF5HPD2Jfme.
 # Vardeci: as 37 falas reescritas "falando errado" (pobrema, nóis, pranta, armoço, trabaio...) e regravadas na mesma voz 1iqz4vx5bbhE216RFB4P. Texto do balão = texto falado.
 # Originais guardados em assets_raw/vox20/backup (fora do repo).
+# jurandir   Od0PdwIE4dnqTOWMI6YO  Jurandir Latinha, catador velho de voz fina — APROVADA pelo André 19/12 ("voz 1" das 3 amostras). Falas em texto puro. 5 falas em vox/jurandir.
+# AMOSTRAS 19/12 (aguardando o André escolher; ainda NÃO salvas na biblioteca):
+#   Zizico (vendinha, paraense): voz1 KsV3pgeqJ8MLVuvVB6en | voz2 egE7hXPipCI1Lvk0QO1a | voz3 JoFpq2s8SMMFM6h5rF7S
+#   Prefeito Zé Promessa (manauara): voz1 Q1KXE4JU1eU8diEv6Lnj | voz2 joLw5IRKicjxLGbCXMOq | voz3 BpPibaNfBJDHUEnelggQ
+# prefeito   Q1KXE4JU1eU8diEv6Lnj  Prefeito Zé Promessa, manauara de palanque — APROVADA pelo André 19/12 ("voz 1"). 6 falas em vox/prefeito.
+# zizico     (NÃO SALVA: limite 30/30 de vozes) André aprovou a "voz 2" = amostra egE7hXPipCI1Lvk0QO1a. Fala "égua, macho". Salvar assim que liberar 1 vaga.

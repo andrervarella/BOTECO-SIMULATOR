@@ -263,7 +263,7 @@ func interact(id: String) -> void:
 			M.menus._show_page(M.menus._page_fiado)
 		"bancada", "caixa", "pneus", "mesa", "estante": await _search(id)
 		"delrey": await _delrey()
-		"mercearia": await M.say(me, "A mercearia do Seu Geraldo. Fechada pro almoço desde mil novecentos e oitenta e pouco.")
+		"mercearia": await M.say(me, "A vendinha. O Seu Geraldo saiu pro almoço em oitenta e sete e nunca voltou. Quem toca é o cunhado, o Zizico. Hoje tá fechada: o Zizico foi procurar troco.")
 		"casa": await M.say(me, "Casa de vizinho. Portão fechado, cachorro dentro. Melhor não.")
 		"cotinha": await M.say("cotinha", "Psiu! Depois eu te conto uma coisa... agora tô de olho na rua.", "x03")
 		"pastel": await M.say(me, "Pastel de carne, queijo e vento. O de vento é o mais vendido: é o mais barato.")

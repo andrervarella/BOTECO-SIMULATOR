@@ -44,6 +44,8 @@ const VOX := {
 	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta", "aviso", "medindo", "fica", "capinhas", "x24"],
 	"cotinha": ["psiu", "maior", "credo", "naofalei", "x03"],
 	"severino": ["cade"],
+	"jurandir": ["oi0", "oi1", "oi2", "menu", "trato"],
+	"prefeito": ["p0", "p1", "p2", "p3", "p4", "menu"],
 	"paredao": ["fechada", "barrado", "oi_adilson", "oi_tonhao", "oi_osvaldo", "porta", "passa", "cochila", "socio", "chamou", "janela", "calcada"],
 	"neide": ["oi0", "oi1", "oi2", "menu", "anotado", "fiado"],
 	"katia": ["oi0", "oi1", "patrao", "engracado", "namorado"],
