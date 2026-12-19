@@ -87,7 +87,7 @@ def mecanico(curto=False):
 abre()
 if SHORT:
     mecanico(True)
-    clip('zefusca', 0.4, 10.4)
+    clip('zefusca', 0.4, 11.0)
     clip('pensao2', 10.0, 17.8)
     still(OUT + 'end.png', 2.6, kb=False)
 else:
@@ -101,7 +101,7 @@ else:
     clip('expedito', 1.8, 9.4)
     # o bêbado e o rei da cilada
     clip('atender', 6.0, 9.8, narr=9, g=0.3, cap=NARR[9])
-    clip('zefusca', 0.4, 13.2)
+    clip('zefusca', 0.4, 13.6)
     # o que dá pra fazer
     clip('tijoloauto', 4.0, 5.8, narr=18, g=0.3, cap=NARR[18])
     clip('atender', 10.0, 11.8, g=0.3, cap=NARR[18])

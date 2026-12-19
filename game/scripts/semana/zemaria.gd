@@ -108,7 +108,7 @@ const CILADAS := [
 		"sacar": "Anota tua dívida, que é o que importa.",
 		"quebrar": "Já tá anotado: Zé Maria deve 300 conto e a vergonha."},
 	{"id": "fusca", "s": "Rapáiz, comprei um Fusca que só pega empurrado...",
-		"p": "Tô empurrando, rapáiz! Se tu quiser, eu empurro em tu também!",
+		"p": "Tô só empurrando, meu fíi... Por quê? Tu quer que eu empurre pra tu também?",
 		"cair": "E tu empurra sozinho, Zé?",
 		"empate": "Vende pro Beto do Rolo, Zé.",
 		"sacar": "Chama o Tonhão, eu tô de chinelo.",
