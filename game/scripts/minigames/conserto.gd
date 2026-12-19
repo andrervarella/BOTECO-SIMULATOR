@@ -21,6 +21,8 @@ var _flash := 0.0
 var _flash_col := Color.WHITE
 var autoplay := false
 var _auto_t := 0.0
+var seq := 0
+var seq_t := 9.0
 
 func _init(p_title: String, p_need: int, p_gamb: int) -> void:
 	title = p_title; need = p_need; gamb = p_gamb
@@ -42,6 +44,7 @@ func _process(delta: float) -> void:
 	if not done:
 		t += delta * speed
 	_flash = maxf(0, _flash - delta * 3)
+	seq_t += delta
 	if autoplay and not done:
 		_auto_t += delta
 		if _auto_t > 0.4 and (absf(_pos() - zone_c) < zone_w / 2 or randf() < 0.01):
@@ -69,12 +72,15 @@ func _hit() -> void:
 	var p := _pos()
 	if absf(p - zone_c) <= zone_w / 2:
 		hits += 1
+		seq += 1; seq_t = 0.0
+		if seq >= 2: Sfx.play("combo", -6)
 		Sfx.play("chave", -2)
 		msg = ["Encaixou!", "Isso, porra!", "Mão de mestre!"][randi() % 3]
 		_flash = 1.0; _flash_col = UiTheme.GREEN
 		_new_zone()
 	else:
 		Sfx.play("soco_mesa", -8)
+		seq = 0
 		msg = ["Escapou a chave!", "Ai, o dedo!", "Quase... quase."][randi() % 3]
 		_flash = 1.0; _flash_col = UiTheme.RED
 	if hits >= need or tries >= max_tries:
@@ -105,6 +111,7 @@ func _draw() -> void:
 	var nx := px + pw * _pos()
 	draw_rect(Rect2(nx - 3, by - 10, 6, bh + 20), UiTheme.YELLOW)
 	draw_colored_polygon(PackedVector2Array([Vector2(nx - 8, by - 14), Vector2(nx + 8, by - 14), Vector2(nx, by - 4)]), UiTheme.YELLOW)
+	MgUi.combo(self, Vector2(W / 2, H * 0.55), seq, seq_t)
 	var col := UiTheme.CREAM.lerp(_flash_col, _flash)
 	MgUi.faixa(self, H - 46, 46, W, 0.6)
 	_text(msg, Vector2(W / 2, H - 26), 15, col)

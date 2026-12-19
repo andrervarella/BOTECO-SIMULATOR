@@ -99,6 +99,7 @@ func _mk(db: float) -> AudioStreamPlayer:
 	add_child(p)
 	return p
 
+var _mus_rec: Array = []
 func _load(path: String) -> AudioStream:
 	if _cache.has(path):
 		return _cache[path]
@@ -124,6 +125,11 @@ func music(name: String) -> void:
 	var s := _load("res://assets/audio/music/%s.ogg" % name)   # OGG mono leve (antes WAV)
 	if s == null:
 		return
+	# só a faixa atual e a anterior ficam na memória: no navegador cada música vira PCM inteiro (pesa no celular)
+	var mp := "res://assets/audio/music/%s.ogg" % name
+	_mus_rec.erase(mp); _mus_rec.append(mp)
+	while _mus_rec.size() > 2:
+		_cache.erase(_mus_rec.pop_front())
 	if s is AudioStreamOggVorbis:
 		s.loop = true
 	# troca rápida de música: mata o fade anterior, senão ele continua abaixando a música nova

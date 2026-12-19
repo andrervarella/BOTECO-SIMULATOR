@@ -32,6 +32,8 @@ var _bg: Texture2D
 var _gk: Texture2D
 var _g := Rect2()
 var _tempo := 0.0
+var seq := 0
+var seq_t := 9.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -56,6 +58,7 @@ func _proximo(espera: float) -> void:
 
 func _process(delta: float) -> void:
 	_tempo += delta
+	seq_t += delta
 	flash = maxf(0.0, flash - delta * 2.5)
 	treme = maxf(0.0, treme - delta * 3.0)
 	if done:
@@ -84,6 +87,8 @@ func _chegou() -> void:
 	placar.append(pegou)
 	if pegou:
 		defesas += 1; dano += 1
+		seq += 1; seq_t = 0.0
+		if seq >= 2: Sfx.play("combo", -6)
 		flash = 1.0; treme = 1.0
 		Sfx.play("soco_mesa", -1)
 		Sfx.play("torcida_gol", -3)
@@ -91,6 +96,7 @@ func _chegou() -> void:
 		msg_col = UiTheme.GREEN
 	else:
 		Sfx.play("torcida_uuh", -3)
+		seq = 0
 		msg = ["Gol do Real Matismo... o Genivaldo tava olhando a latinha.", "Passou! Ele pulou pro lado da cerveja.", "Gol deles. O Genivaldo acenou pra bola."][randi() % 3]
 		msg_col = UiTheme.RED
 	fase = "fim"
@@ -198,6 +204,7 @@ func _draw() -> void:
 			draw_line(c + Vector2.from_angle(a2) * 20.0, c + Vector2.from_angle(a2) * (20.0 + 46.0 * flash), Color(UiTheme.YELLOW, flash), 5.0)
 		_text("POW!", c + Vector2(0, -gh * 0.5), 34, Color(UiTheme.YELLOW, flash))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	MgUi.combo(self, Vector2(W * 0.14, H * 0.5), seq, seq_t)
 	MgUi.faixa(self, 0, 46, W)
 	_text("GENIVALDO NO GOL  •  defenda com a cara", Vector2(W / 2, 20), 16, UiTheme.YELLOW)
 	var px := W / 2 - total * 13.0

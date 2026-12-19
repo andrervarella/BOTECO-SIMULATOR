@@ -152,9 +152,9 @@ func refresh() -> void:
 	var pid := GS.current
 	var ch: Dictionary = GS.c()
 	var ap: String = String(GS.f("apelido_" + pid, ""))
-	name_l.text = GS.NAMES[pid] if ap == "" else "%s %s" % [String(GS.NAMES[pid]).split(" ")[0], ap]
+	name_l.text = GS.NAMES[pid]
 	lvl_l.text = "Nv. %d" % ch["level"]
-	title_l.text = GS.title(pid)
+	title_l.text = GS.title(pid) if ap == "" else "vulgo \"%s\"" % ap
 	var pr := GS.xp_progress(pid)
 	xp_bar.max_value = pr[1]; xp_bar.value = pr[0]
 	money_l.text = GS.brl(ch["money"])
@@ -173,9 +173,25 @@ func refresh() -> void:
 func rp_fix() -> void:
 	pass
 
+var _obj_tw: Tween
 func set_objective(t: String) -> void:
-	obj_l.text = "» " + t if t != "" else ""
+	var novo: String = "» " + t if t != "" else ""
+	var mudou := novo != obj_l.text
+	obj_l.text = novo
 	obj_panel.visible = t != ""
+	if not mudou or t == "": return
+	# abre inteira quando a missão muda; depois de 7 s encolhe pra uma linha e libera a tela
+	obj_l.visible = true
+	obj_head.text = "(!) MISSÃO  •  toque pro MAPA"
+	obj_panel.modulate.a = 1.0
+	if _obj_tw and _obj_tw.is_valid(): _obj_tw.kill()
+	_obj_tw = create_tween()
+	_obj_tw.tween_interval(7.0)
+	_obj_tw.tween_callback(func():
+		obj_l.visible = false
+		obj_head.text = "(!) MISSÃO  •  toque pra ver"
+		obj_panel.size = Vector2.ZERO
+		obj_panel.modulate.a = 0.85)
 	if t != "":
 		var tw := create_tween()
 		obj_panel.modulate = Color(1.6, 1.5, 1.0)

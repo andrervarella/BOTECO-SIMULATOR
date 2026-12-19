@@ -126,7 +126,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -157,7 +157,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -166,6 +166,13 @@ func _debug_scene(c: String) -> void:
 				"velorio": await MO.velorio(story.semana, self)
 				"vassoura": await MO.vassoura(story.semana, self)
 				"disjuntor": await MO.disjuntor(story.semana, self)
+				"firmino1", "firmino2", "firmino3":
+					GS.setf("firm_passo", int(c.right(1)) - 1)
+					await MO.firmino(story.semana, self)
+				"evpagode": await MO.evento_bira(story.semana, self, "pagode", false)
+				"evforro": await MO.evento_bira(story.semana, self, "forro", false)
+				"evcamp": await MO.evento_bira(story.semana, self, "campeonato", true)
+				"louco": await MO.louco_bar(story.semana, self, ["firmino", "gumercindo", "genivaldo", "naldo", "nelsinho", "beto"][randi() % 6])
 				"jogo":
 					GS.setf("var_inscrito", true); GS.setf("var_time", 3); GS.setf("var_torcida", 3)
 					await MO.jogo(story.semana, self)

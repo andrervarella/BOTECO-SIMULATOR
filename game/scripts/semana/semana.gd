@@ -298,6 +298,11 @@ func _abertura(t: int) -> void:
 			Sfx.say("expedito", "plantao")
 			await M.narrate("PLANTÃO DO EXPEDITO, na porta da padaria: \"%s! O %s protagonizou ontem a cena do dia: '%s'! Tá todo mundo comentando!\"" % [["URGENTE", "BOMBA", "EXCLUSIVO"][randi() % 3], GS.NAMES.get(b["quem"], b["quem"]), b["t"]])
 	if t == 0: MO.aviso_bico()
+	if t == 2 and MO.evento_hoje() != "" and int(_f("evento_aviso", 0)) != d:
+		_sf("evento_aviso", d)
+		Sfx.say("bira", "ev_" + MO.evento_hoje())
+		await M.narrate(String(MO.EVENTOS[MO.evento_hoje()][1]))
+		GS.toast.emit("Fale com o Bira FM na rua pra entrar (inscrição R$ 5)", "info")
 	if t == 1 and d == 4 and not _f("vassoura_feita", false):
 		await MO.vassoura(self, M)
 	if t == 2 and d == 6 and not _f("disjuntor_feito", false):
@@ -533,6 +538,7 @@ func _npc_bar(pid: String) -> void:
 	if me == "osvaldo" and pid == "gumercindo" and M.map_id == "bar" and not _f("politica_feita"):
 		opts.append({"t": "Apartar a discussão sobre o Prefeito Zé Promessa", "id": "politica"})
 	if pid == "firmino":
+		if MO.firmino_pode(): opts.append({"t": String(MO.FIRMINO_MISSAO[MO.firmino_passo()]), "id": "firmino_m", "tag": "MISSÃO"})
 		opts.append({"t": "Truco valendo grana", "id": "truco"})
 	if pid == "nelsinho" and me != "osvaldo":
 		opts.append({"t": "Ver o 'rolo' do dia do Nelsinho", "id": "rolo"})
@@ -544,10 +550,18 @@ func _npc_bar(pid: String) -> void:
 		opts.append({"t": "Botar uma sofrência pro Genivaldo chorar", "id": "sofrencia"})
 	if pid == "naldo" and M.map_id == "bar" and int(_f("turno")) == 2 and not _f("baile_feito"):
 		opts.append({"t": "Ingresso do baile flashback (R$ 10) e abrir a pista", "id": "baile", "tag": "METE O LOUCO"})
+	if MO.LOUCO_BAR.has(pid) and int(_f("louco_" + pid, 0)) != int(_f("dia")):
+		opts.append({"t": String(MO.LOUCO_BAR[pid][0]), "id": "louco", "tag": "METE O LOUCO"})
 	opts.append({"t": "Só passar e cumprimentar", "id": "nada"})
 	var vk: String = {"firmino": "senta", "gumercindo": "tche", "genivaldo": "sentimental", "naldo": "arranhado", "nelsinho": "rolo", "beto": "qualquer"}.get(pid, "")
 	if vk != "": Sfx.say(pid, vk)
 	var id := await _menu(pid, _saudacao(pid), opts)
+	if id == "louco":
+		await MO.louco_bar(self, M, pid)
+		return
+	if id == "firmino_m":
+		await MO.firmino(self, M)
+		return
 	match id:
 		"chato": await _chato(pid)
 		"cobrar": await _cobrar(pid)
@@ -652,8 +666,15 @@ func _bira() -> void:
 	var opts := [{"t": "Espalhar uma fofoca na Bira FM", "id": "espalhar"}]
 	if me == "adilson": opts.append({"t": "Mandar uma dedicatória pra Sandra Furacão", "id": "dedica"})
 	if _fofocas_novas(me).size() > 0: opts.append({"t": "Perguntar as notícias do bairro", "id": "ouvir"})
+	var ev: String = MO.evento_hoje()
+	if ev != "" and int(_f("turno")) == 2 and int(_f("evento_dia", 0)) != int(_f("dia")):
+		opts.push_front({"t": "Entrar valendo o dobro: inscrição R$ 10, prêmio dobrado", "id": "evento2", "tag": "METE O LOUCO"})
+		opts.push_front({"t": "%s (inscrição R$ 5)" % String(MO.EVENTOS[ev][0]), "id": "evento", "tag": "BICO"})
 	opts.append({"t": "Só dar um alô", "id": "nada"})
 	var id := await _menu("bira", "Tá no ar! Bira FM, a rádio do bairro! Fala, ouvinte!", opts)
+	if id == "evento" or id == "evento2":
+		await MO.evento_bira(self, M, ev, id == "evento2")
+		return
 	match id:
 		"espalhar": await _espalhar()
 		"ouvir": await _ouvir("bira")

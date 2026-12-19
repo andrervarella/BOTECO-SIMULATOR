@@ -73,3 +73,16 @@ Código: game/scripts/semana/momentos.gd + minigames penalti.gd, bingo.gd, buzio
 - PENDÊNCIAS: revisar "mete o louco" nas conversas antigas; combo/efeito DENTRO de cada minigame antigo (hoje a recompensa é no fim);
   falas novas (vassoura, disjuntor, velório, desfechos) sem voz; forró e pagode do Bira; campeonato de dança com prêmio;
   polimento de layout/interface; nada testado em celular real.
+
+## STATUS em 19/12, 19h
+- OTIMIZAÇÃO (o André relatou jogo pesado, som picotando): músicas regravadas em mono 24 kHz com no máximo 64 s (originais em backup fora do repo);
+  só 2 músicas ficam na memória; vídeo de abertura saiu do jogo (ficou só a vinheta AV Games); tela em resolução normal no navegador (allow_hidpi=false).
+  Pacote do jogo caiu de 47 MB para 33 MB; APK de 71 MB para 57 MB. NÃO medido em celular real.
+- Abertura do jogo: 4 imagens com narração (cerca de 24 s) em scripts/ui/intro.gd. O vídeo de abertura virou arquivo de marketing.
+- FEITO: eventos do Bira (quinta pagode, sexta forró, sábado campeonato de dança com prêmio de R$ 40), falando com o Bira à noite.
+- FEITO: "mete o louco" nas conversas de bar (Firmino, Gumercindo, Genivaldo, Naldo, Nelsinho, Beto), uma vez por dia cada.
+- FEITO: selo de sequência (x2, x3...) dentro de conserto, pênalti, goleiro e bingo; missão compacta no HUD; apelido na linha do título.
+- FEITO: voz em 33 falas novas (vassoura, disjuntor, velório, carro do ovo, apagão, Genivaldo no gol, anúncios do Bira, missão do Firmino).
+- FEITO: missão "As três do Seu Firmino" (dentadura, causo da onça, sinaleiro do truco contra o Prefeito).
+- PENDÊNCIAS: fundo do baile diz "FLASHBACK" também no forró e no pagode; falas sem voz: Tonhão 44, Osvaldo 31, Adilson 28, Vardeci 12, Expedito 8;
+  enxugar diálogos pouco engraçados; selo de sequência no truco, sinuca, balcão, tijolo e espetinho; nada testado em celular real.

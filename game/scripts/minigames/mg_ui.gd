@@ -92,3 +92,20 @@ static func balao(ci: CanvasItem, ponta: Vector2, txt: String, maxw := 260.0, fs
 	for l in linhas:
 		ci.draw_string(f, Vector2(r.position.x + 10, y), l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.15, 0.08, 0.04))
 		y += fs + 4
+
+## Selo de sequência ("x3!") que pulsa no canto: n = acertos seguidos, t = tempo desde o último acerto.
+static func combo(ci: CanvasItem, c: Vector2, n: int, t: float) -> void:
+	if n < 2 or t > 1.6: return
+	var f := ThemeDB.fallback_font
+	var k := 1.0 + 0.5 * maxf(0.0, 1.0 - t * 4.0)
+	var fs := int((22 + mini(n, 6) * 3) * k)
+	var txt := "x%d!" % n
+	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var a := clampf(1.6 - t, 0.0, 1.0)
+	var col := Color(UiTheme.YELLOW, a) if n < 4 else Color(1.0, 0.45, 0.2, a)
+	ci.draw_string_outline(f, c - Vector2(w / 2, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.15, 0.05, 0.02, a))
+	ci.draw_string(f, c - Vector2(w / 2, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	var sub: String = ["", "", "EMBALOU!", "TÁ VOANDO!", "PEGANDO FOGO!", "LENDA DO BAIRRO!"][mini(n, 5)]
+	var w2 := f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	ci.draw_string_outline(f, c + Vector2(-w2 / 2, 16), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(0.15, 0.05, 0.02, a))
+	ci.draw_string(f, c + Vector2(-w2 / 2, 16), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiTheme.CREAM, a))

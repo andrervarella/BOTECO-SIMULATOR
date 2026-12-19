@@ -27,6 +27,8 @@ var _font: Font
 var _bg: Texture2D
 var _flash := -1
 var _flash_t := 0.0
+var cseq := 0
+var cseq_t := 9.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -51,6 +53,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if done: return
 	_flash_t = maxf(0.0, _flash_t - delta)
+	cseq_t += delta
 	t += delta
 	if t >= passo:
 		t = 0.0
@@ -83,12 +86,15 @@ func _marcar(i: int) -> void:
 	if done or mark[i]: return
 	if int(card[i]) == atual:
 		mark[i] = true; _flash = i; _flash_t = 0.4
+		cseq += 1; cseq_t = 0.0
+		if cseq >= 2: Sfx.play("combo", -6)
 		Sfx.play("tumtss", -8)
 		if _linha():
 			_fim(true, "BINGO! Você fechou a linha antes da Dona Cotinha!")
 	else:
 		msg = "Padre Quirino: 'Tá roubando no bingo, meu filho?'"; msg_col = UiTheme.RED
 		Sfx.play("fracasso", -10)
+		cseq = 0
 		for j in 9:
 			if mark[j]:
 				mark[j] = false; break
@@ -137,6 +143,7 @@ func _draw() -> void:
 			draw_circle(r.get_center(), r.size.x * 0.38, Color(0.75, 0.15, 0.1, 0.55))
 			draw_arc(r.get_center(), r.size.x * 0.38, 0, TAU, 24, Color("7a1e1e"), 3.0, true)
 		if i == _flash and _flash_t > 0.0: draw_rect(r.grow(4), Color(UiTheme.GREEN, _flash_t * 2.0), false, 4.0)
+	MgUi.combo(self, Vector2(W * 0.82, H * 0.5), cseq, cseq_t)
 	MgUi.faixa(self, H - 42, 42, W, 0.6)
 	_text(msg, Vector2(W / 2, H - 18), 15, msg_col)
 

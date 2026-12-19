@@ -25,6 +25,8 @@ var marcou := false
 var done := false
 var autoplay := false
 var _auto_t := 0.0
+var seq := 0
+var seq_t := 9.0
 var _font: Font
 var _bg: Texture2D
 var _gk: Texture2D
@@ -45,6 +47,7 @@ func _vel() -> float:
 	return 1.25 + 0.14 * kick + 0.12 * float(GS.f("mg_handicap", 0.0))
 
 func _process(delta: float) -> void:
+	seq_t += delta
 	if fase == "lado" or fase == "altura":
 		t += delta * _vel()
 		var p := 0.5 - 0.5 * cos(t * PI)
@@ -91,8 +94,11 @@ func _resolve() -> void:
 		msg = ["O Beto pegou! E nem largou o celular!", "Defendeu de barriga! Sem querer!"][randi() % 2]
 	else:
 		marcou = true; gols += 1
+		seq += 1; seq_t = 0.0
+		if seq >= 2: Sfx.play("combo", -6)
 		msg = ["GOOOOL! É do Unidos do Fiado!", "GOL! A rede furou de novo!", "GOLAÇO! O Bira já tá narrando em três rádios!"][randi() % 3]
 	msg_col = UiTheme.GREEN if marcou else UiTheme.RED
+	if not marcou: seq = 0
 	if marcou: Sfx.play("torcida_gol", -2)
 	else: Sfx.play("torcida_uuh", -2)
 	placar.append(marcou)
@@ -163,6 +169,7 @@ func _draw() -> void:
 	draw_circle(bp, br, Color("f4f0e6"))
 	draw_arc(bp, br, 0, TAU, 20, Color("2a2a2a"), 2.0, true)
 	draw_circle(bp, br * 0.32, Color("2a2a2a"))
+	MgUi.combo(self, Vector2(W * 0.14, H * 0.5), seq, seq_t)
 	# placar
 	MgUi.faixa(self, 0, 46, W)
 	_text("PÊNALTI DE VÁRZEA  •  Unidos do Fiado", Vector2(W / 2, 20), 16, UiTheme.YELLOW)

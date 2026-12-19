@@ -8,7 +8,16 @@ signal done
 const AV_VIDEO := "res://assets/video/av_intro.ogv"
 const AV_STILL := "res://assets/ui/av_intro_fim.webp"
 const AV_TEXT := "res://assets/ui/av_intro_texto.webp"
-const GAME_VIDEO := "res://assets/video/abertura.ogv"
+## Abertura do jogo SEM vídeo (pedido do André, 19/12: o vídeo deixava o jogo pesado): 4 imagens com narração curta.
+const SLIDES := [
+	["res://assets/ui/title_keyart.png", "Boteco Simulator. Puro suco do Brasil.", "n1"],
+	["res://assets/ui/title_keyart.png", "Um RPG da vida real brasileira. Pra quem jogava no fliperama... e hoje paga boleto.", "n2"],
+	["res://assets/ui/capitulos/cap1_largado.png", "Esse é o Adilson. A mulher largou dele... e ficou com tudo.", "n3"],
+	["res://assets/ui/capitulos/cap2_bico.png", "Sobrou uma mala e uma bicicleta. Agora é recomeçar a vida... e correr atrás.", "n4"]]
+var _slide := -1
+var _img: TextureRect
+var _cap: Label
+var _nar: AudioStreamPlayer
 
 var _stage := ""
 var _t0 := 0
@@ -106,12 +115,48 @@ func _av_text() -> void:
 func _play_game() -> void:
 	_stage = "game"; _t0 = Time.get_ticks_msec()
 	_still.visible = false; _text.visible = false
-	var s := load(GAME_VIDEO) as VideoStream
-	if s == null:
-		_end(); return
-	_vp.stream = s; _vp.visible = true; _vp.play()
+	_vp.stop(); _vp.stream = null; _vp.visible = false      # libera o vídeo da vinheta da memória
+	_img = TextureRect.new()
+	_img.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_img)
+	var faixa := ColorRect.new(); faixa.color = Color(0.05, 0.03, 0.02, 0.72); faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	faixa.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); faixa.offset_top = -64
+	add_child(faixa)
+	_cap = UiTheme.label("", 15, UiTheme.CREAM, 3)
+	_cap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); _cap.offset_top = -60; _cap.offset_left = 20; _cap.offset_right = -20
+	_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_cap)
+	_nar = AudioStreamPlayer.new(); add_child(_nar)
+	move_child(_hint, get_child_count() - 1)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
 	_hint.visible = true
-	_guard(85.0, "game")
+	Sfx.music("bar")
+	_proximo_slide()
+
+
+func _proximo_slide() -> void:
+	_slide += 1
+	if _slide >= SLIDES.size():
+		_end(); return
+	_t0 = Time.get_ticks_msec()
+	var sl: Array = SLIDES[_slide]
+	if ResourceLoader.exists(String(sl[0])): _img.texture = load(String(sl[0]))
+	_cap.text = String(sl[1])
+	_img.modulate.a = 0.0
+	create_tween().tween_property(_img, "modulate:a", 1.0, 0.3)
+	var dur := 3.5
+	var ap := "res://assets/audio/intro/%s.ogg" % String(sl[2])
+	if ResourceLoader.exists(ap):
+		var st: AudioStream = load(ap)
+		_nar.stream = st; _nar.volume_db = -1.0 + Sfx.g("Vozes"); _nar.play()
+		dur = st.get_length() + 0.5
+	var meu := _slide
+	get_tree().create_timer(dur).timeout.connect(func(): if _stage == "game" and _slide == meu: _proximo_slide())
 
 
 func _guard(sec: float, st: String) -> void:
@@ -122,7 +167,7 @@ func _next() -> void:
 	match _stage:
 		"av": _av_text()
 		"avtext": _play_game()
-		"game": _end()
+		"game": _proximo_slide()
 
 
 func _end() -> void:
@@ -130,6 +175,7 @@ func _end() -> void:
 	_finished = true
 	_stage = "end"
 	_vp.stop()
+	if _nar: _nar.stop()
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.35)
 	tw.tween_callback(func():

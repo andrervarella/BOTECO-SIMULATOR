@@ -5,9 +5,14 @@ extends Control
 
 signal finished(result: Dictionary)
 
-const BPM := 121.75
-const OFFSET := 0.255           # primeira batida da faixa flashback2 (s)
-const MUSIC := "flashback2"
+var BPM := 121.75
+var OFFSET := 0.255           # primeira batida da faixa flashback2 (s)
+var MUSIC := "flashback2"
+var estilo := "flashback"
+var TITULO := "BAILE FLASHBACK"
+var MODO := "MODO FLASHBACK"
+const ESTILOS := {"forro": [133.25, 0.145, "forro", "FORRÓ DO BIRA", "MODO XOTE"], "pagode": [96.75, 0.511, "pagode", "PAGODE DO BIRA", "MODO PAGODEIRO"],
+	"campeonato": [121.75, 0.255, "flashback2", "CAMPEONATO DE DANÇA DO BIRA", "MODO FLASHBACK"]}
 const LEAD := 1.6               # quantos segundos o passo leva descendo
 const WIN_OK := 0.15
 const WIN_PERF := 0.07
@@ -46,8 +51,11 @@ const GRITOS := ["Ô %s, tá parecendo ventilador de teto!", "Desce até o chão
 	"Vai, %s, que a sogra tá filmando!", "Segura o tiozão do pavê!", "Esse aí dança igual geladeira descendo escada!",
 	"Ê lá em casa! Solta o quadril, %s!", "Pede música, %s! Pede música!", "Cuidado que a dentadura voa, hein!"]
 
-func _init(p_pid := "adilson", p_gingado := 3, p_partner := "naldo") -> void:
-	pid = p_pid; gingado = p_gingado; partner = p_partner
+func _init(p_pid := "adilson", p_gingado := 3, p_partner := "naldo", p_estilo := "flashback") -> void:
+	pid = p_pid; gingado = p_gingado; partner = p_partner; estilo = p_estilo
+	if ESTILOS.has(estilo):
+		var e: Array = ESTILOS[estilo]
+		BPM = float(e[0]); OFFSET = float(e[1]); MUSIC = String(e[2]); TITULO = String(e[3]); MODO = String(e[4])
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -107,7 +115,7 @@ func _process(delta: float) -> void:
 	for n in notes:
 		if n["hit"] == 0 and now - n["t"] > _win():
 			n["hit"] = -1; miss += 1; combo = 0
-			if fever: fever = false; msg = "Perdeu o embalo! Acabou o MODO FLASHBACK."; msg_col = UiTheme.RED
+			if fever: fever = false; msg = "Perdeu o embalo! Acabou o %s." % MODO; msg_col = UiTheme.RED
 			msg = ["Pisou no pé!", "Perdeu o compasso!", "Dois pra lá... três pra cá?"][randi() % 3]; msg_col = UiTheme.RED
 		if autoplay and n["hit"] == 0 and absf(now - n["t"]) < 0.06 and randf() < 0.85:
 			_tap(n["lane"])
@@ -154,7 +162,7 @@ func _tap(lane: int) -> void:
 	if combo == 8 and not fever:
 		fever = true
 		Sfx.play("meme_tada", -6)
-		_shout = "MODO FLASHBACK! Pontos em dobro!"; _shout_t = 2.0; _shout_x = 0.5
+		_shout = MODO + "! Pontos em dobro!"; _shout_t = 2.0; _shout_x = 0.5
 		return
 	if bd <= WIN_PERF:
 		best["hit"] = 2; perf += 1
@@ -239,8 +247,8 @@ func _draw() -> void:
 		_shoe(Vector2(x, y), col, n["lane"] == 1)
 	# HUD
 	draw_rect(Rect2(0, 0, W, 84), Color(0, 0, 0, 0.45))
-	_text("BAILE FLASHBACK", Vector2(W / 2, 24), 20, UiTheme.YELLOW)
-	_text("Pontos %d   •   Passos %d/%d   •   Sequência %d%s" % [pontos, hits, notes.size(), combo, "   •   MODO FLASHBACK x2" if fever else ""], Vector2(W / 2, 46), 12, UiTheme.YELLOW if fever else UiTheme.CREAM)
+	_text(TITULO, Vector2(W / 2, 24), 20, UiTheme.YELLOW)
+	_text("Pontos %d   •   Passos %d/%d   •   Sequência %d%s" % [pontos, hits, notes.size(), combo, ("   •   " + MODO + " x2") if fever else ""], Vector2(W / 2, 46), 12, UiTheme.YELLOW if fever else UiTheme.CREAM)
 	_text(msg, Vector2(W / 2, 72), 16, msg_col)
 	if _shout_t > 0.0:
 		var sp2 := Vector2(W * _shout_x, H * 0.34)
