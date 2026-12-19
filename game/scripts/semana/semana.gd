@@ -1065,7 +1065,7 @@ func _fuga_brutao() -> void:
 		return
 	_sf("brutao_visto", 1)
 	await M.narrate("Oito da noite. A porta do bar abre devagar. Entra um homem de terno preto, óculos escuro e pescoço do tamanho da sua cintura.")
-	await M.say("osvaldo", "Ih. É o Brutão. Namorado da Sandra. Segurança do mercado atacadista.", "balcao")
+	await M.say("osvaldo", "Ih. É o Brutão. Namorado da Sandra. Segurança do mercado atacadista.", "x14")
 	await M.say("adilson", "Osvaldo... onde é que eu me escondo?", "aideus")
 	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/fuga.gd").new())
 	if r.get("win", false):
@@ -1081,10 +1081,10 @@ func _fuga_brutao() -> void:
 func _pensao() -> void:
 	_sf("pensao_feita", 1)
 	await M.narrate("Quinta, oito da noite. O Adilson entra no bar correndo, branco que nem guardanapo.")
-	await M.say("adilson", "Osvaldo! Me esconde! O sargento tá vindo com o mandado da pensão! Três meses atrasada!", "aideus")
-	await M.say("osvaldo", "Três meses? Tu deve mais pra ex do que pra mim? ...Tá, entra. Mas isso vai pra caderneta.", "caderneta")
-	await M.say("genivaldo", "Deita aqui na minha mesa, Adilson. Eu finjo que tô desmaiado em cima. Sou profissional nisso.", "reflexivo")
-	await M.say("firmino", "Ou entra no meio da roda de truco, sô. Eu tampo ocê com o boné.", "senta")
+	await M.say("adilson", "Osvaldo! Me esconde! O sargento tá vindo com o mandado da pensão! Três meses atrasada!", "x02")
+	await M.say("osvaldo", "Três meses? Tu deve mais pra ex do que pra mim? ...Tá, entra. Mas isso vai pra caderneta.", "x15")
+	await M.say("genivaldo", "Deita aqui na minha mesa, Adilson. Eu finjo que tô desmaiado em cima. Sou profissional nisso.", "x28")
+	await M.say("firmino", "Ou entra no meio da roda de truco, sô. Eu tampo ocê com o boné.", "x20")
 	var cfg := {
 		"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!", "cor": Color("2b3d6b"),
 		"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira.png", "chao": 370.0,
@@ -1404,7 +1404,7 @@ func _rolo() -> void:
 		{"t": "Nem a pau, Nelsinho."},
 	])
 	if c == 1:
-		await M.say("nelsinho", "Depois não chora quando vir no braço do Prefeito.", "rolo")
+		await M.say("nelsinho", "Depois não chora quando vir no braço do Prefeito.", "x06")
 		return
 	if not _pagar(me, 15.0, "", "relógio do Nelsinho"):
 		pass
@@ -1485,7 +1485,6 @@ func _baile() -> void:
 		return
 	GS.add_money(-10.0, me, "ingresso do baile flashback")
 	_sf("baile_feito", true)
-	Sfx.say("naldo", "disco")
 	await M.say("naldo", "Larga essa sofrência, povo! Hoje é FLASHBACK! Afasta as mesas que a pista é nossa!")
 	var asp: String = {"adilson": "paquera", "tonhao": "marra", "osvaldo": "resenha"}[me]
 	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/danca.gd").new(me, GS.attr(me, asp), "naldo"))
@@ -1811,7 +1810,7 @@ func _futebol() -> void:
 
 func _politica() -> void:
 	await M.narrate("O Gumercindo e o Seu Firmino discutem o Prefeito Zé Promessa: asfalto prometido há doze anos e uma ponte sobre um rio que secou em 1990.")
-	await M.say("gumercindo", "Bah, o homem é um visionário! Ponte primeiro, rio depois!", "discussao")
+	await M.say("gumercindo", "Bah, o homem é um visionário! Ponte primeiro, rio depois!", "x30")
 	await M.say("firmino", "Visionário, sô? Ele prometeu poste e entregou foi o retrato do poste!")
 	var c: int = await M.choose("osvaldo", "O bar inteiro olha pra você.", [
 		{"t": "Aqui não se fala de política, se fala de cerveja!"},

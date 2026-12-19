@@ -120,9 +120,13 @@ func move_dir(v: Vector2, spd: float) -> void:
 		if sprite.animation != "idle_" + facing:
 			sprite.play("idle_" + facing)
 		var b := get_node_or_null("bike") as Sprite2D
-		if b: b.flip_h = facing == "w"
 		if v.length() > 0.05:
 			_pedal_t += get_physics_process_delta_time() * spd * 0.12
+		if b and b.has_meta("pedal"):
+			# quadro da pedalada: linha 0 indo pra direita, linha 1 pra esquerda; parado fica no quadro 0
+			b.frame = (8 if facing == "w" else 0) + (int(_pedal_t * 1.6) % 8 if v.length() > 0.05 else 0)
+		elif b:
+			b.flip_h = facing == "w"
 		move_and_slide()
 		return
 	if v.length() > 0.05:

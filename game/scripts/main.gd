@@ -445,12 +445,20 @@ func set_bike(v: bool) -> void:
 	on_bike = v
 	player.riding = v
 	var b = player.get_node_or_null("bike")
+	# o Adilson tem animação própria pedalando (PixelLab): esconde o boneco em pé e mostra ele montado
+	var pedal := "res://assets/chars/%s_bike.png" % player.pid
 	if v and b == null:
 		var s := Sprite2D.new(); s.name = "bike"
-		s.texture = load("res://assets/props/bicicleta.png")
-		# na frente das pernas: o personagem fica sentado no banco
-		s.scale = Vector2(0.95, 0.95); s.position = Vector2(0, -12); s.z_index = 1
-		s.flip_h = player.facing == "w"
+		if ResourceLoader.exists(pedal):
+			s.texture = load(pedal); s.hframes = 8; s.vframes = 2
+			s.scale = player.sprite.scale * 0.95; s.offset = Vector2(0, -30)
+			s.set_meta("pedal", true)
+			player.sprite.visible = false
+		else:
+			s.texture = load("res://assets/props/bicicleta.png")
+			# na frente das pernas: o personagem fica sentado no banco
+			s.scale = Vector2(0.95, 0.95); s.position = Vector2(0, -12); s.z_index = 1
+			s.flip_h = player.facing == "w"
 		player.add_child(s)
 		if player.facing != "e" and player.facing != "w":
 			player.facing = "e"
@@ -458,6 +466,7 @@ func set_bike(v: bool) -> void:
 		Sfx.play("bike", -6)
 	elif not v and b:
 		b.queue_free()
+		player.sprite.visible = true
 		player.sprite.position.y = 0
 
 func set_carry(item: String) -> void:
