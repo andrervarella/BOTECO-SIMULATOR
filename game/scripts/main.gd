@@ -32,6 +32,7 @@ var demo := false            # gravação de trailer: avança falas sozinho, no 
 var demo_picks: Array = []   # escolhas pré-definidas para a gravação
 var demo_walk := Vector2.ZERO
 var demo_zoom := 1.0
+var demo_cilada := ""
 var demo_prefer := ""   # gravação: escolhe a opção com esse id, se existir
 var demo_goto: Array = []   # gravação: anda até esses NPCs/lugares e interage
 var auto_choice: Callable    # (opts) -> índice
@@ -86,6 +87,7 @@ func _ready() -> void:
 		if a.begins_with("--zoom="):
 			demo_zoom = float(a.split("=")[1])
 		if a.begins_with("--prefer="): demo_prefer = a.split("=")[1]
+		if a.begins_with("--cilada="): demo_cilada = a.split("=")[1]
 		if a.begins_with("--goto="):
 			demo_goto = Array(a.split("=")[1].split(","))
 		if a.begins_with("--walk="):
@@ -119,10 +121,11 @@ func _debug_scene(c: String) -> void:
 		"conserto": GS.current = "tonhao"; GS.step = "t3_conserto"
 		"troca": GS.current = "tonhao"; GS.step = "o1_atender"
 		"escolha": GS.current = "adilson"; GS.step = "a1_cobrar"
+		"cobrar": GS.current = "adilson"; GS.step = "a1_cobrar"
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -132,6 +135,7 @@ func _debug_scene(c: String) -> void:
 		await go_map("rua", "inicio", false)
 		if c == "praca": player.global_position = Vector2(2050, 640); camera.reset_smoothing()
 		if c == "bike": GS.setf("bike"); set_bike(true)
+		if c == "latas": player.global_position = Vector2(1250, 672); camera.reset_smoothing()
 		if c == "cotinha":
 			player.global_position = Vector2(2064, 380); camera.reset_smoothing()
 			await story.semana._cotinha()
@@ -183,10 +187,15 @@ func _debug_scene(c: String) -> void:
 		return
 	await _begin()
 	var map := "rua"
-	if c in ["oficina", "conserto", "escolha"]: map = "oficina"
+	if c in ["oficina", "conserto", "escolha", "cobrar"]: map = "oficina"
 	elif c in ["bar", "atender", "truco", "truco12", "final", "fuga", "fugasarg", "pensao", "espetinho", "espauto", "danca", "dancauto", "caminho", "caminhoauto", "brasa", "brasauto"]: map = "bar"
 	await go_map(map, "porta" if map != "rua" else "oficina", false)
 	state = "play"
+	if c == "cobrar":
+		player.global_position = story.R(150, 150); player.face("n"); camera.reset_smoothing()
+		await get_tree().create_timer(1.0).timeout
+		await story.interact("tonhao")
+		return
 	match c:
 		"truco": await run_minigame(load("res://scripts/minigames/truco.gd").new(6, false, "a saideira"))
 		"fuga": await run_minigame(load("res://scripts/minigames/fuga.gd").new())
@@ -585,7 +594,7 @@ func choose(pid: String, text: String, opts: Array) -> int:
 		return k
 	dlg.show_choices(opts)
 	if demo:
-		await get_tree().create_timer(1.6).timeout
+		await get_tree().create_timer(3.4).timeout
 		var k2: int = clampi(int(demo_picks.pop_front()) if demo_picks.size() > 0 else 0, 0, opts.size() - 1)
 		for j in opts.size():
 			if demo_prefer != "" and str(opts[j].get("id", "")) == demo_prefer: k2 = j

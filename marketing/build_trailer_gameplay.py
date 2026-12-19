@@ -61,59 +61,70 @@ def clip(v, a, b, narr=None, g=1.0, cap=None, zoom=1.0):
 def still(img, d, narr=None, cap=None, kb=True):
     segs.append(dict(k='still', img=img, d=d, narr=narr, cap=cap, kb=kb))
 
-# ------------------------------------------------------------------ roteiro
-still(G + 'ui/title_keyart.png', dur(NA + 'N15.wav') + 0.3, narr=15)
-# "RPG da vida real" já com gameplay rápida por baixo
-n14 = dur(NA + 'N14.wav')
-clip('novo', 62.0, 64.2, narr=14, g=0.25, cap=NARR[14])
-clip('truco', 3.0, 5.0, g=0.25, cap=NARR[14])
-clip('espauto', 8.0, 10.0, g=0.25, cap=NARR[14])
-clip('atender', 2.0, 4.0, g=0.25, cap=NARR[14])
-# piada logo de cara: a cilada do Zé Maria
-clip('zemaria2', 0.6, 14.4)
-# a história do Adilson
-still(OUT + 'cap1.png', dur(NA + 'N5.wav') + 0.4, narr=5, cap=NARR[5])
-clip('novo', 14.3, 22.0)                 # "Ai, meu Deus do céu... tô lascado"
-clip('novo', 25.4, 31.7)                 # Nelsinho: "Qual foi, mermão?"
-clip('conserto', 0.3, 3.6, narr=6, g=0.3, cap=NARR[6])
-still(G + 'endings/desfecho_bum.jpg', 3.5, cap=NARR[6])
-clip('obra', 9.0, 14.2)                  # Vardeci: "Pobrema estruturar"
-clip('obra', 14.2, 17.0, narr=7, g=0.3, cap=NARR[7])
-clip('cotinha', 0.3, 7.0)                # Dona Cotinha: "Psiu! Vem cá..."
-clip('cotinha', 12.0, 15.6, narr=8, g=0.3, cap=NARR[8])
-clip('expedito', 1.8, 9.4)               # Expedito: plantão
-clip('atender', 6.0, 10.0, narr=9, g=0.3, cap=NARR[9])
-clip('truco', 19.6, 22.4, narr=10, g=0.3, cap=NARR[10])
-clip('espauto', 11.5, 14.2, narr=11, g=0.3, cap=NARR[11])
-clip('primas', 1.6, 9.6)                 # Paredão na porta
-clip('primas', 14.0, 16.2, narr=12, g=0.3, cap=NARR[12])
-clip('dancauto', 3.0, 6.4, narr=13, g=0.35, cap=NARR[13])
-clip('dancauto', 6.4, 10.0)
-# o bar esconde o Adilson do sargento da pensão
-clip('pensao', 5.4, 14.8)
-clip('pensao', 17.6, 23.6)
-still(OUT + 'pensao_hd.png', 2.6)
-clip('pensao', 33.0, 35.2)
-clip('pensao', 44.0, 47.5)
-# capítulos (arte nova)
-still(OUT + 'cap4.png', 1.8, kb=True)
-still(OUT + 'cap5.png', 1.8, kb=True)
-still(OUT + 'cap6.png', 1.8, kb=True)
-still(OUT + 'end.png', 3.4, kb=False)
-
-if SHORT:   # abertura dentro do jogo: ~50 s, só o essencial
-    segs = []
+# ------------------------------------------------------------------ roteiro v4
+NARR.update({16: "E é você quem escolhe a resposta. Pode ser na educação... ou metendo o louco.",
+             17: "E quando o sargento vem cobrar a pensão... o bar inteiro esconde.",
+             18: "Tem bico pra fazer, fofoca pra espalhar... e fiado pra pendurar."})
+def abre():
     still(G + 'ui/title_keyart.png', dur(NA + 'N15.wav') + 0.3, narr=15)
     clip('novo', 62.0, 64.2, narr=14, g=0.25, cap=NARR[14])
     clip('truco', 3.0, 5.0, g=0.25, cap=NARR[14])
     clip('espauto', 8.0, 10.0, g=0.25, cap=NARR[14])
     clip('atender', 2.0, 4.0, g=0.25, cap=NARR[14])
-    clip('zemaria2', 0.6, 14.4)
+    # a história do Adilson logo de cara
     still(OUT + 'cap1.png', dur(NA + 'N5.wav') + 0.4, narr=5, cap=NARR[5])
-    clip('novo', 14.3, 22.0)
-    clip('obra', 9.0, 14.2)
-    clip('pensao', 5.4, 14.8)
+    clip('novo', 14.3, 22.0)                                  # "Ai, meu Deus do céu... tô lascado"
+    clip('novo', 64.2, 67.6, narr=6, g=0.25, cap=NARR[6])      # vai recomeçar a vida...
+    clip('cobrar', 0.6, 4.3, g=0.25, cap=NARR[6])              # ...o mecânico nunca entrega o carro
+def mecanico(curto=False):
+    clip('cobrar', 4.4, 12.6)                                 # "Cadê meu carro, porra?" / "Tá pronto, meu rei. Só falta montar."
+    if not curto: clip('cobrar', 16.6, 19.4)                  # "Porque eu mexi por dentro, animal!"
+    clip('cobrar', 19.8, 25.8, narr=16, g=0.5, cap=NARR[16])   # as respostas na tela + METE O LOUCO
+    clip('cobrar', 26.0, 29.6)                                # BUM
+    if not curto:
+        clip('cobrar', 34.6, 37.4)                            # "MINHA CHAVE TREZE!"
+        clip('cobrar', 40.2, 42.8)                            # desfecho BUM!
+abre()
+if SHORT:
+    mecanico(True)
+    clip('zefusca', 0.4, 10.4)
+    clip('pensao2', 10.0, 17.8)
     still(OUT + 'end.png', 2.6, kb=False)
+else:
+    mecanico()
+    # o pedreiro
+    clip('tijoloauto', 1.0, 3.9, narr=7, g=0.3, cap=NARR[7])
+    clip('obra2', 7.4, 18.0)                                  # respostas na tela + "O rejunte tá secano desde 2019"
+    # a fofoqueira e o repórter
+    clip('cotinha', 7.2, 10.6, narr=8, g=0.3, cap=NARR[8])
+    clip('cotinha', 0.3, 6.8)
+    clip('expedito', 1.8, 9.4)
+    # o bêbado e o rei da cilada
+    clip('atender', 6.0, 9.8, narr=9, g=0.3, cap=NARR[9])
+    clip('zefusca', 0.4, 13.2)
+    # o que dá pra fazer
+    clip('tijoloauto', 4.0, 5.8, narr=18, g=0.3, cap=NARR[18])
+    clip('atender', 10.0, 11.8, g=0.3, cap=NARR[18])
+    clip('sinuca', 4.0, 5.9, g=0.3, cap=NARR[18])
+    clip('truco', 19.6, 22.4, narr=10, g=0.3, cap=NARR[10])
+    clip('espauto', 11.5, 14.2, narr=11, g=0.3, cap=NARR[11])
+    clip('espauto', 20.6, 23.0)
+    clip('primas2', 1.6, 11.2)
+    clip('primas', 14.0, 16.2, narr=12, g=0.3, cap=NARR[12])
+    clip('dancauto', 3.0, 6.4, narr=13, g=0.35, cap=NARR[13])
+    clip('dancauto', 6.4, 8.6)
+    # a pensão
+    clip('pensao2', 0.6, 4.0, narr=17, g=0.25, cap=NARR[17])
+    still(OUT + 'pensao_hd.png', 1.4, cap=NARR[17], kb=True)
+    clip('pensao2', 4.0, 9.8)
+    clip('pensao2', 10.0, 17.8)                               # "Tu deve mais pra mim do que pra tua ex!"
+    clip('pensao2', 18.0, 27.4)
+    clip('pensao2', 30.0, 33.0)
+    clip('pensao', 44.2, 46.8)
+    still(OUT + 'cap4.png', 1.7, kb=True)
+    still(OUT + 'cap5.png', 1.7, kb=True)
+    still(OUT + 'cap6.png', 1.7, kb=True)
+    still(OUT + 'end.png', 3.4, kb=False)
 
 # ------------------------------------------------------------------ cartões
 chapcard(G + 'ui/capitulos/cap1_largado.png', 1, 'Largado com a mala', OUT + 'cap1.png')

@@ -31,3 +31,8 @@ Resumo para quem for analisar o jogo inteiro antes da próxima rodada. Branch `p
 - O minigame de esconderijo ainda mostra o Adilson como um ícone com retrato.
 - Arte mistura estilo pintado (cenas/desfechos) com pixel art (mapa e sprites).
 - Muito texto em alguns trechos do primeiro dia.
+
+## Atualização 19/12, 16h30
+- **Feito:** latinhas pela rua (8 por dia) + Jurandir Latinha, o catador concorrente (leva latinhas a cada turno; trato do pastel, disputa no papo, notícia lendária) + ferro-velho do galpão do Gumercindo (vende latinha, compra peça) + 7 peças pro Del Rey (compra ou acha no lixo; melhoram corrida e desfile) + fofoca com raridade (comum em qualquer conversa; BOMBA com a Dona Cotinha ou bilhete no lixo; LENDÁRIA com o Jurandir ou sorte grande no lixo; valem 1x/2x/4x na Bira FM e no Plantão). Código em `game/scripts/semana/catacao.gd` e no fim de `semana.gd`.
+- **Pendente:** voz do Jurandir (hoje só texto), dono da vendinha, político, bicos jogáveis novos, causos de bairro como eventos.
+- Trailer atual: `marketing/Boteco Simulator - trailer v4.mp4`.

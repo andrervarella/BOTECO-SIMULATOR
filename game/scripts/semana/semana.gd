@@ -25,23 +25,30 @@ const ACOES_POR_TURNO := 3
 const FOFOCAS := [
 	{"id": "nel_bicho", "alvo": "nelsinho", "v": true, "t": "O Nelsinho sonhou com o Fiado, jogou tudo no cachorro no jogo do bicho... deu vaca."},
 	{"id": "geni_tigrinho", "alvo": "genivaldo", "v": true, "t": "O Genivaldo tá devendo pro tigrinho. O tigrinho tá mais rico que o bairro inteiro."},
-	{"id": "beto_galo", "alvo": "beto", "v": true, "t": "O Beto apostou o salário num galo que fugiu pro telhado da igreja. O galo tá lá até hoje."},
-	{"id": "naldo_janela", "alvo": "naldo", "v": true, "t": "O Naldo fez serenata na janela errada. Era a casa do Beto. A mulher do Beto pediu bis."},
+	{"id": "beto_galo", "r": 1, "alvo": "beto", "v": true, "t": "O Beto apostou o salário num galo que fugiu pro telhado da igreja. O galo tá lá até hoje."},
+	{"id": "naldo_janela", "r": 1, "alvo": "naldo", "v": true, "t": "O Naldo fez serenata na janela errada. Era a casa do Beto. A mulher do Beto pediu bis."},
 	{"id": "firmino_dentadura", "alvo": "firmino", "v": false, "t": "O Seu Firmino apostou a dentadura no truco e perdeu. Tá comendo sopa desde sábado."},
 	{"id": "gumer_patroa", "alvo": "gumercindo", "v": true, "t": "O Gumercindo diz que quem manda em casa é ele. Foi a patroa que mandou ele dizer isso."},
 	{"id": "tonhao_curso", "alvo": "tonhao", "v": false, "t": "O Tonhão aprendeu mecânica num curso por correspondência. A apostila nunca chegou."},
-	{"id": "osvaldo_agua", "alvo": "osvaldo", "v": true, "t": "O Seu Osvaldo bota água na pinga. A pinga já entrou na justiça."},
-	{"id": "adilson_ex", "alvo": "adilson", "v": true, "t": "A ex do Adilson casou com o instrutor da autoescola que reprovou ele quatro vezes."},
+	{"id": "osvaldo_agua", "r": 1, "alvo": "osvaldo", "v": true, "t": "O Seu Osvaldo bota água na pinga. A pinga já entrou na justiça."},
+	{"id": "adilson_ex", "r": 1, "alvo": "adilson", "v": true, "t": "A ex do Adilson casou com o instrutor da autoescola que reprovou ele quatro vezes."},
 	{"id": "bira_ouvintes", "alvo": "bira", "v": true, "t": "A Bira FM tem três ouvintes: a mãe do Bira, o Fiado e um rádio que ninguém desliga."},
 	{"id": "nel_relogio", "alvo": "nelsinho", "v": true, "t": "O relógio importado do Nelsinho foi importado da feira de Caxias. De Caxias pra Caxias."},
 	{"id": "beto_ipva", "alvo": "beto", "v": false, "t": "O Beto vendeu a caminhonete pra ele mesmo pra fugir do IPVA. E ainda deu calote em si mesmo."},
-	{"id": "geni_mulher", "alvo": "genivaldo", "v": true, "t": "O Genivaldo diz que a mulher foi pra casa da mãe. A mãe diz que ela foi pra Bahia. Com o padeiro."},
+	{"id": "geni_mulher", "r": 1, "alvo": "genivaldo", "v": true, "t": "O Genivaldo diz que a mulher foi pra casa da mãe. A mãe diz que ela foi pra Bahia. Com o padeiro."},
 	{"id": "naldo_peruca", "alvo": "naldo", "v": false, "t": "O black power do Naldo é peruca. Desde 1998. Tem até nome: Carlinhos."},
-	{"id": "tonhao_dizimo", "alvo": "tonhao", "v": true, "t": "O Tonhão deve a borracharia, a padaria e a igreja. Até o dízimo tá no fiado."},
+	{"id": "tonhao_dizimo", "r": 1, "alvo": "tonhao", "v": true, "t": "O Tonhão deve a borracharia, a padaria e a igreja. Até o dízimo tá no fiado."},
 	{"id": "firmino_rinha", "alvo": "firmino", "v": true, "t": "O Seu Firmino ganhou uma aposta de rinha de galo em 1974 e conta essa história toda quarta."},
 	{"id": "prefeito", "alvo": "", "v": true, "t": "O Prefeito Zé Promessa prometeu asfalto pela quarta eleição. O buraco da esquina já tem título de eleitor."},
 	{"id": "gumer_cavalo", "alvo": "gumercindo", "v": false, "t": "O Gumercindo nunca andou a cavalo. O galpão dele é a garagem com um pôster de cavalo."},
+	{"id": "prefeito_ponte", "r": 2, "alvo": "", "v": true, "t": "O Prefeito Zé Promessa inaugurou a mesma ponte três vezes. A ponte não existe. A fita cortada ele guarda em casa."},
+	{"id": "beto_socio", "r": 2, "alvo": "beto", "v": true, "t": "O sócio secreto da Casa das Primas é o Beto do Rolo. O homem cobra aluguel até do pecado."},
+	{"id": "firmino_baralho", "r": 2, "alvo": "firmino", "v": true, "t": "O baralho do Seu Firmino tem cinco zaps. Ele ganha no truco desde 1970 e ninguém nunca contou as cartas."},
+	{"id": "osvaldo_caderneta", "r": 2, "alvo": "osvaldo", "v": true, "t": "O Seu Osvaldo tem uma segunda caderneta. Nela, quem deve é ele. Pro bairro inteiro."},
 ]
+const CT := preload("res://scripts/semana/catacao.gd")
+func raridade(id: String) -> int: return int(_fofoca(id).get("r", 0))
+func _tag_raro(id: String) -> String: return ["", "BOMBA", "LENDÁRIA"][raridade(id)]
 const FOFOCA_LV := [0, 20, 50, 90, 140, 200]
 const FOFOCA_TITULO := ["Surdo de Boteco", "Ouvido de Tupperware", "Leva e Traz", "Correspondente da Esquina",
 	"Central de Notícias do Bairro", "Língua Mais Rápida que a Bira FM"]
@@ -88,6 +95,7 @@ func _comer(pid: String, n := 2) -> void:
 func status_vida(pid: String) -> String:
 	var t := "Barriga %s • %s" % [BARRIGA[barriga(pid)].to_lower(), NIVEL_BEBADO[nivel_bebado(pid)].to_lower()]
 	if ressaca(pid) > 0: t += " • ressaca %s" % ("braba" if ressaca(pid) >= 2 else "leve")
+	if pid == "adilson" and (CT.latas() > 0 or CT.n_pecas() > 0): t += " • %d latinhas • %s" % [CT.latas(), CT.titulo_dr()]
 	return t
 
 ## Vira o dia: quem bebeu acorda de ressaca, a barriga esvazia. Devolve o texto da manhã.
@@ -245,6 +253,10 @@ func _comecar_turno() -> void:
 		if nd == PR.ABRE_NO_DIA:
 			GS.toast.emit("NOVO LUGAR NO MAPA: Casa das Primas!", "level")
 	_sf("acoes", ACOES_POR_TURNO)
+	CT.na_rua()
+	if t > 0:
+		var levou := CT.jurandir_passa()
+		if levou > 0 and t == 1: _sf("jura_aviso", levou)
 	GS.minutes = [8 * 60, 13 * 60, 19 * 60][t]
 	var map: String = ["rua", "oficina", "bar"][t]
 	var spawn: String = ["inicio", "porta", "porta"][t]
@@ -380,6 +392,7 @@ func layout(map: String) -> Array:
 		L.append({"pid": "gumercindo", "pos": Vector2(705, 662), "face": "e"})
 		L.append({"pid": "fiado", "pos": Vector2(930, 604), "face": "s"})
 		L.append({"pid": "expedito", "pos": Vector2(1660, 660), "face": "s"})
+		L.append({"pid": "jurandir", "pos": CT.POS_JURANDIR, "face": "s"})
 		if t < 2:
 			L.append({"pid": "firmino", "pos": Vector2(2300, 712), "face": "e"})
 			L.append({"pid": "naldo", "pos": Vector2(2030, 650), "face": "w"})
@@ -423,6 +436,9 @@ func label_for(id: String) -> String:
 		"primas": return "Casa das Primas"
 		"obra": return "Obra do Vardeci"
 		"expedito": return "Expedito (Plantão)"
+		"jurandir": return "Jurandir Latinha"
+		"ferrovelho": return "Ferro-velho" if me == "adilson" else ""
+	if id.begins_with("lata_"): return "Catar latinha"
 	return "?"   # usa o rótulo padrão da história
 
 # ================================================================== INTERAÇÕES
@@ -435,6 +451,8 @@ func interact(id: String) -> bool:
 
 func _interact(id: String) -> bool:
 	var me := GS.current
+	if id.begins_with("lata_"):
+		await _catar(int(id.substr(5))); return true
 	match id:
 		"sinuca": await _sinuca(); return true
 		"balcao":
@@ -457,6 +475,8 @@ func _interact(id: String) -> bool:
 		"primas": await _primas(); return true
 		"obra": await _obra(); return true
 		"expedito": await _expedito(); return true
+		"jurandir": await _jurandir(); return true
+		"ferrovelho": await _ferrovelho(); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
 			return true
@@ -530,20 +550,30 @@ func _fofocas_novas(me: String, fonte := "") -> Array:
 		if not known().has(x["id"]) and x["alvo"] != me and (fonte == "" or x["alvo"] != fonte): out.append(x)
 	return out
 
-func _ouvir(fonte: String) -> void:
-	var novas := _fofocas_novas(GS.current, fonte)
+func _ouvir(fonte: String, r := 0, gasta_acao := true) -> void:
+	var todas := _fofocas_novas(GS.current, fonte)
+	var novas := todas.filter(func(x): return int(x.get("r", 0)) == r)
+	if novas.is_empty() and r == 0: novas = todas.filter(func(x): return int(x.get("r", 0)) <= 1)
 	if novas.is_empty():
-		await M.say(fonte, "Fofoca acabou, rapaz. O bairro tá chato.")
+		await M.say(fonte if fonte != "" else GS.current, "Fofoca desse naipe acabou. O bairro tá chato.")
 		return
 	var x: Dictionary = novas[randi() % novas.size()]
+	var rr: int = int(x.get("r", 0))
 	if fonte == "nelsinho": Sfx.say("nelsinho", "cochicho")
-	await M.say(fonte, "Chega mais, que é segredo... " + x["t"])
+	if fonte != "": await M.say(fonte, "Chega mais, que é segredo... " + x["t"])
+	else: await M.narrate("Um bilhete amassado no meio do lixo: \"" + x["t"] + "\"")
 	Sfx.play("ooh", -4)
 	var k: Array = known().duplicate(); k.append(x["id"]); GS.setf("fofocas", k)
-	_fofoca_add(5)
-	GS.toast.emit("Fofoca guardada! Use pra cobrar, negociar ou espalhe na Bira FM.", "xp")
-	await M.desfecho("Ouvido de Tupperware", "Você agora sabe uma coisa que não devia saber. Pode guardar, usar na hora certa ou espalhar e ver o circo pegar fogo.", {"resenha" if GS.current == "osvaldo" else ("labia" if GS.current == "tonhao" else "malandragem"): 5})
-	await _acao("ficou sabendo de uma fofoca quente")
+	_fofoca_add(5 * CT.RARO_MULT[rr])
+	if rr > 0: M._banner("FOFOCA %s!" % CT.RARO[rr], "Vale %dx na Bira FM e no Plantão" % CT.RARO_MULT[rr])
+	GS.toast.emit("Fofoca %s guardada! Use pra cobrar, negociar ou espalhar." % CT.RARO[rr].to_lower(), "xp")
+	var asp: String = "resenha" if GS.current == "osvaldo" else "labia"
+	var tit: String = ["Ouvido de Tupperware", "Ouvido de bomba", "Ouvido de ouro"][rr]
+	var txt: String = ["Você agora sabe uma coisa que não devia saber. Guarda, usa na hora certa ou espalha.",
+		"Essa é das grandes. Se cair na Bira FM, alguém muda de calçada por um mês.",
+		"Fofoca lendária. Dessas que o bairro vai contar pros netos. Vale ouro no Plantão do Expedito."][rr]
+	await M.desfecho(tit, txt, {asp: 5 * CT.RARO_MULT[rr]})
+	if gasta_acao: await _acao("ficou sabendo de uma fofoca quente")
 
 func _espalhar() -> void:
 	var esp: Array = GS.f("fofocas_espalhadas", [])
@@ -551,7 +581,7 @@ func _espalhar() -> void:
 	for id in known():
 		if not esp.has(id) and _fofoca(id)["alvo"] != GS.current:
 			var x := _fofoca(id)
-			opts.append({"t": x["t"].substr(0, 64) + ("..." if x["t"].length() > 64 else ""), "id": id})
+			opts.append({"t": x["t"].substr(0, 64) + ("..." if x["t"].length() > 64 else ""), "id": id, "tag": _tag_raro(id)})
 	if opts.is_empty():
 		await M.say("bira", "Fofoca velha não dá audiência! Traz coisa nova!")
 		return
@@ -565,7 +595,7 @@ func _espalhar() -> void:
 	await M.say("bira", "ATENÇÃO, BAIRRO! URGENTE! " + x["t"], "urgente")
 	if x["v"]:
 		Sfx.play("ooh", -2)
-		_fofoca_add(25)
+		_fofoca_add(25 * CT.RARO_MULT[raridade(id)])
 		var dd := {"moral": 5}
 		dd["resenha" if GS.current == "osvaldo" else ("labia" if GS.current == "tonhao" else "malandragem")] = 15
 		if x["alvo"] == "tonhao" and GS.current == "adilson": _amz(-8)
@@ -626,6 +656,9 @@ func _zemaria() -> void:
 		if not (c["id"] in vistas): pool.append(c)
 	if pool.is_empty(): pool = ZM.CILADAS.duplicate()
 	var c: Dictionary = pool[randi() % pool.size()]
+	if M.demo_cilada != "":
+		for cz in ZM.CILADAS:
+			if cz["id"] == M.demo_cilada: c = cz
 	var opts := [{"t": c["cair"], "id": "cair"}, {"t": c["empate"], "id": "empate"},
 		{"t": c["sacar"], "id": "sacar"}, {"t": c["quebrar"], "id": "quebrar"}]
 	opts.shuffle()
@@ -706,7 +739,7 @@ func _expedito() -> void:
 			for fid in known():
 				if not (fid in vend) and _fofoca(fid)["alvo"] != me:
 					var fx := _fofoca(fid)
-					o2.append({"t": _curta(fx["t"], 60), "id": fid, "tag": "PAUTA" if fx["alvo"] == _pauta() else ""})
+					o2.append({"t": _curta(fx["t"], 60), "id": fid, "tag": "PAUTA" if fx["alvo"] == _pauta() else _tag_raro(fid)})
 			o2 = o2.slice(0, 3)
 			o2.append({"t": "Deixa pra lá.", "id": "nada"})
 			Sfx.say("expedito", "manda")
@@ -719,10 +752,10 @@ func _expedito() -> void:
 			var nome: String = GS.NAMES.get(x["alvo"], "O Prefeito") if x["alvo"] != "" else "O Prefeito"
 			if x["v"]:
 				var na_pauta: bool = x["alvo"] == _pauta()
-				var valor: float = EX.CACHE_PAUTA if na_pauta else EX.CACHE
+				var valor: float = (EX.CACHE_PAUTA if na_pauta else EX.CACHE) * CT.RARO_MULT[raridade(fid2)]
 				GS.add_money(valor, me, "cachê do Plantão do Expedito")
 				Sfx.play("moedas", -4)
-				_fofoca_add(15 if not na_pauta else 25)
+				_fofoca_add((15 if not na_pauta else 25) * CT.RARO_MULT[raridade(fid2)])
 				_inc("st_fofocas")
 				if na_pauta: _sf("ex_pauta", "")
 				var pi := randi() % EX.PAGA.size()
@@ -1057,7 +1090,7 @@ func _cotinha() -> void:
 	await M.say("cotinha", "Psiu! Vem cá, chega mais perto da janela.", "psiu")
 	if _fofocas_novas(me, "cotinha").size() > 0:
 		await M.say("cotinha", "Cê não sabe da maior!", "maior")
-		await _ouvir("cotinha")
+		await _ouvir("cotinha", 1)
 		await M.say("cotinha", "Ó, eu não falei nada, hein? Eu só tava regando a planta.", "naofalei")
 	else:
 		var t := ["Credo! O Seu Osvaldo comprou uma calculadora. Agora o fiado vai ter juros.",
@@ -1088,7 +1121,7 @@ func _pensao() -> void:
 	_sf("pensao_feita", 1)
 	await M.narrate("Quinta, oito da noite. O Adilson entra no bar correndo, branco que nem guardanapo.")
 	await M.say("adilson", "Osvaldo! Me esconde! O sargento tá vindo com o mandado da pensão! Três meses atrasada!", "x02")
-	await M.say("osvaldo", "Três meses? Tu deve mais pra ex do que pra mim? ...Tá, entra. Mas isso vai pra caderneta.", "x15")
+	await M.say("osvaldo", "Três meses? Tu deve mais pra mim do que pra tua ex! ...Tá, entra. Mas isso vai pra caderneta.", "x15")
 	await M.say("genivaldo", "Deita aqui na minha mesa, Adilson. Eu finjo que tô desmaiado em cima. Sou profissional nisso.", "x28")
 	await M.say("firmino", "Ou entra no meio da roda de truco, sô. Eu tampo ocê com o boné.", "x20")
 	if float(GS.c("adilson")["money"]) >= 60.0:
@@ -1401,7 +1434,7 @@ func _delrey_rua() -> void:
 	match c:
 		0:
 			if randf() < 0.6:
-				GS.add_money(10.0, "adilson", "corrida")
+				GS.add_money(10.0 + 3.0 * CT.n_pecas(), "adilson", "corrida")
 				await M.desfecho("Primeira corrida", "O Genivaldo pagou, deu cinco estrelas e esqueceu a dentadura no banco. Agora o Del Rey sorri sozinho.", {"malandragem": 10, "moral": 5})
 			else:
 				Sfx.play("motor_falha", -4)
@@ -1409,7 +1442,10 @@ func _delrey_rua() -> void:
 			await _acao("deu uma volta de Del Rey")
 		1:
 			Sfx.play("risada", -4)
-			await M.desfecho("Desfile do Del Rey", "Duas senhoras acenaram. Uma era a sua tia. A outra achou que era o carro da funerária.", {"paquera": 15, "coragem": 10})
+			if CT.n_pecas() >= 3:
+				await M.desfecho("Desfile do " + CT.titulo_dr(), "Buzina tocando brega, cachorrinho balançando a cabeça, bairro na janela. A Dona Cotinha anotou a placa. O Jurandir pediu carona.", {"paquera": 15 + 4 * CT.n_pecas(), "coragem": 10, "moral": 5})
+			else:
+				await M.desfecho("Desfile do Del Rey", "Duas senhoras acenaram. Uma era a sua tia. A outra achou que era o carro da funerária.", {"paquera": 15 + 4 * CT.n_pecas(), "coragem": 10})
 			await _acao("desfilou de Del Rey")
 		_: pass
 
@@ -1915,6 +1951,7 @@ func _linhas_final() -> Array:
 	var lines := []
 	lines.append("FINAL: " + String(_f("final_nome", "")))
 	lines.append(ARCO.linha_final())
+	lines.append(CT.linha_final())
 	lines.append("Salve o bar: %s (%s de %s)" % ["BAR SALVO" if _f("bar_salvo", false) else "DESPEJADOS", GS.brl(DP.lata()), GS.brl(DP.META)])
 	lines.append("Amizade Adilson & Tonhão: %s (%d)" % [amizade_titulo(), amizade()])
 	lines.append("Fofoca: %s (%d pontos)" % [fofoca_titulo_de(fofoca_pts()), fofoca_pts()])
@@ -1932,3 +1969,94 @@ func stats_share() -> Array:
 	L.append("Fiado do Adilson: %s" % GS.brl(GS.fiado.get("Adilson", 0.0)))
 	L.append("Adilson & Tonhão: %s" % amizade_titulo())
 	return L
+
+
+# ================================================================== LATINHAS, JURANDIR E FERRO-VELHO (ver catacao.gd)
+func extra_spots(map: String) -> Array:
+	return CT.spots() if map == "rua" else []
+
+func _catar(i: int) -> void:
+	var r: Array = CT.na_rua().duplicate()
+	r.erase(i); r.erase(float(i))
+	_sf("latas_rua", r)
+	_inc("latas"); _inc("latas_total")
+	Sfx.play("garrafa", -8)
+	for c in M.map_data["ysort"].get_children():
+		if c.name == "lata_%d" % i: c.queue_free()
+	var sorte := randf()
+	var faltam := CT.PECAS.filter(func(p): return not (p["id"] in CT.pecas()))
+	if sorte < 0.04:
+		await _ouvir("", 2, false)
+	elif sorte < 0.14:
+		await _ouvir("", 1, false)
+	elif sorte < 0.26 and not faltam.is_empty():
+		var p: Dictionary = faltam[randi() % faltam.size()]
+		var pc: Array = CT.pecas().duplicate(); pc.append(p["id"]); _sf("dr_pecas", pc)
+		Sfx.play("vitoria", -6)
+		await M.desfecho("Achado no lixo!", "No meio das latinhas: %s. %s Agora é: %s." % [p["n"], p["d"], CT.titulo_dr()], {"coragem": 4}, "", "adilson")
+	else:
+		GS.toast.emit("+1 latinha (%d). Vende no ferro-velho do galpão." % CT.latas(), "xp")
+	if _f("jura_aviso", 0) > 0:
+		GS.toast.emit("O Jurandir passou mais cedo e levou %d latinhas!" % int(_f("jura_aviso")), "loss")
+		_sf("jura_aviso", 0)
+	M.refresh_objective()
+
+func _ferrovelho() -> void:
+	var me := GS.current
+	var valor: float = CT.latas() * CT.PRECO_LATA * (1.5 if int(_f("dia")) == 5 else 1.0)
+	var opts := []
+	if CT.latas() > 0: opts.append({"t": "Vender %d latinhas (%s)" % [CT.latas(), GS.brl(valor)], "id": "vender"})
+	var faltam := CT.PECAS.filter(func(p): return not (p["id"] in CT.pecas()))
+	for p in faltam.slice(0, 2):
+		opts.append({"t": "%s (%s)" % [p["n"], GS.brl(p["p"])], "id": p["id"], "tag": "DEL REY"})
+	opts.append({"t": "Só olhando, tchê.", "id": "nada"})
+	var id := await _menu("gumercindo", "Bah! Ferro-velho do Galpão: compro lata, vendo peça e dou conselho. O conselho é de graça porque ninguém quer.", opts)
+	if id == "nada": return
+	if id == "vender":
+		GS.add_money(valor, me, "latinhas")
+		_sf("latas", 0)
+		Sfx.play("moedas", -4)
+		await M.desfecho("Dinheiro de lata", "%s em latinha amassada. O Gumercindo pesou com o pé na balança. Você fingiu que não viu. Os dois saíram felizes." % GS.brl(valor), {"labia": 4}, "", me)
+		return
+	var p: Dictionary = CT.peca(id)
+	if not await _pagar(me, float(p["p"]), "", "peça do Del Rey"): return
+	var pc: Array = CT.pecas().duplicate(); pc.append(id); _sf("dr_pecas", pc)
+	Sfx.play("vitoria", -6)
+	await M.desfecho("Peça nova no Del Rey", "%s. %s Agora é: %s." % [p["n"], p["d"], CT.titulo_dr()], {"paquera": 6, "moral": 3}, "", me)
+	if CT.n_pecas() == CT.PECAS.size(): GS.achieve("Del Rey lenda sobre rodas")
+
+func _jurandir() -> void:
+	var me := GS.current
+	var oi := ["Opa! Bom dia, concorrência! Lata que eu vi primeiro é minha. E eu vi todas.",
+		"Ó o doutor da latinha aí! Sabia que eu cato nesse bairro desde que o Del Rey era zero?",
+		"Fala, patrão! Quer saber o segredo da latinha? Acordar antes do bêbado e depois do padeiro."]
+	await M.say("jurandir", oi[randi() % oi.size()])
+	var opts := []
+	if me == "adilson" and not _f("jura_trato", false):
+		opts.append({"t": "Pagar um pastel e fechar trato por hoje (R$ 6)", "id": "trato"})
+		opts.append({"t": "Disputar o ponto no papo", "id": "papo", "tag": "DUVIDO!"})
+	if not _f("jura_lenda_%d" % int(_f("dia")), false):
+		opts.append({"t": "Tu vê tudo de madrugada, né? Conta uma (R$ 10)", "id": "lenda", "tag": "LENDÁRIA"})
+	opts.append({"t": "Só dando bom dia.", "id": "nada"})
+	var id := await _menu("jurandir", "Vai querer o quê? Sociedade, briga ou notícia? Notícia é mais caro.", opts)
+	match id:
+		"trato":
+			if not await _pagar(me, 6.0, "", "pastel do Jurandir"): return
+			_sf("jura_trato", true)
+			await M.say("jurandir", "Pastel de queijo? Homem de visão! Hoje a rua é tua. Amanhã a gente volta a ser inimigo, que amizade longa estraga o negócio.")
+			await M.desfecho("Trégua da latinha", "Hoje o Jurandir não cata na tua frente. Ele ficou no banco da praça comendo pastel e narrando tua catação igual jogo de futebol.", {"moral": 6, "labia": 4}, "", me)
+		"papo":
+			if _check(me, "labia", 0.3, 0.1, "Disputa de ponto"):
+				_inc("latas", 3); _inc("latas_total", 3)
+				await M.desfecho("Ponto conquistado", "Você falou em 'livre concorrência'. O Jurandir não entendeu, ficou com medo de ser palavrão e te deu três latinhas pra você ir embora.", {"labia": 10}, "", me)
+			else:
+				var perde := mini(CT.latas(), 2)
+				_inc("latas", -perde)
+				Sfx.play("fracasso", -4)
+				await M.desfecho("Perdeu pro profissional", "O Jurandir respondeu com quarenta anos de argumento de calçada. Você saiu com %d latinhas a menos e uma aula de economia." % perde, {"labia": 3, "moral": -3}, "", me)
+			await _acao("disputou latinha com o Jurandir")
+		"lenda":
+			if not await _pagar(me, 10.0, "", "notícia do Jurandir"): return
+			_sf("jura_lenda_%d" % int(_f("dia")), true)
+			await _ouvir("jurandir", 2)
+		_: pass

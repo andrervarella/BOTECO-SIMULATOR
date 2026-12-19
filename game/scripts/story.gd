@@ -103,6 +103,11 @@ func layout(map: String) -> Array:
 
 func decorate(map: String, ys: Node2D) -> void:
 	var s := GS.step
+	if map == "rua" and s == "semana" and GS.current == "adilson":
+		for sp in semana.extra_spots(map):
+			if String(sp["id"]).begins_with("lata_"):
+				var lt := Maps.prop(ys, "latinha", sp["pos"] + Vector2(0, 6), K)
+				lt.name = sp["id"]
 	if map == "rua":
 		if s.begins_with("a1") and GS.f("crates", 0) < 3:
 			Maps.prop(ys, "picape_bebidas", Vector2(430, 462), K)
@@ -133,6 +138,7 @@ func extra_spots(map: String) -> Array:
 			for c in M.map_data["ysort"].get_children():
 				if c.name == "delrey" and not c.is_queued_for_deletion():
 					L.append({"id": "delrey", "pos": c.position + Vector2(0, 16)})
+		if s == "semana": L.append_array(semana.extra_spots(map))
 		return L
 	if map == "oficina":
 		return [{"id": "delrey", "pos": R(150, 186)}]
@@ -463,7 +469,7 @@ func _tonhao() -> void:
 func _cobrar_tonhao() -> void:
 	await M.say("tonhao", "Ô, Adilson! Rapaz... tá mais magro. Tá comendo?")
 	await M.say("adilson", "Tonhão. Seis meses. Cadê meu carro, porra?", "carro")
-	await M.say("tonhao", "Tá pronto, só falta montar.", "pronto")
+	await M.say("tonhao", "Tá pronto, meu rei. Só falta montar.", "pronto")
 	await M.say("adilson", "E por que ele tá exatamente no mesmo lugar?")
 	await M.say("tonhao", "Porque eu mexi por dentro, animal!", "pordentro")
 	var c: int = await M.choose("adilson", "Como cobrar?", [
