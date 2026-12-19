@@ -20,4 +20,4 @@ const BORDAO := ["Fofoca boa eu pago, viu? Fofoca ruim eu devolvo!", "Aqui é jo
 	"O bairro pode até dormir. O Plantão do Expedito, nunca!"]
 const PAGA := ["Confirmado! Tá aqui teu cachê. O Plantão do Expedito paga em dia, diferente do bairro inteiro.",
 	"Bomba! Bomba! Toma teu cachê e some, que agora o furo é meu!"]
-const DESMENTE := "O %s ligou aqui desmentindo tudo! Tu me fez passar vergonha AO VIVO! Cachê cancelado e teu nome vai pro ar também!"
+const DESMENTE := "Ligaram aqui desmentindo tudo! (era o %s) Tu me fez passar vergonha AO VIVO! Cachê cancelado, e teu nome vai pro ar também!"

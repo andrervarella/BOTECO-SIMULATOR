@@ -43,4 +43,5 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # cotinha    P6rdNjFE1BzJf1bnIhec  fofoqueira
 # severino   RGbeQtiShYRDVCrd9b9w  (voz da biblioteca "Sergio Funny") pernambucano
 # Áudios prontos ficam em game/assets/audio/vox/<personagem>/ e vox_extra/. Antes de apagar qualquer voz do ElevenLabs, gerar e guardar todas as falas dela.
-# zemaria    qpUX7MaBoZdb4vkQk6t3  tiozão baiano das pegadinhas de duplo sentido — APROVADA pelo André 18/12 23h57 ("Voice 1 ficou boa"), voz 1 do cartão de criação. Falas sem marcação. (eaFJDZdMso1qduiLnxPA também foi salva por engano antes da escolha: NÃO usar.)
+# zemaria    O0SWh4MtT6vmtdukDqXn  tiozão nordestino das pegadinhas de duplo sentido — APROVADA pelo André 19/12 ("Voice 1" do cartão nordestino, com risada de plateia curta DEPOIS da piada; o Zé não ri). Falas em texto puro, sem marcação. NÃO usar: qpUX7MaBoZdb4vkQk6t3 (1ª versão, substituída), iEMw0yrcO1M4dcDmQt2k e eaFJDZdMso1qduiLnxPA (salvas por engano).
+# expedito   MOCjbHP2EBfG4vMKFwIr  repórter maranhense das fofocas — APROVADA pelo André 19/12 ("Expedito voz 3"). Falas em texto puro.

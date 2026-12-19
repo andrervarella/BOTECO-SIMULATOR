@@ -43,6 +43,7 @@ const VOX := {
 	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta"],
 	"cotinha": ["psiu", "maior", "credo", "naofalei"],
 	"severino": ["cade"],
+	"expedito": ["oi_adilson", "oi_tonhao", "oi_osvaldo", "bordao1", "bordao2", "bordao3", "menu", "manda", "atencao", "paga1", "paga2", "desmente", "pauta", "fusca", "parado"],
 	"zemaria": ["bicicleta_s", "bicicleta_p", "carona_s", "carona_p", "coxa_s", "coxa_p", "chiclete_s", "chiclete_p", "mangueira_s", "mangueira_p", "sentar_s", "sentar_p", "come_s", "come_p", "gargalo_s", "gargalo_p", "laje_s", "laje_p", "traseira_s", "traseira_p", "rosca_s", "rosca_p", "bisnaga_s", "bisnaga_p", "espeto_s", "espeto_p", "sosia_s", "sosia_p", "bananeira_s", "bananeira_p", "caderneta_s", "caderneta_p", "fusca_s", "fusca_p", "cafe_s", "cafe_p", "passarinho_s", "passarinho_p", "mandioca_s", "mandioca_p", "saideira_s", "saideira_p", "r_empate", "r_sacar", "r_quebrar", "r_caiu"],
 }
 
@@ -180,6 +181,13 @@ func play(name: String, db := 0.0) -> void:
 		if not p.playing:
 			p.stream = s; p.volume_db = -4.0 + db + g("Efeitos"); p.play(); return
 	sfx_pool[0].stream = s; sfx_pool[0].play()
+
+## Risada curta de plateia logo depois que a fala atual termina (piada do Zé Maria).
+func plateia_depois(extra := 0.15) -> void:
+	var t := extra
+	if voice and voice.playing and voice.stream:
+		t += maxf(0.0, voice.stream.get_length() - voice.get_playback_position())
+	get_tree().create_timer(t).timeout.connect(func(): play(["plateia1", "plateia2"][randi() % 2], -2))
 
 ## Toca uma fala curta. key vazia = aleatória do personagem.
 func say(pid: String, key := "") -> void:

@@ -20,5 +20,5 @@ Personagem original, inspirado no FORMATO das pegadinhas de duplo sentido de bot
 - 10 ciladas em `scripts/semana/zemaria.gd` (bicicleta, carona, coxa, chiclete, mangueira, sentar, come, gargalo, laje, traseira). Não repete até ver todas.
 
 ## Voz
-- ElevenLabs `qpUX7MaBoZdb4vkQk6t3` (voz 1 do cartão, aprovada pelo André). Falas escritas com a boca mais mole na grafia ("meu fíi", "rapáiz", "aprendê"), sem marcação entre colchetes.
+- ElevenLabs `O0SWh4MtT6vmtdukDqXn` ("Voice 1" do cartão nordestino, aprovada pelo André em 19/12). O Zé não ri depois da piada: toca uma risada de plateia curta (sfx plateia1/plateia2) logo depois da fala. Falas escritas com a boca mais mole na grafia ("meu fíi", "rapáiz", "aprendê"), sem marcação entre colchetes.
 - Arquivos: `assets/audio/vox/zemaria/<id>_s.ogg` (armação), `<id>_p.ogg` (arremate), `r_empate`, `r_sacar`, `r_quebrar`, `r_caiu`.

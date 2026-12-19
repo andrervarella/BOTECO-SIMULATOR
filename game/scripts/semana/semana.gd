@@ -600,13 +600,14 @@ func _zemaria() -> void:
 	opts.shuffle()
 	Sfx.say("zemaria", c["id"] + "_s")
 	var r := await _menu("zemaria", c["s"], opts)
+	if r == "quebrar": Sfx.plateia_depois(0.4)   # o bar ri da volta que você deu no Zé
 	await M.say(me, c[r])
 	var asp := ZM.asp_de(me)
 	match r:
 		"cair":
 			Sfx.say("zemaria", c["id"] + "_p")
+			Sfx.plateia_depois()
 			await M.say("zemaria", c["p"])
-			Sfx.play("risada", -4)
 			if not (c["id"] in vistas):
 				vistas.append(c["id"]); _sf("ze_vistas", vistas)
 			GS.toast.emit("Cilada do Zé Maria %d/%d na coleção" % [vistas.size(), ZM.CILADAS.size()], "level")
@@ -623,7 +624,6 @@ func _zemaria() -> void:
 		"quebrar":
 			Sfx.say("zemaria", "r_quebrar")
 			await M.say("zemaria", ZM.ZE_QUEBROU)
-			Sfx.play("risada", -2)
 			_inc("st_ze_quebrou")
 			await M.desfecho("Quebrou o Zé Maria!", ZM.BAR_QUEBROU[randi() % ZM.BAR_QUEBROU.size()], {asp: 15, "moral": 8})
 	await _acao("encarou o Zé Maria")
@@ -639,7 +639,11 @@ func _nova_pauta() -> void:
 
 func _expedito() -> void:
 	var me := GS.current
-	await M.say("expedito", EX.OI.get(me, EX.OI["adilson"]) + " " + EX.BORDAO[randi() % EX.BORDAO.size()])
+	Sfx.say("expedito", "oi_" + me)
+	await M.say("expedito", EX.OI.get(me, EX.OI["adilson"]))
+	var bi := randi() % EX.BORDAO.size()
+	Sfx.say("expedito", "bordao%d" % (bi + 1))
+	await M.say("expedito", EX.BORDAO[bi])
 	var vend: Array = _f("ex_vendidas", [])
 	var tem_venda := false
 	for id in known():
@@ -651,13 +655,16 @@ func _expedito() -> void:
 	if _pauta() == "": opts.append({"t": "Pegar a pauta do dia", "id": "pauta"})
 	else: opts.append({"t": "Perguntar a pauta do dia (%s)" % GS.NAMES.get(_pauta(), _pauta()), "id": "pauta"})
 	opts.append({"t": "Só passar e acenar pra câmera", "id": "nada"})
+	Sfx.say("expedito", "menu")
 	var id := await _menu("expedito", "E aí? Tem novidade pro Plantão ou veio só aparecer na televisão?", opts)
 	match id:
 		"pauta":
 			if _pauta() == "": _nova_pauta()
 			if _pauta() == "":
+				Sfx.say("expedito", "parado")
 				await M.say("expedito", "Rapaz, o bairro tá tão parado que hoje eu vou entrevistar o Fiado.")
 				return
+			Sfx.say("expedito", "pauta")
 			await M.say("expedito", "A pauta de hoje é o %s! Descobre o que tá acontecendo com ele e me traz. Furo da pauta eu pago o dobro: %s!" % [GS.NAMES.get(_pauta(), _pauta()), GS.brl(EX.CACHE_PAUTA)])
 		"vender":
 			var o2 := []
@@ -667,10 +674,12 @@ func _expedito() -> void:
 					o2.append({"t": _curta(fx["t"], 60), "id": fid, "tag": "PAUTA" if fx["alvo"] == _pauta() else ""})
 			o2 = o2.slice(0, 3)
 			o2.append({"t": "Deixa pra lá.", "id": "nada"})
+			Sfx.say("expedito", "manda")
 			var fid2 := await _menu("expedito", "Manda! Tô gravando! Qual é a bomba?", o2)
 			if fid2 == "nada": return
 			var x := _fofoca(fid2)
 			vend.append(fid2); _sf("ex_vendidas", vend)
+			Sfx.say("expedito", "atencao")
 			await M.say("expedito", "ATENÇÃO, BAIRRO! " + x["t"] + " ...É verdade?")
 			var nome: String = GS.NAMES.get(x["alvo"], "O Prefeito") if x["alvo"] != "" else "O Prefeito"
 			if x["v"]:
@@ -681,19 +690,23 @@ func _expedito() -> void:
 				_fofoca_add(15 if not na_pauta else 25)
 				_inc("st_fofocas")
 				if na_pauta: _sf("ex_pauta", "")
-				await M.say("expedito", EX.PAGA[randi() % EX.PAGA.size()])
+				var pi := randi() % EX.PAGA.size()
+				Sfx.say("expedito", "paga%d" % (pi + 1))
+				await M.say("expedito", EX.PAGA[pi])
 				var dd := {"moral": 2}
 				dd["resenha" if me == "osvaldo" else ("labia" if me == "tonhao" else "malandragem")] = 12 if na_pauta else 8
 				await M.desfecho("Furo da pauta!" if na_pauta else "Fofoca vendida", "%s entrou no Plantão do Expedito. Cachê de %s no bolso e o bairro inteiro sabendo antes da novela." % [nome, GS.brl(valor)], dd)
 			else:
 				Sfx.play("tombo", -2)
 				_inc("st_mentiras")
+				Sfx.say("expedito", "desmente")
 				await M.say("expedito", EX.DESMENTE % nome)
 				await M.desfecho("Desmentido ao vivo", "Era mentira. O Expedito passou a reprise do desmentido três vezes, em câmera lenta, com música de suspense.", {"moral": -10})
 			await _acao("vendeu fofoca pro Expedito")
 		"fusca":
 			_sf("ex_fusca", true)
 			await M.say(me, "Aquele Fusca na porta da Casa das Primas? É do Zé Maria. Toda noite.")
+			Sfx.say("expedito", "fusca")
 			await M.say("expedito", "PARA TUDO! O Zé Maria?! O homem que zoa o bairro inteiro?! Atenção, bairro... o feitiço virou contra o feiticeiro! Toma, cachê de furo!")
 			GS.add_money(EX.CACHE_FUSCA, me, "furo do Fusca")
 			Sfx.play("moedas", -4)
