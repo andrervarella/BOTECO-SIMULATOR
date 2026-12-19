@@ -362,6 +362,7 @@ func layout(map: String) -> Array:
 	elif map == "bar":
 		L.append({"pid": "osvaldo", "pos": S.R(96, 82), "face": "s"})
 		L.append({"pid": "firmino", "pos": S.R(156, 188), "face": "e"})
+		L.append({"pid": "zemaria", "pos": S.R(118, 150), "face": "s"})
 		if t == 2 or me == "adilson":
 			L.append({"pid": "naldo", "pos": S.R(214, 122), "face": "w"})
 		if t == 2:
@@ -392,6 +393,7 @@ func label_for(id: String) -> String:
 		"delrey":
 			if M.map_id == "rua" and me == "adilson" and GS.f("delrey_ok"): return "Del Rey"
 			return ""
+		"zemaria": return "Zé Maria (cilada!)"
 	return "?"   # usa o rótulo padrão da história
 
 # ================================================================== INTERAÇÕES
@@ -422,6 +424,7 @@ func _interact(id: String) -> bool:
 		"bira": await _bira(); return true
 		"pastel": await _pastel(); return true
 		"cotinha": await _cotinha(); return true
+		"zemaria": await _zemaria(); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
 			return true
@@ -469,7 +472,7 @@ func _npc_bar(pid: String) -> void:
 		"baile": await _baile()
 		"sofrencia":
 			Sfx.music("sofrencia")
-			Sfx.say("genivaldo", "teamo")
+			Sfx.say("genivaldo", "sentimental")
 			var asp2: String = {"adilson": "paquera", "tonhao": "marra", "osvaldo": "resenha"}[GS.current]
 			await M.desfecho("Sofrência no talo", "Três minutos de sanfona chorando. O Genivaldo ligou pra ex, a ex ligou pra mãe, a mãe ligou pro Osvaldo pedindo pra abaixar o som. O bar inteiro cantou junto, de olho fechado.", {asp2: 10, "moral": 5})
 			await _acao("botou sofrência no bar")
@@ -567,6 +570,55 @@ func _bira() -> void:
 				await M.desfecho("Toco ao vivo", "A Sandra ligou: 'Quem é Adilson?'. O Bira tocou um brega de corno por três minutos em sua homenagem.", {"paquera": 5, "moral": -5})
 			await _acao("mandou dedicatória na rádio")
 		_: pass
+
+## Zé Maria: a cilada de duplo sentido do turno (ver zemaria.gd).
+const ZM := preload("res://scripts/semana/zemaria.gd")
+func _zemaria() -> void:
+	var me := GS.current
+	var chave := "%d_%d" % [int(_f("dia", 1)), int(_f("turno"))]
+	if _f("ze_turno", "") == chave:
+		var t := ["Mais tarde eu te pego, meu fíi... mais tarde.", "Tô só observando... o Zé Maria nunca dorme.", "Hoje tu escapou. Amanhã tem mais."]
+		await M.say("zemaria", t[randi() % t.size()])
+		return
+	_sf("ze_turno", chave)
+	var vistas: Array = _f("ze_vistas", [])
+	var pool := []
+	for c in ZM.CILADAS:
+		if not (c["id"] in vistas): pool.append(c)
+	if pool.is_empty(): pool = ZM.CILADAS.duplicate()
+	var c: Dictionary = pool[randi() % pool.size()]
+	var opts := [{"t": c["cair"], "id": "cair"}, {"t": c["empate"], "id": "empate"},
+		{"t": c["sacar"], "id": "sacar"}, {"t": c["quebrar"], "id": "quebrar"}]
+	opts.shuffle()
+	Sfx.say("zemaria", c["id"] + "_s")
+	var r := await _menu("zemaria", c["s"], opts)
+	await M.say(me, c[r])
+	var asp := ZM.asp_de(me)
+	match r:
+		"cair":
+			Sfx.say("zemaria", c["id"] + "_p")
+			await M.say("zemaria", c["p"])
+			Sfx.play("risada", -4)
+			if not (c["id"] in vistas):
+				vistas.append(c["id"]); _sf("ze_vistas", vistas)
+			GS.toast.emit("Cilada do Zé Maria %d/%d na coleção" % [vistas.size(), ZM.CILADAS.size()], "level")
+			_inc("st_ze_caiu")
+			await M.desfecho("Caiu na do Zé Maria!", ZM.BAR_CAIU[randi() % ZM.BAR_CAIU.size()], {"moral": -8, asp: -3})
+		"empate":
+			Sfx.say("zemaria", "r_empate")
+			await M.say("zemaria", ZM.ZE_EMPATE)
+			await M.desfecho("Empate técnico", "Ninguém riu, ninguém chorou. O Zé Maria guardou a piada pra próxima.", {"moral": 1})
+		"sacar":
+			Sfx.say("zemaria", "r_sacar")
+			await M.say("zemaria", ZM.ZE_ESCAPOU)
+			await M.desfecho("Sacou a cilada", "Você viu a malícia de longe e saiu de lado. O bar respeitou.", {asp: 6, "moral": 3})
+		"quebrar":
+			Sfx.say("zemaria", "r_quebrar")
+			await M.say("zemaria", ZM.ZE_QUEBROU)
+			Sfx.play("risada", -2)
+			_inc("st_ze_quebrou")
+			await M.desfecho("Quebrou o Zé Maria!", ZM.BAR_QUEBROU[randi() % ZM.BAR_QUEBROU.size()], {asp: 15, "moral": 8})
+	await _acao("encarou o Zé Maria")
 
 ## Dona Cotinha: fofoqueira da janela. Conta as fofocas que você ainda não sabe; se não tiver, inventa uma de graça.
 func _cotinha() -> void:
@@ -787,7 +839,7 @@ func _osvaldo_serve(me: String, id: String) -> void:
 				await M.say("osvaldo", "Anotei. Tua conta tá ficando mais comprida que a novela das oito.")
 			_inc("st_cervejas")
 			_beber(me)
-			var falas := {1: ["Desceu redondo.", "Agora sim, o dia começou."], 2: ["Tá ficando bonito o bar, né?", "Eu amo esse bar. Eu amo o senhor, Seu Osvaldo."],
+			var falas := {1: ["Desceu redondo.", "Agora sim, o dia começou."], 2: ["Tá ficando bonito o bar, né?", "Seu Osvaldo, o senhor é meu amigo de verdade. Põe mais uma no meu nome."],
 				3: ["Seu Osvaldo... cê sabia que tem dois do senhor?", "Eu vou cantar. Ninguém me segura. Cadê o microfone?"]}
 			var nv := nivel_bebado(me)
 			if nv > 0:
@@ -1242,7 +1294,7 @@ func _cobrar(pid: String) -> void:
 func _chato(pid: String) -> void:
 	var cena := {
 		"naldo": "O Naldo subiu na cadeira e cantou a mesma música de corno pela sétima vez. Tem gente chorando. De raiva.",
-		"genivaldo": "O Genivaldo tá abraçando todo mundo e dizendo 'eu te amo, irmão'. Abraçou o Fiado duas vezes. O Fiado pediu socorro.",
+		"genivaldo": "O Genivaldo tá separando os amigos: 'esse é amigo de verdade, esse não'. O Fiado foi rebaixado duas vezes. O Fiado pediu socorro.",
 		"nelsinho": "O Nelsinho tá vendendo 'relógio importado' de mesa em mesa. Já tentou vender um pro dono do relógio.",
 		"gumercindo": "O Gumercindo tá explicando a receita de churrasco pela quarta vez. Agora com desenho no guardanapo.",
 	}

@@ -22,7 +22,7 @@ const RADIO := [
 var radio_pick := ""
 ## Música de cada personagem: ao conversar, toca o som da terra dele (o rádio escolhido manda mais).
 const THEMES := {"gumercindo": "vaneirao", "nelsinho": "malandro", "tonhao": "forro", "severino": "forro", "pastel": "forro",
-	"firmino": "modao", "beto": "modao", "naldo": "brega", "genivaldo": "sofrencia", "cotinha": "pagode", "bira": "flashback"}
+	"firmino": "modao", "beto": "modao", "naldo": "brega", "genivaldo": "sofrencia", "cotinha": "pagode", "bira": "flashback", "zemaria": "pagode"}
 var _theme_prev := ""
 var _wanted := ""
 var _xf: Tween
@@ -36,12 +36,13 @@ const VOX := {
 	"nelsinho": ["qualfoi", "duvido", "cao", "sacanagem", "rolo", "cochicho"],
 	"firmino": ["provoca", "truco", "seis", "cao", "aprende", "senta", "pagou"],
 	"gumercindo": ["bah", "barbaridade", "discussao", "louco", "tche", "empresta"],
-	"genivaldo": ["reflexivo", "maisuma", "meama", "sentimental", "teamo"],
+	"genivaldo": ["reflexivo", "maisuma", "sentimental"],
 	"bira": ["noar", "casal", "pausa", "urgente", "boletim"],
 	"naldo": ["escondido", "coracao", "disco", "arranhado", "ex"],
 	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta"],
 	"cotinha": ["psiu", "maior", "credo", "naofalei"],
 	"severino": ["cade"],
+	"zemaria": ["bicicleta_s", "bicicleta_p", "carona_s", "carona_p", "coxa_s", "coxa_p", "chiclete_s", "chiclete_p", "mangueira_s", "mangueira_p", "sentar_s", "sentar_p", "come_s", "come_p", "gargalo_s", "gargalo_p", "laje_s", "laje_p", "traseira_s", "traseira_p", "r_empate", "r_sacar", "r_quebrar", "r_caiu"],
 }
 
 ## Volume por canal (0..1), salvo em user://opcoes.cfg.

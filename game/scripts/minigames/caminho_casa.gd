@@ -18,7 +18,7 @@ const MURO_X := -2.3         # depois disso é o muro das casas
 
 const FALAS_ANDANDO := ["Escora eu, piá!", "Eta, piá véio, essa rua tá torta!", "Quedêle minha casa? Tava aqui ontem...",
 	"Mais um goró e eu vou embora, juro!", "Tô de boa... só tô meio cozido.", "Me dá dois pila que eu pego o ligeirinho!",
-	"~ Ô Nega, abre o portão, que o teu véio chegou ~", "Eu te amo, irmão... cê é meu irmão de bar."]
+	"~ Ô Nega, abre o portão, que o teu véio chegou ~", "Se eu chegar assim em casa a patroa me mata, piá."]
 const FALAS_LEVANTA := ["Tô bem! Foi o chão que me empurrou!", "Puta la merda... quem botou isso aí?", "Levantei! Ninguém viu. Viu?",
 	"Ô Osvaldo, segura eu, que eu tô sem freio!", "Calma que eu tô só descansando a vista."]
 

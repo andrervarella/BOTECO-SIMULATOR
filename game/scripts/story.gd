@@ -808,7 +808,7 @@ func _tonhao_bobina() -> void:
 			GS.mexe({"gambiarra": 15, "honestidade": 5}, "consertou o freezer", "tonhao")
 			GS.record("Trocou a bobina pelo conserto do freezer (Tonhão ainda deve R$ 45)")
 			await M.desfecho("Cerveja estupidamente gelada", "Freezer novo de graça, a lagartixa despejada com dignidade e o Tonhão ainda devendo 45. Negócio de mestre.", {"negociacao": 25, "resenha": 10, "moral": 10})
-			await M.say("genivaldo", "A cerveja gelou! Osvaldo... eu te amo.", "meama")
+			await M.say("genivaldo", "A cerveja gelou! Osvaldo, cê é meu amigo de verdade, piá... bota mais uma na conta.", "maisuma")
 		2:
 			await M.say("tonhao", "Na conta do Adilson? Ele vai te matar.")
 			await M.say("osvaldo", "Ele vai é dirigir. Quem dirige paga. É a lei.", "paga")
@@ -834,7 +834,7 @@ func _genivaldo() -> void:
 	var me := GS.current
 	if me == "osvaldo" and GS.step == "o3_cobrar" and not GS.f("cobrou_geni"):
 		await M.say("osvaldo", "Genivaldo. Cento e quarenta e sete e cinquenta. Hoje.")
-		await M.say("genivaldo", "Ô Osvaldo... cê me ama?", "meama")
+		await M.say("genivaldo", "Ô Osvaldo... cê é meu amigo de verdade. Esse povo aí não. Me dá mais uma aí!", "maisuma")
 		var c: int = await M.choose("osvaldo", "Cobrar o Genivaldo:", [
 			{"t": "Amo nada. Paga!"},
 			{"t": "Paga o que tiver no bolso e o resto fica pra amanhã."},
@@ -865,7 +865,7 @@ func _genivaldo() -> void:
 		GS.setf("cobrou_geni")
 		await _check_cobrancas()
 		return
-	await M.say("genivaldo", ["Mais uma e eu vou embora!", "Eu não tô bêbado... tô reflexivo.", "Ô Osvaldo... cê me ama?"][randi() % 3], ["maisuma", "reflexivo", "meama"][randi() % 3])
+	await M.say("genivaldo", ["Mais uma e eu vou embora!", "Eu não tô bêbado... tô reflexivo.", "Me dá dez conto aí pra tomar uma. Não vou mentir: se fosse pra outra coisa eu falava!"][randi() % 3], ["maisuma", "reflexivo", "maisuma"][randi() % 3])
 	if me == "adilson" and GS.step.begins_with("a1") and not GS.f("geni_dica"):
 		await M.say("genivaldo", "Ô Adilson... o Tonhão é bom mecânico. O problema é que ele é melhor ainda contando desculpa.")
 		GS.setf("geni_dica")

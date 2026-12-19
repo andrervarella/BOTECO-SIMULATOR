@@ -96,7 +96,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -109,6 +109,12 @@ func _debug_scene(c: String) -> void:
 		if c == "cotinha":
 			player.global_position = Vector2(2064, 380); camera.reset_smoothing()
 			await story.semana._cotinha()
+		if c in ["zemaria", "zebar"]:
+			await go_map("bar", "porta", false)
+			player.global_position = story.R(118, 172); camera.reset_smoothing()
+			state = "play"; refresh_objective()
+			if c == "zemaria": story.semana._zemaria()
+			return
 		state = "play"; refresh_objective()
 		if c == "mapa": open_map()
 		if c == "sinuca": await run_minigame(load("res://scripts/minigames/sinuca.gd").new("Nelsinho Caô", 0.45, 3, "R$ 10,00"))

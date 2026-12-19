@@ -28,17 +28,19 @@ gumercindo HGG3sVdDtwAQy5tLwrP0 velhão gaúcho de galpão, 75 anos
 bira myr2KtLM8aMa1qDlH4ji locutor velho de rádio romântica de madrugada, 70 anos
 cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # ===== VOZES FIXAS (aprovadas pelo André, 18/12 18h) — NÃO trocar nem regravar com outra voz sem ele pedir =====
-# Sotaques: o bairro é do interior. Só o Nelsinho é carioca. Sempre pôr a marcação de sotaque no início de cada fala.
+# Sotaques: o bairro é do interior. Só o Nelsinho é carioca.
+# REGRA NOVA (18/12 noite): falas NOVAS sem marcação de sotaque/estilo entre colchetes, porque a marcação muda o timbre e a voz deixa de soar como a amostra escolhida. O sotaque vai na escrita ("piá", "rapá", "uai").
 # adilson    gjUCcLosyaZMLzt84ubm  caipira do interior de SP, chorão, velho
 # tonhao     xSmQ5y9BpHK30Ledb3Qb  nordestino (baiano): "meu rei", "véi", "painho"
 # osvaldo    l6raVcoxP3HVHp1ZzVwW  mato-grossense (cuiabano), bronco estilo Seu Madruga
 # genivaldo  Kiaz9gDAtNyy6RNOxL5F  paranaense, bêbado embolado
 # naldo      aobvczHaiua6TfZiLlxj  mineiro, cantor de brega
 # beto       Ew4mvm4bDZF5HPD2Jfme  caipira de Ribeirão Preto
-# nelsinho   uqLs7S4WtAu3zArvY4sy  carioca da Baixada (o único carioca), intérprete de samba velha guarda, grave, grossa e rouca — APROVADA FINAL 18/12 19h43 (antes: EsSF6WCJYrsQVVsupthc, HecqWkxehDO5NhJcDQm3)
+# nelsinho   uqLs7S4WtAu3zArvY4sy  carioca da Baixada — APROVADA FINAL 18/12 20h40: gravação kdInCJxv9a0hwY1W3Fi6, texto escrito do jeito que se fala ("rapá", "sacanage"), sem marcação, só pausas encurtadas. Falas em vox/nelsinho saíram dessa gravação. (antes: EsSF6WCJYrsQVVsupthc, HecqWkxehDO5NhJcDQm3)
 # firmino    nA12JKfGv5iSxffdRBCg  goiano
 # gumercindo HGG3sVdDtwAQy5tLwrP0  gaúcho
 # bira       myr2KtLM8aMa1qDlH4ji  locutor de rádio de madrugada
 # cotinha    P6rdNjFE1BzJf1bnIhec  fofoqueira
 # severino   RGbeQtiShYRDVCrd9b9w  (voz da biblioteca "Sergio Funny") pernambucano
 # Áudios prontos ficam em game/assets/audio/vox/<personagem>/ e vox_extra/. Antes de apagar qualquer voz do ElevenLabs, gerar e guardar todas as falas dela.
+# zemaria    qpUX7MaBoZdb4vkQk6t3  tiozão baiano das pegadinhas de duplo sentido — APROVADA pelo André 18/12 23h57 ("Voice 1 ficou boa"), voz 1 do cartão de criação. Falas sem marcação. (eaFJDZdMso1qduiLnxPA também foi salva por engano antes da escolha: NÃO usar.)

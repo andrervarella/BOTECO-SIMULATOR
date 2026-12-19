@@ -116,10 +116,10 @@ func _candidatos() -> Array:
 	match GS.current:
 		"adilson":
 			return [["oficina", "tonhao"], ["oficina", "tonhao"], ["bar", "osvaldo"], ["bar", "sinuca"], ["bar", "firmino"],
-				["rua", "bira"], ["rua", "nelsinho"], ["rua", "gumercindo"], ["rua", "delrey"], ["rua", "genivaldo"]]
+				["rua", "bira"], ["rua", "nelsinho"], ["rua", "gumercindo"], ["rua", "delrey"], ["rua", "genivaldo"], ["bar", "zemaria"]]
 		"tonhao":
 			return [["oficina", "adilson"], ["oficina", GS.f("cliente", "beto")], ["oficina", GS.f("cliente", "beto")], ["bar", "osvaldo"],
-				["bar", "sinuca"], ["rua", "bira"], ["bar", "firmino"], ["rua", "gumercindo"]]
+				["bar", "sinuca"], ["rua", "bira"], ["bar", "firmino"], ["rua", "gumercindo"], ["bar", "zemaria"]]
 		_:
 			return [["bar", "balcao"], ["bar", GS.f("chato", "naldo")], ["bar", "radio"], ["bar", "gumercindo"], ["bar", "genivaldo"],
-				["bar", "nelsinho"], ["bar", "sinuca"], ["bar", "firmino"], ["bar", "tonhao"]]
+				["bar", "nelsinho"], ["bar", "sinuca"], ["bar", "firmino"], ["bar", "tonhao"], ["bar", "zemaria"]]

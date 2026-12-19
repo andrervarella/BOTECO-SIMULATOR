@@ -2,7 +2,7 @@
 
 Escrito pelo Claude em 18/12/2026. São as artes do que vem na próxima etapa:
 - **Vida de peão** (`docs/VIDA-DE-PEAO.md`);
-- os dois personagens novos (Vardeci Meia-Colher, o pedreiro, e Tio Juvenal do Pavê, o tiozão das piadas de duplo sentido);
+- os dois personagens novos (Vardeci Meia-Colher, o pedreiro, e Zé Maria, o tiozão das piadas de duplo sentido);
 - o pagode com feijoada;
 - o vaneirão das tias;
 - a Casa das Primas.
@@ -31,7 +31,7 @@ Gere **um pedido por vez**, na ordem. Os sprites de andar desses personagens o C
 Retrato em pixel art caprichado para caixa de diálogo de jogo, mesmo estilo dos retratos do Boteco Simulator (ver game/assets/portraits/tonhao.png e game/assets/portraits/firmino.png no repositório). Personagem original: Vardeci Meia-Colher, pedreiro brasileiro de bairro com cerca de 55 anos, magro e queimado de sol, regata branca manchada de cimento, bermuda velha, boné desbotado, lápis atrás da orelha, trena presa na cintura, sorriso confiante faltando um dente, expressão de quem promete terminar a obra "semana que vem". Enquadramento do peito para cima, olhando de leve para a direita de quem vê, luz quente de boteco. Fundo transparente, PNG 512x512, sem texto, sem marcas.
 ```
 
-## 02. Retrato do Tio Juvenal do Pavê (tiozão do duplo sentido)
+## 02. Retrato do Zé Maria (tiozão do duplo sentido) — JÁ FEITO NO PIXELLAB (game/assets/portraits/zemaria.png); gerar no ChatGPT só se quiser versão mais polida
 - **Contexto:** O tiozão das piadas de duplo sentido do bar. Por volta de 62 anos, barrigudo, bigode grosso e grisalho.
   - Camisa social de manga curta aberta no peito, com corrente dourada fina.
   - Copo americano de cerveja na mão.
@@ -40,7 +40,7 @@ Retrato em pixel art caprichado para caixa de diálogo de jogo, mesmo estilo dos
 - **Salvar como:** `retrato_juvenal.png`
 
 ```
-Retrato em pixel art caprichado para caixa de diálogo de jogo, mesmo estilo dos retratos do Boteco Simulator (ver game/assets/portraits/osvaldo.png no repositório). Personagem original: Tio Juvenal do Pavê, tiozão brasileiro de bar com cerca de 62 anos, barrigudo, bigode grosso grisalho, camisa social de manga curta aberta no peito com corrente dourada fina, segurando um copo americano de cerveja, sobrancelha levantada e meio sorriso malicioso de quem vai contar uma piada de duplo sentido. Enquadramento do peito para cima, olhando de leve para a direita de quem vê, luz quente de boteco. Fundo transparente, PNG 512x512, sem texto, sem marcas.
+Retrato em pixel art caprichado para caixa de diálogo de jogo, mesmo estilo dos retratos do Boteco Simulator (ver game/assets/portraits/osvaldo.png no repositório). Personagem original: Zé Maria, tiozão brasileiro de bar com cerca de 62 anos, careca, pele morena, barrigudo, bigodinho fino grisalho, palito de dente no canto da boca, camisa florida de manga curta aberta no peito com corrente prateada fina (igual ao retrato já feito em game/assets/portraits/zemaria.png), segurando um copo americano de cerveja, sobrancelha levantada e meio sorriso malicioso de quem vai contar uma piada de duplo sentido. Enquadramento do peito para cima, olhando de leve para a direita de quem vê, luz quente de boteco. Fundo transparente, PNG 512x512, sem texto, sem marcas.
 ```
 
 ## 03. Pagode com feijoada no quintal do bar
