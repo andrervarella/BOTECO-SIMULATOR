@@ -1,0 +1,47 @@
+# Plano aprovado pelo André em 19/12/2026 — "menos sistema, mais momento"
+
+Regra geral: o bar é o centro (toda história começa ou termina no balcão). Personagens caricatos e
+estereotipados. Vozes sempre caricatas e de gente com mais de 60 anos (exceção: o motoboy, voz de moleque
+atentado). Uma música-tema caricata por personagem (PixelLab).
+
+## Mecânicas aprovadas (A FAZER, nesta ordem)
+1. Apelido do bairro: nasce da pior burrada, gruda no HUD, nas falas e no cartão do zap.
+2. "Mete o louco" em toda conversa: resposta educada + resposta doida, cada uma com desfecho.
+3. Caderneta do fiado como placar do fim da semana (quem deve pra quem).
+4. Grupo do bairro no zap: tela de grupo falso com as fofocas espalhadas, áudio curto e figurinha.
+
+## Cenas aprovadas (A FAZER)
+- Carro do ovo interrompe a conversa mais séria (precisa de sprite do carro + som de megafone).
+- Falta luz na mão decisiva do truco.
+- Velório do sujeito que devia pra todo mundo.
+
+## Personagens aprovados
+| Personagem | Papel / gameplay | Voz pedida | Arte (PixelLab) |
+|---|---|---|---|
+| Padre Quirino | quermesse, bingo (cantar a pedra), confessionário = ouve pecado do bairro (fofoca lendária; usar ou guardar) | orador, 60+ | sprite c3c83e4d-26b9-443a-b2c5-65c5e0f3e7d9, retrato job c72be8c3-3ec3-4026-920a-911a1fd5cefb |
+| Dona Zuleide | benzedeira/cartomante: previsão do dia (bônus ou azar), búzios (memória) | velhinha calma, que benze faz tempo | sprite 941eef71-5a42-41f7-9df3-d684afe3568d, retrato job 363ae4f3-6cd3-4808-996f-183403424692 |
+| Seu Lourival | técnico do Unidos do Fiado (várzea) | 60+, bravo, caricato | sprite ccfaa725-ebe3-42da-b37c-d5c93112a6cb, retrato job 7914611f-194d-4651-b999-3fa80e0fb480 |
+| Uélinton | motoboy: entregas de bicicleta contra o relógio | moleque atentado | sprite d5081ce9-a1b6-49df-988a-a85afe88c522, retrato job 8e9bcb94-bc49-4812-9516-75f535afbe9a |
+Músicas PixelLab: "Quermesse do Padre Quirino" (9dd68c11-2bc3-4a6d-8f45-cf04a36cdad6 / 2c0995f5-e0ef-4032-85b1-c87b8405b454),
+"Hino do Unidos do Fiado" (d1220f42-3649-4b1b-a5f0-473cc918716d / 212687af-8e4f-4e56-88f2-55b57f668371). Faltam os temas da Zuleide e do Uélinton.
+Vozes: NÃO criadas ainda. O ElevenLabs está em 30/30 vozes; precisa liberar vaga antes (a do Zizico, amostra 2, também espera vaga).
+
+## Futebol de várzea: UNIDOS DO FIADO F.C. (foco pedido pelo André)
+Tom: puro suco de várzea, engraçado e raiz, com briga, mas no fundo o bairro inteiro torce pelo time.
+Mecânica "Domingo é dia de jogo" (evento que fecha a semana):
+- Durante a semana o jogador MONTA O TIME no bar: convence gente a jogar (lábia), arruma camisa, bola e
+  chuteira (bicos, vendinha do Zizico, ferro-velho). Quem você ajudou na semana joga melhor; quem você
+  sacaneou falta ou joga contra.
+- Barra "Torcida": cada favor feito ao bairro enche a arquibancada. Torcida cheia dá bônus no pênalti e
+  esconde o time na hora da briga.
+- No domingo, o jogo é uma sequência de 5 MOMENTOS curtos (não é simulador de futebol):
+  1. Preleção do Lourival: escolher a resposta (educada ou "mete o louco").
+  2. Lance de várzea sorteado: bola no telhado da Cotinha, cachorro Fiado invade e leva a bola,
+     goleiro com a mão ocupada segurando a latinha, juiz comprado com cerveja, o time adversário
+     chega de Kombi com 14 em campo, o artilheiro joga de chinelo.
+  3. Pênalti (minigame de mira e força, batedor e goleiro).
+  4. Confusão: "segura eu!" — apartar, entrar ou filmar pro Expedito (vira fofoca/Plantão).
+  5. Resenha no bar: quem perdeu paga a conta; apelido do bairro pode nascer aqui.
+- Desfechos: campeão do bairro (festa no bar, troféu de garrafa), vice honroso, W.O. por briga,
+  jogo anulado porque a bola furou e ninguém tinha outra.
+- Cantos de torcida e bordões do Lourival ("futebol é simples, o difícil é vocês").
