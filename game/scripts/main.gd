@@ -66,6 +66,7 @@ func _ready() -> void:
 	touch.action_pressed.connect(_on_action)
 	touch.aux_pressed.connect(_on_aux)
 	hud.pause_pressed.connect(func(): if state == "play": menus.open_pause())
+	hud.map_pressed.connect(open_map)
 	hud.ficha_pressed.connect(func(): if state == "play": menus.open_pause("hab"))
 	story = StoryScript.new(); story.M = self
 	story.semana = story.SemanaScript.new(); story.semana.M = self; story.semana.S = story
@@ -93,9 +94,9 @@ func _debug_scene(c: String) -> void:
 		"troca": GS.current = "tonhao"; GS.step = "o1_atender"
 		"escolha": GS.current = "adilson"; GS.step = "a1_cobrar"
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha":
+		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -109,6 +110,7 @@ func _debug_scene(c: String) -> void:
 			player.global_position = Vector2(2064, 380); camera.reset_smoothing()
 			await story.semana._cotinha()
 		state = "play"; refresh_objective()
+		if c == "mapa": open_map()
 		if c == "sinuca": await run_minigame(load("res://scripts/minigames/sinuca.gd").new("Nelsinho Caô", 0.45, 3, "R$ 10,00"))
 		if c == "share": menus.open_ending(["FINAL: IRMÃOS DE GRAXA"], "FIM DA SEMANA"); menus.open_share()
 		if c == "fim":
@@ -431,6 +433,23 @@ func set_carry(item: String) -> void:
 		s.texture = load("res://assets/props/%s.png" % item)
 		s.scale = Vector2(1.1, 1.1)
 		player.extra.add_child(s)
+
+func open_map() -> void:
+	if state != "play":
+		return
+	state = "busy"
+	var m = load("res://scripts/ui/mapa.gd").new()
+	m.mission = story.objective_place()
+	overlay.add_child(m)
+	var pl: Dictionary = await m.chosen
+	m.queue_free()
+	state = "play"
+	if pl.is_empty():
+		return
+	var tg: Array = pl["target"]
+	if tg[0] == map_id and map_id != "rua":
+		return
+	await go_map(tg[0], tg[1])
 
 func refresh_objective() -> void:
 	hud.set_objective(story.objective())

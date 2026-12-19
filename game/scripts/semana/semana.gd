@@ -257,6 +257,14 @@ func _boletim() -> String:
 	l += "(Fama de Malandro: %d • Amizade: %s • Fofoca: %s)" % [GS.fama, amizade_titulo(), fofoca_titulo_de(fofoca_pts())]
 	return l
 
+## Lugar da missão atual (para o "!" no mapa do bairro).
+func objective_place() -> String:
+	match GS.current:
+		"adilson": return "oficina" if _f("dr_pendente") else "bar"
+		"tonhao": return "oficina"
+		"osvaldo": return "bar"
+	return ""
+
 func objective() -> String:
 	var d: int = _f("dia")
 	var t: int = _f("turno")
@@ -322,6 +330,12 @@ func label_for(id: String) -> String:
 # ================================================================== INTERAÇÕES
 ## Retorna true se a semana tratou a interação.
 func interact(id: String) -> bool:
+	Sfx.theme(id)                    # música da terra do personagem durante a conversa
+	var r := await _interact(id)
+	Sfx.theme("")
+	return r
+
+func _interact(id: String) -> bool:
 	var me := GS.current
 	match id:
 		"sinuca": await _sinuca(); return true

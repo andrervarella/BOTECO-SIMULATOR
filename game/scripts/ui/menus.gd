@@ -67,6 +67,7 @@ func open_title() -> void:
 	L.add_child(v)
 	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 150, not GS.has_save())
 	var novo := _btn(v, "Novo jogo", _new_game_pressed, 150)
+	_btn(v, "Opções (som)", open_options_title, 150)
 	_btn(v, "Rádio do Boteco", open_radio, 150)
 	_btn(v, "Créditos", open_credits, 150)
 	var tag := UiTheme.label("VERSÃO DE TESTE • protótipo", 9, Color(UiTheme.CREAM, 0.75), 3)
@@ -146,7 +147,7 @@ func _pause_root(page := "missao") -> void:
 	_btn(v, "Inventário", func(): show.call(_page_inv), 170)
 	_btn(v, "Caderneta", func(): show.call(_page_fiado), 170)
 	_btn(v, "Opções", func(): show.call(_page_opcoes), 170)
-	_btn(v, "Salvar e sair", func(): GS.save_game(); get_tree().reload_current_scene(), 170)
+	_btn(v, "Salvar e ir pro menu inicial", func(): GS.save_game(); get_tree().reload_current_scene(), 170)
 	show.call(_page_hab if page == "hab" else _page_missao)
 	v.get_child(1).grab_focus()
 
@@ -233,6 +234,16 @@ func _page_fiado() -> Control:
 func _page_opcoes() -> Control:
 	var r := _scroll(); var v: VBoxContainer = r[1]
 	_wl(v, "Opções", 15, UiTheme.YELLOW)
+	_wl(v, "Volume", 13, UiTheme.YELLOW)
+	for canal in Sfx.CANAIS:
+		var row := HBoxContainer.new()
+		var lb := UiTheme.label(Sfx.CANAIS[canal], 12); lb.custom_minimum_size = Vector2(140, 0); row.add_child(lb)
+		var sl := HSlider.new(); sl.min_value = 0; sl.max_value = 100; sl.step = 5
+		sl.value = Sfx.volumes[canal] * 100.0; sl.custom_minimum_size = Vector2(170, 28)
+		var pct := UiTheme.label("%d%%" % int(sl.value), 12, UiTheme.YELLOW); pct.custom_minimum_size = Vector2(44, 0)
+		sl.value_changed.connect(func(x): Sfx.set_volume(canal, x / 100.0); pct.text = "%d%%" % int(x); if canal == "Efeitos": Sfx.play("clique", -4))
+		row.add_child(sl); row.add_child(pct)
+		v.add_child(row)
 	var m := CheckButton.new(); m.text = "Música e ambiente"; m.button_pressed = Sfx.music_on
 	m.toggled.connect(func(b): Sfx.set_music_on(b)); v.add_child(m)
 	var vx := CheckButton.new(); vx.text = "Vozes dos personagens"; vx.button_pressed = Sfx.voices_on
@@ -256,6 +267,15 @@ func _radio_list(v: Node) -> void:
 		b.add_theme_font_size_override("font_size", 13)
 		b.toggled.connect(func(on): if on: Sfx.set_radio(id))
 		v.add_child(b)
+
+func open_options_title() -> void:
+	var L := _dim(0.92)
+	var page := _page_opcoes()
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.offset_left = 24; page.offset_top = 12; page.offset_right = -24; page.offset_bottom = -12
+	L.add_child(page)
+	var v: VBoxContainer = page.get_child(0)
+	_btn(v, "Voltar", open_title, 160)
 
 func open_radio() -> void:
 	var L := _dim(0.9)

@@ -13,6 +13,7 @@ var obj_panel: PanelContainer
 var toasts: VBoxContainer
 var pause_btn: Button
 signal pause_pressed
+signal map_pressed
 signal ficha_pressed
 var _ficha_tab: Control
 var _pulse := 0.0
@@ -89,22 +90,31 @@ func _ready() -> void:
 	clock_l = UiTheme.label("14:00", 13)
 	rh.add_child(money_l); rh.add_child(clock_l)
 	pause_btn = Button.new()
-	pause_btn.text = "II"
-	pause_btn.custom_minimum_size = Vector2(30, 26)
+	pause_btn.text = "MENU"
+	pause_btn.custom_minimum_size = Vector2(52, 26)
 	pause_btn.focus_mode = Control.FOCUS_NONE
 	pause_btn.pressed.connect(func(): pause_pressed.emit())
 	rh.add_child(pause_btn)
 	rp.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
 	# --- objetivo
+	# missão: painel que pisca de leve, com "!" e "MAPA"; tocar abre o mapa do bairro
 	obj_panel = PanelContainer.new()
 	obj_panel.position = Vector2(6, 70)
-	obj_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	obj_panel.add_theme_stylebox_override("panel", UiTheme.tex("panel", 12, 10, 6, 12, 8))
+	obj_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	obj_panel.add_theme_stylebox_override("panel", UiTheme.tex("panel_gold", 12, 10, 6, 12, 8))
+	obj_panel.gui_input.connect(func(e): if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed): map_pressed.emit())
 	add_child(obj_panel)
+	var ov := VBoxContainer.new(); ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ov.add_theme_constant_override("separation", 1)
+	obj_panel.add_child(ov)
+	obj_head = UiTheme.label("(!) MISSÃO  •  toque pro MAPA", 10, UiTheme.YELLOW, 3)
+	obj_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ov.add_child(obj_head)
 	obj_l = UiTheme.label("", 11)
+	obj_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	obj_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	obj_l.custom_minimum_size = Vector2(190, 0)
-	obj_panel.add_child(obj_l)
+	ov.add_child(obj_l)
 	# --- toasts
 	toasts = VBoxContainer.new()
 	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -173,7 +183,14 @@ func _toast(text: String, kind: String) -> void:
 	tw.tween_callback(pc.queue_free)
 
 
+var obj_head: Label
+var _obj_t := 0.0
 func _process(d: float) -> void:
+	if obj_panel and obj_panel.visible:
+		_obj_t += d
+		var p := 0.5 + 0.5 * sin(_obj_t * 3.2)
+		obj_panel.self_modulate = Color(1.0 + 0.35 * p, 1.0 + 0.3 * p, 1.0)
+		if obj_head: obj_head.modulate.a = 0.55 + 0.45 * p
 	if _ficha_tab:
 		_pulse += d * 3.0
 		_ficha_tab.scale = Vector2.ONE * (1.0 + 0.06 * maxf(0.0, sin(_pulse)))

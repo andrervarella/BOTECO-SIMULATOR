@@ -16,10 +16,14 @@ const RADIO := [
 	["bar", "Brega do balcão"], ["rua", "Rua do bairro"], ["oficina", "Oficina Deus Dará"],
 	["praca", "Praça do coreto"], ["noite", "Noite no bar"], ["sofrencia", "Sofrência de corno"],
 	["flashback", "Flashback anos 80"], ["flashback2", "Flashback: disco europeia 80"],
-	["flashback3", "Flashback: dance anos 90"], ["flashback4", "Flashback: ítalo disco 80"], ["vaneirao", "Vaneirão do Gumercindo"], ["modao", "Modão romântico: Copo Americano"],
+	["flashback3", "Flashback: dance anos 90"], ["flashback4", "Flashback: ítalo disco 80"], ["vaneirao", "Vaneirão do Gumercindo"], ["modao", "Modão romântico: Copo Americano"], ["pagode", "Pagode: Feijoada no Fiado"], ["malandro", "Samba malandro: Olha o Malandro"],
 	["forro", "Forró malicioso"], ["brega", "Brega da madrugada"], ["truco", "Mesa de truco"],
 ]
 var radio_pick := ""
+## Música de cada personagem: ao conversar, toca o som da terra dele (o rádio escolhido manda mais).
+const THEMES := {"gumercindo": "vaneirao", "nelsinho": "malandro", "tonhao": "forro", "severino": "forro", "pastel": "forro",
+	"firmino": "modao", "beto": "modao", "naldo": "brega", "genivaldo": "sofrencia", "cotinha": "pagode", "bira": "flashback"}
+var _theme_prev := ""
 var _wanted := ""
 
 ## Falas disponíveis por personagem (arquivos em assets/audio/vox/<pid>/<chave>.ogg).
@@ -38,15 +42,42 @@ const VOX := {
 	"severino": ["cade"],
 }
 
+## Volume por canal (0..1), salvo em user://opcoes.cfg. Cada canal é um bus de áudio.
+const CANAIS := {"Master": "Volume geral", "Musica": "Música e ambiente", "Efeitos": "Efeitos sonoros", "Vozes": "Vozes"}
+var volumes := {"Master": 1.0, "Musica": 0.8, "Efeitos": 1.0, "Vozes": 1.0}
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	music_a = _mk(-10.0); music_b = _mk(-80.0); ambience = _mk(-16.0); voice = _mk(-2.0)
+	for b in ["Musica", "Efeitos", "Vozes"]:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, b)
+			AudioServer.set_bus_send(i, "Master")
+	music_a = _mk(-10.0, "Musica"); music_b = _mk(-80.0, "Musica"); ambience = _mk(-16.0, "Musica"); voice = _mk(-2.0, "Vozes")
 	for i in 6:
-		sfx_pool.append(_mk(-4.0))
+		sfx_pool.append(_mk(-4.0, "Efeitos"))
+	var cf := ConfigFile.new()
+	if cf.load("user://opcoes.cfg") == OK:
+		for k in volumes: volumes[k] = float(cf.get_value("volume", k, volumes[k]))
+	for k in volumes: set_volume(k, volumes[k], false)
 
-func _mk(db: float) -> AudioStreamPlayer:
+func set_volume(canal: String, v: float, salvar := true) -> void:
+	volumes[canal] = clampf(v, 0.0, 1.0)
+	var i := AudioServer.get_bus_index(canal)
+	if i >= 0:
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(volumes[canal], 0.0001)))
+		AudioServer.set_bus_mute(i, volumes[canal] <= 0.001)
+	if salvar:
+		var cf := ConfigFile.new()
+		cf.load("user://opcoes.cfg")
+		for k in volumes: cf.set_value("volume", k, volumes[k])
+		cf.save("user://opcoes.cfg")
+
+func _mk(db: float, bus := "Master") -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.volume_db = db
+	p.bus = bus
 	add_child(p)
 	return p
 
@@ -72,7 +103,7 @@ func music(name: String) -> void:
 	if name == current_music:
 		return
 	current_music = name
-	var s := _load("res://assets/audio/music/%s.wav" % name)
+	var s := _load("res://assets/audio/music/%s.ogg" % name)   # OGG mono leve (antes WAV)
 	if s == null:
 		return
 	if s is AudioStreamOggVorbis:
@@ -87,6 +118,22 @@ func music(name: String) -> void:
 	tw.tween_property(music_a, "volume_db", -10.0, 1.2)
 	tw.tween_property(music_b, "volume_db", -60.0, 1.2)
 	tw.chain().tween_callback(music_b.stop)
+
+func theme(pid: String) -> void:
+	if radio_pick != "":
+		return
+	if pid == "":
+		if _theme_prev != "":
+			var p := _theme_prev
+			_theme_prev = ""
+			music(p)
+		return
+	var t: String = THEMES.get(pid, "")
+	if t == "" or t == current_music:
+		return
+	if _theme_prev == "":
+		_theme_prev = _wanted
+	music(t)
 
 func amb(name: String) -> void:
 	var s := _load("res://assets/audio/sfx/%s.ogg" % name) if name != "" else null

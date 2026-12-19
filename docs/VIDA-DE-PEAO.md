@@ -60,8 +60,44 @@ Todo dia o protagonista precisa **ganhar dinheiro num bico** para **comer, dormi
   - **Devolve outra melhor:** malandragem sobe muito.
 - Piadas sempre escritas por nós. Dá para estudar o estilo de um humorista (ritmo, tipo de deixa), sem copiar as piadas dele.
 
+## Mais ideias do diretor (18/12, noite)
+
+**Dia do pagode com feijoada (sábado).**
+- Música própria: "Feijoada no Fiado".
+- O prato de feijoada custa dinheiro, ou vai pro fiado.
+- Roda de samba com o minigame de ritmo do baile (no ritmo do pagode).
+- Tem chaveco e fofoca.
+
+**Música de cada região.** Feito em 18/12: ao conversar com alguém, toca o som da terra dele.
+- Gumercindo: vaneirão.
+- Nelsinho: samba malandro ("Olha o Malandro").
+- Tonhão e Severino: forró.
+- Firmino e Beto: modão ("Copo Americano").
+- Naldo: brega.
+- Genivaldo: sofrência.
+- Cotinha: pagode.
+- Bira: flashback.
+- O Rádio do Boteco, se escolhido, manda mais.
+- As músicas viraram OGG leve: a pasta caiu de 82 MB para menos de 10 MB.
+
+**Casa das Primas.**
+- Ele gasta dinheiro para "arranjar uma namorada". Tudo sugerido, fora de cena, sem nudez nem cena sexual.
+- **Conquista na conversa sem pagar:** sobe namorador/paquera.
+- **Paga:** perde dinheiro, ganha moral com a turma.
+- **Sem dinheiro:** escolhe entre sair de fininho (malandragem, se der certo) ou ser posto pra fora pelo segurança. Ser posto pra fora é pastelão, sem sangue: perde moral e fica uns dias barrado na porta.
+
+**Mapa do bairro e missões em ordem.** Feito em 18/12:
+- O painel de missão pisca de leve, com "(!) MISSÃO". Tocar nele abre o mapa do bairro.
+- No mapa, tocar num lugar leva até lá, e o "!" pulando marca onde é a missão.
+- Lugares ainda sem cena têm cadeado: casa do Adilson, mercearia, campinho.
+- Próximo passo: missões em sequência que puxam a história e mudam conforme as escolhas.
+
+**Imagens polidas:** pedidas ao ChatGPT no `pedidos-chatgpt/PEDIDOS-LOTE-03.md`.
+
 ## Ordem sugerida de implementação
 1. Barras e ciclo do dia: bico, contas, rolê, dormir e ressaca, usando os minigames atuais.
 2. Ingressos dos eventos, mais o forró/vaneirão das tias.
 3. Valdeci Meia-Colher e o minigame da obra.
 4. Tiozão e o "Corta o tiozão".
+5. Pagode com feijoada (sábado) e Casa das Primas.
+6. Missões em sequência ligadas ao mapa.

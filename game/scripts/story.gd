@@ -24,6 +24,9 @@ func chapter_title() -> String:
 	if s.begins_with("f"): return "Final — Truco no Bar do Osvaldo"
 	return "Modo livre — o bairro continua"
 
+func objective_place() -> String:
+	return semana.objective_place() if semana and semana.has_method("objective_place") else ""
+
 func objective() -> String:
 	if GS.step == "semana": return semana.objective()
 	if GS.step == "fim_semana": return "Fim da semana! Jogue de novo para outro final."
