@@ -46,7 +46,13 @@ static func trava() -> String:
 	if not aberta():
 		return "A Casa das Primas abre na quinta-feira. A Tia Neide tá trocando o forro do sofá."
 	if barrado():
-		return "Tu tá barrado na Casa das Primas até %s. O Paredão tem memória boa." % _dia_nome(barrado_ate() + 1)
+		return "Tu tá barrado na Casa das Primas, parceiro. O Paredão tem memória boa. (Liberado %s.)" % _dia_nome(barrado_ate() + 1)
+	return ""
+
+## Fala gravada do Paredão para a trava da porta.
+static func trava_vox() -> String:
+	if not aberta(): return "fechada"
+	if barrado(): return "barrado"
 	return ""
 
 static func _dia_nome(d: int) -> String:
