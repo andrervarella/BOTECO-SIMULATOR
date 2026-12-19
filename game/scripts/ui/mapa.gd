@@ -11,10 +11,23 @@ const PLACES := [
 	{"id": "praca", "label": "Praça", "pos": Vector2(0.43, 0.62), "target": ["rua", "praca"]},
 	{"id": "brasa", "label": "Brasa do Severino", "pos": Vector2(0.37, 0.92), "target": ["rua", "praca"]},
 	{"id": "rua", "label": "Rua do bairro", "pos": Vector2(0.50, 0.45), "target": ["rua", "inicio"]},
-	{"id": "casa", "label": "Casa do Adilson", "pos": Vector2(0.28, 0.68), "lock": "A casa do Adilson ainda tá em obra. O Valdeci disse que termina 'semana que vem'."},
+	{"id": "casa", "label": "Casa do Adilson", "pos": Vector2(0.28, 0.68), "lock": "A casa do Adilson ainda tá em obra. O Vardeci disse que termina 'semana que vem'."},
 	{"id": "mercearia", "label": "Mercearia", "pos": Vector2(0.71, 0.68), "lock": "A mercearia abre em breve. O dono foi buscar troco em 2019."},
 	{"id": "campinho", "label": "Campinho", "pos": Vector2(0.60, 0.85), "lock": "O campinho tá alagado. Pelada só quando secar (em breve)."},
+	{"id": "primas", "label": "Casa das Primas", "pos": Vector2(0.935, 0.80), "special": "primas"},
 ]
+const PR := preload("res://scripts/semana/primas.gd")
+
+## Lugares com o cadeado de agora (a Casa das Primas abre na quinta e fecha pra quem foi barrado).
+func _places() -> Array:
+	var out := []
+	for pl in PLACES:
+		var p2: Dictionary = pl.duplicate()
+		if p2.get("special", "") == "primas":
+			var tv := PR.trava() if GS.step == "semana" else "A Casa das Primas abre durante a semana."
+			if tv != "": p2["lock"] = tv
+		out.append(p2)
+	return out
 
 var mission := ""          # id do lugar da missão
 var _tex: Texture2D
@@ -49,7 +62,7 @@ func _gui_input(e: InputEvent) -> void:
 		chosen.emit({}); return
 	var best := {}
 	var bd := 48.0
-	for pl in PLACES:
+	for pl in _places():
 		var dd := _p(pl["pos"]).distance_to(pos)
 		if dd < bd: bd = dd; best = pl
 	if best.is_empty(): return
@@ -76,7 +89,9 @@ func _draw() -> void:
 	# placa nova por cima do nome antigo da barraca (é a brasa do Severino)
 	var bp := _p(Vector2(0.30, 0.825))
 	_plaque("  BRASA DO SEVERINO  ", bp, 13)
-	for pl in PLACES:
+	# placa da Casa das Primas (rosa), por cima da casinha do canto
+	_plaque_cor("CASA DAS PRIMAS", _p(Vector2(0.905, 0.735)), 10, Color("8a1f5c"))
+	for pl in _places():
 		var c := _p(pl["pos"])
 		if pl.has("lock"):
 			draw_circle(c, 12, Color(0, 0, 0, 0.6))
@@ -104,6 +119,13 @@ func _draw() -> void:
 	_text("Toque num lugar pra ir até lá", Vector2(W / 2, H - 10), 12, UiTheme.CREAM)
 	if _msg_t > 0.0:
 		_plaque(_msg, Vector2(W / 2, H * 0.5), 13)
+
+func _plaque_cor(s: String, c: Vector2, fs: int, cor: Color) -> void:
+	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(c - Vector2(w / 2 + 6, fs + 2), Vector2(w + 12, fs + 9))
+	draw_rect(r, cor)
+	draw_rect(r, Color("ff8cc6"), false, 1.5)
+	_text(s, c + Vector2(0, 2), fs, Color.WHITE)
 
 func _plaque(s: String, c: Vector2, fs: int) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

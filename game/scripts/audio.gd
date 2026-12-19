@@ -17,12 +17,13 @@ const RADIO := [
 	["praca", "Praça do coreto"], ["noite", "Noite no bar"], ["sofrencia", "Sofrência de corno"],
 	["flashback", "Flashback anos 80"], ["flashback2", "Flashback: disco europeia 80"],
 	["flashback3", "Flashback: dance anos 90"], ["flashback4", "Flashback: ítalo disco 80"], ["vaneirao", "Vaneirão do Gumercindo"], ["modao", "Modão romântico: Copo Americano"], ["pagode", "Pagode: Feijoada no Fiado"], ["malandro", "Samba malandro: Olha o Malandro"],
+	["brega2", "Brega romântico (instrumental)"], ["rancheira", "Sertanejo de rancheira (instrumental)"], ["porteira", "Sertanejo: A Porteira da Comadre"],
 	["forro", "Forró malicioso"], ["brega", "Brega da madrugada"], ["truco", "Mesa de truco"],
 ]
 var radio_pick := ""
 ## Música de cada personagem: ao conversar, toca o som da terra dele (o rádio escolhido manda mais).
 const THEMES := {"gumercindo": "vaneirao", "nelsinho": "malandro", "tonhao": "forro", "severino": "forro", "pastel": "forro",
-	"firmino": "modao", "beto": "modao", "naldo": "brega", "genivaldo": "sofrencia", "cotinha": "pagode", "bira": "flashback", "zemaria": "pagode"}
+	"firmino": "modao", "beto": "rancheira", "naldo": "brega", "genivaldo": "sofrencia", "cotinha": "pagode", "bira": "flashback", "zemaria": "pagode", "primas": "brega2"}
 var _theme_prev := ""
 var _wanted := ""
 var _xf: Tween
@@ -42,7 +43,7 @@ const VOX := {
 	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta"],
 	"cotinha": ["psiu", "maior", "credo", "naofalei"],
 	"severino": ["cade"],
-	"zemaria": ["bicicleta_s", "bicicleta_p", "carona_s", "carona_p", "coxa_s", "coxa_p", "chiclete_s", "chiclete_p", "mangueira_s", "mangueira_p", "sentar_s", "sentar_p", "come_s", "come_p", "gargalo_s", "gargalo_p", "laje_s", "laje_p", "traseira_s", "traseira_p", "r_empate", "r_sacar", "r_quebrar", "r_caiu"],
+	"zemaria": ["bicicleta_s", "bicicleta_p", "carona_s", "carona_p", "coxa_s", "coxa_p", "chiclete_s", "chiclete_p", "mangueira_s", "mangueira_p", "sentar_s", "sentar_p", "come_s", "come_p", "gargalo_s", "gargalo_p", "laje_s", "laje_p", "traseira_s", "traseira_p", "rosca_s", "rosca_p", "bisnaga_s", "bisnaga_p", "espeto_s", "espeto_p", "sosia_s", "sosia_p", "bananeira_s", "bananeira_p", "caderneta_s", "caderneta_p", "fusca_s", "fusca_p", "cafe_s", "cafe_p", "passarinho_s", "passarinho_p", "mandioca_s", "mandioca_p", "saideira_s", "saideira_p", "r_empate", "r_sacar", "r_quebrar", "r_caiu"],
 }
 
 ## Volume por canal (0..1), salvo em user://opcoes.cfg.

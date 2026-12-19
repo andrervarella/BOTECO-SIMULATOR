@@ -12,7 +12,7 @@ Personagem original, inspirado no FORMATO das pegadinhas de duplo sentido de bot
 - Zé Maria fica no bar o dia todo (sprite PixelLab `assets/chars/zemaria.png`, retrato `assets/portraits/zemaria.png`).
 - Uma cilada por turno (`ze_turno`). Gasta 1 ação.
 - 4 respostas embaralhadas:
-  - **Cair**: ele arremata (fala própria de cada cilada); moral -8, aspecto -3. A cilada entra na coleção "Ciladas do Zé Maria X/10" — vale cair de propósito para ouvir a zoeira.
+  - **Cair**: ele arremata (fala própria de cada cilada); moral -8, aspecto -3. A cilada entra na coleção "Ciladas do Zé Maria X/21" — vale cair de propósito para ouvir a zoeira.
   - **Empatar**: desconversa; moral +1.
   - **Sacar**: "sai fora, Zé"; aspecto +6, moral +3.
   - **Quebrar**: resposta esperta que vira a piada contra ele; aspecto +15, moral +8, bar inteiro ri dele.

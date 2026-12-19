@@ -101,3 +101,9 @@ Todo dia o protagonista precisa **ganhar dinheiro num bico** para **comer, dormi
 4. Tiozão e o "Corta o tiozão".
 5. Pagode com feijoada (sábado) e Casa das Primas.
 6. Missões em sequência ligadas ao mapa.
+
+## Casa das Primas — implementada (19/12/2026)
+- Abre no mapa na quinta-feira (aviso "NOVO LUGAR NO MAPA"). Qualquer um dos três pode ir, em qualquer turno.
+- Porta: Paredão (segurança sonolento). Entrada R$ 10 ou de penetra (teste de malandragem/gambiarra/negociação). Falhou: barrado 1 dia, moral -6.
+- Dentro: Tia Neide (dona) e Kátia. Opções: pagar a rodada (R$ 30, +conquista), conquistar no papo (paquera/lábia/resenha; bebida ajuda um pouco, bêbado demais atrapalha; falhou = fora + Paredão, barrado 2 dias, moral -8), tomar umas e sair à francesa (falhou = expulso, barrado 3 dias, moral -12; deu certo = a conta vai pro Zé Maria), pedir fiado (zoeira, moral -3).
+- Música: brega romântico instrumental (brega2). Artes PixelLab: fachada (com placa) e salão; retratos da Tia Neide, Kátia e Paredão. Nada explícito.

@@ -89,12 +89,16 @@ func _ready() -> void:
 	money_l = UiTheme.label("R$ 0,00", 13, UiTheme.GREEN)
 	clock_l = UiTheme.label("14:00", 13)
 	rh.add_child(money_l); rh.add_child(clock_l)
+	# MENU fica no alto, ao lado do cartão do personagem: no canto direito os balões de resposta
+	# e os avisos cobriam o botão.
 	pause_btn = Button.new()
 	pause_btn.text = "MENU"
-	pause_btn.custom_minimum_size = Vector2(52, 26)
+	pause_btn.custom_minimum_size = Vector2(58, 30)
 	pause_btn.focus_mode = Control.FOCUS_NONE
 	pause_btn.pressed.connect(func(): pause_pressed.emit())
-	rh.add_child(pause_btn)
+	add_child(pause_btn)
+	pause_btn.position = Vector2(p.position.x + 214, 8)
+	p.resized.connect(func(): pause_btn.position = Vector2(p.position.x + p.size.x + 8, 8))
 	rp.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
 	# --- objetivo
 	# missão: painel que pisca de leve, com "!" e "MAPA"; tocar abre o mapa do bairro

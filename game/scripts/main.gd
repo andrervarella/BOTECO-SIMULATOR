@@ -96,7 +96,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -109,6 +109,11 @@ func _debug_scene(c: String) -> void:
 		if c == "cotinha":
 			player.global_position = Vector2(2064, 380); camera.reset_smoothing()
 			await story.semana._cotinha()
+		if c == "primas":
+			GS.setf("dia", 4); GS.add_money(60.0, "adilson")
+			await go_map("rua", "inicio", false); state = "play"
+			story.semana._primas()
+			return
 		if c in ["zemaria", "zebar"]:
 			await go_map("bar", "porta", false)
 			player.global_position = story.R(118, 172); camera.reset_smoothing()
@@ -253,7 +258,7 @@ func _apply_light() -> void:
 ## Rádio do bar: de dia o forró do bar; à noite, na semana, revezam brega, sertanejo sofrência e flashback.
 func bar_music() -> String:
 	if GS.step == "semana" and int(GS.f("turno", 0)) == 2:
-		return ["noite", "sofrencia", "flashback2", "modao", "forro", "flashback", "brega", "flashback3", "vaneirao", "flashback4"][int(GS.f("dia", 2)) % 10]
+		return ["noite", "sofrencia", "flashback2", "modao", "porteira", "forro", "flashback", "rancheira", "brega", "flashback3", "vaneirao", "brega2", "flashback4"][int(GS.f("dia", 2)) % 13]
 	return "bar"
 
 func add_npc(pid: String, pos: Vector2, face := "s") -> Node:
@@ -451,6 +456,9 @@ func open_map() -> void:
 	m.queue_free()
 	state = "play"
 	if pl.is_empty():
+		return
+	if pl.get("special", "") == "primas":
+		await story.semana._primas()
 		return
 	var tg: Array = pl["target"]
 	if tg[0] == map_id and map_id != "rua":

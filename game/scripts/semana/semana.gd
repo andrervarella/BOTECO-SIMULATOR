@@ -241,6 +241,8 @@ func _comecar_turno() -> void:
 		_sorteio_do_dia()
 		var nd: int = _f("dia")
 		M._banner("DIA %d DE 6" % (nd - 1), DIAS.get(nd, "").to_upper() + ("-FEIRA" if nd < 6 else ""))
+		if nd == PR.ABRE_NO_DIA:
+			GS.toast.emit("NOVO LUGAR NO MAPA: Casa das Primas!", "level")
 	_sf("acoes", ACOES_POR_TURNO)
 	GS.minutes = [8 * 60, 13 * 60, 19 * 60][t]
 	var map: String = ["rua", "oficina", "bar"][t]
@@ -394,6 +396,7 @@ func label_for(id: String) -> String:
 			if M.map_id == "rua" and me == "adilson" and GS.f("delrey_ok"): return "Del Rey"
 			return ""
 		"zemaria": return "Zé Maria (cilada!)"
+		"primas": return "Casa das Primas"
 	return "?"   # usa o rótulo padrão da história
 
 # ================================================================== INTERAÇÕES
@@ -425,6 +428,7 @@ func _interact(id: String) -> bool:
 		"pastel": await _pastel(); return true
 		"cotinha": await _cotinha(); return true
 		"zemaria": await _zemaria(); return true
+		"primas": await _primas(); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
 			return true
@@ -619,6 +623,112 @@ func _zemaria() -> void:
 			_inc("st_ze_quebrou")
 			await M.desfecho("Quebrou o Zé Maria!", ZM.BAR_QUEBROU[randi() % ZM.BAR_QUEBROU.size()], {asp: 15, "moral": 8})
 	await _acao("encarou o Zé Maria")
+
+## Casa das Primas (ver primas.gd): visita com fundo próprio, sem andar pelo mapa.
+const PR := preload("res://scripts/semana/primas.gd")
+var _fundo: TextureRect
+func _fundo_cena(path: String) -> void:
+	if _fundo == null or not is_instance_valid(_fundo):
+		_fundo = TextureRect.new()
+		_fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_fundo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_fundo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		M._root_ui.add_child(_fundo)
+		_fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		M._root_ui.move_child(_fundo, M.dlg.get_index())   # por baixo do diálogo, por cima do mundo e do HUD
+	_fundo.texture = load(path)
+	_fundo.modulate.a = 0.0
+	M.create_tween().tween_property(_fundo, "modulate:a", 1.0, 0.3)
+
+func _fundo_fora() -> void:
+	if _fundo and is_instance_valid(_fundo):
+		_fundo.queue_free()
+	_fundo = null
+
+func _barrar(dias: int) -> void:
+	_sf("primas_barrado_ate", int(_f("dia")) + dias - 1)
+	GS.toast.emit("BARRADO na Casa das Primas por %d dia%s" % [dias, "s" if dias > 1 else ""], "loss")
+	_inc("st_primas_barrado")
+
+func _primas() -> void:
+	var me := GS.current
+	if PR.trava() != "":
+		await M.say("paredao", PR.trava())
+		return
+	M.state = "busy"
+	Sfx.theme("primas")
+	_fundo_cena("res://assets/ui/cenas/primas_fachada.png")
+	await M.say("paredao", PR.PAREDAO_OI.get(me, PR.PAREDAO_OI["adilson"]))
+	var asp_f: String = PR.ASP_FUGA[me]
+	var asp_c: String = PR.ASP_CONQUISTA[me]
+	var porta := await _menu("paredao", "E aí? Vai entrar ou vai ficar de enfeite na calçada?", [
+		{"t": "Pagar a entrada (%s)" % GS.brl(PR.ENTRADA), "id": "pagar", "disabled": GS.c(me)["money"] < PR.ENTRADA},
+		{"t": "Entrar de penetra enquanto ele cochila", "id": "penetra", "tag": "METE O LOUCO"},
+		{"t": "Melhor não. Vou embora antes que alguém veja.", "id": "fora"}])
+	match porta:
+		"fora":
+			await M.say(me, ["Só vim ver se o Fusca do Zé Maria tava aí mesmo... tava.", "Passei só pra olhar a fachada. É arquitetura, sabe?"][randi() % 2])
+			_fundo_fora(); Sfx.theme(""); M.state = "play"
+			return
+		"pagar":
+			_pagar(me, PR.ENTRADA, "", "entrada da Casa das Primas")
+			await M.say("paredao", "Pode passar. E limpa o pé, que a Tia Neide encerou o chão.")
+		"penetra":
+			if _check(me, asp_f, 0.35, 0.09, "Penetra"):
+				await M.say("paredao", "Zzzz... hã? ...zzzz.")
+				GS.toast.emit("Passou de penetra! Economizou %s" % GS.brl(PR.ENTRADA), "xp")
+			else:
+				await M.say("paredao", "Opa, opa! Entrada é dez conto. Tu é sócio, por acaso? Sócio paga o dobro.")
+				_barrar(1)
+				await M.desfecho("Barrado na porta", "O Paredão te levantou pela gola e te pôs de volta na calçada, com carinho. O Fiado viu tudo.", {"moral": -6, asp_f: 2})
+				_fundo_fora(); Sfx.theme("")
+				await _acao("foi barrado na porta da Casa das Primas")
+				return
+	# --- lá dentro
+	_fundo_cena("res://assets/ui/cenas/primas_salao.png")
+	await M.say("neide", PR.NEIDE_OI[randi() % PR.NEIDE_OI.size()])
+	await M.say("katia", ["Oi, sumido! Ou é a primeira vez? Tudo mundo diz que é a primeira vez.", "Ih, chegou o galã do bairro. Paga um refrigerante pra prima?"][randi() % 2])
+	var din: float = GS.c(me)["money"]
+	var o := await _menu("neide", "E aí, meu bem? Aqui quem não consome, consome a paciência da Tia Neide.", [
+		{"t": "Pagar uma rodada pras primas (%s)" % GS.brl(PR.RODADA), "id": "rodada", "disabled": din < PR.RODADA},
+		{"t": "Conquistar a Kátia no papo, sem gastar", "id": "papo"},
+		{"t": "Tomar umas e sair à francesa sem pagar", "id": "fuga", "tag": "METE O LOUCO"},
+		{"t": "Pedir pra Tia Neide anotar no fiado", "id": "fiado"}])
+	match o:
+		"rodada":
+			_pagar(me, PR.RODADA, "", "rodada na Casa das Primas")
+			_beber(me, 1)
+			_inc("st_primas")
+			await M.say("katia", "Ê, patrão! Tia Neide, solta o brega aí que hoje o moço tá pagando!")
+			await M.desfecho("Rei da noite (e da conta)", "As primas cantaram parabéns pra você. Não era teu aniversário. A Tia Neide te chamou de 'patrão' a noite inteira, e a tua carteira chorou baixinho.", {asp_c: 12, "moral": 3})
+		"papo":
+			if _check(me, asp_c, 0.3, 0.1, "Conquista"):
+				_inc("st_primas")
+				await M.say("katia", "Tu é engraçado, sabia? Diferente dos outros. Não, sério... dos outros de hoje.")
+				await M.desfecho("Namorador do bairro", PR.CONQUISTA_OK[randi() % PR.CONQUISTA_OK.size()], {asp_c: 20, "moral": 5})
+			else:
+				await M.say("katia", "Ai, querido... eu tenho namorado. É o Paredão. PAREDÃO!")
+				await M.say("paredao", "Chamou, Kátia? ...Ah. Esse aí de novo.")
+				_barrar(2)
+				await M.desfecho("Levou um fora (e um empurrão)", "O fora foi da Kátia, o empurrão foi do Paredão. Você saiu pela porta da frente, mas sem tocar o chão.", {"moral": -8, asp_c: 3})
+		"fuga":
+			_beber(me, 2)
+			await M.say("neide", "Duas geladas e uma porção de amendoim. Tá anotado: %s." % GS.brl(PR.CONTA_FUGA))
+			if _check(me, asp_f, 0.3, 0.09, "Fuga"):
+				_inc("st_primas_fuga")
+				await M.desfecho("Saiu à francesa", PR.FUGA_OK[randi() % PR.FUGA_OK.size()], {asp_f: 18, "moral": -3})
+			else:
+				await M.say("paredao", "Vai aonde, campeão? A janela do banheiro é de enfeite.")
+				_barrar(3)
+				await M.desfecho("Expulso da Casa das Primas", "O Paredão te achou entalado na janela do banheiro. A Tia Neide pendurou tua foto no balcão com 'PROIBIDO' escrito de batom. A Dona Cotinha já sabe.", {"moral": -12, asp_f: 3})
+		"fiado":
+			await M.say("neide", "Fiado? FIADO?! Aqui fiado só pro padre, e o padre paga adiantado.")
+			await M.say("paredao", "Quer que eu acompanhe o moço até a calçada, Tia?")
+			await M.desfecho("Pediu fiado na Tia Neide", "Você saiu antes do Paredão terminar de se levantar. Ninguém se machucou, só o teu orgulho.", {"moral": -3})
+	_fundo_fora()
+	Sfx.theme("")
+	await _acao("passou na Casa das Primas")
 
 ## Dona Cotinha: fofoqueira da janela. Conta as fofocas que você ainda não sabe; se não tiver, inventa uma de graça.
 func _cotinha() -> void:
