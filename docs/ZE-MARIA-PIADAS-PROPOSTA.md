@@ -1,0 +1,3 @@
+# Ciladas novas do Zé Maria — proposta para o André escolher (19/12/2026)
+Pesquisa: 16 reels do @baianopara analisados no vidIQ. Os mecanismos que mais aparecem: (1) pergunta séria cuja resposta inocente completa a malícia; (2) "qual é o certo, A ou B?"; (3) premissa falsa ("tem sósia?" "não" "então foi tu..."); (4) palavra de profissão/objeto com segundo sentido; (5) história longa e séria com arremate maldoso; (6) duelo de revide. As piadas abaixo são originais, só o formato é o mesmo. As 10 que já estão no jogo continuam.
+(Lista completa na resposta do chat de 19/12; o André escolhe pelos números.)
