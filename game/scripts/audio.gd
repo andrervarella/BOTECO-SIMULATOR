@@ -16,7 +16,7 @@ const RADIO := [
 	["bar", "Brega do balcão"], ["rua", "Rua do bairro"], ["oficina", "Oficina Deus Dará"],
 	["praca", "Praça do coreto"], ["noite", "Noite no bar"], ["sofrencia", "Sofrência de corno"],
 	["flashback", "Flashback anos 80"], ["flashback2", "Flashback: disco europeia 80"],
-	["flashback3", "Flashback: dance anos 90"], ["flashback4", "Flashback: ítalo disco 80"], ["vaneirao", "Vaneirão do Gumercindo"],
+	["flashback3", "Flashback: dance anos 90"], ["flashback4", "Flashback: ítalo disco 80"], ["vaneirao", "Vaneirão do Gumercindo"], ["modao", "Modão romântico: Copo Americano"],
 	["forro", "Forró malicioso"], ["brega", "Brega da madrugada"], ["truco", "Mesa de truco"],
 ]
 var radio_pick := ""

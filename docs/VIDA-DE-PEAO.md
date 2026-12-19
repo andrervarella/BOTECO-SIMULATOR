@@ -1,0 +1,67 @@
+# Vida de peão — proposta do ciclo diário (18/12/2026)
+
+Status: **proposta** do diretor (André) analisada pelo Claude. Ainda não implementada.
+
+## A ideia em uma frase
+Todo dia o protagonista precisa **ganhar dinheiro num bico** para **comer, dormir e se divertir**. Divertir-se tem preço (ingresso, bebida) e consequência (ressaca). É a vida do brasileiro comum, sempre com situação engraçada.
+
+## Ciclo do dia
+1. **Manhã: bico.** Escolhe um trampo com os minigames que já existem:
+   - atender o balcão do Osvaldo;
+   - brasa do Severino;
+   - conserto na oficina;
+   - truco e sinuca (aposta, arriscado);
+   - novo: ajudar o pedreiro (ver abaixo).
+   O resultado paga mais ou menos.
+2. **Tarde: contas.**
+   - **Comer:** marmita, PF, pastel, ou fiado.
+   - **Dívidas:** pagar fiado, a peça do carro, o pedreiro.
+3. **Noite: rolê, se tiver dinheiro.**
+   - Ingresso do baile flashback.
+   - Forró/vaneirão das tias.
+   - Cerveja no bar.
+   - Chavecar.
+4. **Dormir.** Quanto bebeu decide como acorda:
+   - **De boa:** dia normal.
+   - **Ressaca leve:** o próximo bico fica mais difícil. Por exemplo: a janela de acerto aperta, a tela balança, a brasa queima mais rápido.
+   - **Ressaca braba:** acorda atrasado e perde o bico da manhã, com cena engraçada (acordou no banco da praça, de terno do Nelsinho, com o Fiado dormindo junto).
+
+## Barras novas (simples, 3 níveis cada, nada de micro-gestão)
+- **Barriga:** cheio, beliscando, roncando. Barriga roncando também piora o bico.
+- **Sono:** descansado, pescando, zumbi.
+- **Ressaca:** nenhuma, leve, braba.
+
+## Regras para não virar castigo (o risco desse tipo de mecânica)
+- Sempre existe um bico de graça para recomeçar: varrer o bar em troca de PF. Nunca trava o jogador sem saída.
+- **Fiado** é a rede de segurança, mas com custo de moral e cobrança engraçada do Osvaldo.
+- Beber tem lado bom: abre evento, chaveco e fofoca. Não é só punição; é escolha.
+
+## Eventos que puxam o jogador ("qual será a próxima?")
+- Baile Flashback (ingresso pago), Forró/Vaneirão das tias (dança e chaveco com as senhoras do bairro).
+- **Peça do carro:** junta o dinheiro, e o Tonhão enrola ("chegou a peça errada", "o fornecedor é de Taubaté").
+- **Obra do pedreiro que nunca termina** (personagem novo).
+- **Tiozão do duplo sentido** (personagem novo).
+- Situações virais brasileiras: pesquisar sempre (gíria, situação real de bairro). Usar só como inspiração, escrevendo piadas originais.
+
+## Personagem novo: Valdeci "Meia-Colher" (pedreiro)
+- "Meia-colher" é como chamam o pedreiro meia-boca.
+- Nunca entrega a obra, fala tudo meio errado e confiante:
+  - "Isso aí é pobrema estrutural, patrão."
+  - "Semana que vem eu bato a laje, se o cimento num molhar."
+  - "O rejunte tá secando desde 2019."
+- Pede adiantamento, some e volta com material errado.
+- O bico com ele vira minigame (assentar tijolo no prumo).
+
+## Personagem novo: tiozão do duplo sentido
+- Personagem original, só inspirado no tipo "tiozão do pavê".
+- **Mecânica "Corta o tiozão":** ele joga a deixa de duplo sentido e você escolhe:
+  - **Corta:** malandragem sobe.
+  - **Cai na pegadinha:** o bar inteiro ri de você e a moral cai.
+  - **Devolve outra melhor:** malandragem sobe muito.
+- Piadas sempre escritas por nós. Dá para estudar o estilo de um humorista (ritmo, tipo de deixa), sem copiar as piadas dele.
+
+## Ordem sugerida de implementação
+1. Barras e ciclo do dia: bico, contas, rolê, dormir e ressaca, usando os minigames atuais.
+2. Ingressos dos eventos, mais o forró/vaneirão das tias.
+3. Valdeci Meia-Colher e o minigame da obra.
+4. Tiozão e o "Corta o tiozão".

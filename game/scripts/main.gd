@@ -245,7 +245,7 @@ func _apply_light() -> void:
 ## Rádio do bar: de dia o forró do bar; à noite, na semana, revezam brega, sertanejo sofrência e flashback.
 func bar_music() -> String:
 	if GS.step == "semana" and int(GS.f("turno", 0)) == 2:
-		return ["noite", "sofrencia", "flashback2", "forro", "flashback", "brega", "flashback3", "vaneirao", "flashback4"][int(GS.f("dia", 2)) % 9]
+		return ["noite", "sofrencia", "flashback2", "modao", "forro", "flashback", "brega", "flashback3", "vaneirao", "flashback4"][int(GS.f("dia", 2)) % 10]
 	return "bar"
 
 func add_npc(pid: String, pos: Vector2, face := "s") -> Node:
