@@ -16,6 +16,7 @@ const ART_IGREJA := "res://assets/ui/cenas/igreja_quermesse.png"
 const ART_CAMPO := "res://assets/ui/cenas/campo_varzea.png"
 const ART_VELORIO := "res://assets/ui/cenas/velorio.png"
 const CARRO_OVO := "res://assets/props/carro_ovo.png"
+const ART_OVO_COBRA := "res://assets/ui/cenas/ovo_cobranca.png"
 const CORAGEM := {"adilson": "coragem", "tonhao": "marra", "osvaldo": "pulso"}
 
 # ================================================================== APELIDO DO BAIRRO
@@ -208,10 +209,11 @@ static func carro_do_ovo(S, M, id: String) -> void:
 		tw.tween_property(sp, "position:x", M.player.global_position.x + 760, 5.2)
 		tw.parallel().tween_property(sp, "position:y", y + 4, 0.25).set_trans(Tween.TRANS_SINE)
 		tw.tween_callback(sp.queue_free)
-	await M.narrate("CARRO DO OVO, no talo do megafone: \"OLHA O OVO! TRINTA OVO É DEZ REAL! OVO BRANCO, OVO VERMELHO, OVO DE GRANJA E OVO DE PROCEDÊNCIA DUVIDOSA! CORRE, DONA MARIA, QUE O MOTORISTA NÃO TEM FREIO!\"")
+	await M.say("ovo", "Olha o ovo! Trinta ovo é dez real! Ovo branco, ovo vermelho, ovo de granja e ovo de procedência duvidosa! Corre, Dona Maria, que o motorista não tem freio!", "olha")
 	var zo2: int = randi() % 2
 	await M.say("zemaria", ["Ô do ovo! Me diz uma coisa: teu ovo é grande mesmo ou é o megafone que aumenta?", "Ô, moço do ovo! Esse teu ovo aí é fresco? Porque o meu, faz tempo que ninguém confere."][zo2], "ovo%d" % zo2)
-	await M.narrate("O motorista do ovo, sem tirar a mão da buzina: \"Meu ovo é caipira, tio! Pequeno, mas honesto! E o do senhor, pela cor, já passou da validade!\" O bar inteiro fez 'OOOH'.")
+	await M.say("ovo", "Meu ovo é caipira, tio! Pequeno, mas honesto! E o do senhor, pela cor, já passou da validade!", "caipira")
+	Sfx.play("ooh", -4)
 	await M.say(id, String(OVO_VOLTA[id]), "ovo_b")
 	zap_add("Dona Cotinha", "O carro do ovo passou bem na hora que o %s ia falar coisa séria. Nunca vamos saber. Eu vou descobrir." % String(GS.NAMES.get(id, id)))
 
@@ -827,7 +829,18 @@ static func louco_bar(S, M, pid: String) -> void:
 	var me: String = GS.current
 	GS.setf("louco_" + pid, int(GS.f("dia", 2)))
 	var L: Array = LOUCO_BAR[pid]
-	if S._check(me, String(CORAGEM[me]), 0.42, 0.1, "Mete o louco"):
+	var deu: bool = S._check(me, String(CORAGEM[me]), 0.42, 0.1, "Mete o louco")
+	# cobrança no megafone: a cena do carro do ovo na porta do bar, com o recado no talo
+	if pid == "nelsinho":
+		if ResourceLoader.exists(ART_OVO_COBRA): S._fundo_cena(ART_OVO_COBRA)
+		Sfx.play("carro_ovo", -6)
+		await M.say("ovo", "Atenção, bairro! Recado do Bar do Osvaldo: o Nelsinho Caô tá devendo desde a Copa! Paga o homem, Nelsinho! Quem deve no fiado não come ovo! E olha o ovo: trinta por dez real!", "cobra")
+		if not deu:
+			await M.say("nelsinho", "Atenção, bairro! Eu e esse aí somos sócios na dívida! Quem quiser receber, cobra dele!", "mega")
+		else:
+			Sfx.play("risada", -4)
+		S._fundo_fora()
+	if deu:
 		if pid == "nelsinho" or pid == "beto": GS.add_money(6.0, me, "meteu o louco e deu certo")
 		await M.desfecho(String(L[1][0]), String(L[1][1]), {"moral": 6, String(CORAGEM[me]): 14})
 	else:

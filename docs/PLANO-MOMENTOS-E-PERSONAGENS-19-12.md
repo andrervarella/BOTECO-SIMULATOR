@@ -112,3 +112,12 @@ Código: game/scripts/semana/momentos.gd + minigames penalti.gd, bingo.gd, buzio
 - Campeonato de truco do bar (momentos.gd, camp_truco): da quinta em diante, 1x por semana, com o Firmino. 3 mesas (Nelsinho, Gumercindo, final com o Firmino), inscrição R$ 10, prêmio R$ 60, vice R$ 20.
   truco.gd ganhou adversário configurável (opp_pid, opp_nome, sem_apagao).
 - Artifact: o pacote é dividido por tools/empacota (corte em múltiplo de 4, com conferência). O erro "atob" veio de um corte fora disso.
+
+
+## Status 19/12, 23h
+- Lista de escolhas: com mais de 4 opções vira 2 colunas com botões mais baixos (dialogue.gd). Antes passava do topo da tela no menu do Firmino.
+- Carro do ovo com VOZ no megafone (pid "ovo", 3 falas + efeito de megafone por ffmpeg). Voz: "Sergio" da biblioteca do ElevenLabs
+  (RGbeQtiShYRDVCrd9b9w), escolhida pelo Claude; NÃO aprovada pelo André ainda. Não ocupa vaga na biblioteca dele.
+- Mete o louco do Nelsinho ("cobrar no megafone do carro do ovo"): cena nova assets/ui/cenas/ovo_cobranca.png (PixelLab; emblema da grade apagado),
+  o carro do ovo dá o recado em voz alta e, se der errado, o Nelsinho responde no megafone (voz dele, chave "mega").
+- PENDÊNCIA: os outros "mete o louco" do bar (Firmino, Gumercindo, Genivaldo, Naldo, Beto) continuam só com o texto do desfecho, sem cena nem voz.

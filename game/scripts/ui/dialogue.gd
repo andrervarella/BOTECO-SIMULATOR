@@ -9,7 +9,7 @@ var portrait: TextureRect
 var name_l: Label
 var text_l: RichTextLabel
 var hint_l: Label
-var choices_box: VBoxContainer
+var choices_box: GridContainer
 var typing := false
 var _full := ""
 var _choice_mode := false
@@ -86,13 +86,14 @@ func _ready() -> void:
 	if UiTheme.title_font() != null:
 		name_l.add_theme_font_override("font", UiTheme.title_font())
 	name_plate.add_child(name_l)
-	choices_box = VBoxContainer.new()
+	choices_box = GridContainer.new()
 	choices_box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	choices_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	choices_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	choices_box.offset_right = -10
 	choices_box.offset_bottom = -132
-	choices_box.add_theme_constant_override("separation", 5)
+	choices_box.add_theme_constant_override("h_separation", 6)
+	choices_box.add_theme_constant_override("v_separation", 5)
 	add_child(choices_box)
 	hide()
 
@@ -130,18 +131,24 @@ func show_choices(opts: Array) -> void:
 	if _tw: _tw.kill()
 	text_l.visible_ratio = 1.0; typing = false
 	for c in choices_box.get_children(): c.queue_free()
+	# muitas opções: duas colunas e botões mais baixos, pra lista nunca passar do topo da tela
+	var muitas: bool = opts.size() > 4
+	var larg_tela: float = get_viewport().get_visible_rect().size.x
+	choices_box.columns = 2 if muitas else 1
+	var larg: float = clampf((larg_tela - 40.0) / 2.0, 250.0, 360.0) if muitas else 340.0
 	for i in opts.size():
 		var o: Dictionary = opts[i]
 		var b := Button.new()
 		var tag: String = o.get("tag", "")
 		# Todas as opções com o MESMO visual: nada entrega qual é a "boa".
 		b.text = ("%s! %s" % [tag.trim_suffix("!"), o["t"]]) if tag != "" else o["t"]
-		b.custom_minimum_size = Vector2(340, 40)
+		b.custom_minimum_size = Vector2(larg, 34 if muitas else 40)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_mode = Control.FOCUS_ALL
-		b.add_theme_font_size_override("font_size", 16)
-		UiTheme.btn_styles(b, 14, 7, 14, 9)
+		b.add_theme_font_size_override("font_size", 14 if muitas else 16)
+		if muitas: UiTheme.btn_styles(b, 10, 4, 10, 5)
+		else: UiTheme.btn_styles(b, 14, 7, 14, 9)
 		b.add_theme_color_override("font_color", UiTheme.CREAM)
 		b.add_theme_color_override("font_focus_color", UiTheme.YELLOW)
 		b.add_theme_color_override("font_hover_color", UiTheme.YELLOW)
