@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1797784002|4497863';
+const CACHE_VERSION = '1797786037|4741070';
 /** @type {string} */
 const CACHE_PREFIX = 'Boteco Simulator-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
