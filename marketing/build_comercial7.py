@@ -89,7 +89,7 @@ VOX = '/home/claude/repo/game/assets/audio/vox'; V7 = f'{T}/v7'; V5 = f'{T}/v5/t
 NAMES = ['title', 'cot', 'bike', 'truco', 'conserto', 'tijolo', 'prefeito', 'loucogen', 'louconel', 'sinuca', 'danca', 'goleiro', 'penalti', 'fuga', 'espa']
 C2 = {n: seq(f'{T}/cap/{n}') for n in NAMES}
 # a janela da Cotinha em close (corta a caixa de fala do jogo, que mostra outra frase)
-C2['cot'] = [im.crop((60, 84, 501, 332)).resize((960, 540), Image.NEAREST) for im in C2['cot']]
+C2['cot'] = [im.crop((262, 84, 703, 332)).resize((960, 540), Image.NEAREST) for im in C2['cot']]
 C2['espa'] = C2['espa'][20:]
 def cap2(name, t, t0, fps=5, loop=False):
     fr = C2[name]; i = int(max(0.0, t - t0) * fps)
