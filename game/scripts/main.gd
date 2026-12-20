@@ -5,6 +5,7 @@ const Actor := preload("res://scripts/actor.gd")
 const StoryScript := preload("res://scripts/story.gd")
 const Menus := preload("res://scripts/ui/menus.gd")
 const MO := preload("res://scripts/semana/momentos.gd")
+const TR := preload("res://scripts/semana/trilha.gd")
 
 var world: Node2D
 var map_id := ""
@@ -783,6 +784,7 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	var lines: Array = GS.mexe(deltas, reason if reason != "" else title, pid)
 	# o bairro lembra: a maior burrada do dia vira manchete do Expedito na manhã seguinte
 	var mo: int = int(deltas.get("moral", 0))
+	TR.nota(mo)
 	if GS.step == "semana" and mo < 0:
 		var b: Dictionary = GS.f("burrada", {})
 		var dia: int = int(GS.f("dia", 2))

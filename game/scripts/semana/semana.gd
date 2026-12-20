@@ -49,6 +49,7 @@ const FOFOCAS := [
 const CT := preload("res://scripts/semana/catacao.gd")
 const VN := preload("res://scripts/semana/vendinha.gd")
 const MO := preload("res://scripts/semana/momentos.gd")
+const TR := preload("res://scripts/semana/trilha.gd")
 func raridade(id: String) -> int: return int(_fofoca(id).get("r", 0))
 func _tag_raro(id: String) -> String: return ["", "BOMBA", "LENDÁRIA"][raridade(id)]
 const FOFOCA_LV := [0, 20, 50, 90, 140, 200]
@@ -369,11 +370,14 @@ func _abertura(t: int) -> void:
 		await M.narrate(String(MO.EVENTOS[MO.evento_hoje()][1]))
 		GS.toast.emit("Fale com o Bira FM na rua pra entrar (inscrição R$ 5)", "info")
 	if t == 1 and d == 4 and not _f("vassoura_feita", false):
-		await MO.vassoura(self, M)
+		TR.abre("vassoura"); await TR.eco(M, "vassoura")
+		await MO.vassoura(self, M); TR.fecha(true)
 	if t == 2 and d == 3 and not _f("disjuntor_feito", false):
-		await MO.disjuntor(self, M)
+		TR.abre("apagao")
+		await MO.disjuntor(self, M); TR.fecha(true)
 	if t == 0 and d == 5 and not _f("velorio_feito", false):
-		await MO.velorio(self, M)
+		TR.abre("velorio"); await TR.eco(M, "velorio")
+		await MO.velorio(self, M); TR.fecha(true)
 	if t == 1 and d == 7 and _f("var_inscrito", false) and not _f("var_jogado", false):
 		await MO.jogo(self, M)
 	if t == 0 and d > 2 and DP.LEMBRETE.has(d):
@@ -471,7 +475,8 @@ func objective() -> String:
 			dica = "Balcão, caderneta, o chato do dia (%s), futebol na TV e política." % GS.NAMES[_f("chato")]
 	dica += (" BAR SALVO!" if DP.salvo() else " " + DP.barra() + " até domingo.")
 	if _pauta() != "": dica += " Pauta do Expedito: fofoca do %s." % GS.NAMES.get(_pauta(), _pauta())
-	return "%s, %s — %s. %s\n%s" % [DIAS.get(d, "Dia"), TURNO_NOME[t].to_lower(), _plural(int(_f("acoes")), "ação", "ações"), dica, status_vida(GS.current)]
+	var trl: String = TR.painel()
+	return "%s, %s — %s. %s\n%s%s" % [DIAS.get(d, "Dia"), TURNO_NOME[t].to_lower(), _plural(int(_f("acoes")), "ação", "ações"), dica, status_vida(GS.current), ("\n" + trl) if trl != "" else ""]
 
 # ================================================================== MUNDO
 func layout(map: String) -> Array:
@@ -585,10 +590,14 @@ func _interact(id: String) -> bool:
 		"jurandir": await _jurandir(); return true
 		"dico", "mercearia": await _vendinha(); return true
 		"prefeito": await _prefeito(); return true
-		"padre": await MO.padre(self, M); return true
-		"zuleide": await MO.zuleide(self, M); return true
+		"padre":
+			if await _trancada("padre", "O Padre Quirino"): return true
+			TR.abre("padre"); await TR.eco(M, "padre"); await MO.padre(self, M); TR.fecha(); return true
+		"zuleide":
+			if await _trancada("zuleide", "A Dona Zuleide"): return true
+			TR.abre("zuleide"); await TR.eco(M, "zuleide"); await MO.zuleide(self, M); TR.fecha(); return true
 		"lourival": await MO.lourival(self, M); return true
-		"uelinton": await MO.uelinton(self, M); return true
+		"uelinton": TR.abre("uelinton"); await MO.uelinton(self, M); TR.fecha(); return true
 		"ferrovelho": await _ferrovelho(); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
@@ -611,14 +620,16 @@ func _npc_bar(pid: String) -> void:
 	if me == "osvaldo" and pid == "gumercindo" and M.map_id == "bar" and not _f("politica_feita"):
 		opts.append({"t": "Apartar a discussão sobre o Prefeito Zé Promessa", "id": "politica"})
 	if pid == "firmino":
-		if MO.firmino_pode(): opts.append({"t": String(MO.FIRMINO_MISSAO[MO.firmino_passo()]), "id": "firmino_m", "tag": "MISSÃO"})
+		if MO.firmino_pode():
+			var ftr: bool = MO.firmino_passo() == 0 and not TR.livre("dentadura")
+			opts.append({"t": String(MO.FIRMINO_MISSAO[MO.firmino_passo()]) + (TR.trava("dentadura") if ftr else ""), "id": "firmino_m", "tag": "MISSÃO", "disabled": ftr})
 		opts.append({"t": "Truco valendo grana", "id": "truco"})
-		if MO.camp_truco_pode(): opts.append({"t": "Entrar no campeonato de truco do bar (inscrição R$ 10)", "id": "camp_truco", "tag": "CAMPEONATO"})
+		if MO.camp_truco_pode(): opts.append({"t": "Entrar no campeonato de truco do bar (inscrição R$ 10)" + TR.trava("camp_truco"), "id": "camp_truco", "tag": "CAMPEONATO", "disabled": not TR.livre("camp_truco")})
 	if pid == "nelsinho" and me != "osvaldo":
 		opts.append({"t": "Ver o 'rolo' do dia do Nelsinho", "id": "rolo"})
 	if pid == "gumercindo" and M.map_id == "rua":
 		opts.append({"t": "Pedir um conselho de gaúcho", "id": "conselho"})
-		if MO.vaneirao_pode(): opts.append({"t": "Ir no vaneirão das tias (entrada R$ 5)", "id": "vaneirao", "tag": "BAILE"})
+		if MO.vaneirao_pode(): opts.append({"t": "Ir no vaneirão das tias (entrada R$ 5)" + TR.trava("vaneirao"), "id": "vaneirao", "tag": "BAILE", "disabled": not TR.livre("vaneirao")})
 	if _fofocas_novas(me, pid).size() > 0:
 		opts.append({"t": "Puxar uma fofoca", "id": "ouvir"})
 	if pid == "genivaldo" and M.map_id == "bar":
@@ -635,13 +646,18 @@ func _npc_bar(pid: String) -> void:
 		await MO.louco_bar(self, M, pid)
 		return
 	if id == "firmino_m":
+		var prim: bool = MO.firmino_passo() == 0
+		if prim: TR.abre("dentadura"); await TR.eco(M, "dentadura")
 		await MO.firmino(self, M)
+		if prim: TR.fecha(true)
 		return
 	if id == "camp_truco":
-		await MO.camp_truco(self, M)
+		TR.abre("camp_truco"); await TR.eco(M, "camp_truco")
+		await MO.camp_truco(self, M); TR.fecha(true)
 		return
 	if id == "vaneirao":
-		await MO.vaneirao(self, M)
+		TR.abre("vaneirao"); await TR.eco(M, "vaneirao")
+		await MO.vaneirao(self, M); TR.fecha(true)
 		return
 	match id:
 		"chato": await _chato(pid)
@@ -754,7 +770,11 @@ func _bira() -> void:
 	opts.append({"t": "Só dar um alô", "id": "nada"})
 	var id := await _menu_l("bira_menu", "bira", "Tá no ar! Bira FM, a rádio do bairro! Fala, ouvinte!", opts)
 	if id == "evento" or id == "evento2":
+		if ev == "campeonato":
+			if await _trancada("campeonato", "O Bira FM"): return
+			TR.abre("campeonato"); await TR.eco(M, "campeonato")
 		await MO.evento_bira(self, M, ev, id == "evento2")
+		if ev == "campeonato": TR.fecha(true)
 		return
 	match id:
 		"espalhar": await _espalhar()
@@ -953,7 +973,17 @@ func _lata_deposito(me: String) -> void:
 		await M.desfecho("Pelo bar!", "A lata fez um barulho bonito. O Fiado abanou o rabo. O bairro viu e comentou.", {asp: 3})
 
 ## Sábado à noite: "Pagode com Feijoada pra Salvar o Bar". O que entrar no balcão vai direto pra lata.
+## Missão de trilha ainda trancada: o personagem te despacha e diz o que falta.
+func _trancada(id: String, quem: String) -> bool:
+	if TR.feito(id) or TR.livre(id): return false
+	await M.narrate("%s te olha de cima a baixo: 'Agora não. Primeiro vem aquilo: %s.' E te deixa falando sozinho. O Fiado ficou com pena e sentou do seu lado." % [quem, TR.nome(TR.falta_pre(id))])
+	return true
+
 func _pagode_feijoada() -> void:
+	await TR.eco(M, "pagode_bar")
+	if TR.res("camp_truco") == "bem" and not _f("tr_pagode_bonus", false):
+		_sf("tr_pagode_bonus", true); _sf("lata_bar", DP.lata() + 15.0)
+		GS.toast.emit("Casa cheia por causa do campeão: +R$ 15 na lata", "xp")
 	await M.narrate("SÁBADO, FIM DE TARDE. O esquenta do baile flashback é no bar: cavaquinho do Naldo, pandeiro roubado do Gumercindo e feijoada do Osvaldo. Cartaz: 'PAGODE PRA SALVAR O BAR. Prato R$ 15. Fiado NÃO.'")
 	var r0 := await _menu("osvaldo", "%s. Abre o pagode e manda tudo pra lata?" % DP.barra(), [
 		{"t": "Abre o pagode! Tudo que vender vai pra lata", "id": "sim", "tag": "SALVE O BAR"},
@@ -2317,7 +2347,7 @@ func _vendinha() -> void:
 	var p := VN.passo()
 	var hoje: bool = int(_f("vend_dia", 0)) == int(_f("dia"))
 	if p < 3 and not hoje:
-		opts.append({"t": ["O Zizico tá nervoso: 'vem fiscal aí!'", "O Zizico quer ajuda com o estoque 'maturado'", "O Prefeito quer derrubar a vendinha!"][p], "id": "enredo", "tag": "MISSÃO"})
+		opts.append({"t": ["O Zizico tá nervoso: 'vem fiscal aí!'", "O Zizico quer ajuda com o estoque 'maturado'", "O Prefeito quer derrubar a vendinha!"][p] + TR.trava("zizico"), "id": "enredo", "tag": "MISSÃO", "disabled": not TR.livre("zizico")})
 	opts.append({"t": "Só olhando, Zizico.", "id": "nada"})
 	Sfx.say("dico", "menu")
 	var id := await _menu_l("vendinha", "dico", "Vai levar o quê, macho? Fiado eu anoto, mas anoto com caneta.", opts)
@@ -2332,6 +2362,8 @@ func _vendinha() -> void:
 			await M.say("dico", "Égua! Seis balas! Isso aqui é moeda forte. Chega aqui, que quem compra fiado conta a vida toda...")
 			await _ouvir("dico", 1)
 		"enredo":
+			await TR.eco(M, "zizico")
+			if VN.passo() >= 2: TR.marca("zizico", true)
 			_sf("vend_dia", int(_f("dia")))
 			match p:
 				0: await _vend_balanca(me)

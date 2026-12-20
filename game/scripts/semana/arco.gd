@@ -5,6 +5,7 @@ extends RefCounted
 ## a fofoca, o Expedito e todo o resto da semana.
 
 const ART := "res://assets/ui/capitulos/%s.png"
+const TR := preload("res://scripts/semana/trilha.gd")
 
 ## dia -> capítulo
 const CAPS := {
@@ -93,6 +94,8 @@ static func linha_final() -> String:
 
 # --------------------------------------------------------------- Cap. 4: guincho
 static func _guincho(S, M) -> void:
+	TR.marca("pensao", not bool(GS.f("pensao_escondido", false)))
+	await TR.eco(M, "guincho")
 	if not GS.f("delrey_ok"):
 		GS.setf("delrey_resgatado", true)
 		return
@@ -132,6 +135,8 @@ static func _guincho(S, M) -> void:
 
 # --------------------------------------------------------------- Cap. 5: Sandra
 static func _sandra(S, M) -> void:
+	TR.marca("guincho", bool(GS.f("delrey_resgatado", false)))
+	await TR.eco(M, "sandra")
 	await M.narrate("Na frente da padaria, a Sandra Furacão: cabelo ruivo, argola dourada, campeã de flashback do bairro. Olhou pro Adilson. Ou pro pão. Não dá pra saber.")
 	var opts := [
 		{"t": "Pedir pro Bira FM mandar uma dedicatória (R$ 5)"},
