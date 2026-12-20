@@ -139,3 +139,13 @@ NÃO FEITO, E POR QUÊ
 - Mete o louco nas outras 8 escolhas do primeiro dia e nas 31 da semana que ainda não têm.
 - Placa do campeonato de dança: mantida "FLASHBACK" (o campeonato é do baile flashback).
 - Nada disto foi testado em celular pelo Claude.
+
+## Status 20/12 — "mete o louco" em quase todo menu, vaneirão das tias, placa do campeonato
+
+- **Primeiro dia:** 7 escolhas novas com "METE O LOUCO" (relógio do Nelsinho, engradados, leilão da bobina, revanche do Firmino, conselho do Gumercindo, crédito no bar, pagar a conta). Somando as 3 antigas, 10.
+- **Semana:** tabela `LOUCO_MENU` em `semana.gd` com 19 menus (uma vez por dia cada) + 3 escolhas com opção própria (macaco hidráulico, lavar a oficina, rua com o nome).
+- **Ficaram sem a opção (de propósito ou por limite técnico):** respostas da cilada do Zé Maria, "manda no zap", sim/não do pagode, fofoca da sinuca, desculpa pro Vardeci, inauguração da vendinha, e os menus que já tinham (NPC do bar, valor da aposta).
+- **Sem voz:** as opções novas são só texto + som de acerto/erro (créditos do ElevenLabs no fim).
+- **Vaneirão das Tias:** evento no bar pelo Gumercindo (R$ 5, uma vez por semana, par com a Dona Zuleide, R$ 15 se ganhar), cena `ui/cenas/vaneirao_tias.png`, estilo de dança "vaneirao".
+- **Campeonato de dança:** fundo próprio com a placa CAMPEONATO (`ui/minigames/baile_camp_bg.png`).
+- **Conferido:** robô de cenas 0 erros; 5 semanas automáticas até o fim; as 19 loucuras rodadas uma a uma (cena de teste `loucomenu`); prints do menu, do vaneirão e do campeonato. **Não conferido:** celular de verdade, áudio de ouvido.

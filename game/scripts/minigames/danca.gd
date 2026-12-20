@@ -12,7 +12,8 @@ var estilo := "flashback"
 var TITULO := "BAILE FLASHBACK"
 var MODO := "MODO FLASHBACK"
 const ESTILOS := {"forro": [133.25, 0.145, "forro", "FORRÓ DO BIRA", "MODO XOTE"], "pagode": [96.75, 0.511, "pagode", "PAGODE DO BIRA", "MODO PAGODEIRO"],
-	"campeonato": [121.75, 0.255, "flashback2", "CAMPEONATO DE DANÇA DO BIRA", "MODO FLASHBACK"]}
+	"campeonato": [121.75, 0.255, "flashback2", "CAMPEONATO DE DANÇA DO BIRA", "MODO FLASHBACK"],
+	"vaneirao": [75.5, 0.23, "vaneirao", "VANEIRÃO DAS TIAS", "MODO BAGUAL"]}
 const LEAD := 1.6               # quantos segundos o passo leva descendo
 const WIN_OK := 0.15
 const WIN_PERF := 0.07
@@ -64,7 +65,10 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	_tex = load("res://assets/chars/%s.png" % pid)
 	_tex_p = load("res://assets/chars/%s.png" % partner)
-	_bg = load("res://assets/ui/minigames/baile_festa_bg.png" if estilo in ["forro", "pagode"] else "res://assets/ui/minigames/baile_bg.png")
+	var fundo := "res://assets/ui/minigames/baile_bg.png"
+	if estilo in ["forro", "pagode", "vaneirao"]: fundo = "res://assets/ui/minigames/baile_festa_bg.png"
+	elif estilo == "campeonato": fundo = "res://assets/ui/minigames/baile_camp_bg.png"
+	_bg = load(fundo)
 	for c in ["genivaldo", "gumercindo", "firmino", "bira", "beto"]:
 		if c != pid and c != partner and ResourceLoader.exists("res://assets/chars/%s.png" % c):
 			_crowd.append(load("res://assets/chars/%s.png" % c))

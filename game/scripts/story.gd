@@ -299,7 +299,9 @@ func _nelsinho() -> void:
 				await M.desfecho("Vinte é vinte", "O rolo do Nelsinho rende desde 2014. Você pegou vinte antes da próxima Copa. Vitória histórica.", {"negociacao": 10, "pulso": 5})
 			1:
 				await M.say("nelsinho", "Relógio original. Original do Paraguai, mas original. Vale a conta toda.")
-				var c1: int = await M.choose("osvaldo", "Aceitar o relógio?", [{"t": "Aceito. Fica quite."}, {"t": "Nem a pau."}])
+				var c1: int = await M.choose("osvaldo", "Aceitar o relógio?", [{"t": "Aceito. Fica quite."}, {"t": "Nem a pau."}, {"t": "Quero o relógio, a corrente e o chapéu de garantia", "tag": "METE O LOUCO"}])
+				if c1 == 2:
+					c1 = 1 if await _louco_dia1("osvaldo", "pulso", "O Nelsinho tirou o relógio e a corrente. No chapéu ele travou: 'o chapéu não, Osvaldo, o chapéu é sagrado'. E abriu a carteira.", "O Nelsinho botou o relógio no teu pulso antes de você terminar a frase e saiu assobiando. O chapéu ele não tira nem pra dormir.") else 0
 				if c1 == 0:
 					GS.give("Relógio duvidoso", "osvaldo")
 					GS.fiado["Nelsinho Caô"] = 0.0
@@ -436,13 +438,29 @@ func _deliver_crate() -> void:
 			await _pay_adilson()
 	M.refresh_objective()
 
+## METE O LOUCO do primeiro dia: teste de sorte + atributo, uma linha de narração. Devolve true se deu certo.
+func _louco_dia1(pid: String, attr: String, ok_txt: String, no_txt: String) -> bool:
+	var ok := randf() < 0.38 + 0.08 * GS.attr(pid, attr)
+	Sfx.play("ooh" if ok else "fracasso", -5)
+	await M.narrate(ok_txt if ok else no_txt)
+	GS.mexe({attr: 10 if ok else 3, "moral": 3 if ok else -4}, "meteu o louco", pid)
+	GS.record("Meteu o louco e %s" % ("deu certo" if ok else "deu ruim"))
+	return ok
+
 func _pay_adilson() -> void:
 	await M.say("osvaldo", "Serviço feito. Ó: ou te dou trinta conto agora, ou quarenta de crédito aqui no bar. Escolhe.", "v19_15")
 	var c: int = await M.choose("adilson", "Pagamento:", [
 		{"t": "Trinta no bolso."},
 		{"t": "Quarenta de crédito no bar."},
 		{"t": "Cinquenta, ou conto pro Firmino que o senhor bota água na pinga.", "tag": "BOTA PILHA"},
+		{"t": "Quero os trinta, o crédito e a chave do freezer", "tag": "METE O LOUCO"},
 	])
+	if c == 3:
+		if await _louco_dia1("adilson", "coragem", "O Osvaldo riu tanto que engasgou. Quando voltou a respirar, botou cinco reais a mais na tua mão: 'pela piada, magrelo'.", "O Osvaldo te entregou o crédito na caderneta. E um rodo. 'A chave do freezer é esse rodo. Passa no chão que ele abre.'"):
+			GS.add_money(5, "adilson", "pela piada")
+			c = 0
+		else:
+			c = 1
 	var base := 20.0 if GS.f("adiantado") else 30.0
 	match c:
 		0:
@@ -816,7 +834,10 @@ func _tonhao_bobina() -> void:
 	]
 	if tm < 85.0:
 		opts[0]["t"] = "Paga os 85 e leva. (ele não tem)"
+	opts.append({"t": "Leiloar a bobina ali mesmo, no balcão", "tag": "METE O LOUCO"})
 	var c: int = await M.choose("osvaldo", "Decisão do Osvaldo:", opts)
+	if c == 4:
+		c = 1 if await _louco_dia1("osvaldo", "pulso", "Leilão aberto. O Genivaldo deu um lance de três reais e um abraço. O Tonhão, desesperado, cobriu: 'eu conserto teu freezer, Osvaldo!'. Vendido.", "Leilão aberto. Ninguém deu lance. O Firmino ofereceu uma carta de baralho. A bobina voltou pra gaveta e o Tonhão, pra oficina.") else 3
 	match c:
 		0:
 			GS.add_money(-85, "tonhao")
@@ -941,7 +962,9 @@ func _firmino() -> void:
 		await _desafio_truco()
 		return
 	if me == "adilson" and GS.step == "livre":
-		var c: int = await M.choose("firmino", "Quer apanhar de novo, magrelo?", [{"t": "Bora mais uma!"}, {"t": "Hoje não."}])
+		var c: int = await M.choose("firmino", "Quer apanhar de novo, magrelo?", [{"t": "Bora mais uma!"}, {"t": "Hoje não."}, {"t": "Bora! E eu aposto a bicicleta do Nelsinho", "tag": "METE O LOUCO"}])
+		if c == 2:
+			c = 0 if await _louco_dia1("adilson", "coragem", "O Firmino arregalou o olho: 'bicicleta dos outro, sô? Ocê tem futuro!'. E embaralhou rindo.", "O Nelsinho ouviu lá da calçada e levou a bicicleta pra dentro de casa. O Firmino guardou o baralho: 'com caloteiro eu num jogo, uai'.") else 1
 		if c == 0:
 			var r: Dictionary = await M.run_minigame(Truco.new(6, false, "a honra"))
 			if r["win"]:
@@ -968,7 +991,10 @@ func _gumercindo() -> void:
 			{"t": "E o segundo mandamento?"},
 			{"t": "O senhor seguiu esses mandamentos?", "tag": "DUVIDO!"},
 			{"t": "Agradecer e ir embora."},
+			{"t": "Pedir o chapéu dele emprestado, pra dar sorte", "tag": "METE O LOUCO"},
 		])
+		if c == 3:
+			c = 1 if await _louco_dia1("adilson", "coragem", "O Gumercindo ficou tão sem ação que tirou o chapéu. Embaixo tinha outro chapéu, menor. Ele ficou vermelho.", "O Gumercindo segurou o chapéu com as duas mãos. 'Guri, o chapéu de um gaúcho só sai no velório. E olhe lá.'") else 2
 		match c:
 			0:
 				await M.say("gumercindo", "Segundo: nunca perca uma discussão. Algumas tu encerra por motivo de sobrevivência.", "f_discussao")
@@ -1047,7 +1073,9 @@ func _adilson_chega() -> void:
 		await M.say("adilson", "Oitenta e cinco na MINHA conta?! Eu nem bebi ainda!", "v19_24")
 		await M.say("osvaldo", "Então bebe, que fica justo.", "v19_26")
 		if GS.f("credito_bar", 0) > 0:
-			var c: int = await M.choose("adilson", "Você tem R$ 40 de crédito no bar.", [{"t": "Usa meu crédito pra abater."}, {"t": "Guardo o crédito pra cerveja."}])
+			var c: int = await M.choose("adilson", "Você tem R$ 40 de crédito no bar.", [{"t": "Usa meu crédito pra abater."}, {"t": "Guardo o crédito pra cerveja."}, {"t": "Abate com o crédito e me dá o troco", "tag": "METE O LOUCO"}])
+			if c == 2:
+				c = 0 if await _louco_dia1("adilson", "coragem", "O Osvaldo fez a conta três vezes, não entendeu e te deu uma bala de troco. Tá valendo.", "Troco de fiado não existe. O Osvaldo escreveu 'engraçadinho' do lado do teu nome. A caneta.") else 1
 			if c == 0:
 				GS.fiado["Adilson"] = GS.fiado["Adilson"] - 40.0
 				GS.setf("credito_bar", 0)
@@ -1166,7 +1194,9 @@ func _osvaldo_final_talk() -> void:
 		await M.say("osvaldo", "Adilson, tua conta tá em %s. Vira é homem e paga essa porra!" % GS.brl(dv), "paga")
 		var am: float = GS.c("adilson")["money"]
 		if am > 0:
-			var c: int = await M.choose("adilson", "Você tem %s." % GS.brl(am), [{"t": "Pagar o que der."}, {"t": "Amanhã, Seu Osvaldo. Sem falta."}])
+			var c: int = await M.choose("adilson", "Você tem %s." % GS.brl(am), [{"t": "Pagar o que der."}, {"t": "Amanhã, Seu Osvaldo. Sem falta."}, {"t": "Pagar com um abraço e a promessa de ser um homem melhor", "tag": "METE O LOUCO"}])
+			if c == 2:
+				c = 0 if await _louco_dia1("adilson", "coragem", "O Osvaldo ficou duro que nem poste no abraço. Depois deu dois tapinhas nas tuas costas: 'tá, tá... agora paga'. Você pagou. Mas saiu abraçado.", "O Osvaldo desviou do abraço com uma agilidade que ninguém conhecia. 'Abraço eu não anoto na caderneta.'") else 1
 			if c == 1:
 				await M.desfecho("Amanhã sem falta", "A frase mais antiga do bairro. O Osvaldo anotou na caderneta, embaixo de outras 47 iguais.", {"malandragem": 10, "moral": -5})
 			if c == 0:

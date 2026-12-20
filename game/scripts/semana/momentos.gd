@@ -765,6 +765,34 @@ static func evento_bira(S, M, ev: String, dobro: bool) -> void:
 			_: await M.desfecho("Eliminado na primeira fase", "O Fiado virou de costas no meio da tua apresentação. O júri acompanhou o voto do Fiado. Você perdeu pra um casal que dançou sentado.", {asp: 5, "moral": -4})
 	await S._acao("dançou no " + String(e[3]))
 
+# ================================================================== VANEIRÃO DAS TIAS (uma vez por semana, com o Gumercindo)
+const ART_VANEIRAO := "res://assets/ui/cenas/vaneirao_tias.png"
+static func vaneirao_pode() -> bool:
+	return not bool(GS.f("vaneirao_feito", false))
+
+static func vaneirao(S, M) -> void:
+	var me: String = GS.current
+	if GS.c(me)["money"] < 5.0:
+		await M.say("gumercindo", "Baile sem entrada, tchê? Cinco pila. Nem gaúcho dança de graça.")
+		return
+	GS.add_money(-5.0, me, "entrada do vaneirão")
+	GS.setf("vaneirao_feito", true)
+	if ResourceLoader.exists(ART_VANEIRAO): S._fundo_cena(ART_VANEIRAO)
+	await M.narrate("Salão do bairro, sábado à noite. O Gumercindo abre o fole e as tias fazem fila. Quem conduz são elas. Você só precisa sobreviver até o fim da música.")
+	await M.say("gumercindo", "Te prepara, vivente. A Dona Zuleide dança desde antes de inventarem o vaneirão. E ela não solta.")
+	S._fundo_fora()
+	var asp: String = {"adilson": "paquera", "tonhao": "marra", "osvaldo": "resenha"}[me]
+	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/danca.gd").new(me, GS.attr(me, asp), "zuleide", "vaneirao"))
+	if bool(r.get("win", false)):
+		GS.add_money(15.0, me, "as tias fizeram vaquinha")
+		zap_add("Dona Cotinha", "O %s dançou com SETE tias no vaneirão. Eu contei. A oitava era eu, mas ele fugiu antes." % String(GS.NAMES[me]).split(" ")[0])
+		await M.desfecho("Pé de valsa das tias", "Você dançou com a fila inteira e não pisou em ninguém. As tias fizeram vaquinha pra você voltar sábado que vem. A Dona Zuleide te deu um terço e um beliscão.", {asp: 16, "moral": 8})
+		GS.record("Virou o par oficial do vaneirão das tias")
+	else:
+		await M.desfecho("Conduzido à força", "A Dona Zuleide te conduziu pelo salão como quem empurra carrinho de feira. Você pisou em três pés, dois deles dela. Ela disse que já dançou com pior. Era o Genivaldo.", {asp: 5, "moral": -3})
+		GS.record("Foi arrastado pelo salão no vaneirão das tias")
+	await S._acao("dançou no vaneirão das tias")
+
 # ================================================================== CAMPEONATO DE TRUCO DO BAR (uma vez por semana, da quinta em diante)
 ## Três mesas, mata-mata: Nelsinho (até 4), Gumercindo (até 4) e a final contra o Seu Firmino (até 6).
 const CAMP_TRUCO := [

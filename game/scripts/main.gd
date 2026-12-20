@@ -138,7 +138,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -169,7 +169,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -179,6 +179,16 @@ func _debug_scene(c: String) -> void:
 				"vassoura": await MO.vassoura(story.semana, self)
 				"pensao": await story.semana._pensao()
 				"camptruco": await MO.camp_truco(story.semana, self)
+				"loucomenu":
+					# passa por TODAS as loucuras de menu, uma atrás da outra (teste)
+					for k in story.semana.LOUCO_MENU.keys():
+						GS.current = ["adilson", "tonhao", "osvaldo"][randi() % 3]
+						await story.semana._louco_faz(k)
+					print("LOUCOMENU OK ", story.semana.LOUCO_MENU.size())
+				"loucomenu2":
+					var rr: String = await story.semana._menu_l("vendinha", "dico", "Vai levar o quê, macho?", [{"t": "Pão com mortadela (R$ 4)", "id": "pao"}, {"t": "Só olhando, Zizico.", "id": "nada"}])
+					print("MENU_L devolveu ", rr)
+				"vaneirao": await MO.vaneirao(story.semana, self)
 				"louconel": await MO.louco_bar(story.semana, self, "nelsinho")
 				"loucofir": await MO.louco_bar(story.semana, self, "firmino")
 				"loucogum": await MO.louco_bar(story.semana, self, "gumercindo")

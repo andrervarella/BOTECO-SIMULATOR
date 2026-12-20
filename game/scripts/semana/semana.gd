@@ -185,6 +185,60 @@ func _check(pid: String, attr: String, base: float, per := 0.1, label := "") -> 
 	GS.toast.emit("%s (%s %d%s → %d%%): %s" % [label if label != "" else "Teste", GS.ATTR_NAMES.get(attr, attr), lv, bonus, int(chance * 100), "deu certo!" if ok else "não colou"], "xp" if ok else "loss")
 	return ok
 
+
+# ------------------------------------------------------------------ METE O LOUCO EM TODO MENU (uma vez por dia em cada um)
+## chave -> [opção, título bom, texto bom, título ruim, texto ruim, bônus em R$ quando dá certo]
+const LOUCO_MENU := {
+	"bira_bomba": ["Inventar uma bomba na hora: 'o Prefeito usa peruca'", "Furo inventado", "O bairro inteiro passou a olhar pra cabeça do Prefeito. Ele apareceu de chapéu. Pra Bira FM, isso é confirmação.", "Desmentido pela peruca", "O Prefeito ligou pra rádio ao vivo e puxou o próprio cabelo no telefone. Não dá pra ver por telefone, mas o Bira acreditou.", 0.0],
+	"bira_menu": ["Tomar o microfone e narrar um gol que não aconteceu", "Gol de placa imaginário", "Você narrou trinta segundos de um gol do Unidos do Fiado. Três pessoas saíram na janela pra comemorar. O Lourival quer saber quem fez.", "Fora do ar", "O Bira puxou o fio do microfone. Você narrou o gol inteiro pra ninguém. Só o Fiado ouviu, e não comemorou.", 0.0],
+	"exp_menu": ["Dar entrevista se passando por secretário de obras", "Secretário por um dia", "O Expedito te entrevistou por dez minutos. Você prometeu asfalto, metrô e praia. O Prefeito viu e gostou das propostas.", "Reconhecido ao vivo", "A Dona Cotinha gritou da janela teu nome, teu apelido e quanto tu deve no bar. Foi ao ar sem corte.", 0.0],
+	"exp_bomba": ["Inventar que o Fiado é herdeiro de uma fortuna", "Cachorro milionário", "O Plantão deu a notícia. Agora três famílias dizem que o Fiado é delas. Ele aceitou os três potes de ração.", "Notícia furada", "O Expedito foi checar com o próprio Fiado. O Fiado negou com a cabeça. Você tá proibido de dar entrevista até segunda.", 0.0],
+	"lata": ["Botar um botão e dizer que é moeda antiga, rara", "Numismata de boteco", "O Beto avaliou o botão em vinte reais. Ele entende de rolo, não de moeda. O botão tá na lata, com etiqueta.", "Botão é botão", "O Osvaldo reconheceu o botão. Era da camisa dele. Agora ele quer saber como foi parar no teu bolso.", 0.0],
+	"lata_osv": ["Passar a lata de mesa em mesa cantando o hino", "Lata cantada", "Ninguém aguentou o Osvaldo cantando. Pagaram pra ele parar. Entraram uns trocados e um pedido de silêncio.", "Desafinou a lata", "O bar inteiro cantou junto, mais alto e pior. Ninguém botou nada. O Naldo cobrou direito autoral.", 0.0],
+	"vardeci": ["Subir no andaime e mostrar como se faz", "Mestre de obras por cinco minutos", "Você assentou três tijolos retos. O Vardeci ficou tão ofendido que levantou e assentou dez, só pra provar que sabe.", "Andaime de fé", "O andaime era duas latas e uma tábua. Você desceu mais rápido do que subiu. O Vardeci nem acordou.", 0.0],
+	"delrey_cobra": ["Ligar o Del Rey no tranco, ladeira abaixo", "Pegou no tranco", "O Del Rey pegou na descida. O freio não. Você parou no monte de areia do Vardeci, mas chegou dirigindo.", "Ladeira abaixo", "O Del Rey desceu a ladeira sem você e parou sozinho na porta da igreja. O Padre benzeu e cobrou o estacionamento.", 0.0],
+	"bar_tonhao": ["Pedir uma gelada e mandar botar na conta do Prefeito", "Por conta da prefeitura", "O Osvaldo abriu uma página nova na caderneta: 'Prefeitura'. Já tem três geladas e nenhum pagamento. Igual à obra da ponte.", "Prefeito não tem conta", "O Osvaldo disse que o Prefeito já deve mais que você. A gelada voltou pro freezer, e você pro fim da fila.", 0.0],
+	"bar_adilson": ["Pedir a saideira antes de pedir a primeira", "Saideira de entrada", "O Osvaldo ficou tão confuso que serviu. Você bebeu a saideira, depois a primeira, e foi embora na ordem certa.", "Fora de ordem", "O Osvaldo disse que saideira é pra quem já bebeu e já pagou. Você não fez nenhum dos dois.", 0.0],
+	"bar_tonhao2": ["Arrancar a própria página da caderneta e comer", "Dívida digerida", "Você comeu a página. O Osvaldo tem cópia, mas ficou com tanto respeito que perdoou dez reais.", "Papel não mata fome", "O Osvaldo tem três cópias, uma no cofre. A página tinha gosto de tinta e de arrependimento.", 0.0],
+	"tonhao_enrola": ["Dizer que o Del Rey foi abduzido", "Arquivo X da oficina", "O Adilson olhou pro céu por dois minutos. Depois perguntou se ET troca bobina. Você ganhou mais um dia.", "ET não leva Del Rey", "O Adilson apontou pro Del Rey, que tava atrás de você com o capô aberto. Nem ET quis.", 0.0],
+	"cliente": ["Consertar de olho fechado, pra mostrar serviço", "Mecânico vidente", "Você apertou três parafusos no escuro e o carro pegou. O cliente pagou e ainda pediu a bênção.", "Apertou o dedo", "De olho fechado você apertou o dedo, o boné e a antena do rádio. O cliente foi embora de ônibus.", 12.0],
+	"cobrar": ["Subir na mesa e ler a caderneta em voz alta, com nome e sobrenome", "Leitura dramática", "No terceiro nome o bar inteiro pagou alguma coisa, só pra não ser o próximo. A caderneta nunca rendeu tanto.", "Leu o próprio nome", "Você abriu na página errada e leu a tua dívida com o fornecedor. O bar aplaudiu. Ninguém pagou.", 15.0],
+	"chato": ["Gritar que o bar pegou fogo", "Incêndio de mentirinha", "O chato saiu correndo. O bar inteiro também. Voltaram todos, menos ele. Missão cumprida, com um pouco de pânico.", "Fogo amigo", "O Genivaldo jogou a cerveja em você pra apagar. O chato ficou pra ajudar. Agora são dois problemas.", 0.0],
+	"ferro": ["Trocar a bicicleta do Nelsinho por um para-choque", "Negócio de ocasião", "O Gumercindo aceitou e depois desfez, porque gaúcho não fica com coisa dos outros. Mas te deu cinco reais pela cara de pau.", "Bicicleta com dono", "O Nelsinho tava atrás da pilha de pneu e ouviu tudo. Você ficou devendo uma explicação e um pastel.", 5.0],
+	"jurandir": ["Desafiar pra corrida de saco de latinha", "Campeão da reciclagem", "Você ganhou por meio saco. O Jurandir pediu revanche, antidoping e recontagem das latas.", "Perdeu pro profissional", "O Jurandir cata lata há trinta anos. Ele terminou, vendeu e voltou antes de você amarrar o saco.", 0.0],
+	"vendinha": ["Mandar pendurar um pão com mortadela no nome do Osvaldo", "Fiado terceirizado", "O Zizico anotou no nome do Osvaldo. Égua, macho: agora o Osvaldo deve na vendinha e nem sabe.", "Zizico ligou pro bar", "O Zizico ligou pro Osvaldo pra confirmar. O Osvaldo veio pessoalmente dizer que não. Trouxe a caderneta.", 0.0],
+	"prefeito": ["Pedir pra ser vice na chapa dele", "Vice de palanque", "O Prefeito te deu um santinho com teu nome escrito a caneta por cima do dele. Vale tanto quanto as promessas, mas é teu.", "Vice de nada", "O Prefeito disse que a chapa já tem vice: o cunhado. E suplente: o outro cunhado. Mas agradeceu o voto adiantado.", 0.0],
+}
+
+func _louco_pode(key: String) -> bool:
+	return LOUCO_MENU.has(key) and int(_f("lm_" + key, 0)) != int(_f("dia"))
+
+## Faz a loucura do menu: teste de coragem, desfecho bom ou ruim. Devolve true se deu certo.
+func _louco_faz(key: String) -> bool:
+	var me := GS.current
+	var L: Array = LOUCO_MENU[key]
+	_sf("lm_" + key, int(_f("dia")))
+	var attr: String = MO.CORAGEM[me]
+	var ok := _check(me, attr, 0.42, 0.1, "Mete o louco")
+	if ok:
+		if float(L[5]) > 0.0: GS.add_money(float(L[5]), me, "meteu o louco e deu certo")
+		await M.desfecho(String(L[1]), String(L[2]), {"moral": 5, attr: 12})
+	else:
+		Sfx.play("fracasso", -6)
+		await M.desfecho(String(L[3]), String(L[4]), {"moral": -5, attr: 4})
+	return ok
+
+## Menu com a opção METE O LOUCO do lugar (penúltima). Se for escolhida, resolve aqui e devolve `ret`.
+func _menu_l(key: String, pid: String, text: String, opts: Array, ret := "nada") -> String:
+	if _louco_pode(key):
+		opts = opts.duplicate()
+		opts.insert(maxi(0, opts.size() - 1), {"t": String(LOUCO_MENU[key][0]), "id": "__louco", "tag": "METE O LOUCO"})
+	var id := await _menu(pid, text, opts)
+	if id == "__louco":
+		await _louco_faz(key)
+		return ret
+	return id
+
 func _menu(pid: String, text: String, opts: Array) -> String:
 	var c: int = await M.choose(pid, text, opts)
 	return opts[c].get("id", str(c))
@@ -546,6 +600,7 @@ func _npc_bar(pid: String) -> void:
 		opts.append({"t": "Ver o 'rolo' do dia do Nelsinho", "id": "rolo"})
 	if pid == "gumercindo" and M.map_id == "rua":
 		opts.append({"t": "Pedir um conselho de gaúcho", "id": "conselho"})
+		if MO.vaneirao_pode(): opts.append({"t": "Ir no vaneirão das tias (entrada R$ 5)", "id": "vaneirao", "tag": "BAILE"})
 	if _fofocas_novas(me, pid).size() > 0:
 		opts.append({"t": "Puxar uma fofoca", "id": "ouvir"})
 	if pid == "genivaldo" and M.map_id == "bar":
@@ -566,6 +621,9 @@ func _npc_bar(pid: String) -> void:
 		return
 	if id == "camp_truco":
 		await MO.camp_truco(self, M)
+		return
+	if id == "vaneirao":
+		await MO.vaneirao(self, M)
 		return
 	match id:
 		"chato": await _chato(pid)
@@ -643,7 +701,7 @@ func _espalhar() -> void:
 		return
 	opts = opts.slice(0, 3)
 	opts.append({"t": "Melhor não. Deixa quieto.", "id": "nada"})
-	var id := await _menu("bira", "Manda! Tô AO VIVO! Qual é a bomba?", opts)
+	var id := await _menu_l("bira_bomba", "bira", "Manda! Tô AO VIVO! Qual é a bomba?", opts)
 	if id == "nada": return
 	var x := _fofoca(id)
 	esp.append(id); GS.setf("fofocas_espalhadas", esp)
@@ -676,7 +734,7 @@ func _bira() -> void:
 		opts.push_front({"t": "Entrar valendo o dobro: inscrição R$ 10, prêmio dobrado", "id": "evento2", "tag": "METE O LOUCO"})
 		opts.push_front({"t": "%s (inscrição R$ 5)" % String(MO.EVENTOS[ev][0]), "id": "evento", "tag": "BICO"})
 	opts.append({"t": "Só dar um alô", "id": "nada"})
-	var id := await _menu("bira", "Tá no ar! Bira FM, a rádio do bairro! Fala, ouvinte!", opts)
+	var id := await _menu_l("bira_menu", "bira", "Tá no ar! Bira FM, a rádio do bairro! Fala, ouvinte!", opts)
 	if id == "evento" or id == "evento2":
 		await MO.evento_bira(self, M, ev, id == "evento2")
 		return
@@ -787,7 +845,7 @@ func _expedito() -> void:
 	else: opts.append({"t": "Perguntar a pauta do dia (%s)" % GS.NAMES.get(_pauta(), _pauta()), "id": "pauta"})
 	opts.append({"t": "Só passar e acenar pra câmera", "id": "nada"})
 	Sfx.say("expedito", "menu")
-	var id := await _menu("expedito", "E aí? Tem novidade pro Plantão ou veio só aparecer na televisão?", opts)
+	var id := await _menu_l("exp_menu", "expedito", "E aí? Tem novidade pro Plantão ou veio só aparecer na televisão?", opts)
 	match id:
 		"pauta":
 			if _pauta() == "": _nova_pauta()
@@ -806,7 +864,7 @@ func _expedito() -> void:
 			o2 = o2.slice(0, 3)
 			o2.append({"t": "Deixa pra lá.", "id": "nada"})
 			Sfx.say("expedito", "manda")
-			var fid2 := await _menu("expedito", "Manda! Tô gravando! Qual é a bomba?", o2)
+			var fid2 := await _menu_l("exp_bomba", "expedito", "Manda! Tô gravando! Qual é a bomba?", o2)
 			if fid2 == "nada": return
 			var x := _fofoca(fid2)
 			vend.append(fid2); _sf("ex_vendidas", vend)
@@ -865,7 +923,7 @@ func _lata_deposito(me: String) -> void:
 		if din >= v: opts.append({"t": "Botar %s" % GS.brl(v), "id": str(v)})
 	opts.append({"t": "Botar tudo que tem (%s)" % GS.brl(din), "id": str(din), "tag": "CORAÇÃO DE OURO"})
 	opts.append({"t": "Deixa pra depois", "id": "nao"})
-	var r := await _menu("osvaldo", "%s. Falta %s pro Beto não botar capinha aqui." % [DP.barra(), GS.brl(DP.falta())], opts)
+	var r := await _menu_l("lata", "osvaldo", "%s. Falta %s pro Beto não botar capinha aqui." % [DP.barra(), GS.brl(DP.falta())], opts, "nao")
 	if r == "nao": return
 	var v := minf(float(r), din)
 	await M.say(me, DP.DEPOSITO[me][randi() % DP.DEPOSITO[me].size()])
@@ -914,7 +972,13 @@ func _lata_osvaldo() -> void:
 	opts.append({"t": "Metade do caixa (%s)" % GS.brl(snappedf(din / 2.0, 0.5)), "id": str(snappedf(din / 2.0, 0.5)), "tag": "PELO BAR"})
 	var dias := maxi(0, 7 - int(_f("dia")))
 	var quando := "É HOJE que o Beto conta a lata" if dias == 0 else ("Falta 1 dia" if dias == 1 else "Faltam %d dias" % dias)
+	if _louco_pode("lata_osv"): opts.append({"t": String(LOUCO_MENU["lata_osv"][0]), "id": "__louco", "tag": "METE O LOUCO"})
 	var r := await _menu("osvaldo", "%s. %s. Quanto do caixa vai pra lata?" % [DP.barra(), quando], opts)
+	if r == "__louco":
+		if await _louco_faz("lata_osv"):
+			_sf("lata_bar", DP.lata() + 6.0)
+			GS.toast.emit("+R$ 6,00 na lata. " + DP.barra(), "xp")
+		return
 	var v := float(r)
 	if v <= 0.0:
 		await M.say("osvaldo", "Amanhã eu boto. Amanhã é um dia lindo pra botar dinheiro na lata.", "v19_03")
@@ -965,7 +1029,7 @@ func _obra() -> void:
 		{"t": "Cobrar: quando é que essa obra termina?", "id": "cobrar", "tag": "PRESSÃO"},
 		{"t": "Dar adiantamento pro material (%s)" % GS.brl(VD.ADIANTAMENTO), "id": "adiant", "disabled": GS.c(me)["money"] < VD.ADIANTAMENTO and me != "osvaldo"},
 		{"t": "Deixar o homem descansar na rede", "id": "nada"}]
-	var id := await _menu("vardeci", "A obra tá em %d%%. E aí, vai ajudá ou vai fiscalizá?" % VD.pct(), opts)
+	var id := await _menu_l("vardeci", "vardeci", "A obra tá em %d%%. E aí, vai ajudá ou vai fiscalizá?" % VD.pct(), opts)
 	match id:
 		"nada":
 			await M.say(me, ["Vou deixar. Se eu acordar ele, ele cobra hora extra.", "Bom descanso, Vardeci. Tu merece. De algum jeito."][randi() % 2])
@@ -1287,7 +1351,13 @@ func _adilson_cobra_delrey() -> void:
 	if not _f("dr_pendente"):
 		await M.say("tonhao", ["Teu carro tá uma joia. Por enquanto. Não encosta nele que ele sente.", "Se quebrar de novo, a culpa é da estrada. Ou do motorista."][randi() % 2])
 		if int(_f("tonhao_deve", 0)) > 0:
-			var c: int = await M.choose("adilson", "O Tonhão te deve %s." % GS.brl(_f("tonhao_deve")), [{"t": "Cobrar o empréstimo", "tag": "DUVIDO!"}, {"t": "Deixa, é amigo."}])
+			var c: int = await M.choose("adilson", "O Tonhão te deve %s." % GS.brl(_f("tonhao_deve")), [{"t": "Cobrar o empréstimo", "tag": "DUVIDO!"}, {"t": "Deixa, é amigo."}, {"t": "Levar o macaco hidráulico dele de garantia", "tag": "METE O LOUCO"}])
+			if c == 2:
+				if _check("adilson", "coragem", 0.4, 0.1, "Mete o louco"):
+					await M.desfecho("Macaco refém", "Você saiu da oficina arrastando o macaco hidráulico. O Tonhão prometeu pagar amanhã. O macaco tá no teu quarto, de castigo.", {"coragem": 12, "moral": 4})
+				else:
+					Sfx.play("fracasso", -6)
+					await M.desfecho("Macaco pesado", "O macaco pesa quarenta quilos. Você carregou dois metros e pediu ajuda pro próprio Tonhão pra botar de volta.", {"coragem": 4, "moral": -5})
 			if c == 0:
 				if _check("adilson", "labia", 0.3, 0.1, "DUVIDO!"):
 					var pg := minf(float(_f("tonhao_deve")), GS.c("tonhao")["money"])
@@ -1313,7 +1383,7 @@ func _adilson_cobra_delrey() -> void:
 	var fof := _sabe_de("tonhao")
 	if fof != "": opts.insert(3, {"t": "Sabe aquela história do bairro sobre você...?", "tag": "FOFOCA", "id": "fofoca"})
 	if int(_f("tonhao_deve", 0)) > 0: opts.insert(2, {"t": "Desconta dos %s que tu me deve." % GS.brl(_f("tonhao_deve")), "id": "abate"})
-	var id := await _menu("adilson", "O Del Rey amanheceu %s. O Tonhão tá deitado embaixo de outro carro. Dormindo." % defeito, opts)
+	var id := await _menu_l("delrey_cobra", "adilson", "O Del Rey amanheceu %s. O Tonhão tá deitado embaixo de outro carro. Dormindo." % defeito, opts, "__louco")
 	match id:
 		"pressao":
 			if _check("adilson", "labia", 0.3, 0.1, "DUVIDO!"):
@@ -1409,7 +1479,7 @@ func _falar_osvaldo() -> void:
 		ot.append({"t": "Um PF caprichado (R$ 15)", "id": "pf"} if GS.c("tonhao")["money"] >= 15.0 else {"t": "Varrer o bar em troca de um PF (bico de graça)", "id": "varrer"})
 		if not DP.salvo(): ot.insert(0, {"t": "Botar dinheiro na lata: salvar o bar", "id": "lata", "tag": "SALVE O BAR"})
 		ot.append({"t": "Só dar bom dia", "id": "nada"})
-		var it := await _menu("osvaldo", "Fala, Tonhão. A peça chegou ou é só sede?", ot)
+		var it := await _menu_l("bar_tonhao", "osvaldo", "Fala, Tonhão. A peça chegou ou é só sede?", ot)
 		if it == "lata": await _lata_deposito("tonhao"); return
 		if it != "nada": await _osvaldo_serve("tonhao", it)
 		return
@@ -1426,7 +1496,7 @@ func _falar_osvaldo() -> void:
 			opts.insert(1, {"t": "Varrer o bar em troca de um PF (bico de graça)", "id": "varrer"})
 		if not DP.salvo(): opts.insert(0, {"t": "Botar dinheiro na lata: salvar o bar", "id": "lata", "tag": "SALVE O BAR"})
 		opts.append({"t": "Só dar bom dia", "id": "nada"})
-		var id := await _menu("osvaldo", "Bom dia é de graça. O resto é na caderneta. Tua conta: %s." % GS.brl(dv), opts)
+		var id := await _menu_l("bar_adilson", "osvaldo", "Bom dia é de graça. O resto é na caderneta. Tua conta: %s." % GS.brl(dv), opts)
 		match id:
 			"lata":
 				await _lata_deposito("adilson")
@@ -1469,7 +1539,7 @@ func _falar_osvaldo() -> void:
 		if dvt > 0 and GS.c("tonhao")["money"] > 0: opts2.append({"t": "Pagar o fiado (%s)" % GS.brl(dvt), "id": "pagar"})
 		opts2.append({"t": "Oferecer conserto em troca de cerveja", "id": "troca"})
 		opts2.append({"t": "Só cumprimentar", "id": "nada"})
-		var id2 := await _menu("osvaldo", "Tonhão. Tua página na caderneta tem mais tinta que a Bíblia.", opts2)
+		var id2 := await _menu_l("bar_tonhao2", "osvaldo", "Tonhão. Tua página na caderneta tem mais tinta que a Bíblia.", opts2)
 		match id2:
 			"pendura":
 				if _check("tonhao", "labia", 0.3, 0.08, "Lábia"):
@@ -1646,7 +1716,16 @@ func _tonhao_cobra_adilson() -> void:
 		{"t": "Cobrar com juros de mecânico", "tag": "BOTA PILHA"},
 		{"t": "Trocar a dívida por uma gelada", "tag": "HONESTO"},
 		{"t": "Deixa pra depois"},
+		{"t": "Cobrar em serviço: o magrelo lava a oficina inteira", "tag": "METE O LOUCO"},
 	])
+	if c == 4:
+		if _check("tonhao", "marra", 0.4, 0.1, "Mete o louco"):
+			_sf("adilson_deve_tonhao", int(maxf(0.0, float(dv) - 10.0)))
+			await M.desfecho("Oficina brilhando", "O Adilson lavou a oficina com a mangueira e a camisa dele. Achou a chave treze, duas notas de dois e um sanduíche de 2019. Você abateu dez da conta.", {"marra": 12, "moral": 5})
+		else:
+			Sfx.play("fracasso", -6)
+			await M.desfecho("Lavou e molhou tudo", "O Adilson lavou a oficina, a bancada, a nota fiscal e o rádio. A oficina tá limpa e nada mais funciona.", {"marra": 4, "moral": -5})
+		c = 3
 	match c:
 		0:
 			var p := minf(float(dv), GS.c("adilson")["money"])
@@ -1697,7 +1776,7 @@ func _tonhao_enrola_adilson() -> void:
 	]
 	var fof := _sabe_de("adilson")
 	if fof != "": opts.insert(2, {"t": "Faço desconto se o bairro não souber daquela tua história...", "tag": "FOFOCA", "id": "fofoca"})
-	var id := await _menu("adilson", "Tonhão, o Del Rey tá %s. Pelo amor de Deus." % _f("dr_defeito"), opts)
+	var id := await _menu_l("tonhao_enrola", "adilson", "Tonhão, o Del Rey tá %s. Pelo amor de Deus." % _f("dr_defeito"), opts, "__louco")
 	match id:
 		"enrola":
 			Sfx.say("tonhao", "montar")
@@ -1753,7 +1832,7 @@ func _cliente_oficina(pid: String) -> void:
 	]
 	var fof := _sabe_de(pid)
 	if fof != "": opts.append({"t": "Cobra o dobro e solta a fofoca no ouvido dele", "tag": "FOFOCA", "id": "fofoca"})
-	var id := await _menu(pid, "Tonhão, trouxe %s. Faz um precinho?" % qual, opts)
+	var id := await _menu_l("cliente", pid, "Tonhão, trouxe %s. Faz um precinho?" % qual, opts, "__louco")
 	var sexta := 1.5 if int(_f("dia")) == 5 else 1.0
 	match id:
 		"honesto":
@@ -1809,7 +1888,7 @@ func _cobrar(pid: String) -> void:
 	]
 	var fof := _sabe_de(pid)
 	if fof != "": opts.insert(2, {"t": "Eu sei daquela história... você quer que o bar saiba?", "tag": "FOFOCA", "id": "fofoca"})
-	var id := await _menu(pid, "Ih... o Osvaldo tá vindo com a caderneta.", opts)
+	var id := await _menu_l("cobrar", pid, "Ih... o Osvaldo tá vindo com a caderneta.", opts, "__louco")
 	var pago := 0.0
 	match id:
 		"edu":
@@ -1860,7 +1939,7 @@ func _chato(pid: String) -> void:
 	]
 	if pid == "genivaldo":
 		opts.insert(2, {"t": "Levar o Genivaldo em casa no braço", "id": "casa"})
-	var id := await _menu("osvaldo", "Resolver o %s:" % GS.NAMES[pid], opts)
+	var id := await _menu_l("chato", "osvaldo", "Resolver o %s:" % GS.NAMES[pid], opts, "__louco")
 	match id:
 		"moral":
 			if _check("osvaldo", "paciencia", 0.35, 0.1, "Paciência"):
@@ -2085,7 +2164,7 @@ func _ferrovelho() -> void:
 	for p in faltam.slice(0, 2):
 		opts.append({"t": "%s (%s)" % [p["n"], GS.brl(p["p"])], "id": p["id"], "tag": "DEL REY"})
 	opts.append({"t": "Só olhando, tchê.", "id": "nada"})
-	var id := await _menu("gumercindo", "Bah! Ferro-velho do Galpão: compro lata, vendo peça e dou conselho. O conselho é de graça porque ninguém quer.", opts)
+	var id := await _menu_l("ferro", "gumercindo", "Bah! Ferro-velho do Galpão: compro lata, vendo peça e dou conselho. O conselho é de graça porque ninguém quer.", opts)
 	if id == "nada": return
 	if id == "vender":
 		GS.add_money(valor, me, "latinhas")
@@ -2115,7 +2194,7 @@ func _jurandir() -> void:
 		opts.append({"t": "Tu vê tudo de madrugada, né? Conta uma (R$ 10)", "id": "lenda", "tag": "LENDÁRIA"})
 	opts.append({"t": "Só dando bom dia.", "id": "nada"})
 	Sfx.say("jurandir", "menu")
-	var id := await _menu("jurandir", "Vai querer o quê? Sociedade, briga ou notícia? Notícia é mais caro.", opts)
+	var id := await _menu_l("jurandir", "jurandir", "Vai querer o quê? Sociedade, briga ou notícia? Notícia é mais caro.", opts)
 	match id:
 		"trato":
 			if not await _pagar(me, 6.0, "", "pastel do Jurandir"): return
@@ -2154,7 +2233,7 @@ func _vendinha() -> void:
 		opts.append({"t": ["O Zizico tá nervoso: 'vem fiscal aí!'", "O Zizico quer ajuda com o estoque 'maturado'", "O Prefeito quer derrubar a vendinha!"][p], "id": "enredo", "tag": "MISSÃO"})
 	opts.append({"t": "Só olhando, Zizico.", "id": "nada"})
 	Sfx.say("dico", "menu")
-	var id := await _menu("dico", "Vai levar o quê, macho? Fiado eu anoto, mas anoto com caneta.", opts)
+	var id := await _menu_l("vendinha", "dico", "Vai levar o quê, macho? Fiado eu anoto, mas anoto com caneta.", opts)
 	match id:
 		"pao":
 			if await _pagar(me, 4.0, "", "pão com mortadela"):
@@ -2278,7 +2357,7 @@ func _prefeito() -> void:
 		opts.append({"t": "Prefeito, e aquela ponte que o senhor inaugurou três vezes?", "id": "ponte", "tag": "LENDÁRIA"})
 	opts.append({"t": "Só apertar a mão e conferir se o relógio continua no pulso", "id": "nada"})
 	Sfx.say("prefeito", "menu")
-	var id := await _menu("prefeito", "E tu, maninho? Veio pedir, cobrar ou votar? Pedido eu anoto, cobrança eu prometo, voto eu agradeço adiantado!", opts)
+	var id := await _menu_l("prefeito", "prefeito", "E tu, maninho? Veio pedir, cobrar ou votar? Pedido eu anoto, cobrança eu prometo, voto eu agradeço adiantado!", opts)
 	match id:
 		"asfalto":
 			if _check(me, _asp_papo(me), 0.3, 0.1, "Cobrar o Prefeito"):
@@ -2299,7 +2378,17 @@ func _prefeito() -> void:
 			var c: int = await M.choose(me, "O Prefeito ficou branco e puxou a carteira. 'Maninho... quanto custa o teu esquecimento?'", [
 				{"t": "Aceitar o cala-boca (R$ 40)", "tag": "VENDIDO"},
 				{"t": "Recusar. Essa vai pro Plantão do Expedito!"},
+				{"t": "Quero os quarenta e uma rua com o meu nome", "tag": "METE O LOUCO"},
 			])
+			if c == 2:
+				if _check(me, String(MO.CORAGEM[me]), 0.4, 0.1, "Mete o louco"):
+					GS.add_money(10.0, me, "o Prefeito arredondou")
+					await M.narrate("O Prefeito assinou num guardanapo: 'Travessa %s'. É um beco sem saída atrás da vendinha, mas tem placa. E ele ainda arredondou o cala-boca." % String(GS.NAMES[me]).split(" ")[0])
+					c = 0
+				else:
+					Sfx.play("fracasso", -6)
+					await M.narrate("O Prefeito guardou a carteira: 'Rua com nome de vivo dá azar, maninho'. Ficou sem o dinheiro e sem a rua. Só sobrou a fofoca.")
+					c = 1
 			if c == 0:
 				GS.add_money(40.0, me, "cala-boca do Prefeito")
 				await M.desfecho("Esquecimento remunerado", "Quarenta reais por uma amnésia. O Prefeito ainda te chamou de 'cidadão exemplar'. Você nunca se sentiu tão sujo com dinheiro tão limpo.", {"moral": -12, _asp_papo(me): 8}, "", me)
