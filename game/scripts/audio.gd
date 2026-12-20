@@ -68,7 +68,7 @@ var volumes := {"Master": 1.0, "Musica": 0.8, "Efeitos": 1.0, "Vozes": 1.0}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	music_a = _mk(-10.0); music_b = _mk(-80.0); ambience = _mk(-16.0); voice = _mk(-2.0)
+	music_a = _mk(-10.0); music_b = _mk(-80.0); ambience = _mk(-11.0); voice = _mk(-2.0)
 	for i in 6:
 		sfx_pool.append(_mk(-4.0))
 	var cf := ConfigFile.new()
@@ -83,7 +83,7 @@ func g(canal: String) -> float:
 
 func _apply_volumes() -> void:
 	if music_a and music_a.playing: music_a.volume_db = -10.0 + g("Musica")
-	if ambience: ambience.volume_db = (-16.0 if music_on else -80.0) + g("Musica")
+	if ambience: ambience.volume_db = (-11.0 if music_on else -80.0) + g("Musica")
 
 func set_volume(canal: String, v: float, salvar := true) -> void:
 	volumes[canal] = clampf(v, 0.0, 1.0)

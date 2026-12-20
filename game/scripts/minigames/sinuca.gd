@@ -207,10 +207,18 @@ func _draw() -> void:
 		var dir := ideal.rotated(ang)
 		draw_dashed_line(ball, pocket, Color(1, 1, 1, 0.25), 1.0, 4.0)
 		var good := absf(aim_err) <= _tol()
-		draw_line(cue, cue + dir * 120, UiTheme.GREEN if good else UiTheme.YELLOW, 2.0)
+		# mira: pontilhado fino saindo da FRENTE da bola (não atravessa a bola)
+		draw_dashed_line(cue + dir * 16, cue + dir * 120, UiTheme.GREEN if good else UiTheme.YELLOW, 2.0, 7.0)
 		draw_circle(pocket, 12, Color(UiTheme.YELLOW, 0.25))
-		# taco
-		draw_line(cue - dir * 14, cue - dir * (110 + power * 40), Color("c8a46a"), 4.0)
+		# taco: fica ATRÁS da bola, com folga que aumenta conforme a força (puxa pra bater)
+		var folga := 20.0 + power * 34.0
+		var t0 := cue - dir * folga
+		var t1 := cue - dir * (folga + 150.0)
+		draw_line(t0 + Vector2(2, 3), t1 + Vector2(2, 3), Color(0, 0, 0, 0.35), 7.0)
+		draw_line(t0, t1, Color("c8a46a"), 6.0)
+		draw_line(t0 + (t1 - t0) * 0.62, t1, Color("5a2f1a"), 7.0)
+		draw_line(t0, t0 - dir * -7.0, Color("e8e2d0"), 6.0)
+		draw_circle(t0, 3.2, Color("3f7fbf"))
 	# barra de força
 	var bx := _table.end.x + 30; var by := _table.position.y; var bh := _table.size.y
 	draw_rect(Rect2(bx, by, 18, bh), Color("3a302a"))

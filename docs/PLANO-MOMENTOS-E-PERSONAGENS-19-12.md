@@ -199,3 +199,9 @@ Método: 13 partidas completas pelo robô (primeiro dia + semana, caminhos difer
 - Zé Maria: reescrever as piadas na linguagem de contador de piada de duplo sentido do povão.
 - Progressão gradual: cada minigame apresentado aos poucos, com a primeira vez mais fácil e explicada.
 - Folha de caminhada de lado do Sargento Moreira com pernas (PixelLab).
+
+## Status 20/12 (14h) — sinuca, burburinho do bar, desculpas do Vardeci
+- **Sinuca:** o taco agora fica atrás da bola branca (com folga que cresce com a força) e a mira é um pontilhado saindo da frente da bola.
+- **Bar:** `sfx/amb_bar.ogg` trocado por burburinho de gente conversando (PixelLab, 18 s em loop) e canal de ambiente subiu de -16 para -11 dB. O antigo ficou guardado fora do jogo.
+- **Vardeci:** as 8 desculpas reescritas mais escrachadas (parede torta de propósito, porta que abre pra parede, vó que morreu pela terceira vez, tomada no box, piso com caimento pro quarto, janela pra sala do vizinho, cano que sobrou, nível torto de sexta) e regravadas na mesma voz 1iqz4vx5bbhE216RFB4P. Áudios antigos guardados fora do jogo.
+- **Não conferido:** nada disso foi ouvido; só medido volume e conferida a contagem de palavras do corte.

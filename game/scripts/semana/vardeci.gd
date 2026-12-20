@@ -19,14 +19,14 @@ const OI := {
 }
 
 const DESCULPAS := [
-	"Pobrema estruturar, patrão. As parede tá no prumo. Quem tá torto é o terreno.",
-	"O rejunte tá secano desde 2019. Rejunte bão é assim, tem que respeitá o tempo dele.",
-	"Semana que vem nóis bate a laje. Se o cimento num molhá. E se num chovê. E se o Flamengo ganhá.",
-	"Atrasou porque a pranta tava de cabeça pra baixo. Fiz o porão no lugar da caixa d'água.",
-	"O ajudante foi buscá uma colher de pedrero em 2021 e nunca mais vortô. Tô esperano ele.",
-	"O caminhão de areia atolô. Atolô na areia, patrão. Ironia do destino.",
-	"Obra boa é iguar feijão: quanto mais demora, mais apura.",
-	"Eu ia terminá, mas vi que a porta abria pra dentro da parede. Tive que pará pra pensá.",
+	"Fica bão, patrão! A parede tá torta, mas é de propósito. É pra chuva escorrê.",
+	"A porta abre pra dentro da parede, patrão. É porta de segurança. Ladrão num entra. Nem o sinhô.",
+	"Eu ia vim ontem, mas minha vó morreu. De novo. É a terceira esse ano, patrão. Família grande.",
+	"A tomada ficô dentro do box do chuvero. É moderno, patrão. Toma banho e carrega o celulá.",
+	"O piso tem caimento pro quarto. Quando chovê, o sinhô nem precisa levantá pra bebê água.",
+	"A janela do banhero dá pra sala do vizinho. Mas ó: ele também num gostô.",
+	"Sobrô um cano, patrão. Num sei de onde. Mas se num tá vazano, é porque num era importante.",
+	"O nível tava certo, patrão. Quem tava torto era eu. Sexta-fera é assim memo.",
 ]
 
 const MATERIAL_ERRADO := [
