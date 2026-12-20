@@ -763,6 +763,56 @@ static func evento_bira(S, M, ev: String, dobro: bool) -> void:
 			_: await M.desfecho("Eliminado na primeira fase", "O Fiado virou de costas no meio da tua apresentação. O júri acompanhou o voto do Fiado. Você perdeu pra um casal que dançou sentado.", {asp: 5, "moral": -4})
 	await S._acao("dançou no " + String(e[3]))
 
+# ================================================================== CAMPEONATO DE TRUCO DO BAR (uma vez por semana, da quinta em diante)
+## Três mesas, mata-mata: Nelsinho (até 4), Gumercindo (até 4) e a final contra o Seu Firmino (até 6).
+const CAMP_TRUCO := [
+	["nelsinho", "Nelsinho", 4, "Primeira mesa: Nelsinho Caô. Ele jura que inventou o truco em 1998."],
+	["gumercindo", "Gumercindo", 4, "Semifinal: Gumercindo do Galpão. Joga de bombacha e não pisca."],
+	["firmino", "Firmino", 6, "FINAL: Seu Firmino, campeão desde que o bar tinha telhado de palha."],
+]
+static func camp_truco_pode() -> bool:
+	return int(GS.f("dia", 2)) >= 4 and not bool(GS.f("camp_truco_feito", false))
+
+static func camp_truco(S, M) -> void:
+	var me: String = GS.current
+	if GS.c(me)["money"] < 10.0:
+		await M.say("firmino", "Inscrição é dez real, sô. Sem dez real cê assiste em pé, que cadeira é pra jogador.")
+		return
+	GS.add_money(-10.0, me, "inscrição: campeonato de truco")
+	GS.setf("camp_truco_feito", true)
+	var asp: String = {"adilson": "malandragem", "tonhao": "marra", "osvaldo": "resenha"}[me]
+	Sfx.play("embaralhar")
+	await M.narrate("CAMPEONATO DE TRUCO DO BAR DO OSVALDO. Três mesas, mata-mata. Prêmio: R$ 60, o troféu (uma garrafa com um ás colado) e o direito de gritar TRUCO a semana inteira.")
+	var fase := 0
+	for mesa in CAMP_TRUCO:
+		await M.narrate(String(mesa[3]))
+		var tr = load("res://scripts/minigames/truco.gd").new(int(mesa[2]), false, "o campeonato")
+		tr.opp_pid = String(mesa[0]); tr.opp_nome = String(mesa[1]); tr.sem_apagao = true
+		var r: Dictionary = await M.run_minigame(tr)
+		if not bool(r.get("win", false)): break
+		fase += 1
+		if fase < CAMP_TRUCO.size():
+			Sfx.play("vitoria", -6)
+			GS.toast.emit("Passou de fase! %d de 3" % fase, "level")
+	match fase:
+		3:
+			GS.add_money(60.0, me, "prêmio: campeonato de truco")
+			GS.setf("rei_do_truco", true)
+			zap_add("Bira FM", "URGENTE: %s é o novo campeão de truco do bar! O Firmino pediu recontagem, revisão do VAR e um copo d'água." % String(GS.NAMES[me]).split(" ")[0])
+			await M.desfecho("Rei do truco", "Você ganhou do Firmino na final. Ele ficou dez segundos olhando o baralho, guardou o boné no bolso e disse que foi o vento. O troféu é uma garrafa com um ás colado. Tá no balcão, pra todo mundo ver.", {asp: 18, "moral": 12})
+			GS.record("Ganhou o campeonato de truco do bar")
+		2:
+			GS.add_money(20.0, me, "vice do campeonato de truco")
+			await M.desfecho("Vice é o primeiro dos últimos", "Perdeu a final pro Firmino. Ele te deu vinte reais de vice e um conselho: 'num pede truco com cara de quem tá pedindo desculpa, sô'.", {asp: 10, "moral": 4})
+			GS.record("Foi vice no campeonato de truco do bar")
+		1:
+			await M.desfecho("Caiu na semifinal", "O Gumercindo te eliminou sem mexer o bigode. Disse que no Rio Grande se joga truco desde o berço, e que o teu berço devia ser de dominó.", {asp: 6})
+			GS.record("Caiu na semifinal do campeonato de truco")
+		_:
+			await M.desfecho("Eliminado pelo Nelsinho", "Perder pro Nelsinho Caô é o fundo do poço do truco. Ele já tá contando pra rua que te deu uma surra de seis. Foi de quatro, e apertado.", {asp: 3, "moral": -5})
+			GS.record("Foi eliminado pelo Nelsinho no campeonato de truco")
+	await S._acao("jogou o campeonato de truco")
+
 # ================================================================== METE O LOUCO NAS CONVERSAS DO BAR (uma vez por dia, por personagem)
 ## pid -> [opção, desfecho bom (título, texto), desfecho ruim (título, texto)]
 const LOUCO_BAR := {

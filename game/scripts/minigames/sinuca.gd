@@ -48,6 +48,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	await get_tree().process_frame
 	_layout()
+	resized.connect(_layout)
 	_new_shot()
 
 var _bg: Texture2D

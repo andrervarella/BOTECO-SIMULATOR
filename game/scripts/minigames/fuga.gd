@@ -31,7 +31,7 @@ var PIADAS := {
 }
 var FALAS := ["CADÊ O MAGRELO DA DEDICATÓRIA?!", "Sinto cheiro de perfume barato...", "SAI DAÍ, ADILSON!", "Eu sou segurança, eu acho qualquer um!"]
 
-var rounds := 4
+var rounds := 5
 var rnd := 0
 var me := 0                 # esconderijo do Adilson
 var target := 0             # onde o Brutão vai olhar
@@ -50,6 +50,12 @@ var _font: Font
 var _boxes: Array = []
 var _shake := 0.0
 var _por: Texture2D
+# uma ajuda do bar por partida: alguém distrai o caçador e ele vai pro lugar errado
+var distrai_usado := false
+var distrai_txt := "O Firmino gritou TRUCO! e o caçador olhou pro lado errado."
+var _btn := Rect2()
+var _pulo := 0.0           # o Adilson dá um pulinho quando troca de lugar
+var _perto := 0.0          # 0..1: o quanto o caçador está chegando em você
 
 ## Mesma brincadeira com outro caçador (ex.: o sargento da pensão). cfg: hunter, titulo, intro, spots, piadas, falas, cor.
 func _init(cfg := {}) -> void:
@@ -59,6 +65,7 @@ func _init(cfg := {}) -> void:
 	hunter_cor = cfg.get("cor", hunter_cor)
 	bg_path = cfg.get("bg", bg_path); sprite_path = cfg.get("sprite", sprite_path)
 	spot_rects = cfg.get("spot_rects", spot_rects); chao = cfg.get("chao", chao)
+	distrai_txt = cfg.get("distrai", distrai_txt)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -71,6 +78,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	await get_tree().process_frame
 	_layout()
+	resized.connect(_relayout)
 	me = randi() % SPOTS.size()
 	brutao_x = size.x + 40
 	msg = titulo
@@ -82,6 +90,8 @@ func _ready() -> void:
 func _layout() -> void:
 	_boxes = []
 	var W := size.x; var H := size.y
+	_lay_w = W
+	_btn = Rect2(W - 150, H - 78, 138, 40)
 	if _bg:
 		_k = maxf(W / _bg.get_width(), H / _bg.get_height())
 		# preso embaixo: corta o teto (a faixa de texto fica lá) e mostra o chão onde o caçador anda
@@ -90,6 +100,15 @@ func _layout() -> void:
 		var rr: Rect2 = r
 		_boxes.append(Rect2(_off + rr.position * _k, rr.size * _k))
 
+## A tela mudou de tamanho (tela cheia, virar o celular): refaz as áreas de toque no lugar certo.
+func _relayout() -> void:
+	var rel := brutao_x
+	var w0 := _lay_w
+	_layout()
+	if w0 > 1.0: brutao_x = rel * size.x / w0; from_x = from_x * size.x / w0
+	queue_redraw()
+
+var _lay_w := 0.0
 func _cx(i: int) -> float:
 	return _boxes[i].get_center().x
 
@@ -116,6 +135,8 @@ func _cur_target() -> int:
 
 func _process(delta: float) -> void:
 	_shake = maxf(0.0, _shake - delta * 3)
+	_pulo = maxf(0.0, _pulo - delta * 4)
+	if absf(size.x - _lay_w) > 1.0: _relayout()
 	if phase == "walk":
 		t += delta
 		var tg := _cur_target()
@@ -128,6 +149,7 @@ func _process(delta: float) -> void:
 		_dir = 0 if absf(nx - brutao_x) < 0.15 else (1 if nx > brutao_x else -1)
 		_anim += delta * (9.0 if _dir != 0 else 0.0)
 		brutao_x = nx
+		_perto = (clampf(t / dur, 0.0, 1.0) if tg == me else 0.0)
 		if autoplay:
 			_auto_t += delta
 			if _auto_t > 0.4 and me == tg:
@@ -158,6 +180,7 @@ func _go(i: int) -> void:
 	if phase != "walk" or i == me:
 		return
 	me = i
+	_pulo = 1.0
 	Sfx.play("tombo", -12)
 
 func _gui_input(e: InputEvent) -> void:
@@ -166,6 +189,8 @@ func _gui_input(e: InputEvent) -> void:
 	elif e is InputEventMouseButton and e.pressed: pos = e.position
 	if pos == Vector2.INF:
 		return
+	if _btn.grow(6).has_point(pos):
+		_distrai(); accept_event(); return
 	for i in _boxes.size():
 		if (_boxes[i] as Rect2).grow(6).has_point(pos):
 			_go(i)
@@ -176,8 +201,19 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
 		var k: int = e.keycode
 		if k >= KEY_1 and k <= KEY_4: _go(k - KEY_1)
+		elif k == KEY_SPACE: _distrai()
 		elif k == KEY_LEFT or k == KEY_A: _go(maxi(0, me - 1))
 		elif k == KEY_RIGHT or k == KEY_D: _go(mini(SPOTS.size() - 1, me + 1))
+
+## Ajuda do bar (uma vez): o caçador vai pra um lugar onde você NÃO está.
+func _distrai() -> void:
+	if distrai_usado or phase != "walk": return
+	distrai_usado = true
+	fake_to = -1
+	target = (me + 1 + randi() % (SPOTS.size() - 1)) % SPOTS.size()
+	from_x = brutao_x; t = minf(t, dur * 0.35)
+	sub = distrai_txt
+	Sfx.play("ooh", -4); Sfx.play("risada", -8)
 
 func _end(win: bool) -> void:
 	if done: return
@@ -189,6 +225,7 @@ func _end(win: bool) -> void:
 func _draw() -> void:
 	var W := size.x; var H := size.y
 	var sh := Vector2(randf_range(-3, 3), randf_range(-2, 2)) * _shake
+	draw_rect(Rect2(0, 0, W, H), Color("14100e"))
 	if _bg:
 		draw_texture_rect(_bg, Rect2(_off + sh, Vector2(_bg.get_width(), _bg.get_height()) * _k), false, Color(0.82, 0.8, 0.78))
 	else:
@@ -212,13 +249,13 @@ func _draw() -> void:
 	# o Adilson espiando de dentro do esconderijo escolhido
 	if me < _boxes.size() and _por:
 		var r2: Rect2 = _boxes[me]
-		var bob := sin(tt * 5.0) * 3.0
+		var bob := sin(tt * (5.0 + 9.0 * _perto)) * (3.0 + 3.0 * _perto) - _pulo * 14.0
 		var ps := clampf(r2.size.x * 0.5, 34.0, 54.0)
 		var pp := Vector2(r2.end.x - ps * 0.85, maxf(r2.position.y + 4, 90.0) + bob) + sh
 		draw_circle(pp + Vector2(ps, ps) / 2, ps * 0.62, Color(0, 0, 0, 0.45))
 		draw_texture_rect(_por, Rect2(pp, Vector2(ps, ps)), false)
 		draw_arc(pp + Vector2(ps, ps) / 2, ps * 0.6, 0, TAU, 32, UiTheme.YELLOW, 2.0, true)
-		_etiqueta(pp + Vector2(ps / 2, -16), "VOCÊ", UiTheme.YELLOW)
+		_etiqueta(pp + Vector2(ps / 2, -16), "VOCÊ" if _perto < 0.55 else "SAI DAÍ!", UiTheme.YELLOW if _perto < 0.55 else UiTheme.RED)
 	# textos em faixas
 	MgUi.faixa(self, 0, 76, W)
 	draw_string_outline(_font, Vector2(0, 28) + sh, msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, 4, Color(0, 0, 0, 0.8))
@@ -230,6 +267,18 @@ func _draw() -> void:
 		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5, 10), Color("120f0d"))
 		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5 * (1.0 - k), 10), UiTheme.ORANGE)
 		draw_string(ThemeDB.fallback_font, Vector2(0, H - 22), "toque num esconderijo para trocar de lugar", HORIZONTAL_ALIGNMENT_CENTER, W, 11, Color(UiTheme.CREAM, 0.8))
+	# bolinhas das rodadas
+	for i in rounds:
+		var c := Vector2(W / 2 - (rounds - 1) * 9 + i * 18, 84)
+		draw_circle(c, 5, Color(0, 0, 0, 0.6))
+		draw_circle(c, 4, UiTheme.GREEN if i < rnd - 1 else (UiTheme.YELLOW if i == rnd - 1 else Color(UiTheme.CREAM, 0.25)))
+	# botão da ajuda do bar (uma vez)
+	if phase != "end":
+		var bc := Color("7a1f1f") if not distrai_usado else Color(0.15, 0.13, 0.12, 0.8)
+		draw_rect(_btn, bc); draw_rect(_btn, UiTheme.YELLOW if not distrai_usado else Color(UiTheme.CREAM, 0.3), false, 2.0)
+		var bt := "DISTRAIR (1x)" if not distrai_usado else "já usou"
+		var bw := _font.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		draw_string(_font, Vector2(_btn.position.x + (_btn.size.x - bw) / 2, _btn.position.y + 26), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UiTheme.CREAM if not distrai_usado else Color(UiTheme.CREAM, 0.4))
 
 func _cacador(pe: Vector2) -> void:
 	var esc := 2.1 * _k

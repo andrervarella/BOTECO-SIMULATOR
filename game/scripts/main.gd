@@ -138,7 +138,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -169,7 +169,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -177,6 +177,8 @@ func _debug_scene(c: String) -> void:
 				"novos": pass
 				"velorio": await MO.velorio(story.semana, self)
 				"vassoura": await MO.vassoura(story.semana, self)
+				"pensao": await story.semana._pensao()
+				"camptruco": await MO.camp_truco(story.semana, self)
 				"disjuntor": await MO.disjuntor(story.semana, self)
 				"firmino1", "firmino2", "firmino3":
 					GS.setf("firm_passo", int(c.right(1)) - 1)
@@ -453,7 +455,7 @@ func _physics_process(delta: float) -> void:
 				_on_action.call_deferred()
 		else: demo_goto.pop_front()
 	var spd := 78.0
-	if on_bike: spd = 150.0 if not GS.f("pneu_murcho") else 118.0
+	if on_bike: spd = 195.0 if not GS.f("pneu_murcho") else 140.0
 	if in_car: spd = 210.0
 	if carrying != "": spd = 58.0
 	player.move_dir(v, spd)

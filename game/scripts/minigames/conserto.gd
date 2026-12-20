@@ -22,6 +22,7 @@ var _flash_col := Color.WHITE
 var autoplay := false
 var _auto_t := 0.0
 var seq := 0
+var _ult_toque := 0
 var seq_t := 9.0
 
 func _init(p_title: String, p_need: int, p_gamb: int) -> void:
@@ -56,7 +57,12 @@ func _pos() -> float:
 	return 0.5 - 0.5 * cos(t * PI)
 
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+	var toque: bool = (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT)
+	if toque:
+		# o mesmo toque pode chegar como toque e como mouse emulado: conta uma vez só
+		var agora := Time.get_ticks_msec()
+		if agora - _ult_toque < 120: accept_event(); return
+		_ult_toque = agora
 		_hit()
 		accept_event()
 
@@ -87,7 +93,7 @@ func _hit() -> void:
 		done = true
 		msg = "Pronto!" if hits >= need else "Na raça, mas foi."
 		await get_tree().create_timer(1.0).timeout
-		finished.emit({"score": hits, "tries": tries})
+		if is_inside_tree(): finished.emit({"score": hits, "tries": tries})
 
 var _bg: Texture2D
 func _draw() -> void:

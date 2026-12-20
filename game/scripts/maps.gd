@@ -177,22 +177,29 @@ static func _room(id: String) -> Dictionary:
 	var spots := []
 	var spawns := {"porta": Vector2(128 * K, 222 * K)}
 	if id == "bar":
-		wall(root, S.call(16, 44, 150, 66))      # balcão
+		wall(root, S.call(16, 44, 152, 80))      # balcão (tampo + frente de azulejo)
 		wall(root, S.call(188, 50, 240, 94))     # estufa
 		wall(root, S.call(16, 82, 50, 126))      # freezer
 		wall(root, S.call(54, 150, 122, 192))    # sinuca
 		wall(root, S.call(166, 172, 226, 204))   # mesa
 		wall(root, S.call(16, 188, 50, 240))     # engradados
-		spawns["balcao"] = Vector2(96 * K, 80 * K)
+		spawns["balcao"] = Vector2(96 * K, 92 * K)
 		spots = [
-			{"id": "balcao", "pos": Vector2(96 * K, 72 * K), "label": "Balcão"},
+			{"id": "balcao", "pos": Vector2(96 * K, 84 * K), "label": "Balcão"},
 			{"id": "freezer", "pos": Vector2(54 * K, 104 * K), "label": "Freezer"},
-			{"id": "radio", "pos": Vector2(142 * K, 72 * K), "label": "Rádio"},
+			{"id": "radio", "pos": Vector2(138 * K, 84 * K), "label": "Rádio"},
 			{"id": "sinuca", "pos": Vector2(88 * K, 198 * K), "label": "Sinuca"},
 			{"id": "deposito", "pos": Vector2(40 * K, 182 * K), "label": "Engradados"},
-			{"id": "caderneta", "pos": Vector2(60 * K, 72 * K), "label": "Caderneta"},
+			{"id": "caderneta", "pos": Vector2(60 * K, 84 * K), "label": "Caderneta"},
 		]
-		sign_label(root, "FIADO SÓ AMANHÃ", Vector2(226 * K, 26 * K), 70, 7, Color("f4e6cb"))
+		var rd := prop(root, "radio", Vector2(138 * K, 64 * K), 0.62)
+		rd.z_index = 1
+		# plaquinha de madeira na parede (antes o texto ficava em cima do quadro)
+		var pl := ColorRect.new(); pl.color = Color("3a2418"); pl.size = Vector2(92, 16); pl.position = Vector2(106 * K, 25 * K) - pl.size / 2
+		root.add_child(pl)
+		var pl2 := ColorRect.new(); pl2.color = Color("6e1f1a"); pl2.size = pl.size - Vector2(4, 4); pl2.position = pl.position + Vector2(2, 2)
+		root.add_child(pl2)
+		sign_label(root, "FIADO SÓ AMANHÃ", Vector2(106 * K, 25 * K), 92, 8, Color("f4e6cb"))
 		var tv := ColorRect.new(); tv.color = Color("1c2a3a"); tv.position = Vector2(150 * K, 18 * K); tv.size = Vector2(30, 20)
 		root.add_child(tv)
 		var tvs := ColorRect.new(); tvs.color = Color("4a9a5a"); tvs.position = tv.position + Vector2(3, 3); tvs.size = Vector2(24, 14)

@@ -36,6 +36,20 @@ var _font: Font
 var msg := ""
 var msg_col := Color.WHITE
 var firmino_line := ""
+## Adversário (campeonato): quem senta do outro lado. Padrão: Seu Firmino.
+var opp_pid := "firmino"
+var opp_nome := "Firmino"
+var sem_apagao := false
+const FALAS_GEN := {
+	"ini": ["Valendo. E sem choro depois.", "Embaralha direito, que eu tô de olho.", "Hoje eu tô com a mão boa, hein."],
+	"perdeu": ["Sorte. Pura sorte.", "Essa eu deixei.", "Calma que o jogo é comprido."],
+	"ganhou": ["Senta e aprende!", "Mais um ponto pro pai.", "Tá fácil hoje."],
+	"correu": ["Correu, frango!", "Fugiu? Obrigado pelo ponto."],
+}
+func _fala_opp(tipo: String, original: String) -> String:
+	if opp_pid == "firmino": return original
+	var L: Array = FALAS_GEN.get(tipo, FALAS_GEN["ini"])
+	return L[randi() % L.size()]
 
 # UI
 var card_btns := []
@@ -94,7 +108,7 @@ func _ready() -> void:
 	pt.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pt.texture = load("res://assets/portraits/firmino.png")
+	pt.texture = load("res://assets/portraits/%s.png" % opp_pid) if ResourceLoader.exists("res://assets/portraits/%s.png" % opp_pid) else load("res://assets/portraits/firmino.png")
 	pt.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pt.position = Vector2(18, 16); pt.size = Vector2(60, 60)
@@ -144,7 +158,7 @@ func _run() -> void:
 	firmino_line = ["Senta, magrelo, sô. Valendo %s.", "Embaralha direito, uai, que eu tô de olho. Valendo %s.", "Cê qué perder sentado ou em pé, minino? Valendo %s."][randi() % 3] % stake
 	while score[0] < target and score[1] < target:
 		# faltou luz bem na mão decisiva (uma vez por partida, às vezes)
-		if not _apagou and maxi(score[0], score[1]) >= target - 1 and randf() < 0.3:
+		if not sem_apagao and not _apagou and maxi(score[0], score[1]) >= target - 1 and randf() < 0.3:
 			_apagou = true
 			Sfx.play("apagao", -1)
 			var breu := ColorRect.new(); breu.color = Color(0, 0, 0, 0.0); breu.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -208,12 +222,12 @@ func _run() -> void:
 			_say_msg("Você ganhou a mão! +%d" % value, UiTheme.GREEN)
 			if value >= 3: Sfx.play("vitoria", -4)
 			firmino_line = ["Uai, sô! Sorte de principiante!", "Tá bão, tá bão... a próxima cê num leva.", "Ô meu fio... aproveita, que dura pouco.", "Essa foi na sorte, mas tá valendo, sô."][randi() % 4]
-			if value >= 3: Sfx.say("firmino", "cao")
+			if value >= 3: if opp_pid == "firmino": Sfx.say("firmino", "cao")
 		else:
 			cseq = 0
 			_say_msg("Firmino ganhou a mão. +%d pra ele" % value, UiTheme.RED)
 			firmino_line = ["Senta aí e aprende, sô!", "Tchau, brigado!", "Véio é véio, uai! Brigado, vorta sempre!", "Mais um pra conta, magrelo.", "Isso aí é carta de pato, sô!"][randi() % 5]
-			if value >= 3: Sfx.say("firmino", "aprende")
+			if value >= 3: if opp_pid == "firmino": Sfx.say("firmino", "aprende")
 		queue_redraw()
 		mao = 1 - mao
 		await _wait(1.6)
@@ -340,7 +354,7 @@ func _truco_flow(caller: int) -> void:
 				6: ["SEIS, marreco!", "SEIS! Pede música, pato!"], 9: ["NOVE! Cê num aguenta, sô!", "NOVE, sem-vergonha!"], 12: ["DOZE! Agora é no osso, uai!", "DOZE, ladrão!"]}
 			var g: Array = gritos.get(proposed, [shout])
 			firmino_line = g[randi() % g.size()]
-			Sfx.say("firmino", "truco" if proposed == 3 else "seis")
+			if opp_pid == "firmino": Sfx.say("firmino", "truco" if proposed == 3 else "seis")
 			Sfx.play("soco_mesa", -4)
 		queue_redraw()
 		await _wait(1.0)
@@ -471,8 +485,21 @@ func _update_buttons(on: bool) -> void:
 	b_truco.text = RAISE_NAME.get(nextv(value), "DOZE!") if value < 12 else "—"
 	b_correr.disabled = not on
 
+var _lg_src := ""
+var _lg := ""
+## Fora do Firmino, troca a fala mineira dele por uma genérica (uma nova a cada mudança).
+func _linha_gen() -> String:
+	if firmino_line != _lg_src:
+		_lg_src = firmino_line
+		var tipo := "ini"
+		if firmino_line.contains("Correu") or firmino_line.contains("Fugiu"): tipo = "correu"
+		elif firmino_line.contains("aprende") or firmino_line.contains("Tchau") or firmino_line.contains("conta"): tipo = "ganhou"
+		elif firmino_line.contains("Sorte") or firmino_line.contains("leva") or firmino_line.contains("dura pouco"): tipo = "perdeu"
+		_lg = _fala_opp(tipo, firmino_line)
+	return _lg
+
 func _say_msg(t: String, c: Color) -> void:
-	msg = t; msg_col = c
+	msg = t.replace("Firmino", opp_nome); msg_col = c
 	queue_redraw()
 
 func _wait(t: float) -> void:
@@ -492,11 +519,11 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, 0.12))
 	MgUi.faixa(self, 0, 52, W)
 	# placar
-	_text("VOCÊ %d  x  %d FIRMINO" % [score[0], score[1]], Vector2(W / 2 + 40, 26), 18, UiTheme.YELLOW)
+	_text("VOCÊ %d  x  %d %s" % [score[0], score[1], opp_nome.to_upper()], Vector2(W / 2 + 40, 26), 18, UiTheme.YELLOW)
 	_text("Partida até %d  •  Valendo %d  •  Prêmio: %s" % [target, value, stake], Vector2(W / 2 + 40, 44), 11, UiTheme.CREAM)
 	# Firmino
-	_text_left("Seu Firmino", Vector2(84, 30), 13, UiTheme.YELLOW)
-	_text_left(firmino_line, Vector2(84, 72), 12, UiTheme.CREAM)
+	_text_left("Seu Firmino" if opp_pid == "firmino" else opp_nome, Vector2(84, 30), 13, UiTheme.YELLOW)
+	_text_left(firmino_line if opp_pid == "firmino" else _linha_gen(), Vector2(84, 72), 12, UiTheme.CREAM)
 	for i in hands[1].size():
 		_card_back(Rect2(W / 2 - 52 + i * 36, 52, 30, 44))
 	# vira

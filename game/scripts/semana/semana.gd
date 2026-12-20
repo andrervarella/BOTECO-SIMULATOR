@@ -298,6 +298,7 @@ func _abertura(t: int) -> void:
 			Sfx.say("expedito", "plantao")
 			await M.narrate("PLANTÃO DO EXPEDITO, na porta da padaria: \"%s! O %s protagonizou ontem a cena do dia: '%s'! Tá todo mundo comentando!\"" % [["URGENTE", "BOMBA", "EXCLUSIVO"][randi() % 3], GS.NAMES.get(b["quem"], b["quem"]), b["t"]])
 	if t == 0: MO.aviso_bico()
+	if d == 4 and t == 0: GS.toast.emit("Campeonato de truco aberto no bar: fale com o Seu Firmino", "info")
 	if t == 2 and MO.evento_hoje() != "" and int(_f("evento_aviso", 0)) != d:
 		_sf("evento_aviso", d)
 		Sfx.say("bira", "ev_" + MO.evento_hoje())
@@ -424,16 +425,16 @@ func layout(map: String) -> Array:
 			L.append({"pid": "nelsinho", "pos": Vector2(330, 576), "face": "e"})
 			L.append({"pid": "genivaldo", "pos": Vector2(760, 374), "face": "s"})
 	elif map == "bar":
-		L.append({"pid": "osvaldo", "pos": S.R(96, 82), "face": "s"})
+		L.append({"pid": "osvaldo", "pos": S.R(96, 92), "face": "s"})
 		L.append({"pid": "firmino", "pos": S.R(156, 188), "face": "e"})
 		L.append({"pid": "zemaria", "pos": S.R(118, 150), "face": "s"})
 		if t == 2 or me == "adilson":
 			L.append({"pid": "naldo", "pos": S.R(214, 122), "face": "w"})
 		if t == 2:
-			L.append({"pid": "genivaldo", "pos": S.R(160, 80), "face": "s"})
+			L.append({"pid": "genivaldo", "pos": S.R(166, 96), "face": "s"})
 			L.append({"pid": "nelsinho", "pos": S.R(132, 210), "face": "w"})
 			L.append({"pid": "gumercindo", "pos": S.R(196, 160), "face": "s"})
-			L.append({"pid": "tonhao", "pos": S.R(58, 86), "face": "s"})
+			L.append({"pid": "tonhao", "pos": S.R(58, 94), "face": "s"})
 	elif map == "oficina":
 		L.append({"pid": "tonhao", "pos": S.R(186, 118), "face": "w"})
 		L.append({"pid": "fiado", "pos": S.R(70, 204), "face": "e"})
@@ -540,6 +541,7 @@ func _npc_bar(pid: String) -> void:
 	if pid == "firmino":
 		if MO.firmino_pode(): opts.append({"t": String(MO.FIRMINO_MISSAO[MO.firmino_passo()]), "id": "firmino_m", "tag": "MISSÃO"})
 		opts.append({"t": "Truco valendo grana", "id": "truco"})
+		if MO.camp_truco_pode(): opts.append({"t": "Entrar no campeonato de truco do bar (inscrição R$ 10)", "id": "camp_truco", "tag": "CAMPEONATO"})
 	if pid == "nelsinho" and me != "osvaldo":
 		opts.append({"t": "Ver o 'rolo' do dia do Nelsinho", "id": "rolo"})
 	if pid == "gumercindo" and M.map_id == "rua":
@@ -561,6 +563,9 @@ func _npc_bar(pid: String) -> void:
 		return
 	if id == "firmino_m":
 		await MO.firmino(self, M)
+		return
+	if id == "camp_truco":
+		await MO.camp_truco(self, M)
 		return
 	match id:
 		"chato": await _chato(pid)
@@ -1163,7 +1168,7 @@ func _fuga_brutao() -> void:
 	_sf("brutao_visto", 1)
 	await M.narrate("Oito da noite. A porta do bar abre devagar. Entra um homem de terno preto, óculos escuro e pescoço do tamanho da sua cintura.")
 	await M.say("osvaldo", "Ih. É o Brutão. Namorado da Sandra. Segurança do mercado atacadista.", "x14")
-	await M.say("adilson", "Osvaldo... onde é que eu me escondo?", "aideus")
+	await M.say("adilson", "Ai, meu Deus... onde é que eu me escondo?", "aideus")
 	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/fuga.gd").new())
 	if r.get("win", false):
 		Sfx.play("risada", -4)
@@ -1195,7 +1200,8 @@ func _pensao() -> void:
 		"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!", "cor": Color("2b3d6b"),
 		"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira.png", "chao": 370.0,
 		"spot_rects": [Rect2(78, 214, 142, 126), Rect2(238, 196, 178, 136), Rect2(424, 206, 132, 126), Rect2(586, 140, 80, 166)],
-		"intro": "O sargento da pensão entrou no bar. Toque num esconderijo para trocar o Adilson de lugar antes que ele chegue.",
+		"intro": "O sargento da pensão entrou no bar. Toque num esconderijo para trocar o Adilson de lugar antes que ele chegue. O bar ajuda uma vez: DISTRAIR.",
+		"distrai": "O Firmino gritou TRUCO! na cara do sargento. Ele foi conferir as cartas.",
 		"spots": ["Balcão", "Roda de truco", "Mesa do Genivaldo", "Banheiro"],
 		"piadas": {"Balcão": "Atrás do balcão, abraçado no engradado.", "Roda de truco": "O Firmino gritou TRUCO e ninguém olhou pra baixo da mesa.",
 			"Mesa do Genivaldo": "O Genivaldo roncou tão alto que o sargento pediu desculpa.", "Banheiro": "No banheiro do bar. O sargento não teve coragem."},
@@ -1626,7 +1632,7 @@ func _conselho() -> void:
 		["O segredo do churrasco é o mesmo da vida: muito sal e ninguém mexendo no teu fogo.", {"moral": 8}],
 	]
 	var x: Array = L[randi() % L.size()]
-	await M.say("gumercindo", x[0], x[2] if x.size() > 2 else "bah")
+	await M.say("gumercindo", x[0], x[2] if x.size() > 2 else "")
 	await M.desfecho("Sabedoria de galpão", "Você não entendeu nada, mas saiu se sentindo mais sábio. E com cheiro de fumaça.", x[1])
 	await _acao("ouviu um conselho de gaúcho")
 

@@ -8,6 +8,9 @@ const SCALE := {
 	"gumercindo": 0.87, "genivaldo": 1.06, "beto": 0.97, "bira": 0.93, "naldo": 0.95, "fiado": 1.0, "zemaria": 0.9, "expedito": 0.95,
 }
 
+## Tamanho geral dos personagens no mapa (pedido do André: 20% maiores, o resto igual).
+const TAM := 1.2
+
 var pid := ""
 var sprite: AnimatedSprite2D
 var shadow: Sprite2D
@@ -32,14 +35,16 @@ func setup(p: String) -> void:
 	shadow = Sprite2D.new()
 	shadow.texture = _shadow_tex()
 	shadow.modulate = Color(0, 0, 0, 0.28)
+	shadow.scale = Vector2(TAM, TAM)
 	add_child(shadow)
 	sprite = AnimatedSprite2D.new()
 	sprite.sprite_frames = _frames(p)
 	sprite.centered = true
-	var sc: float = SCALE.get(p, 1.0)
+	var sc: float = SCALE.get(p, 1.0) * TAM
 	sprite.scale = Vector2(sc, sc)
 	var cell := 48.0 if p == "fiado" else 64.0
 	sprite.offset = Vector2(0, -cell / 2.0 + 2)
+	_um_quadro = sprite.sprite_frames.get_frame_count("walk_s") <= 1
 	add_child(sprite)
 	add_child(extra)
 	extra.position = Vector2(0, -62 * sc)
@@ -107,6 +112,9 @@ func play_idle() -> void:
 		sprite.play("idle_" + facing)
 
 ## Montado na bike: sentado no banco, de lado (a bike só tem vista lateral), pedalando.
+var _um_quadro := false
+var _ginga := 0.0
+var _andando := false
 var riding := false
 var _pedal_t := 0.0
 
@@ -149,6 +157,15 @@ func _process(delta: float) -> void:
 		sprite.position.y = -0.6 if fmod(bob_t, 1.6) < 0.8 else 0.0
 	elif sprite:
 		sprite.position.y = 0
+	# quem só tem um desenho por direção ginga e dá passinhos, pra não parecer que desliza
+	if sprite and _um_quadro and not riding:
+		var mexe: bool = _andando or velocity.length() > 4.0
+		if mexe:
+			_ginga += delta * 11.0
+			sprite.rotation = sin(_ginga) * 0.075
+			sprite.position.y = -absf(sin(_ginga)) * 2.2
+		elif sprite.rotation != 0.0:
+			sprite.rotation = 0.0
 	z_index = 0
 
 ## Caminha até um ponto (para cenas). Use com await.
@@ -157,13 +174,15 @@ func walk_to(target: Vector2, spd := 70.0) -> void:
 	var passeio := has_meta("passeando")
 	while global_position.distance_to(target) > 3.0 and guard < 600:
 		if passeio and (not has_meta("passeando") or has_meta("cena") or get_tree().current_scene.state != "play"):
-			play_idle(); return
+			_andando = false; play_idle(); return
 		var v := (target - global_position).normalized()
 		facing = _dir_of(v)
-		if sprite.animation != "walk_" + facing:
+		if sprite.animation != "walk_" + facing or not sprite.is_playing():
 			sprite.play("walk_" + facing)
+		_andando = true
 		global_position += v * spd * get_physics_process_delta_time()
 		guard += 1
 		await get_tree().physics_frame
 	global_position = target
+	_andando = false
 	play_idle()

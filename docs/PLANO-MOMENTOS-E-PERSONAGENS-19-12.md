@@ -95,3 +95,20 @@ Código: game/scripts/semana/momentos.gd + minigames penalti.gd, bingo.gd, buzio
 - Selo de sequência (MgUi.combo) agora também em truco, sinuca, atendimento, tijolo e espetinho.
 - Forró e pagode usam baile_festa_bg.png (bandeirinhas, sem a placa FLASHBACK).
 - Ideia futura registrada em EVENTOS-GRANA-E-IDEIAS: caça-níquel no bar.
+
+
+## Status 19/12, 22h30 — correções do teste do André (jogou até o esconderijo da pensão)
+- Esconderijo (fuga.gd) "travava": as áreas de toque ficavam no lugar antigo quando a tela mudava de tamanho (tela cheia). Agora refaz o layout
+  sozinho. Também: 5 rodadas, bolinhas de rodada, botão DISTRAIR (1x), o Adilson treme quando o caçador chega perto. Conferido em print com troca de tamanho; NÃO conferido no celular.
+- Conserto: aceita toque direto além do mouse emulado. Não reproduzi o travamento; correção por hipótese.
+- Sinuca: mesma proteção de troca de tamanho.
+- Personagens 20% maiores (actor.gd, TAM). Quem só tem 1 desenho por direção (Zizico, Jurandir, Lourival, Padre, Prefeito, Uélinton, Zuleide) agora ginga ao andar. PENDÊNCIA: animação de andar de verdade para esses 7 no PixelLab.
+- Bar: colisão do balcão cobre tampo e frente; NPCs e pontos de ação descem pra frente do balcão; rádio de verdade em cima do balcão; plaquinha "FIADO SÓ AMANHÃ".
+- Picapes novas (PixelLab): do Beto e das bebidas. Originais em /home/claude/assets_raw.
+- Bicicleta: 195 (antes 150; a pé é 78).
+- Falas "pela metade": causa achada por transcrição de 189 falas com texto conhecido. 19 tinham áudio mais curto que o balão (bordões antigos usados em falas maiores)
+  e 1 bloco novo (Adilson v19_12 a v19_24) tinha os cortes deslocados. 15 regravadas com a mesma voz (chaves f_*), 5 com o texto ajustado ao áudio, bloco recortado por transcrição.
+  NÃO conferidas: as 221 falas de menu/bordão sem texto fixo no código. corta.py agora avisa quando a contagem de palavras não bate.
+- Campeonato de truco do bar (momentos.gd, camp_truco): da quinta em diante, 1x por semana, com o Firmino. 3 mesas (Nelsinho, Gumercindo, final com o Firmino), inscrição R$ 10, prêmio R$ 60, vice R$ 20.
+  truco.gd ganhou adversário configurável (opp_pid, opp_nome, sem_apagao).
+- Artifact: o pacote é dividido por tools/empacota (corte em múltiplo de 4, com conferência). O erro "atob" veio de um corte fora disso.
