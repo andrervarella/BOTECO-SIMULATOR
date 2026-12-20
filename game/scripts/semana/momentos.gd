@@ -674,6 +674,7 @@ static func dopamina(M, mk: String, r: Dictionary) -> void:
 static func vassoura(S, M) -> void:
 	GS.setf("vassoura_feita", true)
 	var me: String = GS.current
+	S._fundo_cena("res://assets/ui/cenas/vassoura_sumiu.png")
 	await M.narrate("CRIME NO BAIRRO. Sumiu a vassoura do Seu Osvaldo. A mesma que expulsa bêbado há vinte anos. Sem ela, o bar não fecha: ninguém sai.")
 	if me != "osvaldo": await M.say("osvaldo", "Minha vassoura! Vinte anos comigo! Tu vai descobrir quem foi, ou eu ponho na tua conta.", "vas")
 	else: await M.narrate("O Osvaldo olhou o canto vazio atrás do freezer e sentiu um vazio também. Hoje ele mesmo vai investigar.")
@@ -696,14 +697,16 @@ static func vassoura(S, M) -> void:
 		_:
 			var quem: String = "O Nelsinho" if id == "nelsinho" else "O Genivaldo"
 			await M.desfecho("Inocente pela primeira vez", "%s era inocente. Pela primeira vez na vida. Ele chorou de emoção e pediu o documento por escrito. A vassoura apareceu domingo, na missa, varrendo sozinha." % quem, {"moral": -6, S._asp_papo(me): 4})
+	S._fundo_fora()
 
 # ================================================================== GUERRA DO DISJUNTOR (paredão x caixa de som da igreja)
 static func disjuntor(S, M) -> void:
 	GS.setf("disjuntor_feito", true)
 	var me: String = GS.current
-	await M.narrate("SÁBADO À NOITE. De um lado, o paredão do baile, tremendo a janela da Cotinha. Do outro, a caixa de som da quermesse, com o Padre cantando parabéns pra santo. Cada um aumenta mais que o outro.")
+	S._fundo_cena("res://assets/ui/cenas/apagao_bairro.png")
+	await M.narrate("QUARTA À NOITE. De um lado, o paredão testando o som pro baile de sábado, tremendo a janela da Cotinha. Do outro, a caixa de som da novena, com o Padre cantando parabéns pra santo. Cada um aumenta mais que o outro.")
 	await M.say("padre", "Em nome do Pai, abaixa esse som! ...Não abaixou? Então o Senhor vai aumentar o Dele.", "disj")
-	await M.narrate("Aí alguém teve a ideia: desligar o disjuntor do quarteirão. Caiu tudo. O paredão, a quermesse, o freezer do Osvaldo e a novela da Cotinha, bem no último capítulo.")
+	await M.narrate("Aí alguém teve a ideia: desligar o disjuntor do quarteirão. Caiu tudo. O paredão, a novena, o freezer do Osvaldo e a novela da Cotinha, bem no último capítulo.")
 	var id: String = await S._menu(me, "O bairro inteiro no escuro. E agora?", [{"t": "Religar o disjuntor e pedir pros dois abaixarem um pouco", "id": "paz"},
 		{"t": "Juntar os dois sons: forró de igreja no paredão", "id": "junta", "tag": "DUVIDO!"},
 		{"t": "Religar só o freezer do bar e vender gelada no escuro pelo dobro", "id": "louco", "tag": "METE O LOUCO"}])
@@ -713,15 +716,16 @@ static func disjuntor(S, M) -> void:
 		"junta":
 			if S._check(me, S._asp_papo(me), 0.4, 0.1, "Juntar os dois sons"):
 				GS.add_money(12.0, me, "caixinha do forró de igreja")
-				await M.desfecho("Forró de sacristia", "Deu certo: o paredão tocou hino em ritmo de forró. O Padre dançou. Disse que era 'louvor com movimento'. A quermesse nunca arrecadou tanto.", {"moral": 14, S._asp_papo(me): 12})
+				await M.desfecho("Forró de sacristia", "Deu certo: o paredão tocou hino em ritmo de forró. O Padre dançou. Disse que era 'louvor com movimento'. A novena nunca arrecadou tanto.", {"moral": 14, S._asp_papo(me): 12})
 			else:
 				await M.desfecho("Microfonia do além", "Você ligou um som no outro. Deu uma microfonia que estourou três lâmpadas e fez o Fiado uivar em lá menor. Os dois lados agora brigam com você.", {"moral": -8, S._asp_papo(me): 4})
 		"louco":
 			if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Vender gelada no escuro"):
 				GS.add_money(25.0, me, "gelada no apagão")
-				await M.desfecho("Rei do apagão", "Você vendeu gelada pelo dobro pro baile e pra quermesse ao mesmo tempo. No escuro ninguém viu o preço. Nem o troco. Nem que metade era guaraná.", {"moral": -5, String(CORAGEM[me]): 14})
+				await M.desfecho("Rei do apagão", "Você vendeu gelada pelo dobro pro pessoal do paredão e pra novena ao mesmo tempo. No escuro ninguém viu o preço. Nem o troco. Nem que metade era guaraná.", {"moral": -5, String(CORAGEM[me]): 14})
 			else:
 				await M.desfecho("Pego pelo disjuntor", "A luz voltou com você agachado no relógio de energia, com o fio na mão. O bairro inteiro concluiu que foi você que desligou. Não foi. Mas agora foi.", {"moral": -12, String(CORAGEM[me]): 4})
+	S._fundo_fora()
 
 # ================================================================== EVENTOS DO BIRA FM (pagode, forró e campeonato de dança)
 ## dia -> evento. O Bira jura que é o radialista da cidade e organiza tudo. Sempre à noite, na praça.

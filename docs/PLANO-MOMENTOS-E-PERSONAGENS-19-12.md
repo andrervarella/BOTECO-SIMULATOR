@@ -176,3 +176,13 @@ Método: 13 partidas completas pelo robô (primeiro dia + semana, caminhos difer
 - Vassoura e apagão não têm arte de cena própria (aparecem por cima do mapa).
 
 **Não conferido:** celular de verdade, áudio de ouvido, mensagens do zap uma a uma, caminhos que o robô não sorteou.
+
+## Status 20/12 (manhã) — três pendências da revisão + primeiro passo de equilíbrio
+
+- **Sábado desafogado:** a guerra do disjuntor (apagão) foi pra QUARTA à noite (paredão testando o som x novena do Padre). Sábado ficou: pagode da feijoada no fim de tarde (esquenta) e, à noite, o baile flashback com o campeonato de dança.
+- **Cenas novas (PixelLab):** `ui/cenas/vassoura_sumiu.png` e `ui/cenas/apagao_bairro.png`. Na da vassoura apaguei à mão uma vassoura que tinha sobrado atrás do freezer (original em assets_raw).
+- **Vardeci:** a fala do azulejo ("teu banhero") só sai pro Adilson, dono da casa; quem pagou sem ser dono ouve as outras.
+- **Proteção contra azar:** cada teste de sorte errado em seguida soma +8% no próximo (até +24%), zera quando acerta. Aparece no aviso como "+maré virando".
+- **Vaquinha do último minuto:** domingo, antes do Beto contar, se faltam até R$ 80 na lata, o jogador escolhe virar os bolsos dos três. Em 13 partidas do robô, a lata ficou a menos de R$ 60 da meta em 6, com mais de R$ 200 parado nos bolsos.
+- **Medido nas partidas do robô:** o Adilson termina quase sempre com menos de R$ 30; Tonhão e Osvaldo com R$ 100 a R$ 400. Não mexi nisso ainda.
+- **Conferido:** robô de cenas 0 erros, 4 semanas completas, prints das duas cenas novas. **Não conferido:** celular, áudio.

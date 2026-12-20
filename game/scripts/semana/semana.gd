@@ -183,8 +183,11 @@ func _check(pid: String, attr: String, base: float, per := 0.1, label := "") -> 
 	if ressaca(pid) > 0: chance -= 0.06 * ressaca(pid); bonus += " -ressaca"
 	if MO.sorte() != 0: chance += 0.07 * MO.sorte(); bonus += (" +benzido" if MO.sorte() > 0 else " -olho gordo")
 	if barriga(pid) == 0 and pid != "osvaldo": chance -= 0.05; bonus += " -fome"
+	var azar := int(_f("azar_" + pid, 0))
+	if azar > 0: chance += 0.08 * mini(azar, 3); bonus += " +maré virando"
 	chance = clampf(chance, 0.05, 0.92)
 	var ok := randf() < chance
+	_sf("azar_" + pid, 0 if ok else azar + 1)
 	if not ok and nb == 3 and attr == "paquera":
 		GS.toast.emit("Bêbado demais: levou um fora!", "loss")
 	GS.toast.emit("%s (%s %d%s → %d%%): %s" % [label if label != "" else "Teste", GS.ATTR_NAMES.get(attr, attr), lv, bonus, int(chance * 100), "deu certo!" if ok else "não colou"], "xp" if ok else "loss")
@@ -367,7 +370,7 @@ func _abertura(t: int) -> void:
 		GS.toast.emit("Fale com o Bira FM na rua pra entrar (inscrição R$ 5)", "info")
 	if t == 1 and d == 4 and not _f("vassoura_feita", false):
 		await MO.vassoura(self, M)
-	if t == 2 and d == 6 and not _f("disjuntor_feito", false):
+	if t == 2 and d == 3 and not _f("disjuntor_feito", false):
 		await MO.disjuntor(self, M)
 	if t == 0 and d == 5 and not _f("velorio_feito", false):
 		await MO.velorio(self, M)
@@ -951,7 +954,7 @@ func _lata_deposito(me: String) -> void:
 
 ## Sábado à noite: "Pagode com Feijoada pra Salvar o Bar". O que entrar no balcão vai direto pra lata.
 func _pagode_feijoada() -> void:
-	await M.narrate("SÁBADO: cavaquinho do Naldo, pandeiro roubado do Gumercindo e feijoada do Osvaldo. Cartaz: 'PAGODE PRA SALVAR O BAR. Prato R$ 15. Fiado NÃO.'")
+	await M.narrate("SÁBADO, FIM DE TARDE. O esquenta do baile flashback é no bar: cavaquinho do Naldo, pandeiro roubado do Gumercindo e feijoada do Osvaldo. Cartaz: 'PAGODE PRA SALVAR O BAR. Prato R$ 15. Fiado NÃO.'")
 	var r0 := await _menu("osvaldo", "%s. Abre o pagode e manda tudo pra lata?" % DP.barra(), [
 		{"t": "Abre o pagode! Tudo que vender vai pra lata", "id": "sim", "tag": "SALVE O BAR"},
 		{"t": "Pagode? Aqui é bar sério. (Não abrir)", "id": "nao"}])
@@ -1034,6 +1037,8 @@ func _obra() -> void:
 	if _f("obra_material", false) and (me == pagou or me == "adilson"):
 		_sf("obra_material", false)
 		var mi := int(_f("obra_mat_i", 0)) % VD.MATERIAL_ERRADO.size()
+		if mi == 0 and me != "adilson":   # a fala do azulejo diz "teu banheiro": só serve pro dono da casa
+			_inc("obra_mat_i"); mi = 1
 		Sfx.say("vardeci", "mat%d" % mi)
 		await M.say("vardeci", VD.MATERIAL_ERRADO[mi])
 		_inc("obra_mat_i")
@@ -2088,8 +2093,36 @@ func _politica() -> void:
 	await _acao("apartou a discussão de política")
 
 # ================================================================== FINAL DA SEMANA
+## Domingo à noite, lata quase lá: a última decisão da semana é esvaziar os bolsos ou não.
+func _vaquinha_final() -> void:
+	var falta: float = DP.falta()
+	if falta <= 0.0 or falta > 80.0: return   # só quando tá quase: a semana ainda tem que ter sido trabalhada
+	var bolsos := 0.0
+	for pid in ORDER: bolsos += maxf(0.0, float(GS.c(pid)["money"]))
+	if bolsos < 1.0: return
+	await M.narrate("Domingo, quinze pras oito. O Beto já tá estacionando. A lata tá na mesa: faltam %s. Os três se olham. Depois olham pros próprios bolsos." % GS.brl(falta))
+	var da: bool = bolsos >= falta
+	var id := await _menu("osvaldo", "Faltam %s na lata. Os três juntos têm %s no bolso." % [GS.brl(falta), GS.brl(bolsos)], [
+		{"t": "Vaquinha! Todo mundo vira o bolso na lata" + ("" if da else " (não fecha, mas chega perto)"), "id": "sim", "tag": "SALVE O BAR"},
+		{"t": "Cada um com o seu. O que tá na lata é o que tem.", "id": "nao"}])
+	if id != "sim":
+		await M.say("osvaldo", "Então é isso. Que o Beto conte devagar.")
+		return
+	var resta: float = falta
+	var ordem: Array = ORDER.duplicate()
+	ordem.sort_custom(func(a, b): return float(GS.c(a)["money"]) > float(GS.c(b)["money"]))
+	for pid in ordem:
+		var v: float = minf(resta, maxf(0.0, float(GS.c(pid)["money"])))
+		if v <= 0.0: continue
+		_lata_add(pid, v); resta -= v
+	if DP.salvo():
+		await M.desfecho("Vaquinha do último minuto", "Nota amassada, moeda de dez centavos e um vale-transporte que o Beto não aceitou. Mas fechou. O Fiado latiu na hora certa pela primeira vez na vida.", {"moral": 12}, "salve o bar", "osvaldo")
+	else:
+		await M.desfecho("Faltou pouco", "Viraram os bolsos, o forro do sofá e a caixinha do Naldo. Ainda faltaram %s. O bairro viu o esforço. O Beto também, e fingiu que não." % GS.brl(DP.falta()), {"moral": 6}, "salve o bar", "osvaldo")
+
 func _final() -> void:
 	GS.step = "fim_semana"
+	await _vaquinha_final()
 	var bar_salvo := DP.salvo()
 	var adf: float = GS.fiado.get("Adilson", 0.0)
 	var moral := 0
