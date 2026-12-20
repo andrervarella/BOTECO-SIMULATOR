@@ -28,6 +28,10 @@ SCENES={
  'tijolo': ('?cena=tijoloauto', [('w',3500),('rec',7000)]),
  'expedito': ('?cena=expedito', [('w',10000),('rec',3000)]),
  'zebar': ('?cena=zebar', [('w',9000),('rec',3000)]),
+ 'conserto': ('?cena=conserto', [('w',7000),('rec_tap','Space',6000)]),
+ 'prefeito': ('?cena=prefeito', [('w',9000),('rec',3000)]),
+ 'loucogen': ('?cena=loucogen', [('w',9000),('rec',3000)]),
+ 'louconel': ('?cena=louconel', [('w',9000),('rec',3000)]),
  'firmino1': ('?cena=firmino1', [('w',9000),('rec',2500)]),
  'goleiro': ('?cena=goleiro', [('w',7000),('rec',6000)]),
  'penalti': ('?cena=penalti', [('w',7000),('rec',6000)]),
@@ -48,9 +52,13 @@ async def run(name):
             else:
                 dur=st[-1]
                 if st[0]=='rec_hold': await pg.keyboard.down(st[1])
+                tap=0
                 t0=asyncio.get_event_loop().time()
                 while asyncio.get_event_loop().time()-t0 < dur/1000:
                     await pg.screenshot(path=f'{out}/{n:04d}.jpg',type='jpeg',quality=90); n+=1
+                    if st[0]=='rec_tap':
+                        tap+=1
+                        if tap%4==0: await pg.mouse.click(480,300)
                 if st[0]=='rec_hold': await pg.keyboard.up(st[1])
         el=asyncio.get_event_loop().time()
         print(name,n,'frames')
