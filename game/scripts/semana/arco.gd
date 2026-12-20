@@ -96,6 +96,7 @@ static func _guincho(S, M) -> void:
 	if not GS.f("delrey_ok"):
 		GS.setf("delrey_resgatado", true)
 		return
+	GS.setf("dr_guinchado", true); GS.setf("dr_pendente", false)
 	await M.say("adilson", "Ô moço! Moço do guincho! Esse carro tem dono! O dono sou eu! De cueca, mas sou eu!", "v19_01")
 	var tem := dinheiro() >= 40.0
 	var opts := [
@@ -108,13 +109,13 @@ static func _guincho(S, M) -> void:
 		0:
 			if tem:
 				GS.add_money(-40.0, "adilson", "multa do guincho")
-				GS.setf("delrey_resgatado", true)
+				GS.setf("delrey_resgatado", true); GS.setf("dr_guinchado", false)
 				await M.desfecho("Pátio do Detran", "Três horas de fila, duas senhas e um carimbo. O Del Rey voltou com um adesivo novo: 'VEÍCULO RECOLHIDO'. O Adilson achou bonito e deixou.", {"moral": 8}, "", "adilson")
 			else:
 				await M.desfecho("Pátio sem dinheiro", "O moço do pátio olhou a carteira do Adilson, olhou pra cara dele e ofereceu um copo d'água. Volta quando tiver R$ 40.", {"moral": -3}, "", "adilson")
 		1:
 			if randf() < 0.55 + 0.08 * GS.attr("tonhao", "gambiarra"):
-				GS.setf("delrey_resgatado", true)
+				GS.setf("delrey_resgatado", true); GS.setf("dr_guinchado", false)
 				Sfx.play("risada", -4)
 				await M.desfecho("Resgate na gambiarra", "O Tonhão pulou o muro do pátio, fez ligação direta com um grampo de cabelo e saiu buzinando. O segurança acenou. Achou que era o dono. Tecnicamente era.", {"coragem": 15, "moral": -5}, "", "adilson")
 				S._amz(5, "resgatou o Del Rey")
@@ -123,7 +124,7 @@ static func _guincho(S, M) -> void:
 				await M.desfecho("Guinchado de novo", "A gambiarra deu certo por 200 metros. Aí o guincho voltou e levou o Del Rey de novo. E o Tonhão junto, sentado no banco.", {"coragem": 5, "moral": -5}, "", "adilson")
 		_:
 			if randf() < 0.35 + 0.08 * GS.attr("adilson", "labia"):
-				GS.setf("delrey_resgatado", true)
+				GS.setf("delrey_resgatado", true); GS.setf("dr_guinchado", false)
 				await M.desfecho("O cara do Nelsinho", "O 'cara' era o primo do Nelsinho, que trabalha no pátio. Liberou o Del Rey por uma gelada e uma promessa de churrasco. O churrasco nunca vai acontecer.", {"labia": 12}, "", "adilson")
 			else:
 				Sfx.play("meme_trombone", -4)

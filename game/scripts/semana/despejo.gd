@@ -20,6 +20,11 @@ const LEMBRETE := {
 	7: "Domingo. Hoje à noite o Beto vem contar a lata.",
 }
 
+const LEMBRETE_BATEU := {
+	6: "Sábado. A lata já passou da meta. O Osvaldo dormiu abraçado nela. O Fiado ficou de guarda dos dois.",
+	7: "Domingo. A lata tá cheia. Hoje à noite o Beto vem contar, e vai contar chorando.",
+}
+
 const ENTREGA_OK := "O Beto vira a lata no balcão: nota amassada, moeda, um vale-gás e uma figurinha da Copa. Deu %s. O bar fica. O fiado também, infelizmente."
 const ENTREGA_FALHA := "Domingo à noite, o Beto conta a lata: %s. Faltou %s. Na segunda-feira, o letreiro novo sobe: BETO CELULARES & CAPINHAS."
 const FINAL_DESPEJO := "Virou Beto Celulares & Capinhas. O bairro continuou entrando e pedindo gelada. O Beto botou um freezer atrás das capinhas e contratou o Osvaldo de 'consultor'."

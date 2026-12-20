@@ -149,3 +149,30 @@ NÃO FEITO, E POR QUÊ
 - **Vaneirão das Tias:** evento no bar pelo Gumercindo (R$ 5, uma vez por semana, par com a Dona Zuleide, R$ 15 se ganhar), cena `ui/cenas/vaneirao_tias.png`, estilo de dança "vaneirao".
 - **Campeonato de dança:** fundo próprio com a placa CAMPEONATO (`ui/minigames/baile_camp_bg.png`).
 - **Conferido:** robô de cenas 0 erros; 5 semanas automáticas até o fim; as 19 loucuras rodadas uma a uma (cena de teste `loucomenu`); prints do menu, do vaneirão e do campeonato. **Não conferido:** celular de verdade, áudio de ouvido.
+
+## Status 20/12 (madrugada) — revisão de coerência do jogo inteiro
+
+Método: 13 partidas completas pelo robô (primeiro dia + semana, caminhos diferentes), leitura de todas as falas/desfechos que apareceram, e prints de 16 cenas.
+
+**Corrigido**
+- Primeiro dia era "sexta" e o dia seguinte era terça: a fala do Osvaldo virou "Cinco da tarde. Hora de faturar..." (regravada, mesma voz).
+- "Desde o carnaval do ANO PASSADO" brigava com os "seis meses" do Del Rey: virou "Desde o carnaval. Seis meses, Nelsinho. Seis!" (regravada, mesma voz).
+- Tonhão dizia "amanhã cedo eu monto" e montava meia hora depois: virou "Me dá meia hora que eu monto" (regravada, mesma voz).
+- Del Rey guinchado na sexta aparecia na rua e na oficina com defeito no mesmo dia: agora some da rua, e a conversa na oficina vira o resgate (multa, muro ou deixar lá), até tirar do pátio.
+- Vassoura "desde 1989" x "vinte anos comigo": narração alinhada em vinte anos.
+- Jogando de Osvaldo: virar a dose do Genivaldo e a dentadura do Firmino tinham desfecho falando do Osvaldo como outra pessoa; ganharam versão própria.
+- Megafone do carro do ovo cobrando o Nelsinho aparecia mesmo com a dívida zerada: só aparece se ele deve.
+- Barrado na Casa das Primas valia pros três; agora é só pra quem aprontou.
+- Obra: a bronca "eu te dei dinheiro" saía de quem não tinha pago; o "mete o louco" da obra emendava a fala de "deixar descansar".
+- Dinheiro do Adilson/Tonhão ficava negativo em alguns caminhos: travado em zero (só o caixa do bar fica no vermelho).
+- Futebol da TV usava "Esporte Clube Fiado", confundindo com o time do bairro (Unidos do Fiado): virou Atlético Pindura x Esporte Clube Saideira.
+- Boletim da meia-noite dizia "nada de novo" em dia cheio e repetia a mesma fofoca toda noite: agora fala da cena do dia.
+- Lata já cheia e o texto ainda pedindo pra encher; duas barrigas roncando em frase repetida; "BICO! Bico:" duplicado; vaneirão dizia "sábado à noite" em qualquer dia; Zé Maria dizia "caiu ontem" dias depois; "mecânico de 60 anos".
+- Arte: dois escudos no muro do campo pareciam de clube de verdade (apagados) e rótulos de refrigerante da vendinha pareciam marca real (recoloridos). Originais guardados fora do jogo.
+
+**Ficou como está (avisado ao André)**
+- Sábado concentra apagão, pagode, baile e campeonato de dança na mesma noite.
+- "Teu banhero" do Vardeci é dito também pra quem pagou o material sem ser dono da casa.
+- Vassoura e apagão não têm arte de cena própria (aparecem por cima do mapa).
+
+**Não conferido:** celular de verdade, áudio de ouvido, mensagens do zap uma a uma, caminhos que o robô não sorteou.

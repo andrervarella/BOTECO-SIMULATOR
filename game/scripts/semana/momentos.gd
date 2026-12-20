@@ -376,7 +376,7 @@ static func uelinton(S, M) -> void:
 	await M.say("uelinton", ["Fala, tio! Tô com entrega atrasada desde ontem. Mas o cliente nem sabe, eu desliguei o celular.", "Qual foi, coroa! Eu conheço cada buraco dessa rua. Uns eu que fiz."][uo], "oi%d" % uo)
 	var opts: Array = []
 	if int(GS.f("entrega_dia", 0)) != d:
-		opts.append({"t": "Bico: fazer 3 entregas de bicicleta (R$ 6 cada)", "id": "bico", "tag": "BICO"})
+		opts.append({"t": "Fazer 3 entregas de bicicleta (R$ 6 cada)", "id": "bico", "tag": "BICO"})
 		opts.append({"t": "Fazer as 3 entregas de olho fechado, valendo o dobro", "id": "louco", "tag": "METE O LOUCO"})
 	opts.append({"t": "Só mandando um salve.", "id": "nada"})
 	Sfx.say("uelinton", "menu")
@@ -674,7 +674,7 @@ static func dopamina(M, mk: String, r: Dictionary) -> void:
 static func vassoura(S, M) -> void:
 	GS.setf("vassoura_feita", true)
 	var me: String = GS.current
-	await M.narrate("CRIME NO BAIRRO. Sumiu a vassoura do Seu Osvaldo. A mesma que expulsa bêbado desde 1989. Sem ela, o bar não fecha: ninguém sai.")
+	await M.narrate("CRIME NO BAIRRO. Sumiu a vassoura do Seu Osvaldo. A mesma que expulsa bêbado há vinte anos. Sem ela, o bar não fecha: ninguém sai.")
 	if me != "osvaldo": await M.say("osvaldo", "Minha vassoura! Vinte anos comigo! Tu vai descobrir quem foi, ou eu ponho na tua conta.", "vas")
 	else: await M.narrate("O Osvaldo olhou o canto vazio atrás do freezer e sentiu um vazio também. Hoje ele mesmo vai investigar.")
 	await M.say("cotinha", "Eu não vi nada. Só vi um homem de saia preta, comprida, saindo de fininho com um cabo debaixo do braço. Mas não vi nada.", "vas")
@@ -778,7 +778,7 @@ static func vaneirao(S, M) -> void:
 	GS.add_money(-5.0, me, "entrada do vaneirão")
 	GS.setf("vaneirao_feito", true)
 	if ResourceLoader.exists(ART_VANEIRAO): S._fundo_cena(ART_VANEIRAO)
-	await M.narrate("Salão do bairro, sábado à noite. O Gumercindo abre o fole e as tias fazem fila. Quem conduz são elas. Você só precisa sobreviver até o fim da música.")
+	await M.narrate("Salão do bairro. O Gumercindo abre o fole e as tias fazem fila. Quem conduz são elas. Você só precisa sobreviver até o fim da música.")
 	await M.say("gumercindo", "Te prepara, vivente. A Dona Zuleide dança desde antes de inventarem o vaneirão. E ela não solta.")
 	S._fundo_fora()
 	var asp: String = {"adilson": "paquera", "tonhao": "marra", "osvaldo": "resenha"}[me]
@@ -786,7 +786,7 @@ static func vaneirao(S, M) -> void:
 	if bool(r.get("win", false)):
 		GS.add_money(15.0, me, "as tias fizeram vaquinha")
 		zap_add("Dona Cotinha", "O %s dançou com SETE tias no vaneirão. Eu contei. A oitava era eu, mas ele fugiu antes." % String(GS.NAMES[me]).split(" ")[0])
-		await M.desfecho("Pé de valsa das tias", "Você dançou com a fila inteira e não pisou em ninguém. As tias fizeram vaquinha pra você voltar sábado que vem. A Dona Zuleide te deu um terço e um beliscão.", {asp: 16, "moral": 8})
+		await M.desfecho("Pé de valsa das tias", "Você dançou com a fila inteira e não pisou em ninguém. As tias fizeram vaquinha pra você voltar semana que vem. A Dona Zuleide te deu um terço e um beliscão.", {asp: 16, "moral": 8})
 		GS.record("Virou o par oficial do vaneirão das tias")
 	else:
 		await M.desfecho("Conduzido à força", "A Dona Zuleide te conduziu pelo salão como quem empurra carrinho de feira. Você pisou em três pés, dois deles dela. Ela disse que já dançou com pior. Era o Genivaldo.", {asp: 5, "moral": -3})
@@ -850,7 +850,7 @@ const LOUCO_BAR := {
 	"gumercindo": ["Tomar o chimarrão dele e dizer que tá frio", ["Gaúcho honorário", "Ele te olhou por dez segundos. Depois riu e te serviu outra cuia. Disse que só um louco ou um parente faz isso."], ["Barbaridade, tchê", "O Gumercindo levantou devagar. Quando gaúcho levanta devagar, é porque já decidiu. Você correu três quadras."]],
 	"genivaldo": ["Virar a dose dele num gole só, na frente dele", ["Respeito de bêbado", "O Genivaldo te abraçou chorando e disse que ninguém nunca tinha feito isso por ele. Ele acha que você tava protegendo o fígado dele."], ["Pagou a conta dele", "Ele gritou 'LADRÃO DE CANA!' e o Osvaldo botou a conta inteira do Genivaldo no teu nome. A de hoje e a de 2019."]],
 	"naldo": ["Tomar o microfone e cantar por cima dele", ["Dueto de corno", "Ficou tão ruim que ficou bom. O bar inteiro cantou junto. O Naldo te chamou pra abrir o show de sábado. De graça."], ["Vaiado pelo Fiado", "Na segunda nota o Fiado começou a uivar. Na terceira, o bar inteiro uivou junto. O Naldo dedicou a próxima 'ao rapaz que não nasceu pra isso'."]],
-	"nelsinho": ["Cobrar o Nelsinho no megafone do carro do ovo", ["Pagou de vergonha", "O bairro inteiro ouviu. O Nelsinho pagou metade na hora, só pra você desligar. É a primeira dívida que ele paga desde o Plano Real."], ["Virou sócio da dívida", "O Nelsinho pegou o megafone e anunciou que vocês dois são sócios. Agora tem três pessoas te cobrando o que é dele."]],
+	"nelsinho": ["Cobrar o Nelsinho no megafone do carro do ovo", ["Pagou de vergonha", "O bairro inteiro ouviu. O Nelsinho pagou metade na hora, só pra você desligar. Dívida paga pelo Nelsinho é que nem cometa: passa rápido e o bairro inteiro sai pra ver."], ["Virou sócio da dívida", "O Nelsinho pegou o megafone e anunciou que vocês dois são sócios. Agora tem três pessoas te cobrando o que é dele."]],
 	"beto": ["Oferecer um real pela caminhonete, com cara séria", ["Negociador nato", "O Beto contra-ofertou um e cinquenta. Vocês fecharam em um e vinte. A caminhonete não anda, mas é sua. Tecnicamente."], ["Humilhado pelo Beto", "O Beto te vendeu uma capinha de celular por cinco reais. Você nem tem esse modelo de celular. Ele é bom."]]}
 
 ## Reação falada de cada um quando a loucura dá certo / dá errado (texto do balão = áudio).
@@ -882,11 +882,16 @@ static func louco_bar(S, M, pid: String) -> void:
 		var arte := "res://assets/ui/cenas/louco_%s.png" % pid
 		if ResourceLoader.exists(arte): S._fundo_cena(arte)
 		Sfx.play("ooh", -6)
-		await M.say(pid, String(LOUCO_FALA[pid][0 if deu else 1]), "lc_ok" if deu else "lc_no")
+		if pid == "genivaldo" and me == "osvaldo" and not deu:
+			await M.narrate("O Genivaldo arregalou o olho, apontou pro Osvaldo e gritou: 'LADRÃO DE CANA!'. Pro dono da cana.")
+		else:
+			await M.say(pid, String(LOUCO_FALA[pid][0 if deu else 1]), "lc_ok" if deu else "lc_no")
 		S._fundo_fora()
 	if deu:
 		if pid == "nelsinho" or pid == "beto": GS.add_money(6.0, me, "meteu o louco e deu certo")
 		await M.desfecho(String(L[1][0]), String(L[1][1]), {"moral": 6, String(CORAGEM[me]): 14})
+	elif pid == "genivaldo" and me == "osvaldo":
+		await M.desfecho("Bebeu o próprio estoque", "Ele gritou 'LADRÃO DE CANA!' pro dono da cana. O bar inteiro riu. Você bebeu uma dose que era sua, de uma conta que ele nunca vai pagar. Prejuízo em dobro.", {"moral": -8, String(CORAGEM[me]): 4})
 	else:
 		if pid == "genivaldo": S._pagar(me, 8.0, "", "a conta do Genivaldo")
 		await M.desfecho(String(L[2][0]), String(L[2][1]), {"moral": -8, String(CORAGEM[me]): 4})
@@ -906,7 +911,7 @@ static func firmino(S, M) -> void:
 			await M.say("firmino", "Minino, fumiu minha dentadura, fô! Fem ela eu num grito truco, num como torrefmo e num forrio pra viúva. Acha ela pra mim, uai!", "m_dent")
 			var id: String = await S._menu(me, "Onde procurar a dentadura do Seu Firmino?", [{"t": "No copo do Genivaldo (tem alguma coisa boiando ali)", "id": "copo"},
 				{"t": "Na boca do Fiado", "id": "fiado"}, {"t": "Perguntar pra Dona Cotinha, que ela viu", "id": "cotinha"},
-				{"t": "Emprestar a do Seu Osvaldo escondido", "id": "louco", "tag": "METE O LOUCO"}])
+				{"t": "Emprestar a sua própria dentadura pro Firmino" if me == "osvaldo" else "Emprestar a do Seu Osvaldo escondido", "id": "louco", "tag": "METE O LOUCO"}])
 			match id:
 				"copo":
 					GS.add_money(8.0, me, "gratidão do Firmino")
@@ -917,7 +922,12 @@ static func firmino(S, M) -> void:
 				"cotinha":
 					await M.desfecho("A Cotinha sabia", "A Dona Cotinha sabia onde tava. Sabia a hora, o copo e quem tava do lado. Cobrou uma fofoca em troca. Agora o bairro sabe que você procura dentadura dos outros.", {"moral": 4, S._asp_papo(me): 6})
 				"louco":
-					if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Pegar a dentadura do Osvaldo"):
+					if me == "osvaldo":
+						if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Emprestar a dentadura"):
+							await M.desfecho("Sorriso emprestado", "O Firmino passou o dia com o seu sorriso. Ganhou três partidas de truco e xingou os fregueses com a sua voz. Você atendeu o balcão de boca fechada. Ninguém notou a diferença.", {"moral": 6, String(CORAGEM[me]): 14})
+						else:
+							await M.desfecho("Banguela no balcão", "O Firmino sumiu com a sua dentadura e foi visto sorrindo na missa. Você passou a noite cobrando fiado sem conseguir falar 'fiado'. Saiu 'fiafo'. Ninguém pagou.", {"moral": -8, String(CORAGEM[me]): 4})
+					elif S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Pegar a dentadura do Osvaldo"):
 						await M.desfecho("Dentadura emprestada", "O Firmino passou o dia com o sorriso do Osvaldo. Ganhou três partidas de truco e xingou os fregueses com a voz dele. Ninguém notou. Nem o Osvaldo.", {"moral": -4, String(CORAGEM[me]): 14})
 					else:
 						await M.desfecho("Pego com a boca na botija", "O Osvaldo te pegou com a mão no copo dele. Não deu pra explicar. Não tem explicação que comece com 'eu só queria a sua dentadura'.", {"moral": -12, String(CORAGEM[me]): 4})

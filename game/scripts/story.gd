@@ -115,7 +115,7 @@ func decorate(map: String, ys: Node2D) -> void:
 		if s.begins_with("t") and not GS.f("beto_levou"):
 			Maps.prop(ys, "picape_beto", Vector2(1150, 470), 1.0)
 			Maps.wall(M.map_data["node"], Rect2(1046, 432, 210, 38))
-		if (s == "livre" or s == "semana") and GS.f("delrey_ok") and not M.in_car:
+		if (s == "livre" or s == "semana") and GS.f("delrey_ok") and not M.in_car and not GS.f("dr_guinchado"):
 			Maps.prop(ys, "delrey", Vector2(1010, 470), K)
 			Maps.wall(M.map_data["node"], Rect2(908, 432, 206, 38)).name = "delrey_wall"
 		if s.begins_with("a1") and not GS.f("bike"):
@@ -331,7 +331,7 @@ func _nelsinho() -> void:
 		await M.say("nelsinho", "Qual foi, mermão? Adilson! Voltou pro bairro? Tá com cara de quem perdeu o divórcio E o ônibus.", "x05")
 		await M.say("adilson", "Perdi os dois, Nelsinho. E ainda tô a pé.", "v19_13")
 		await M.say("nelsinho", "A pé? Teu Del Rey não tá no Tonhão desde o carnaval?")
-		await M.say("adilson", "Desde o carnaval do ANO PASSADO.", "v19_14")
+		await M.say("adilson", "Desde o carnaval. Seis meses, Nelsinho. Seis!", "v19_14")
 		await M.say("nelsinho", "Ó, tenho essa magrela aqui. Te empresto. Emprestada, hein? Não é dada. Se sumir, eu te acho.")
 		var c: int = await M.choose("adilson", "O que você responde?", [
 			{"t": "Valeu, Nelsinho. Te devo uma."},
@@ -737,7 +737,7 @@ func _dog() -> void:
 			if c == 1:
 				await M.narrate("Tonhão corre. O Fiado corre mais. Tonhão senta no meio-fio, sem ar.")
 				await M.say("tonhao", "Tá bom... tá bom... toma o pão, desgraça.", "v19_19")
-				await M.desfecho("Perdeu pro caramelo", "O bairro inteiro viu um mecânico de 60 anos ser driblado por um vira-lata. O Bira narrou ao vivo.", {"marra": -10, "moral": -5, "labia": 5})
+				await M.desfecho("Perdeu pro caramelo", "O bairro inteiro viu um mecânico com trinta anos de profissão ser driblado por um vira-lata. O Bira narrou ao vivo.", {"marra": -10, "moral": -5, "labia": 5})
 			else:
 				await M.desfecho("Negócio justo", "Um pão com mortadela por uma chave 13. O Fiado é o melhor negociador do bairro e nem fala.", {"gambiarra": 5, "moral": 5})
 			GS.take("Pão com mortadela", "tonhao")
@@ -785,7 +785,7 @@ func _to_osvaldo() -> void:
 	await M.switch_to("osvaldo", "bar", "balcao", "Tonhão entrou no seu bar com cara de quem vai pedir. Mas antes: fregueses com sede.")
 	M.player.global_position = R(96, 84)
 	M.player.face("s")
-	await M.say("osvaldo", "Cinco da tarde de sexta. Hora de faturar. E o freezer... tá fazendo um barulho esquisito.", "v19_18")
+	await M.say("osvaldo", "Cinco da tarde. Hora de faturar. E o freezer... tá fazendo um barulho esquisito.", "v19_18")
 	await M.say("osvaldo", "Senta aí e espera, Tonhão. Primeiro quem paga.", "x10")
 	M.state = "play"
 	M.refresh_objective()
@@ -1083,7 +1083,7 @@ func _adilson_chega() -> void:
 	elif GS.f("bobina_presa"):
 		await M.say("osvaldo", "A bobina tá com o Firmino. Quer? Ganha dele.", "v19_28")
 	else:
-		await M.say("tonhao", "...a bobina tá aqui no meu bolso! Amanhã cedo eu monto.", "v19_32")
+		await M.say("tonhao", "...a bobina tá aqui no meu bolso! Me dá meia hora que eu monto.", "v19_32")
 	if GS.f("dedicatoria"):
 		await M.say("bira", "E agora, no horário nobre: dedicatória do Adilson pra Sandra Furacão! Atenção, casal apaixonado!", "x29")
 		await M.say("naldo", "Ai, ai, ai... coração!", "coracao")
@@ -1144,7 +1144,7 @@ func _epilogo() -> void:
 	GS.advance_time(40)
 	await M.fade_out()
 	GS.step = "livre"
-	await M.narrate("Meia hora depois. Tonhão monta a bobina no Del Rey com a lanterna do celular do Genivaldo, que acabou a bateria duas vezes.")
+	await M.narrate("Meia hora depois, como prometido (milagre): Tonhão monta a bobina no Del Rey com a lanterna do celular do Genivaldo, que acabou a bateria duas vezes.")
 	GS.setf("delrey_ok")
 	await M.go_map("rua", "oficina", false, false)
 	M.state = "busy"

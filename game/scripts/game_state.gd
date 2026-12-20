@@ -242,7 +242,9 @@ func add_xp(amount: int, reason: String, pid: String = "") -> void:
 func add_money(delta: float, pid: String = "", reason: String = "") -> void:
 	if pid == "":
 		pid = current
-	chars[pid]["money"] = snappedf(chars[pid]["money"] + delta, 0.01)
+	var novo := snappedf(chars[pid]["money"] + delta, 0.01)
+	if novo < 0.0 and pid != "osvaldo": novo = 0.0   # só o caixa do bar fica no vermelho
+	chars[pid]["money"] = novo
 	money_changed.emit(pid, delta)
 	if reason != "":
 		toast.emit(("%s %s" % [brl(delta, true), reason]).strip_edges(), "money" if delta >= 0 else "loss")

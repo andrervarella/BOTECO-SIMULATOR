@@ -36,7 +36,7 @@ static func aberta() -> bool:
 	return int(GS.f("dia", 2)) >= ABRE_NO_DIA
 
 static func barrado_ate() -> int:
-	return int(GS.f("primas_barrado_ate", 0))
+	return int(GS.f("primas_barrado_ate_" + GS.current, 0))
 
 static func barrado() -> bool:
 	return barrado_ate() >= int(GS.f("dia", 2))
