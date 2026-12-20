@@ -825,6 +825,15 @@ const LOUCO_BAR := {
 	"nelsinho": ["Cobrar o Nelsinho no megafone do carro do ovo", ["Pagou de vergonha", "O bairro inteiro ouviu. O Nelsinho pagou metade na hora, só pra você desligar. É a primeira dívida que ele paga desde o Plano Real."], ["Virou sócio da dívida", "O Nelsinho pegou o megafone e anunciou que vocês dois são sócios. Agora tem três pessoas te cobrando o que é dele."]],
 	"beto": ["Oferecer um real pela caminhonete, com cara séria", ["Negociador nato", "O Beto contra-ofertou um e cinquenta. Vocês fecharam em um e vinte. A caminhonete não anda, mas é sua. Tecnicamente."], ["Humilhado pelo Beto", "O Beto te vendeu uma capinha de celular por cinco reais. Você nem tem esse modelo de celular. Ele é bom."]]}
 
+## Reação falada de cada um quando a loucura dá certo / dá errado (texto do balão = áudio).
+const LOUCO_FALA := {
+	"firmino": ["Seis?! Ocê tá doido, minino! Eu num pago pra ver, não, sô! Fui!", "Deixa eu ver essas carta... Uai, isso aí é o cardápio, sô!"],
+	"gumercindo": ["Bah... só louco ou parente faz isso. Toma outra cuia, vivente.", "Frio, tchê? Te dou três quadras de vantagem."],
+	"genivaldo": ["Ninguém nunca fez isso por mim. Tu salvou meu fígado, irmão.", "Ladrão de cana! Osvaldo, bota na conta dele! A de hoje e a de dois mil e dezenove!"],
+	"naldo": ["Ficou tão ruim que ficou bom. Sábado tu abre o show. De graça.", "A próxima vai pro rapaz que não nasceu pra isso."],
+	"beto": ["Um real? Um e cinquenta. Tá, um e vinte, e não se fala mais nisso.", "Caminhonete não. Mas leva essa capinha por cinco. É a tua cara."],
+}
+
 static func louco_bar(S, M, pid: String) -> void:
 	var me: String = GS.current
 	GS.setf("louco_" + pid, int(GS.f("dia", 2)))
@@ -839,6 +848,13 @@ static func louco_bar(S, M, pid: String) -> void:
 			await M.say("nelsinho", "Atenção, bairro! Eu e esse aí somos sócios na dívida! Quem quiser receber, cobra dele!", "mega")
 		else:
 			Sfx.play("risada", -4)
+		S._fundo_fora()
+	elif LOUCO_FALA.has(pid):
+		# cena da loucura + a reação do personagem, falada
+		var arte := "res://assets/ui/cenas/louco_%s.png" % pid
+		if ResourceLoader.exists(arte): S._fundo_cena(arte)
+		Sfx.play("ooh", -6)
+		await M.say(pid, String(LOUCO_FALA[pid][0 if deu else 1]), "lc_ok" if deu else "lc_no")
 		S._fundo_fora()
 	if deu:
 		if pid == "nelsinho" or pid == "beto": GS.add_money(6.0, me, "meteu o louco e deu certo")

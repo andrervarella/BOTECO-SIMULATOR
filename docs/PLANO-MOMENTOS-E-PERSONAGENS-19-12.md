@@ -121,3 +121,21 @@ Código: game/scripts/semana/momentos.gd + minigames penalti.gd, bingo.gd, buzio
 - Mete o louco do Nelsinho ("cobrar no megafone do carro do ovo"): cena nova assets/ui/cenas/ovo_cobranca.png (PixelLab; emblema da grade apagado),
   o carro do ovo dá o recado em voz alta e, se der errado, o Nelsinho responde no megafone (voz dele, chave "mega").
 - PENDÊNCIA: os outros "mete o louco" do bar (Firmino, Gumercindo, Genivaldo, Naldo, Beto) continuam só com o texto do desfecho, sem cena nem voz.
+
+
+## Status 20/12, 0h30 — fechamento do protótipo (o que dependia do Claude)
+FEITO
+- Artes dos dois finais da meta: endings/desfecho_bar_salvo.jpg e desfecho_beto_capinhas.jpg (PixelLab).
+- Pagode com feijoada: ui/cenas/pagode_feijoada.png, mostrada na abertura do pagode de sábado.
+- Animação de andar (6 quadros, 4 direções) para Zizico, Jurandir, Lourival, Padre, Prefeito, Uélinton e Zuleide. Folhas antigas em /home/claude/assets_raw/*_1quadro.png.
+- Mete o louco do bar: cena (ui/cenas/louco_<pid>.png) e reação falada (chaves lc_ok / lc_no) para Firmino, Gumercindo, Genivaldo, Naldo e Beto, nas vozes aprovadas.
+- Mete o louco em três escolhas do primeiro dia (cobrar o Nelsinho, pegar o serviço do Osvaldo, cobrar o Genivaldo). Sem voz.
+- Esconderijo: o Adilson aparece como boneco, não mais como retrato. Retrato do Vardeci sem fundo.
+- pedidos-chatgpt/LOTE-03: não precisa mais do ChatGPT. Casa das Primas e obra do Vardeci já tinham arte no jogo (primas_fachada.png, obra_casa.png).
+
+NÃO FEITO, E POR QUÊ
+- Voz nos desfechos e conferência das 221 falas de bordão: o ElevenLabs está com cerca de 7.900 créditos de 131.000 até a virada do mês. Não cabe.
+- "Vaneirão das tias": a arte foi gerada (marketing/artes-extras/vaneirao_das_tias.png), mas o evento não existe no jogo. Fica como ideia.
+- Mete o louco nas outras 8 escolhas do primeiro dia e nas 31 da semana que ainda não têm.
+- Placa do campeonato de dança: mantida "FLASHBACK" (o campeonato é do baile flashback).
+- Nada disto foi testado em celular pelo Claude.

@@ -71,8 +71,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
-	if ResourceLoader.exists("res://assets/portraits/adilson.png"):
-		_por = load("res://assets/portraits/adilson.png")
+	if ResourceLoader.exists("res://assets/chars/adilson.png"):
+		var at := AtlasTexture.new(); at.atlas = load("res://assets/chars/adilson.png"); at.region = Rect2(0, 0, 64, 64)
+		_por = at
 	if ResourceLoader.exists(bg_path): _bg = load(bg_path)
 	if ResourceLoader.exists(sprite_path): _spr = load(sprite_path)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -91,7 +92,7 @@ func _layout() -> void:
 	_boxes = []
 	var W := size.x; var H := size.y
 	_lay_w = W
-	_btn = Rect2(W - 150, H - 78, 138, 40)
+	_btn = Rect2(W - 150, 86, 138, 36)
 	if _bg:
 		_k = maxf(W / _bg.get_width(), H / _bg.get_height())
 		# preso embaixo: corta o teto (a faixa de texto fica lá) e mostra o chão onde o caçador anda
@@ -250,12 +251,12 @@ func _draw() -> void:
 	if me < _boxes.size() and _por:
 		var r2: Rect2 = _boxes[me]
 		var bob := sin(tt * (5.0 + 9.0 * _perto)) * (3.0 + 3.0 * _perto) - _pulo * 14.0
-		var ps := clampf(r2.size.x * 0.5, 34.0, 54.0)
-		var pp := Vector2(r2.end.x - ps * 0.85, maxf(r2.position.y + 4, 90.0) + bob) + sh
-		draw_circle(pp + Vector2(ps, ps) / 2, ps * 0.62, Color(0, 0, 0, 0.45))
-		draw_texture_rect(_por, Rect2(pp, Vector2(ps, ps)), false)
-		draw_arc(pp + Vector2(ps, ps) / 2, ps * 0.6, 0, TAU, 32, UiTheme.YELLOW, 2.0, true)
-		_etiqueta(pp + Vector2(ps / 2, -16), "VOCÊ" if _perto < 0.55 else "SAI DAÍ!", UiTheme.YELLOW if _perto < 0.55 else UiTheme.RED)
+		var ps := clampf(r2.size.x * 0.95, 96.0, 136.0)
+		var pp := Vector2(r2.get_center().x - ps * 0.5, maxf(r2.position.y - ps * 0.12, 96.0) + bob) + sh
+		# só a metade de cima do boneco aparece: ele está agachado atrás do esconderijo
+		draw_texture_rect_region(_por, Rect2(pp, Vector2(ps, ps * 0.62)), Rect2(0, 0, 64, 40))
+		draw_line(pp + Vector2(ps * 0.25, ps * 0.62), pp + Vector2(ps * 0.75, ps * 0.62), Color(0, 0, 0, 0.55), 3.0)
+		_etiqueta(pp + Vector2(ps / 2, -6), "VOCÊ" if _perto < 0.55 else "SAI DAÍ!", UiTheme.YELLOW if _perto < 0.55 else UiTheme.RED)
 	# textos em faixas
 	MgUi.faixa(self, 0, 76, W)
 	draw_string_outline(_font, Vector2(0, 28) + sh, msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, 4, Color(0, 0, 0, 0.8))
@@ -278,7 +279,7 @@ func _draw() -> void:
 		draw_rect(_btn, bc); draw_rect(_btn, UiTheme.YELLOW if not distrai_usado else Color(UiTheme.CREAM, 0.3), false, 2.0)
 		var bt := "DISTRAIR (1x)" if not distrai_usado else "já usou"
 		var bw := _font.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		draw_string(_font, Vector2(_btn.position.x + (_btn.size.x - bw) / 2, _btn.position.y + 26), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UiTheme.CREAM if not distrai_usado else Color(UiTheme.CREAM, 0.4))
+		draw_string(_font, Vector2(_btn.position.x + (_btn.size.x - bw) / 2, _btn.position.y + 24), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UiTheme.CREAM if not distrai_usado else Color(UiTheme.CREAM, 0.4))
 
 func _cacador(pe: Vector2) -> void:
 	var esc := 2.1 * _k

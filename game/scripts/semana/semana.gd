@@ -886,7 +886,9 @@ func _pagode_feijoada() -> void:
 		await M.say("osvaldo", "Feijoada no sábado e pagode? Aqui não é casamento. ...Mas que o cheiro tá bom, tá.", "v19_02")
 		return
 	Sfx.theme("zemaria")   # pagode
+	if ResourceLoader.exists("res://assets/ui/cenas/pagode_feijoada.png"): _fundo_cena("res://assets/ui/cenas/pagode_feijoada.png")
 	await M.say("naldo", "Boa noite, minha gente! Hoje o pagode é beneficente: cada garfada salva um copo americano!")
+	_fundo_fora()
 	var res: Dictionary = await M.run_minigame(Atendimento.new(GS.attr("osvaldo", "paciencia")))
 	var v: float = snappedf(float(res["money"]) * 2.5 + 15.0, 0.5)
 	_sf("lata_bar", DP.lata() + v)

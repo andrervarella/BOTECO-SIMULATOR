@@ -280,7 +280,18 @@ func _nelsinho() -> void:
 			{"t": "Rolo não. Dinheiro."},
 			{"t": "Que rolo?"},
 			{"t": "Duvido que tu não tem dinheiro no bolso.", "tag": "DUVIDO!"},
+			{"t": "Virar o Nelsinho de cabeça pra baixo e sacudir", "tag": "METE O LOUCO"},
 		])
+		if c0 == 3:
+			if randf() < 0.35 + 0.08 * GS.attr("osvaldo", "pulso"):
+				Sfx.play("moedas", -2)
+				await M.narrate("Caíram do Nelsinho: R$ 8,40 em moeda, um isqueiro, três bilhetes de rifa vencida e um dente que não era dele.")
+				_cobrar("Nelsinho Caô", 8.4)
+				await M.desfecho("Cofrinho de malandro", "O Nelsinho disse que foi assalto. O bar inteiro testemunhou a favor do Osvaldo. O dente ninguém reclamou.", {"pulso": 15, "moral": -3})
+			else:
+				Sfx.play("fracasso", -6)
+				_cobrar("Nelsinho Caô", 0.0)
+				await M.desfecho("Coluna do Osvaldo", "O Nelsinho pesa mais do que parece. O Osvaldo travou as costas no meio do caminho e o Nelsinho ainda cobrou cinco reais pela 'massagem'.", {"pulso": 4, "moral": -6})
 		match c0:
 			0:
 				await M.say("nelsinho", "Vinte agora. O resto... quando o rolo render.")
@@ -375,7 +386,15 @@ func _osvaldo() -> void:
 		var c: int = await M.choose("adilson", "Responder:", [
 			{"t": "Fechado. Cadê os engradados?"},
 			{"t": "Duvido que o senhor paga adiantado.", "tag": "DUVIDO!"},
+			{"t": "Eu levo os três de uma vez. No ombro. Assobiando.", "tag": "METE O LOUCO"},
 		])
+		if c == 2:
+			if randf() < 0.3 + 0.08 * GS.attr("adilson", "coragem"):
+				GS.add_money(5, "adilson", "gorjeta de espanto")
+				await M.desfecho("Hércules de chinelo", "Você levantou os três engradados, deu dois passos e a rua aplaudiu. No terceiro passo você largou tudo, mas ninguém viu: já tavam filmando o começo.", {"coragem": 15, "moral": 4})
+			else:
+				Sfx.play("fracasso", -6)
+				await M.desfecho("Coluna de cristal", "Você abaixou pra pegar os três e não levantou mais. O Osvaldo te desdobrou com o rodo. Agora é um engradado por vez, que nem gente.", {"coragem": 4, "moral": -5})
 		if c == 1:
 			if _check_labia():
 				await M.say("osvaldo", "...Tá. Dez agora. O resto quando terminar. E não conta pra ninguém que eu fiz isso.", "v19_10")
@@ -854,7 +873,17 @@ func _genivaldo() -> void:
 			{"t": "Amo nada. Paga!"},
 			{"t": "Paga o que tiver no bolso e o resto fica pra amanhã."},
 			{"t": "Se pagar trinta, o Naldo canta uma pra você.", "tag": "BOTA PILHA"},
+			{"t": "Cobrar cantando a dívida em ritmo de sofrência", "tag": "METE O LOUCO"},
 		])
+		if c == 3:
+			if randf() < 0.35 + 0.08 * GS.attr("osvaldo", "pulso"):
+				await M.narrate("O Osvaldo cantou: 'cento e quarenta e sete e cinquentaaa... desde o carnaval que tu não me pagaaa...'. O Genivaldo chorou no segundo verso.")
+				_cobrar("Genivaldo 51", 30.0)
+				await M.desfecho("Sofrência de cobrança", "O Genivaldo pagou trinta e pediu bis. O Naldo quer gravar. A dívida virou a música mais pedida do bar.", {"negociacao": 15, "moral": 5})
+			else:
+				Sfx.play("fracasso", -6)
+				_cobrar("Genivaldo 51", 0.0)
+				await M.desfecho("Chorou o bar inteiro", "O Osvaldo desafinou tanto que o bar inteiro chorou. De pena. O Genivaldo passou o chapéu pra ajudar o Osvaldo e ficou com o dinheiro.", {"paciencia": 6, "moral": -5})
 		match c:
 			0:
 				if randf() < 0.3 + 0.1 * GS.attr("osvaldo", "negociacao"):

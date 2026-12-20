@@ -138,7 +138,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -169,7 +169,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -180,6 +180,20 @@ func _debug_scene(c: String) -> void:
 				"pensao": await story.semana._pensao()
 				"camptruco": await MO.camp_truco(story.semana, self)
 				"louconel": await MO.louco_bar(story.semana, self, "nelsinho")
+				"loucofir": await MO.louco_bar(story.semana, self, "firmino")
+				"loucogum": await MO.louco_bar(story.semana, self, "gumercindo")
+				"loucogen": await MO.louco_bar(story.semana, self, "genivaldo")
+				"louconal": await MO.louco_bar(story.semana, self, "naldo")
+				"loucobet": await MO.louco_bar(story.semana, self, "beto")
+				"andam":
+					# os sete que ganharam animação de andar, em fila, andando de um lado pro outro
+					var k := 0
+					for q in ["dico", "jurandir", "lourival", "padre", "prefeito", "uelinton", "zuleide"]:
+						var a2 = preload("res://scripts/actor.gd").new(); a2.setup(q)
+						(map_data["ysort"] as Node).add_child(a2)
+						a2.global_position = player.global_position + Vector2(-260 + k * 60, -30 + (k % 2) * 50)
+						a2.walk_to(a2.global_position + Vector2(240, 0), 50.0)
+						k += 1
 				"menu8":
 					await choose("firmino", "Ó quem chegou! Senta aí, minino. Ou vai ficar em pé que nem poste, sô?", [{"t": "A dentadura do Firmino sumiu", "tag": "MISSÃO"}, {"t": "Truco valendo grana"},
 						{"t": "Entrar no campeonato de truco do bar (inscrição R$ 10)", "tag": "CAMPEONATO"}, {"t": "Puxar uma fofoca"}, {"t": "Cobrar o fiado (R$ 62,00)"},
