@@ -84,6 +84,9 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo": demo = true; GS.demo = true
 		if a.begins_with("--cena="): demo_cena = a.split("=")[1]
+		if a == "--robo":   # cena de teste rodada pelo robô: escolhe ao acaso, sem esperar toque
+			auto = true
+			auto_choice = func(o: Array) -> int: return randi() % o.size()
 		if a.begins_with("--picks="):
 			for x in a.split("=")[1].split(","): demo_picks.append(int(x))
 		if a.begins_with("--zoom="):
@@ -139,7 +142,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -170,7 +173,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -180,12 +183,43 @@ func _debug_scene(c: String) -> void:
 				"vassoura": await MO.vassoura(story.semana, self)
 				"pensao": await story.semana._pensao()
 				"camptruco": await MO.camp_truco(story.semana, self)
+				"entrega": await cena_ida(1420.0, "bike", "Vendinha do Zizico. Entregou certinho. O cliente conferiu o lacre e cheirou a sacola.")
+				"desfile": GS.setf("delrey_ok", true); await story.semana._delrey_rua()
 				"loucomenu":
 					# passa por TODAS as loucuras de menu, uma atrás da outra (teste)
 					for k in story.semana.LOUCO_MENU.keys():
 						GS.current = ["adilson", "tonhao", "osvaldo"][randi() % 3]
 						await story.semana._louco_faz(k)
 					print("LOUCOMENU OK ", story.semana.LOUCO_MENU.size())
+				"tiozada":
+					# todas as cenas do Dirceu e do Cícero, várias vezes (as escolhas e os testes de sorte variam)
+					var TZ = preload("res://scripts/semana/tiozada.gd")
+					GS.setf("dia", 5)
+					for rodada in 4:
+						for k in ["dirceu_conhece", "dirceu_luz", "dirceu_negocio", "cicero_conhece", "cicero_capeta", "cicero_bueiro", "dirceu_sermao_dia"]: GS.setf(k, false if k != "dirceu_sermao_dia" else 0)
+						GS.current = ["adilson", "tonhao", "osvaldo", "adilson"][rodada]
+						await TZ.dirceu(story.semana, self)
+						await TZ.poste(story.semana, self)
+						await TZ.negocio(story.semana, self)
+						await TZ.sermao(story.semana, self)
+						await TZ.cicero(story.semana, self)
+						await TZ.cicero(story.semana, self)
+						await TZ.capeta(story.semana, self)
+						await TZ.bueiro(story.semana, self)
+					for rodada in 2:
+						GS.setf("tico_conhece", false); GS.setf("tico_vendas", 0); GS.setf("tico_dia", 0)
+						await TZ.tico(story.semana, self)
+						for k in 4:
+							GS.setf("tico_dia", 0); GS.add_money(30.0, GS.current, "teste")
+							await TZ.tico(story.semana, self)
+						for k2 in ["enc_dirceu_tico", "enc_dirceu_firmino", "enc_cicero_osvaldo", "enc_cicero_zemaria", "enc_tico_expedito", "enc_tico_cicero"]: GS.setf(k2, false)
+						for q in ["dirceu", "cicero", "tico", "dirceu", "cicero", "tico"]:
+							GS.setf("enc_dia", 0); GS.setf("dia", 2 + randi() % 5)
+							await TZ.encontro(story.semana, self, q)
+					print("TIOZADA OK")
+				"dirceu": GS.setf("dia", 5); await story.semana.interact("dirceu")
+				"cicero": GS.setf("dia", 5); GS.setf("cicero_conhece", true); await story.semana.interact("cicero")
+				"tico": GS.setf("dia", 3); GS.setf("tico_conhece", true); await story.semana.interact("tico")
 				"loucomenu2":
 					var rr: String = await story.semana._menu_l("vendinha", "dico", "Vai levar o quê, macho?", [{"t": "Pão com mortadela (R$ 4)", "id": "pao"}, {"t": "Só olhando, Zizico.", "id": "nada"}])
 					print("MENU_L devolveu ", rr)
@@ -693,6 +727,64 @@ func choose(pid: String, text: String, opts: Array) -> int:
 	dlg.close()
 	return i
 
+## Nada some sozinho: espera um toque (ou Enter) pra seguir. No robô e na gravação usa o tempo.
+func espera_toque(t_auto := 2.0) -> void:
+	if auto:
+		await get_tree().process_frame; return
+	if demo:
+		await get_tree().create_timer(t_auto).timeout; return
+	var c := Control.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(c)
+	var l := UiTheme.label("toque pra continuar  »", 13, UiTheme.YELLOW)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); l.position.y -= 34
+	c.add_child(l)
+	var ok := [false]
+	c.gui_input.connect(func(e: InputEvent) -> void:
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed: ok[0] = true)
+	await get_tree().create_timer(0.35).timeout
+	while not ok[0]:
+		if Input.is_action_just_pressed("ui_accept"): ok[0] = true
+		await get_tree().process_frame
+	c.queue_free()
+
+## AÇÃO NA TELA: o personagem vai de verdade até o lugar (a pé, de bike ou de Del Rey), o narrador
+## comenta (toque pra seguir) e ele volta. Só na rua; em outro mapa fica só a narração.
+func cena_ida(x_destino: float, modo: String, narracao: String, volta := true) -> void:
+	if auto or map_id != "rua" or player == null:
+		await narrate(narracao); return
+	var antes: String = state
+	state = "busy"
+	var origem: Vector2 = player.global_position
+	var de_bike := on_bike
+	var carro: Sprite2D = null
+	if modo == "bike" and not on_bike: set_bike(true)
+	if modo == "carro":
+		for cc in world.find_children("delrey", "Sprite2D", true, false): carro = cc
+		Sfx.play("motor_falha", -8)
+	var alvo := Vector2(x_destino, origem.y)
+	var vel := 230.0 if modo != "pe" else 110.0
+	if carro:
+		player.visible = false
+		var c0: Vector2 = carro.global_position
+		var tw := create_tween(); tw.tween_property(carro, "global_position:x", x_destino, absf(x_destino - c0.x) / 150.0)
+		var cam_tw := create_tween(); cam_tw.tween_property(player, "global_position:x", x_destino, absf(x_destino - c0.x) / 150.0)
+		await tw.finished
+		await narrate(narracao)
+		if volta:
+			var tb := create_tween(); tb.tween_property(carro, "global_position:x", c0.x, absf(x_destino - c0.x) / 190.0)
+			var cb := create_tween(); cb.tween_property(player, "global_position:x", origem.x, absf(x_destino - c0.x) / 190.0)
+			await tb.finished
+		player.global_position = origem; player.visible = true
+	else:
+		await player.walk_to(alvo, vel)
+		await narrate(narracao)
+		if volta: await player.walk_to(origem, vel)
+		if modo == "bike" and not de_bike: set_bike(false)
+	player.play_idle()
+	state = antes
+
 func narrate(text: String) -> void:
 	await say("narrador", text)
 
@@ -748,7 +840,7 @@ func switch_to(pid: String, map: String, spawn: String, line: String) -> void:
 	var tw := create_tween(); tw.tween_property(card, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 	Sfx.play("carta")
 	await fade_in()
-	await get_tree().create_timer(2.6).timeout
+	await espera_toque(2.6)
 	var tw2 := create_tween(); tw2.tween_property(card, "modulate:a", 0.0, 0.3)
 	await tw2.finished
 	card.queue_free()
@@ -976,7 +1068,7 @@ const MG_SURPRESAS := {
 	"atendimento": ["O Fiado pulou no balcão e lambeu o copo do Firmino!", "O Genivaldo pediu 'a de sempre'. Ninguém sabe qual é."],
 	"tijolo": ["A betoneira do Vardeci engasgou e soltou um peido de cimento!", "O Vardeci gritou da rede: 'TÁ TORTO, PATRÃO!'"],
 	"truco": ["O Zé Maria grita do balcão: 'Ô Firmino, tu joga com a mão ou com o pé?'", "A Dona Cotinha espiou tuas cartas pela janela. Já contou pro bairro."],
-	"espetinho": ["O carro do ovo passou e todo mundo virou pra ver o preço!", "O Severino espirrou e o espeto quase caiu!"],
+	"espetinho": ["O carro do ovo passou e todo mundo virou pra ver o preço!", "O Cícero espirrou e o espeto quase caiu!"],
 	"sinuca": ["O Genivaldo encostou na mesa bem na hora da tacada!", "A Bira FM tocou a música da ex do Nelsinho. Ele ficou abalado."],
 	"conserto": ["O Fiado sumiu com a chave 13 de novo!", "O cliente pergunta pela quinta vez: 'vai demorar?'"],
 	"danca": ["O Naldo trocou pra sofrência no meio da música!", "O fio da caixa de som tá bem no meio da pista..."],

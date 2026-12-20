@@ -76,3 +76,10 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # uelinton   (aguardando) 1ª rodada reprovada: tem que ser mais fina e irritante. 2ª rodada: FthtvlhbRBQ66ZEjwvL9 | ctJYP2p6cghY9dCC0bK2 | ItpEmPmTzbLC2tXmfyyu
 #   uelinton 3ª rodada (mais fina ainda): ua51mWAdplAOTWaxjihn | r9lmEsd96cgeEIJPpXqk | LBtuz0CuV7W2ihqJHHBZ
 # uelinton   ua51mWAdplAOTWaxjihn  Uélinton motoboy, voz fina e irritante — APROVADA 19/12 (rodada 3, voz 1). 4 falas em vox/uelinton.
+# 20/12/2026 — vozes novas (criadas por descrição, sem clonar ninguém), aprovadas pelo André
+# dirceu     49qnwEZDEMOBem0M74Yk  Seu Dirceu, tiozão caipira do interior paulista, 62 — voz 2 do cartão. 28 falas em vox/dirceu.
+# cicero     MxPwoMTCEH8sMwVAnene  Cícero Diferenciado, vaqueiro nordestino do espetinho, 60 — voz 1. 20 falas em vox/cicero. Substituiu o Severino (a voz "Sergio Funny" do Severino era da biblioteca; não ocupava vaga).
+# tico       5PXHLW1TGDvRYlF18S4Y  Tico Desapego, malandro da periferia paulista, 45 — voz 2. 26 falas em vox/tico.
+# Para abrir vaga, o André apagou 3 vozes de teste do 8 Segundos: Zito A3, César Goianeiro e Beto Cerrado (o piloto usa só Bruno Estradeiro e Marreco).
+# Falas novas também gravadas nas vozes aprovadas: Adilson/Tonhão/Osvaldo (pechincha), Osvaldo, Naldo, Expedito, Firmino e Zé Maria (encontros). Lista completa em game/assets/audio/vox/*/ (chaves n01.., enc_*, pg_*, pitch_*, pede_*, orig_*).
+# Corte das gravações em lote: tools/corta_scribe.py (alinha com a transcrição do ElevenLabs Scribe, que é grátis).

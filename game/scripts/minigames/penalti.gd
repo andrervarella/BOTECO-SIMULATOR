@@ -92,7 +92,7 @@ func _resolve() -> void:
 	if my > 0.9:
 		msg = ["ISOLOU! Foi no telhado da Dona Cotinha!", "Mandou na lua! O Fiado foi buscar e não voltou."][randi() % 2]
 	elif mx < 0.05 or mx > 0.95:
-		msg = ["NA TRAVE! A trave entortou mais um pouco.", "Pra fora! Acertou o isopor do Severino."][randi() % 2]
+		msg = ["NA TRAVE! A trave entortou mais um pouco.", "Pra fora! Acertou o isopor do Cícero."][randi() % 2]
 	elif absf(mx - kx) < alcance:
 		msg = ["O Tonelada pegou! E nem tirou o palito da boca!", "Defendeu de barriga! Sem querer!"][randi() % 2]
 	else:

@@ -205,3 +205,19 @@ Método: 13 partidas completas pelo robô (primeiro dia + semana, caminhos difer
 - **Bar:** `sfx/amb_bar.ogg` trocado por burburinho de gente conversando (PixelLab, 18 s em loop) e canal de ambiente subiu de -16 para -11 dB. O antigo ficou guardado fora do jogo.
 - **Vardeci:** as 8 desculpas reescritas mais escrachadas (parede torta de propósito, porta que abre pra parede, vó que morreu pela terceira vez, tomada no box, piso com caimento pro quarto, janela pra sala do vizinho, cano que sobrou, nível torto de sexta) e regravadas na mesma voz 1iqz4vx5bbhE216RFB4P. Áudios antigos guardados fora do jogo.
 - **Não conferido:** nada disso foi ouvido; só medido volume e conferida a contagem de palavras do corte.
+
+## Status 20/12 (tarde) — tiozada da rua + nada some sozinho
+- **Personagens novos (originais, a partir da pesquisa em docs/pesquisa-humor/):** Seu Dirceu (tiozão da rua,
+  aparece a partir de terça), Cícero Diferenciado (espetinho, substitui o Severino em tudo: barraca, bico na brasa,
+  minigame do Fiado com 3 artes novas, placa do mapa) e Tico Desapego (vende um "achado" por dia com pechincha).
+  Sprites, retratos e vozes novas (ElevenLabs, aprovadas pelo André). Código: game/scripts/semana/tiozada.gd.
+- **Encontros** entre os novos e o bairro (Osvaldo, Zé Maria, Firmino, Expedito), um por dia no máximo, só quando
+  faz sentido na história (ex.: o Expedito só fala do sumiço depois que o Tico já vendeu duas coisas).
+- **Tonhão** ganhou o discurso de patrão de oficina; **Prefeito** a "emenda" no óculos do Dirceu; **Bira** os recados.
+- **Toque pra continuar:** o cartão de troca de personagem não some mais sozinho (espera_toque em main.gd).
+- **Ação na tela** (cena_ida em main.gd): as entregas do Uélinton acontecem pedalando até o endereço escolhido,
+  com o narrador contando acerto/erro; a volta de Del Rey com o Genivaldo e o desfile no ponto de ônibus andam de verdade.
+- Testes: cena "tiozada" (todas as escolhas dos três, 4 rodadas), robô de cenas 0 erros, semanas completas
+  nas sementes 41, 77 e 5 sem erro (o robô agora visita Dirceu, Cícero e Tico). 91 falas novas conferidas
+  palavra a palavra com o balão (transcrição do ElevenLabs).
+- Não conferido: no celular de verdade; áudio de ouvido; avisos curtos (toasts) ainda somem sozinhos.

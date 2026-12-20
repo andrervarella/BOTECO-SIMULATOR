@@ -9,7 +9,7 @@ const PLACES := [
 	{"id": "bar", "label": "Bar do Osvaldo", "pos": Vector2(0.33, 0.42), "target": ["bar", "porta"]},
 	{"id": "oficina", "label": "Oficina Deus Dará", "pos": Vector2(0.62, 0.40), "target": ["oficina", "porta"]},
 	{"id": "praca", "label": "Praça", "pos": Vector2(0.43, 0.62), "target": ["rua", "praca"]},
-	{"id": "brasa", "label": "Brasa do Severino", "pos": Vector2(0.37, 0.92), "target": ["rua", "praca"]},
+	{"id": "brasa", "label": "Espetinho do Cícero", "pos": Vector2(0.37, 0.92), "target": ["rua", "praca"]},
 	{"id": "rua", "label": "Rua do bairro", "pos": Vector2(0.50, 0.45), "target": ["rua", "inicio"]},
 	{"id": "casa", "label": "Obra da casa do Adilson", "pos": Vector2(0.28, 0.68), "special": "obra"},
 	{"id": "mercearia", "label": "Mercearia", "pos": Vector2(0.71, 0.68), "lock": "A mercearia abre em breve. O dono foi buscar troco em 2019."},
@@ -88,9 +88,9 @@ func _draw() -> void:
 		_rect = Rect2((Vector2(W, H) - sz) / 2.0, sz)
 		draw_texture_rect(_tex, _rect, false)
 		draw_rect(_rect, UiTheme.YELLOW, false, 2.0)
-	# placa nova por cima do nome antigo da barraca (é a brasa do Severino)
+	# placa nova por cima do nome antigo da barraca (é o espetinho do Cícero)
 	var bp := _p(Vector2(0.30, 0.825))
-	_plaque("  BRASA DO SEVERINO  ", bp, 13)
+	_plaque("  ESPETINHO DO CÍCERO  ", bp, 13)
 	# placa da Casa das Primas (rosa), por cima da casinha do canto
 	_plaque_cor("CASA DAS PRIMAS", _p(Vector2(0.905, 0.735)), 10, Color("8a1f5c"))
 	for pl in _places():

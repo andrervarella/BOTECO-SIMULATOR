@@ -1,21 +1,21 @@
 extends Control
 ## O FIADO ATACA: você é o caramelo. Junte 3 espetinhos no canteiro antes de gastar as 3 chances.
 ## Dois jeitos de conseguir:
-##  1) ROUBAR do prato do Seu Severino quando ele vira de costas pra assar. Se ele virar e te pegar
+##  1) ROUBAR do prato do Seu Cícero quando ele vira de costas pra assar. Se ele virar e te pegar
 ##     no aberto SEM espetinho: berro, o Fiado se assusta e volta correndo (perde 1 chance).
 ##     Se te pegar COM o espetinho na boca: PERSEGUIÇÃO, toque rápido pra fugir até o canteiro.
-##     Roubo limpo: o Severino volta e pergunta "ué, cadê o espetinho que tava aqui?".
+##     Roubo limpo: o Cícero volta e pergunta "ué, cadê o espetinho que tava aqui?".
 ##  2) CARINHA DE COITADO na mesa dos clientes: pare ao lado da mesa e segure a pose; a barra enche
 ##     e alguém te joga um pedaço (às vezes o cliente é mão de vaca e te enxota).
-## Atrás do isopor ninguém te vê. Música do jogo tocando. Arte: fundo e Severino do PixelLab
+## Atrás do isopor ninguém te vê. Música do jogo tocando. Arte: fundo e Cícero do PixelLab
 ## (model sheet do repo), Fiado e clientes com os sprites do jogo.
 
 signal finished(result: Dictionary)
 
 const BG := "res://assets/ui/minigames/espetinho_bg.png"
-const SEV_BACK := "res://assets/ui/minigames/severino_costas.png"
-const SEV_FRONT := "res://assets/ui/minigames/severino_frente.png"
-const SEV_RUN := "res://assets/ui/minigames/severino_corre.png"
+const SEV_BACK := "res://assets/ui/minigames/cicero_costas.png"
+const SEV_FRONT := "res://assets/ui/minigames/cicero_frente.png"
+const SEV_RUN := "res://assets/ui/minigames/cicero_corre.png"
 const DOG := "res://assets/chars/fiado.png"
 const HOME := 0.04
 const COVER := [0.22, 0.31]      # isopor
@@ -37,7 +37,8 @@ var plate := 6                   # espetinhos no prato
 var _stole_unseen := false
 var coitado := 0.0               # barra da carinha de coitado (0..1)
 var _coitado_lock := 0.0
-var chase := 0.0                 # 0..1: quanto o Severino já te alcançou
+var _k_cade := 0
+var chase := 0.0                 # 0..1: quanto o Cícero já te alcançou
 var sev_x := 0.86
 var msg := ""
 var sub := ""
@@ -67,7 +68,7 @@ func _ready() -> void:
 	_prev_music = Sfx.current_music
 	Sfx.music("forro")
 	msg = "O FIADO ATACA!"
-	sub = "Segure pra andar. Roube do prato quando o Severino virar pra brasa, ou faça carinha de coitado na mesa dos clientes."
+	sub = "Segure pra andar. Roube do prato quando o Cícero virar pra brasa, ou faça carinha de coitado na mesa dos clientes."
 	_plan("costas")
 
 func _exit_tree() -> void:
@@ -115,13 +116,14 @@ func _process(delta: float) -> void:
 				if plate < 6 and _f_recent_theft:
 					_f_recent_theft = false
 					_plan("procurando")
-					sub = ["\"Oxente! Cadê o espetinho que tava aqui, visse?!\"", "\"Oxente! Sumiu mais um! Tem alma penada nessa praça!\"", "\"Visse? Contei seis, agora tem três. Matemática da praça.\""][randi() % 3]
-					Sfx.say("severino", "cade")
+					sub = ["\"Eita, chama! Cadê o espetinho que tava aqui, papai?!\"", "\"Óia! Sumiu mais um! Tem alma penada nessa praça, visse!\"", "\"Visse? Contei seis, agora tem três. Matemática da praça.\""][_k_cade]
+					if _k_cade == 0: Sfx.say("cicero", "cade")   # só a primeira tem voz gravada (texto = áudio)
+					_k_cade = (_k_cade + 1) % 3
 				else:
 					_plan("costas")
 			"procurando": _plan("costas")
 			"berro": _plan("costas")
-	# o Severino virou e você tá no aberto, se mexendo ou perto do prato
+	# o Cícero virou e você tá no aberto, se mexendo ou perto do prato
 	if sev == "olhando" and _visible_to_sev() and (holding or x > PLATE - 0.08):
 		_flagra(); queue_redraw(); return
 	if autoplay: _auto(delta)
@@ -173,26 +175,26 @@ func _flagra() -> void:
 	else:
 		lives -= 1
 		Sfx.play("meme_scratch", -4)
-		sub = ["\"SAI, CARAMELO!\" O berro foi tão alto que o Fiado voltou de ré.", "\"VAI PRA CASA, ABESTADO!\" O Fiado saiu ganindo.", "\"OXENTE!\" Até o carvão pulou. O Fiado correu sem nada."][clampi(2 - lives, 0, 2)]
+		sub = ["\"SAI, CARAMELO!\" O berro foi tão alto que o Fiado voltou de ré.", "\"VAI PRA CASA, ABESTADO!\" O Fiado saiu ganindo.", "\"CUIDA, PAPAI!\" Até o carvão pulou. O Fiado correu sem nada."][clampi(2 - lives, 0, 2)]
 		x = HOME; holding = false
 		_plan("berro"); _freeze = 1.0
 		if lives <= 0: _lose()
 
 func _tick_chase(delta: float) -> void:
-	# o Fiado foge pela esquerda; cada toque é uma passada. O Severino corre atrás.
+	# o Fiado foge pela esquerda; cada toque é uma passada. O Cícero corre atrás.
 	chase += delta * (0.22 + 0.04 * got)
 	sev_x = lerpf(sev_x, x + 0.12, delta * 1.2)
 	if autoplay:
 		_auto_t += delta
 		if _auto_t > 0.12: _auto_t = 0.0; _run_step()
 	if x <= HOME + 0.005:
-		_deposit("Fugiu com o espetinho na boca! O Severino ficou sem fôlego e sem espeto.")
+		_deposit("Fugiu com o espetinho na boca! O Cícero ficou sem fôlego e sem espeto.")
 		_plan("costas"); sev_x = 0.86
 		return
 	if chase >= 1.0:
 		lives -= 1; carrying = false; plate = mini(plate + 1, 6)
 		Sfx.play("meme_trombone", -4)
-		sub = "Pegou o rabo! O espetinho voltou pro prato com marca de dente. O Severino jura que vende assim mesmo."
+		sub = "Pegou o rabo! O espetinho voltou pro prato com marca de dente. O Cícero jura que vende assim mesmo."
 		x = HOME; _freeze = 1.4; sev_x = 0.86
 		_plan("berro")
 		if lives <= 0: _lose()
@@ -271,7 +273,7 @@ func _draw() -> void:
 	var px := _px(PLATE) + 6
 	_prop("prato", px, ground, H * 0.17, 11)
 	draw_string(_font, Vector2(px - 40, ground - H * 0.17 - 4), "x%d" % plate, HORIZONTAL_ALIGNMENT_CENTER, 80, 14, UiTheme.CREAM)
-	# Severino
+	# Cícero
 	var key := "back"
 	match sev:
 		"olhando", "berro", "procurando": key = "front"

@@ -23,7 +23,7 @@ const RADIO := [
 ]
 var radio_pick := ""
 ## Música de cada personagem: ao conversar, toca o som da terra dele (o rádio escolhido manda mais).
-const THEMES := {"padre": "igreja", "zuleide": "benzedeira", "lourival": "varzea", "uelinton": "motoboy", "gumercindo": "vaneirao", "nelsinho": "malandro", "tonhao": "forro", "severino": "forro", "pastel": "forro",
+const THEMES := {"padre": "igreja", "zuleide": "benzedeira", "lourival": "varzea", "uelinton": "motoboy", "gumercindo": "vaneirao", "nelsinho": "malandro", "tonhao": "forro", "cicero": "forro", "dirceu": "forro", "pastel": "forro",
 	"firmino": "modao", "beto": "rancheira", "naldo": "brega", "genivaldo": "sofrencia", "cotinha": "pagode", "bira": "flashback", "zemaria": "pagode", "primas": "brega2", "obra": "sofrencia"}
 var _theme_prev := ""
 var _wanted := ""
@@ -44,7 +44,7 @@ const VOX := {
 	"naldo": ["escondido", "coracao", "disco", "arranhado", "ex", "pede", "lc_ok", "lc_no"],
 	"beto": ["proposta", "doido", "caminhonete", "qualquer", "picareta", "aviso", "medindo", "fica", "capinhas", "x24", "f_caminhonete", "f_doido", "f_proposta", "lc_ok", "lc_no"],
 	"cotinha": ["psiu", "maior", "credo", "naofalei", "x03"],
-	"severino": ["cade"],
+	"cicero": ["cade"], "dirceu": ["n01"], "tico": ["n01"],
 	"jurandir": ["oi0", "oi1", "oi2", "menu", "trato"],
 	"prefeito": ["p0", "p1", "p2", "p3", "p4", "menu"],
 	"padre": ["oi0", "oi1", "oi2", "menu", "confessa", "tchau"],

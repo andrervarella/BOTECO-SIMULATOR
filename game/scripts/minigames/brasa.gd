@@ -1,5 +1,5 @@
 extends Control
-## Hora do rush na brasa do Seu Severino. Quatro espetinhos na grelha, cada um com dois lados.
+## Hora do rush na brasa do Seu Cícero. Quatro espetinhos na grelha, cada um com dois lados.
 ## Toque no espetinho para virar. Quando os DOIS lados estiverem dourados, o toque serve.
 ## Lado preto queimou: o toque joga fora. Meta: servir a fila antes do tempo acabar.
 
@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 	_next_paw -= delta
 	if _paw.is_empty() and _next_paw <= 0.0:
 		_paw = {"i": randi() % 4, "t": 2.4, "y": 0.0}
-		sev_line = ["Oxente! Olha o Fiado, visse! Enxota esse cabra!", "Ê, o caramelo tá de olho! Bota ele pra correr!"][randi() % 2]
+		sev_line = ["Eita, chama! Olha o Fiado, visse! Enxota esse cabra!", "Ê, o caramelo tá de olho! Bota ele pra correr!"][randi() % 2]
 		Sfx.play("latido", -6)
 	if not _paw.is_empty():
 		_paw["t"] = float(_paw["t"]) - delta
@@ -143,7 +143,7 @@ func _toque(i: int) -> void:
 		burnt += 1
 		Sfx.play("fracasso", -10)
 		msg = ["Virou carvão!", "Esse foi pro Fiado.", "Tostado demais até pra estilo."][randi() % 3]; msg_col = UiTheme.RED
-		sev_line = ["Oxente! Queimou meu lucro, cabra!", "Espetinho tostado é estilo... mas esse aí é crime, visse!", "Virou tição! Vai vender pra quem, pro capeta?"][randi() % 3]
+		sev_line = ["Óia! Queimou meu lucro, papai!", "Espetinho tostado é estilo... mas esse aí é crime, visse!", "Virou tição! Vai vender pra quem, pro capeta?"][randi() % 3]
 		sk[i] = _novo()
 		return
 	if s["a"] >= DONE_MIN and s["b"] >= DONE_MIN:
@@ -292,7 +292,7 @@ func _draw() -> void:
 	var left := maxf(0.0, tempo - _t)
 	_text("Servidos %d/%d   •   No ponto %d   •   Queimados %d   •   %ds" % [served, meta, perfect, burnt, int(ceil(left))], Vector2(W / 2, 42), 12, UiTheme.CREAM)
 	_text(msg, Vector2(W / 2, 74), 15, msg_col)
-	_text("Severino, do lado: \"%s\"" % sev_line, Vector2(W / 2, H - 12), 13, Color("ffd9a0"))
+	_text("Cícero, do lado: \"%s\"" % sev_line, Vector2(W / 2, H - 12), 13, Color("ffd9a0"))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

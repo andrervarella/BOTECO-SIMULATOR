@@ -361,6 +361,15 @@ static func zuleide(S, M) -> void:
 			await M.say("zuleide", "Deus te acompanhe, meu filho. E se Ele cansar, eu acompanho.", "tchau")
 
 # ================================================================== UÉLINTON (bico de entrega: endereço de várzea)
+## onde fica cada endereço na rua (x), pra entrega acontecer de verdade
+const ENTREGA_X := {"Casa da Dona Cotinha": 2064.0, "Casa das Primas": 300.0, "Vendinha do Zizico": 1420.0, "Oficina do Tonhão": 1012.0, "Ferro-velho": 2500.0,
+	"Bar do Osvaldo": 642.0, "Igreja do Padre Quirino": 2320.0, "Obra do Vardeci": 1650.0, "Praça do Coreto": 2130.0, "Prefeito Zé Promessa": 2150.0, "Seu Osvaldo": 642.0, "Padre Quirino": 2320.0}
+const ENTREGA_OK := ["%s. Endereço certo, marmita quente e cliente desconfiado: 'chegou no prazo? Tá envenenada?'. Pagou e ainda deu gorjeta: um conselho.",
+	"%s. Entregou certinho. O cliente conferiu o lacre, cheirou a sacola e disse: 'o outro motoboy sempre come a batata'. Você só comeu duas.",
+	"%s. Chegou antes do Uélinton conseguir te ligar pra perguntar onde você tava. Recorde do bairro."]
+const ENTREGA_ERRO := ["%s. Endereço errado. O morador recebeu um almoço que não pediu, agradeceu a Deus e bateu a porta. O cliente de verdade tá esperando até hoje.",
+	"%s. Não era aqui. Você descobriu quando o cachorro da casa já tinha aberto a sacola. Ele deu cinco estrelas.",
+	"%s. Errou de novo. O dono da casa assinou o recibo como 'Xuxa' e ficou com o pedido. Tecnicamente foi entregue."]
 const ENTREGAS := [["Rua de baixo, casa rosa, a da janela que tem olho.", "Casa da Dona Cotinha", ["Casa das Primas", "Vendinha do Zizico"]],
 	["Depois do pé de manga, onde tem um carro que nunca sai.", "Oficina do Tonhão", ["Ferro-velho", "Bar do Osvaldo"]],
 	["Lá onde o almoço dura desde oitenta e sete.", "Vendinha do Zizico", ["Bar do Osvaldo", "Igreja do Padre Quirino"]],
@@ -396,11 +405,18 @@ static func uelinton(S, M) -> void:
 		var r: String = await S._menu("uelinton", "Entrega %d: \"%s\"" % [i + 1, String(e[0])], alts)
 		var acertou := (r == "ok")
 		if louco and acertou and not S._check(me, String(CORAGEM[me]), 0.45, 0.1, "Pedalar de olho fechado"): acertou = false
+		# a entrega acontece na tela: ele pedala até o endereço que você escolheu e o narrador conta no que deu
+		var esc: String = String(e[1])
+		for al in alts:
+			if String(al["id"]) == r: esc = String(al["t"])
+		var xd: float = float(ENTREGA_X.get(esc, 1500.0))
 		if acertou:
 			certas += 1
-			GS.toast.emit("Entregou certo!", "xp")
+			Sfx.play("moedas", -6)
+			await M.cena_ida(xd, "bike", ENTREGA_OK[i % ENTREGA_OK.size()] % esc)
 		else:
-			GS.toast.emit("Entregou na casa errada!", "loss")
+			Sfx.play("fracasso", -6)
+			await M.cena_ida(xd, "bike", ENTREGA_ERRO[i % ENTREGA_ERRO.size()] % esc)
 	var grana: float = certas * (12.0 if louco else 6.0)
 	if grana > 0.0: GS.add_money(grana, me, "entregas do Uélinton")
 	if certas == 3:

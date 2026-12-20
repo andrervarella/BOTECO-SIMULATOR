@@ -47,6 +47,7 @@ const FOFOCAS := [
 	{"id": "osvaldo_caderneta", "r": 2, "alvo": "osvaldo", "v": true, "t": "O Seu Osvaldo tem uma segunda caderneta. Nela, quem deve é ele. Pro bairro inteiro."},
 ]
 const CT := preload("res://scripts/semana/catacao.gd")
+const TZ := preload("res://scripts/semana/tiozada.gd")
 const VN := preload("res://scripts/semana/vendinha.gd")
 const MO := preload("res://scripts/semana/momentos.gd")
 const TR := preload("res://scripts/semana/trilha.gd")
@@ -492,6 +493,9 @@ func layout(map: String) -> Array:
 		L.append({"pid": "dico", "pos": VN.POS_DICO, "face": "s"})
 		L.append({"pid": "lourival", "pos": MO.POS["lourival"], "face": "s"})
 		L.append({"pid": "uelinton", "pos": MO.POS["uelinton"], "face": "s"})
+		if int(_f("dia", 2)) >= 2: L.append({"pid": "dirceu", "pos": TZ.POS_DIRCEU, "face": "s"})
+		if t < 2: L.append({"pid": "cicero", "pos": TZ.POS_CICERO, "face": "s"})
+		if t < 2: L.append({"pid": "tico", "pos": TZ.POS_TICO, "face": "w"})
 		if t < 2:
 			L.append({"pid": "padre", "pos": MO.POS["padre"], "face": "s"})
 			L.append({"pid": "zuleide", "pos": MO.POS["zuleide"], "face": "s"})
@@ -546,6 +550,9 @@ func label_for(id: String) -> String:
 		"zuleide": return "Dona Zuleide (benzedeira)"
 		"lourival": return "Seu Lourival (Unidos do Fiado)"
 		"uelinton": return "Uélinton (entregas)"
+		"dirceu": return "Seu Dirceu (tiozão da rua)"
+		"cicero": return "Cícero (espetinho diferenciado)"
+		"tico": return "Tico Desapego (achados)"
 		"ferrovelho": return "Ferro-velho" if me == "adilson" else ""
 	if id.begins_with("lata_"): return "Catar latinha"
 	return "?"   # usa o rótulo padrão da história
@@ -599,6 +606,9 @@ func _interact(id: String) -> bool:
 		"lourival": await MO.lourival(self, M); return true
 		"uelinton": TR.abre("uelinton"); await MO.uelinton(self, M); TR.fecha(); return true
 		"ferrovelho": await _ferrovelho(); return true
+		"dirceu": await TZ.dirceu(self, M); return true
+		"cicero": await TZ.cicero(self, M); return true
+		"tico": await TZ.tico(self, M); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
 			return true
@@ -767,6 +777,7 @@ func _bira() -> void:
 	if ev != "" and int(_f("turno")) == 2 and int(_f("evento_dia", 0)) != int(_f("dia")):
 		opts.push_front({"t": "Entrar valendo o dobro: inscrição R$ 10, prêmio dobrado", "id": "evento2", "tag": "METE O LOUCO"})
 		opts.push_front({"t": "%s (inscrição R$ 5)" % String(MO.EVENTOS[ev][0]), "id": "evento", "tag": "BICO"})
+	opts.append({"t": "Ouvir os recados da comunidade", "id": "recados"})
 	opts.append({"t": "Só dar um alô", "id": "nada"})
 	var id := await _menu_l("bira_menu", "bira", "Tá no ar! Bira FM, a rádio do bairro! Fala, ouvinte!", opts)
 	if id == "evento" or id == "evento2":
@@ -777,6 +788,13 @@ func _bira() -> void:
 		if ev == "campeonato": TR.fecha(true)
 		return
 	match id:
+		"recados":
+			var rc := ["Atenção, bairro: domingo tem almoço beneficente em prol da dentadura nova do Seu Firmino. Dez conto o prato. Quem não for, que não sorria pra ele.",
+				"A Dona Cotinha pede oração pela vizinha da frente. Ela não falou o motivo, mas falou o endereço, o nome e o que a vizinha comprou ontem.",
+				"Rodeio no sábado, ingresso a partir de vinte conto! Quem levar o próprio touro não paga.",
+				"Um alô pra galera do sofá! Pra galera da laje! E pro Seu Dirceu, que me ligou só pra dizer que no tempo dele rádio não falava tanto.",
+				"Achados e perdidos: sumiu um aspirador, um som de carro e um cachorro de raça. Quem souber, não fala pro Tico."]
+			await M.say("bira", rc[randi() % rc.size()])
 		"espalhar": await _espalhar()
 		"ouvir": await _ouvir("bira")
 		"dedica":
@@ -1436,7 +1454,9 @@ func _adilson_cobra_delrey() -> void:
 		await _resgate_guincho("adilson")
 		return
 	if not _f("dr_pendente"):
-		await M.say("tonhao", ["Teu carro tá uma joia. Por enquanto. Não encosta nele que ele sente.", "Se quebrar de novo, a culpa é da estrada. Ou do motorista."][randi() % 2])
+		await M.say("tonhao", ["Teu carro tá uma joia. Por enquanto. Não encosta nele que ele sente.", "Se quebrar de novo, a culpa é da estrada. Ou do motorista.",
+			"Aqui não é oficina, meu rei, aqui é família. E família não cobra prazo. Família espera.",
+			"O dia que eu subir, véi, tu sobe junto. Enquanto isso, segura essa chave aqui que eu vou ali e já volto."][randi() % 4])
 		if int(_f("tonhao_deve", 0)) > 0:
 			var c: int = await M.choose("adilson", "O Tonhão te deve %s." % GS.brl(_f("tonhao_deve")), [{"t": "Cobrar o empréstimo", "tag": "DUVIDO!"}, {"t": "Deixa, é amigo."}, {"t": "Levar o macaco hidráulico dele de garantia", "tag": "METE O LOUCO"}])
 			if c == 2:
@@ -1660,6 +1680,7 @@ func _delrey_rua() -> void:
 	])
 	match c:
 		0:
+			await M.cena_ida(1930.0, "carro", "O Genivaldo entrou pelo vidro, porque a porta de trás não abre desde o governo Sarney. Pediu pra ir 'ali na praça, mas devagar, que eu tô enjoado'. O Del Rey só anda devagar. Combinou.")
 			if randf() < 0.6:
 				GS.add_money(10.0 + 3.0 * CT.n_pecas(), "adilson", "corrida")
 				await M.desfecho("Primeira corrida", "O Genivaldo pagou, deu cinco estrelas e esqueceu a dentadura no banco. Agora o Del Rey sorri sozinho.", {"malandragem": 10, "moral": 5})
@@ -1668,6 +1689,8 @@ func _delrey_rua() -> void:
 				await M.desfecho("Corrida empurrada", "O Del Rey morreu na metade. O Genivaldo empurrou o resto do caminho e ainda pagou. Disse que foi a melhor academia da vida dele.", {"malandragem": 5, "coragem": 5})
 			await _acao("deu uma volta de Del Rey")
 		1:
+			# o desfile acontece: o Del Rey atravessa a rua até o ponto de ônibus, e o narrador comenta
+			await M.cena_ida(190.0, "carro", "O Del Rey passou na frente do ponto de ônibus a doze por hora, com o braço do Adilson pra fora e o escapamento soltando uma nuvem que escondeu o ônibus. A fila inteira virou o pescoço. Metade de admiração. Metade de tosse.")
 			Sfx.play("risada", -4)
 			if CT.n_pecas() >= 3:
 				await M.desfecho("Desfile do " + CT.titulo_dr(), "Buzina tocando brega, cachorrinho balançando a cabeça, bairro na janela. A Dona Cotinha anotou a placa. O Jurandir pediu carona.", {"paquera": 15 + 4 * CT.n_pecas(), "coragem": 10, "moral": 5})
@@ -1702,8 +1725,8 @@ func _pastel() -> void:
 		{"t": "Comer um pastel de carne (R$ 7)"},
 		{"t": "Ficar na fila só pra ouvir a fofoca"},
 		{"t": "Pedir o pastel de vento e reclamar que veio vazio", "tag": "BOTA PILHA"},
-		{"t": "Soltar o Fiado na churrasqueira do Seu Severino", "tag": "METE O LOUCO"},
-		{"t": "Pegar um bico na brasa do Seu Severino (hora do rush)"},
+		{"t": "Soltar o Fiado no espetinho do Cícero", "tag": "METE O LOUCO"},
+		{"t": "Pegar um bico na brasa do Cícero (hora do rush)"},
 		{"t": "Comer um espetinho com farofa (R$ 7)"},
 		{"t": "Deixar pra depois"},
 	])
@@ -1732,27 +1755,27 @@ func _pastel() -> void:
 			var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/espetinho.gd").new())
 			if r.get("win", false):
 				Sfx.play("meme_tada", -4)
-				await M.desfecho("O caramelo é lenda", "Três espetinhos, zero provas. O Fiado dividiu um com você e enterrou os outros dois no canteiro da praça. O Severino tá até agora procurando.", {asp: 15, "moral": -5})
+				await M.desfecho("O caramelo é lenda", "Três espetinhos, zero provas. O Fiado dividiu um com você e enterrou os outros dois no canteiro da praça. O Cícero tá até agora procurando, jurando que foi alma penada.", {asp: 15, "moral": -5})
 				GS.achieve("Cúmplice do caramelo")
 			else:
 				Sfx.play("meme_trombone", -4)
-				await M.desfecho("Pego com a boca na botija", "O Severino pegou o Fiado e cobrou os espetinhos de quem? De você, o \"dono\". Fiado não tem dono, mas hoje teve.", {asp: 5, "moral": -3})
+				await M.desfecho("Pego com a boca na botija", "O Cícero pegou o Fiado e cobrou os espetinhos de quem? De você, o \"dono\". Fiado não tem dono, mas hoje teve.", {asp: 5, "moral": -3})
 				_pagar(me, 10.0, "", "espetinhos do Fiado")
 			await _acao("soltou o Fiado na churrasqueira")
 		4:
-			await M.say("severino", "Oxente, quer trabalhar? Então segura essa grelha que a fila tá dobrando a esquina, visse!")
+			await M.say("cicero", "Cuida, papai! Quer trabalhar? Então segura essa grelha que a fila tá dobrando a esquina, visse!", "grelha")
 			var rb: Dictionary = await M.run_minigame(load("res://scripts/minigames/brasa.gd").new(8, GS.attr(me, "gambiarra") if me == "tonhao" else 3))
 			var ganho := 2.0 * int(rb.get("served", 0)) + 1.0 * int(rb.get("perfect", 0))
 			if ganho > 0: GS.add_money(ganho, me, "bico na brasa")
 			if rb.get("win", false):
 				Sfx.play("meme_tada", -4)
-				await M.desfecho("Churrasqueiro honorário", "Fila zerada. O Severino te pagou %s, te deu um espetinho de coração e disse que você tem futuro. No espetinho, não na vida." % GS.brl(ganho), {asp: 15, "moral": 8})
+				await M.desfecho("Churrasqueiro honorário", "Fila zerada. O Cícero te pagou %s, te deu um espetinho de coração e disse que você tem futuro. No espetinho, não na vida." % GS.brl(ganho), {asp: 15, "moral": 8})
 			else:
-				await M.desfecho("Fumaça e lucro pouco", "Metade saiu no ponto, metade virou carvão. O Severino pagou %s e descontou a fumaça." % GS.brl(ganho), {asp: 5, "moral": 2})
-			await _acao("trabalhou na brasa do Severino")
+				await M.desfecho("Fumaça e lucro pouco", "Metade saiu no ponto, metade virou carvão. O Cícero pagou %s e descontou a fumaça. 'Fumaça diferenciada, papai.'" % GS.brl(ganho), {asp: 5, "moral": 2})
+			await _acao("trabalhou na brasa do Cícero")
 		5:
 			if not _pagar(me, 7.0, "", "um espetinho"):
-				await M.say("severino", "Fiado? Oxente... vá lá, mas só porque tu tem cara de fome, visse!")
+				await M.say("cicero", "Fiado? Eita, chama... vá lá, mas só porque tu tem cara de fome, visse!", "fiado")
 			_comer(me, 1)
 			await M.say(me, ["Isso aqui é melhor que churrascaria de rodízio.", "Quem precisa de talher tendo palito?"][randi() % 2])
 		_: pass
@@ -2383,7 +2406,7 @@ func _vend_balanca(me: String) -> void:
 	await M.say("dico", "Égua, macho, me ajuda! Vem aí o fiscal da prefeitura conferir a balança. E a minha balança... ela tem personalidade. Cobra cem grama de gorjeta.", "fiscal")
 	var c: int = await M.choose(me, "O fiscal tá descendo a rua de prancheta. O que fazer?", [
 		{"t": "Segurar o fiscal no papo até ele esquecer o que veio fazer", "tag": "DUVIDO!"},
-		{"t": "Trocar a balança pela do Severino do espetinho, rapidinho", "tag": "METE O LOUCO"},
+		{"t": "Trocar a balança pela do Cícero do espetinho, rapidinho", "tag": "METE O LOUCO"},
 		{"t": "Deixa o fiscal ver. Balança que rouba tem que cair."},
 	])
 	match c:
@@ -2398,7 +2421,7 @@ func _vend_balanca(me: String) -> void:
 			if randf() < 0.55:
 				GS.add_money(10.0, me, "gratidão do Zizico")
 				Sfx.play("risada", -4)
-				await M.desfecho("Balança emprestada", "O fiscal aprovou a balança. Só achou estranho o cheiro de churrasco e um espetinho preso no prato. O Severino cobrou aluguel em mortadela.", {"coragem": 12, "moral": -2}, "", me)
+				await M.desfecho("Balança emprestada", "O fiscal aprovou a balança. Só achou estranho o cheiro de churrasco e um espetinho preso no prato. O Cícero cobrou aluguel em mortadela.", {"coragem": 12, "moral": -2}, "", me)
 			else:
 				Sfx.play("tombo", -4)
 				await M.desfecho("Duas balanças, um flagrante", "Você tropeçou na porta com uma balança em cada braço, bem na frente do fiscal. Ele multou a vendinha, o espetinho e quase multou você por excesso de peso.", {"coragem": 5, "moral": -8}, "", me)
@@ -2475,10 +2498,21 @@ func _prefeito() -> void:
 		opts.append({"t": "Bico: distribuir santinho do Prefeito (R$ 15)", "id": "santinho", "tag": "VENDIDO"})
 	if known().has("prefeito_ponte") and not _f("ponte_usada", false):
 		opts.append({"t": "Prefeito, e aquela ponte que o senhor inaugurou três vezes?", "id": "ponte", "tag": "LENDÁRIA"})
+	if GS.f("dirceu_conhece", false) and not GS.f("pref_emenda", false):
+		opts.append({"t": "Pedir pro Prefeito dar uma emenda no óculos quebrado do Seu Dirceu", "id": "emenda"})
 	opts.append({"t": "Só apertar a mão e conferir se o relógio continua no pulso", "id": "nada"})
 	Sfx.say("prefeito", "menu")
 	var id := await _menu_l("prefeito", "prefeito", "E tu, maninho? Veio pedir, cobrar ou votar? Pedido eu anoto, cobrança eu prometo, voto eu agradeço adiantado!", opts)
 	match id:
+		"emenda":
+			_sf("pref_emenda", true)
+			await M.say("prefeito", "EMENDA?! Falou a palavra mágica, maninho! Emenda eu sei fazer! Chama o rapaz da câmera! A gente não veio pra ajudar, a gente veio pra filmar!")
+			if _check(me, _asp_papo(me), 0.45, 0.1, "Emenda pro Dirceu"):
+				await M.desfecho("Emenda parlamentar", "O Prefeito colou o óculos do Dirceu com durepoxi, ao vivo, com fogos, discurso e placa: 'ÓCULOS REVITALIZADO PELA GESTÃO ZÉ PROMESSA'. O Dirceu enxerga torto, mas agradeceu na câmera.", {"moral": 6, _asp_papo(me): 8})
+			else:
+				Sfx.play("meme_trombone", -4)
+				await M.desfecho("Verba desviada", "A emenda saiu: oitocentos reais pro óculos. O óculos chegou colado com fita crepe. O resto da verba virou um outdoor do Prefeito segurando o óculos.", {"moral": -3, _asp_papo(me): 4})
+			await _acao("pediu uma emenda pro Prefeito")
 		"asfalto":
 			if _check(me, _asp_papo(me), 0.3, 0.1, "Cobrar o Prefeito"):
 				GS.add_money(10.0, me, "'ajuda de custo' do Prefeito")
