@@ -269,7 +269,7 @@ func _debug_scene(c: String) -> void:
 	await _begin()
 	var map := "rua"
 	if c in ["oficina", "conserto", "escolha", "cobrar"]: map = "oficina"
-	elif c in ["bar", "atender", "truco", "truco12", "final", "fuga", "fugasarg", "pensao", "espetinho", "espauto", "danca", "dancauto", "caminho", "caminhoauto", "brasa", "brasauto"]: map = "bar"
+	elif c in ["bar", "atender", "truco", "truco12", "final", "fuga", "fugasarg", "pensao", "pensmg", "pensmgauto", "espetinho", "espauto", "danca", "dancauto", "caminho", "caminhoauto", "brasa", "brasauto"]: map = "bar"
 	await go_map(map, "porta" if map != "rua" else "oficina", false)
 	state = "play"
 	if c == "cobrar":
@@ -284,6 +284,9 @@ func _debug_scene(c: String) -> void:
 		"bingo": await run_minigame(load("res://scripts/minigames/bingo.gd").new())
 		"buzios": await run_minigame(load("res://scripts/minigames/buzios.gd").new())
 		"fuga": await run_minigame(load("res://scripts/minigames/fuga.gd").new())
+		"pensmg", "pensmgauto":
+			var pmg = load("res://scripts/minigames/pensao.gd").new(); pmg.autoplay = c == "pensmgauto"
+			await run_minigame(pmg)
 		"fugasarg": await run_minigame(load("res://scripts/minigames/fuga.gd").new({"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!",
 			"spots": ["Balcão", "Roda de truco", "Mesa do Genivaldo", "Banheiro"], "piadas": {"Balcão": "a", "Roda de truco": "b", "Mesa do Genivaldo": "c", "Banheiro": "d"},
 			"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira.png", "chao": 370.0,

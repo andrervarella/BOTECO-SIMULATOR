@@ -23,3 +23,14 @@ Esta pasta é a ponte de imagens do BOTECO SIMULATOR.
 
 
 **Entrega:** [ENTREGA-LOTE-01.md](ENTREGA-LOTE-01.md) — links do Drive, ZIP e mapeamento dos arquivos para o Godot.
+
+## Lote 04 (20/12) — foto do time (ABERTO)
+
+**Contexto:** aparece na abertura do jogo de domingo, semifinal da Copa do Buracão, enquanto o narrador apresenta o Unidos do Fiado.
+
+**Referências no repo:** `game/assets/ui/cenas/campo_varzea.png` (campo e estilo), `game/assets/portraits/lourival.png`, `genivaldo.png`, `adilson.png`, `tonhao.png`, `osvaldo.png`, `firmino.png`.
+
+```
+Pixel art, 688x384, mesmo estilo e paleta de game/assets/ui/cenas/campo_varzea.png. Foto posada de time de futebol de várzea brasileiro no campo de terra: duas fileiras (cinco em pé, quatro agachados), uniforme amarelo desbotado sem escudo e sem marca, cada um com meião diferente. Na fileira de trás o técnico Seu Lourival de agasalho verde e apito; o Tonhão de boné; o Seu Osvaldo de avental por cima da camisa. Agachados: o Adilson magro de bigode, o Seu Firmino de boné vermelho, e o Genivaldo de luva de goleiro na mão errada segurando uma latinha, olhando pro lado errado. Um vira-lata caramelo deitado na frente com a bola. Fim de tarde, muro de tijolo ao fundo. Sem texto, sem logotipos, sem marcas.
+```
+Salvar como `game/assets/ui/cenas/time_unidos.png`.

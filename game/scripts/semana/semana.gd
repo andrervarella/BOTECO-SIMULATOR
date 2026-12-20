@@ -1326,7 +1326,8 @@ func _pensao() -> void:
 			"Mesa do Genivaldo": "O Genivaldo roncou tão alto que o sargento pediu desculpa.", "Banheiro": "No banheiro do bar. O sargento não teve coragem."},
 		"falas": ["Boa noite. Alguém viu o Adilson? Magrinho, bigode, devendo.", "Senhor, o mandado é da pensão, não é do fiado.", "Eu sinto cheiro de pensão atrasada...", "Isso aí debaixo da mesa é uma perna?"],
 	}
-	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/fuga.gd").new(cfg))
+	cfg.clear()   # a pensão ganhou minigame próprio: sprite inteiro, zona de distração e corrida pro banheiro
+	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/pensao.gd").new())
 	if r.get("win", false):
 		Sfx.play("risada", -4)
 		GS.setf("pensao_escondido", true)

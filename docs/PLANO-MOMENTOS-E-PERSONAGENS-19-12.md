@@ -186,3 +186,16 @@ Método: 13 partidas completas pelo robô (primeiro dia + semana, caminhos difer
 - **Vaquinha do último minuto:** domingo, antes do Beto contar, se faltam até R$ 80 na lata, o jogador escolhe virar os bolsos dos três. Em 13 partidas do robô, a lata ficou a menos de R$ 60 da meta em 6, com mais de R$ 200 parado nos bolsos.
 - **Medido nas partidas do robô:** o Adilson termina quase sempre com menos de R$ 30; Tonhão e Osvaldo com R$ 100 a R$ 400. Não mexi nisso ainda.
 - **Conferido:** robô de cenas 0 erros, 4 semanas completas, prints das duas cenas novas. **Não conferido:** celular, áudio.
+
+## Status 20/12 (tarde) — minigame da pensão refeito, semifinal da várzea, trailers curtos
+
+- **Esconde o Adilson (pensão):** minigame novo `scripts/minigames/pensao.gd`. Adilson e sargento de corpo inteiro; zona amarela no chão; apertar quando o sargento pisa nela. 5 rodadas: gritar truco, derrubar o copo, rádio no talo, pedir seis, correr pro banheiro. 3 desconfianças = pego. O sargento fala ("Cadê aquele safado?", "Tá devendo a pensão da mulher dele!"). Cenas de teste: `pensmg`, `pensmgauto`. A folha do sargento só tem corpo inteiro de frente e de costas (as de lado cortam as pernas): ele anda gingando de frente.
+- **Várzea:** virou SEMIFINAL da Copa do Buracão (final futura contra o Atlético Pindura). Goleiro adversário novo, o Tonelada (`chars/goleiro_matismo.png`, PixelLab), no lugar do Beto. Torcida zoa a cada bola nos dois minigames. Desfechos reescritos (Genivaldo herói arrebentado / culpa do Genivaldo / figurinha no zap).
+- **Trailers:** comercial v7 (gameplay, 79 s) e três curtos de ~20 s em `marketing/` (`build_comercial7.py`, `build_curtos.py`). Narração na voz do Bira FM.
+
+### Pendências pedidas pelo André em 20/12 (ainda não feitas)
+- Narrador contando a história ao longo do jogo (imersão), não só nos trailers.
+- Foto do time de futebol na apresentação do jogo (pedido de imagem em `pedidos-chatgpt/`).
+- Zé Maria: reescrever as piadas na linguagem de contador de piada de duplo sentido do povão.
+- Progressão gradual: cada minigame apresentado aos poucos, com a primeira vez mais fácil e explicada.
+- Folha de caminhada de lado do Sargento Moreira com pernas (PixelLab).

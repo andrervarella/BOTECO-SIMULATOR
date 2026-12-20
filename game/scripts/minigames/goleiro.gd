@@ -6,6 +6,11 @@ extends Control
 
 signal finished(result: Dictionary)
 
+## a arquibancada (dois caixotes e um muro) comenta cada bola
+const ZOA_PEGOU := ["'Esse aí pega até conta de luz!'", "'Bebeu, mas tá jogando mais que o time todo!'", "'Dá um contrato pra ele! De gari!'", "'A cara dele já era feia mesmo, vai fundo!'", "'Genivaldo na seleção! Na seleção do bar!'"]
+const ZOA_GOL := ["'Ô Genivaldo, a bola é a redonda!'", "'Tira a latinha da mão, desgraça!'", "'Meu avô pegava essa. E ele tá morto!'", "'Frangueiro! Isso aí é goleiro de totó!'", "'Acorda ele que o jogo já começou!'"]
+var zoa := ""
+
 const BG := "res://assets/ui/cenas/campo_varzea.png"
 const GENI := "res://assets/chars/genivaldo.png"
 
@@ -94,7 +99,9 @@ func _chegou() -> void:
 		Sfx.play("torcida_gol", -3)
 		msg = ["NA CARA! DEFENDEU!", "PEGOU DE NARIZ! QUE GOLEIRO!", "A CARA SALVOU DE NOVO!", "DEFESA DE TESTA! SEM QUERER!", "NO OLHO! MAS NÃO ENTROU!", "ELE NEM VIU! MAS PEGOU!"][mini(dano - 1, 5)]
 		msg_col = UiTheme.GREEN
+		zoa = ZOA_PEGOU[randi() % ZOA_PEGOU.size()]
 	else:
+		zoa = ZOA_GOL[randi() % ZOA_GOL.size()]
 		Sfx.play("torcida_uuh", -3)
 		seq = 0
 		msg = ["Gol do Real Matismo... o Genivaldo tava olhando a latinha.", "Passou! Ele pulou pro lado da cerveja.", "Gol deles. O Genivaldo acenou pra bola."][randi() % 3]
@@ -214,6 +221,7 @@ func _draw() -> void:
 		draw_circle(Vector2(px + i * 26 + 13, 36), 7, c2)
 	MgUi.faixa(self, H - 42, 42, W, 0.6)
 	_text(msg, Vector2(W / 2, H - 18), 15, msg_col)
+	if zoa != "" and fase == "fim": MgUi.balao(self, Vector2(W * 0.84, H * 0.52), "TORCIDA: " + zoa, 230.0, 12)
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

@@ -6,7 +6,10 @@ extends Control
 signal finished(result: Dictionary)
 
 const BG := "res://assets/ui/cenas/campo_varzea.png"
-const GOLEIRO := "res://assets/chars/beto.png"   # o goleiro do Real Matismo é o Beto do Rolo
+const GOLEIRO := "res://assets/chars/goleiro_matismo.png"   # Tonelada, o goleiro do Real Matismo (sprite próprio, 64x64)
+const ZOA_GOL := ["'Chora, Tonelada! Vai buscar no fundo!'", "'Esse goleiro é patrocinado pela padaria!'", "'Gol! Paga a gelada, Matismo!'", "'O Tonelada pulou e o chão reclamou!'"]
+const ZOA_ERRO := ["'Ô perna de pau, o gol é o da frente!'", "'Minha vó bate melhor de chinelo!'", "'Devolve a chuteira que tu alugou!'", "'Chutou igual quem paga fiado: torto!'"]
+var zoa := ""
 
 var total := 5
 var need := 3
@@ -91,13 +94,14 @@ func _resolve() -> void:
 	elif mx < 0.05 or mx > 0.95:
 		msg = ["NA TRAVE! A trave entortou mais um pouco.", "Pra fora! Acertou o isopor do Severino."][randi() % 2]
 	elif absf(mx - kx) < alcance:
-		msg = ["O Beto pegou! E nem largou o celular!", "Defendeu de barriga! Sem querer!"][randi() % 2]
+		msg = ["O Tonelada pegou! E nem tirou o palito da boca!", "Defendeu de barriga! Sem querer!"][randi() % 2]
 	else:
 		marcou = true; gols += 1
 		seq += 1; seq_t = 0.0
 		if seq >= 2: Sfx.play("combo", -6)
 		msg = ["GOOOOL! É do Unidos do Fiado!", "GOL! A rede furou de novo!", "GOLAÇO! O Bira já tá narrando em três rádios!"][randi() % 3]
 	msg_col = UiTheme.GREEN if marcou else UiTheme.RED
+	zoa = (ZOA_GOL if marcou else ZOA_ERRO)[randi() % 4]
 	if not marcou: seq = 0
 	if marcou: Sfx.play("torcida_gol", -2)
 	else: Sfx.play("torcida_uuh", -2)
@@ -181,6 +185,7 @@ func _draw() -> void:
 	_text("Precisa de %d" % need, Vector2(W - 70, 36), 11, UiTheme.CREAM)
 	MgUi.faixa(self, H - 42, 42, W, 0.6)
 	_text(msg, Vector2(W / 2, H - 18), 15, msg_col)
+	if zoa != "" and fase in ["voo", "fim"]: MgUi.balao(self, Vector2(W * 0.84, H * 0.52), "TORCIDA: " + zoa, 230.0, 12)
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

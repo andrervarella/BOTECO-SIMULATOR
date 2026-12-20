@@ -493,7 +493,7 @@ static func jogo(S, M) -> void:
 	var bonus := 0
 	if ResourceLoader.exists(ART_CAMPO): S._fundo_cena(ART_CAMPO)
 	Sfx.music("varzea")
-	await M.narrate("DOMINGO, CAMPO DO BURACÃO. Unidos do Fiado x Real Matismo. Tem %s na torcida, um cachorro em campo e uma trave mais torta que a outra." % ("o bairro inteiro" if torcida() >= 3 else "meia dúzia de gato pingado"))
+	await M.narrate("DOMINGO, CAMPO DO BURACÃO. SEMIFINAL da Copa do Buracão: Unidos do Fiado x Real Matismo. Quem passar pega o Atlético Pindura na final. Tem %s na torcida, um cachorro em campo e uma trave mais torta que a outra." % ("o bairro inteiro" if torcida() >= 3 else "meia dúzia de gato pingado"))
 	# 1. preleção
 	await M.say("lourival", "Escuta aqui, bando de perna de pau! Hoje é guerra! Quem não correr, eu boto o Fiado no lugar. E ele corre mais que vocês tudo.", "prelecao")
 	var p: String = await S._menu(me, "A preleção do Lourival pede uma resposta:", [{"t": "Pode deixar, professor. A gente vai honrar a camisa.", "id": "ok"},
@@ -531,7 +531,7 @@ static func jogo(S, M) -> void:
 		await M.narrate("O Genivaldo pegou %d com a cara. Tá com um olho de cada cor, um galo na testa e sorrindo sem um dente. Perguntou quanto tava o jogo e quem era ele." % defs)
 	else:
 		await M.narrate("O Genivaldo pegou só %d. Em compensação, a cara dele tá quase intacta. Ele acha que isso é vitória." % defs)
-	await M.narrate("Agora é com você: o Real Matismo fez %d. Do outro lado, o goleiro deles é o Beto do Rolo, que joga de luva e de olho no ponto do bar." % gols_deles)
+	await M.narrate("Agora é com você: o Real Matismo fez %d. Do outro lado, o goleiro deles é o Tonelada: cento e trinta quilos, bigode, luva laranja e um palito na boca. Dizem que ele não pula. Ele desaba." % gols_deles)
 	var f: int = clampi(forca() + bonus + (1 if torcida() >= 3 else 0), 0, 6)
 	var precisa: int = clampi(gols_deles + 1, 1, 5)
 	var r: Dictionary = await M.run_minigame(Penalti.new(f, 5, precisa))
@@ -565,16 +565,16 @@ static func jogo(S, M) -> void:
 	if win:
 		GS.setf("var_res", "campeao")
 		GS.add_money(25.0, me, "bicho do título")
-		zap_add("Bira FM", "É CAMPEÃO! O Unidos do Fiado ganhou do Real Matismo nos pênaltis! O troféu é uma garrafa. Vazia. Mas é nossa!")
+		zap_add("Bira FM", "TÁ NA FINAL! O Unidos do Fiado tirou o Real Matismo nos pênaltis! Agora é o Atlético Pindura. O prêmio da semi é uma garrafa. Vazia. Mas é nossa!")
 		if ResourceLoader.exists(ART_HEROI): M.DESFECHO_ART_EXTRA["Campeão do bairro"] = ART_HEROI
 		zap_add("Dona Cotinha", "Gente, o Genivaldo defendeu pênalti COM A CARA. Tá sendo carregado no ombro. Derrubaram ele duas vezes, mas tão carregando.")
-		await M.desfecho("Campeão do bairro", "O Unidos do Fiado é campeão! O herói foi o Genivaldo, que defendeu pênalti com a cara e só descobriu no dia seguinte. Tá sendo carregado no ombro, todo arrebentado e rindo. O troféu é uma garrafa pintada de dourado. Ele já bebeu o que tinha dentro.", {"moral": 18, String(CORAGEM[me]): 12})
+		await M.desfecho("Campeão do bairro", "O Unidos do Fiado tá na FINAL! O herói foi o Genivaldo, que defendeu pênalti com a cara e só descobriu no dia seguinte. Tá sendo carregado no ombro, com um olho de cada cor, sem um dente e rindo. A torcida canta 'ô, o bebum é nosso!'. A garrafa da semifinal ele já bebeu.", {"moral": 18, String(CORAGEM[me]): 12})
 	elif int(r["gols"]) >= 2 or int(GS.f("var_defesas", 0)) >= 3:
 		GS.setf("var_res", "vice")
-		await M.desfecho("Vice honroso", "Perdeu nos pênaltis por um gol. O Lourival disse que 'vice é o primeiro dos últimos', e depois pagou uma rodada. No fiado.", {"moral": 5, String(CORAGEM[me]): 6})
+		await M.desfecho("Vice honroso", "Caiu na semifinal por um gol. O bairro botou a culpa no Genivaldo, que pediu desculpa pra trave. O Lourival disse que 'semifinalista é campeão de quem não jogou', e pagou uma rodada. No fiado.", {"moral": 5, String(CORAGEM[me]): 6})
 	else:
 		GS.setf("var_res", "isolou")
-		await M.desfecho("Isolou a taça", "Os pênaltis foram todos pro telhado da Dona Cotinha. Ela agora tem cinco bolas e uma loja de artigos esportivos.", {"moral": -7, String(CORAGEM[me]): 3})
+		await M.desfecho("Isolou a taça", "Fora da final. Os pênaltis foram todos pro telhado da Dona Cotinha, que agora tem cinco bolas e uma loja de artigos esportivos. O Genivaldo virou figurinha no zap do bairro: 'goleiro que defende de olho fechado'. O Tonelada saiu carregado. Por seis pessoas.", {"moral": -7, String(CORAGEM[me]): 3})
 	await _resenha(S, M, win)
 
 static func _resenha(S, M, win: bool) -> void:
@@ -583,7 +583,7 @@ static func _resenha(S, M, win: bool) -> void:
 
 static func linha_final() -> String:
 	match String(GS.f("var_res", "")):
-		"campeao": return "Unidos do Fiado: CAMPEÃO do bairro. O troféu é uma garrafa."
+		"campeao": return "Unidos do Fiado: classificado pra FINAL da Copa do Buracão. O prêmio da semi é uma garrafa."
 		"vice": return "Unidos do Fiado: vice honroso, perdeu nos pênaltis."
 		"isolou": return "Unidos do Fiado: isolou a taça no telhado da Dona Cotinha."
 		"wo": return "Unidos do Fiado: W.O. por briga. O juiz ainda tá sumido."
