@@ -28,6 +28,11 @@ SCENES={
  'tijolo': ('?cena=tijoloauto', [('w',3500),('rec',7000)]),
  'expedito': ('?cena=expedito', [('w',10000),('rec',3000)]),
  'zebar': ('?cena=zebar', [('w',9000),('rec',3000)]),
+ 'firmino1': ('?cena=firmino1', [('w',9000),('rec',2500)]),
+ 'goleiro': ('?cena=goleiro', [('w',7000),('rec',6000)]),
+ 'penalti': ('?cena=penalti', [('w',7000),('rec',6000)]),
+ 'camptruco': ('?cena=camptruco', [('w',9000),('rec',3500)]),
+ 'evcamp': ('?cena=evcamp', [('w',7000),('rec',6000)]),
 }
 async def run(name):
     q,steps=SCENES[name]
