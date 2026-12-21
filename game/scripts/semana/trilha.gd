@@ -91,6 +91,7 @@ static func painel() -> String:
 	var agora: Array = []; var tranc: Array = []
 	for k in NOS.keys():
 		if feito(k) or not NOS[k].get("npc", false): continue
+		if k in ["uelinton", "zizico"] and int(GS.f("dia", 2)) < 4: continue   # abertura gradual: chegam na quinta
 		if livre(k): agora.append(String(NOS[k]["t"]))
 		else: tranc.append("%s%s" % [String(NOS[k]["t"]), trava(k)])
 	var s := ""

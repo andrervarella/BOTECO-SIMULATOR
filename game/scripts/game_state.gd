@@ -58,7 +58,7 @@ const ASP_TITLES := {
 const NAMES := {
 	"ovo": "Carro do Ovo (no megafone)", "adilson": "Adilson", "tonhao": "Tonhão", "osvaldo": "Seu Osvaldo", "nelsinho": "Nelsinho Caô",
 	"firmino": "Seu Firmino", "gumercindo": "Gumercindo do Galpão", "genivaldo": "Genivaldo 51", "beto": "Beto do Rolo",
-	"padre": "Padre Quirino", "zuleide": "Dona Zuleide", "lourival": "Seu Lourival", "uelinton": "Uélinton", "bira": "Bira FM", "naldo": "Naldo Serenata", "fiado": "Fiado", "cotinha": "Dona Cotinha", "severino": "Seu Severino", "zemaria": "Zé Maria", "dirceu": "Seu Dirceu", "cicero": "Cícero Diferenciado", "tico": "Tico Desapego", "neide": "Tia Neide", "katia": "Kátia", "paredao": "Paredão", "expedito": "Expedito", "vardeci": "Vardeci", "jurandir": "Jurandir Latinha", "dico": "Seu Zizico", "prefeito": "Prefeito Zé Promessa", "narrador": "",
+	"padre": "Padre Quirino", "zuleide": "Dona Zuleide", "lourival": "Seu Lourival", "uelinton": "Uélinton", "bira": "Bira FM", "naldo": "Naldo Serenata", "fiado": "Fiado", "cotinha": "Dona Cotinha", "severino": "Seu Severino", "zemaria": "Zé Maria", "dirceu": "Seu Dirceu", "cicero": "Cícero Diferenciado", "tico": "Tico Desapego", "neide": "Tia Neide", "katia": "Kátia", "paredao": "Paredão", "expedito": "Expedito", "vardeci": "Vardeci", "jurandir": "Jurandir Latinha", "dico": "Seu Zizico", "prefeito": "Prefeito Zé Promessa", "nalva": "Dona Nalva (no telefone)", "rosi": "Rosimeire, a ex (áudio no zap)", "narrador": "",
 }
 
 ## O que cada aspecto muda no jogo (mostrado em Habilidades).

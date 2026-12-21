@@ -91,6 +91,8 @@ func _run() -> void:
 			var cand := _candidatos()
 			var pick: Array = cand[randi() % cand.size()]
 			await _go(pick[0], "inicio" if pick[0] == "rua" else "porta")
+			# o Del Rey some do mapa quando está no guincho: o robô só toca nele se ele estiver lá
+			if pick[1] == "delrey" and M.story.label_for("delrey") == "": continue
 			if pick[1] in ["sinuca", "balcao", "radio", "delrey", "bira", "primas", "obra"] or M.npcs.has(pick[1]):
 				var antes: int = GS.f("acoes", 0)
 				var dia_antes: int = GS.f("dia", 0)

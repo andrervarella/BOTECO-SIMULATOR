@@ -51,6 +51,11 @@ const TZ := preload("res://scripts/semana/tiozada.gd")
 const VN := preload("res://scripts/semana/vendinha.gd")
 const MO := preload("res://scripts/semana/momentos.gd")
 const TR := preload("res://scripts/semana/trilha.gd")
+const AB := preload("res://scripts/semana/abertura.gd")
+const FAM := preload("res://scripts/semana/familia_tonhao.gd")
+const DOM := preload("res://scripts/semana/domino.gd")
+const NL := preload("res://scripts/semana/noite_lata.gd")
+const Desculpa := preload("res://scripts/minigames/desculpa.gd")
 func raridade(id: String) -> int: return int(_fofoca(id).get("r", 0))
 func _tag_raro(id: String) -> String: return ["", "BOMBA", "LENDÁRIA"][raridade(id)]
 const FOFOCA_LV := [0, 20, 50, 90, 140, 200]
@@ -321,6 +326,7 @@ func _comecar_turno() -> void:
 		M._banner("DIA %d DE 6" % (nd - 1), DIAS.get(nd, "").to_upper() + ("-FEIRA" if nd < 6 else ""))
 		if nd == PR.ABRE_NO_DIA:
 			GS.toast.emit("NOVO LUGAR NO MAPA: Casa das Primas!", "level")
+		AB.anuncia()
 	_sf("acoes", ACOES_POR_TURNO)
 	CT.na_rua()
 	if t > 0:
@@ -358,9 +364,11 @@ func _abertura(t: int) -> void:
 		Sfx.say("beto", "aviso")
 		await M.narrate(DP.AVISO[1])
 		await M.narrate(DP.AVISO[2])
+	var plantao := false
 	if t == 0 and d > 2:
 		var b: Dictionary = _f("burrada", {})
 		if int(b.get("dia", 0)) == d - 1 and b.has("t"):
+			plantao = true
 			Sfx.say("expedito", "plantao")
 			await M.narrate("PLANTÃO DO EXPEDITO, na porta da padaria: \"%s! O %s protagonizou ontem a cena do dia: '%s'! Tá todo mundo comentando!\"" % [["URGENTE", "BOMBA", "EXCLUSIVO"][randi() % 3], GS.NAMES.get(b["quem"], b["quem"]), b["t"]])
 	if t == 0: MO.aviso_bico()
@@ -385,16 +393,20 @@ func _abertura(t: int) -> void:
 		if d == 4: Sfx.say("beto", "medindo")
 		var lemb: String = DP.LEMBRETE[d]
 		if DP.falta() <= 0.0 and DP.LEMBRETE_BATEU.has(d): lemb = DP.LEMBRETE_BATEU[d]
-		await M.narrate(lemb + " (" + DP.barra() + ")")
+		# no máximo uma narração de aviso por manhã: se teve plantão do Expedito, o Beto vira aviso curto
+		if plantao: GS.toast.emit("O Beto do Rolo rondou o bar de novo. " + DP.barra(), "info")
+		else: await M.narrate(lemb + " (" + DP.barra() + ")")
 	if t == 0 and d == 2:
-		await M.narrate("Terça a domingo. Manhã do Adilson, tarde do Tonhão, noite do Osvaldo. 3 ações cada. Conversar é de graça.")
-		await M.narrate("Vale apostar, enrolar, cobrar e fofocar. No domingo, o bairro decide quem você virou.")
+		await M.narrate("Terça a domingo: manhã do Adilson, tarde do Tonhão, noite do Osvaldo. 3 ações cada; conversar é de graça. Domingo à noite o Beto vem contar a lata.")
+	if t == 0 and d == 7: await NL.bicicleta(self, M)
 	if t == 0 and d == 7 and GS.f("aposta_delrey") and not GS.f("truco_venceu"):
 		await M.narrate("Domingo. O Seu Firmino passa buzinando no Del Rey a caminho da missa, cumprindo a aposta do truco. A missa atrasou.")
+	if t == 1 and DOM.pode_tarde(): await DOM.tarde(self, M)
+	if t == 2 and DOM.pode_noite(): await DOM.noite(self, M)
 	if t == 2:
 		var chato: String = _f("chato")
-		await M.narrate("No bar, o %s está insuportável hoje. Alguém tem que resolver." % GS.NAMES[chato])
-		if d == 5: await M.narrate("SEXTOU! O bar tá cheio: hoje tudo dá mais grana e mais confusão.")
+		GS.toast.emit("Chato do dia no bar: %s" % GS.NAMES[chato], "info")
+		if d == 5: GS.toast.emit("SEXTOU! Bar cheio: tudo dá mais grana e mais confusão", "level")
 		if d == 4 and _f("pensao_feita") == 0:
 			await _pensao()
 		if d == 6 and not DP.salvo(): await _pagode_feijoada()
@@ -405,6 +417,8 @@ func _acao(ponte := "") -> void:
 	if ponte != "": _sf("ponte", ponte)
 	_inc("acoes", -1)
 	GS.advance_time(55)
+	if FAM.pode(self): await FAM.liga(self, M)   # a Nalva liga no meio da tarde
+	if DOM.pode_manha(): await DOM.manha(self, M)   # o dominó do dia começa na manhã do Adilson
 	GS.save_game()
 	if int(_f("acoes")) <= 0:
 		await _fim_turno()
@@ -423,6 +437,7 @@ func _fim_turno() -> void:
 func _fim_dia() -> void:
 	var d: int = _f("dia")
 	await ARCO.fecha(self, M, d)
+	NL.zap_rosi(MO)
 	await MO.zap_tela(M)
 	await M.narrate(_boletim())
 	await M.fade_out()
@@ -522,10 +537,10 @@ func layout(map: String) -> Array:
 		if me == "tonhao":
 			if _f("dr_pendente") or int(_f("adilson_deve_tonhao", 0)) > 0: L.append({"pid": "adilson", "pos": S.R(150, 206), "face": "n"})
 			if not _f("cliente_feito"): L.append({"pid": _f("cliente"), "pos": S.R(70, 150), "face": "e"})
-	# sem duplicatas e sem o próprio jogador
+	# sem duplicatas, sem o próprio jogador e só quem já chegou no bairro (abertura gradual)
 	var out := []; var seen := {}
 	for n in L:
-		if n["pid"] == me or seen.has(n["pid"]): continue
+		if n["pid"] == me or seen.has(n["pid"]) or not AB.aparece(n["pid"]): continue
 		seen[n["pid"]] = true
 		out.append(n)
 	return out
@@ -595,7 +610,10 @@ func _interact(id: String) -> bool:
 		"obra": await _obra(); return true
 		"expedito": await _expedito(); return true
 		"jurandir": await _jurandir(); return true
-		"dico", "mercearia": await _vendinha(); return true
+		"dico", "mercearia":
+			if not AB.aparece("dico"):
+				await M.narrate(AB.PLACA["dico"]); return true
+			await _vendinha(); return true
 		"prefeito": await _prefeito(); return true
 		"padre":
 			if await _trancada("padre", "O Padre Quirino"): return true
@@ -648,10 +666,15 @@ func _npc_bar(pid: String) -> void:
 		opts.append({"t": "Ingresso do baile flashback (R$ 10) e abrir a pista", "id": "baile", "tag": "METE O LOUCO"})
 	if MO.LOUCO_BAR.has(pid) and int(_f("louco_" + pid, 0)) != int(_f("dia")) and (pid != "nelsinho" or GS.fiado.get("Nelsinho Caô", 0.0) > 0.0):
 		opts.append({"t": String(MO.LOUCO_BAR[pid][0]), "id": "louco", "tag": "METE O LOUCO"})
+	var pst: Dictionary = NL.pista_opcao(pid, M.map_id)
+	if not pst.is_empty(): opts.insert(0, pst)
 	opts.append({"t": "Só passar e cumprimentar", "id": "nada"})
 	var vk: String = {"firmino": "senta", "gumercindo": "tche", "genivaldo": "sentimental", "naldo": "arranhado", "nelsinho": "rolo", "beto": "qualquer"}.get(pid, "")
 	if vk != "": Sfx.say(pid, vk)
 	var id := await _menu(pid, _saudacao(pid), opts)
+	if id == "pista_beto":
+		await NL.pista(self, M, pid)
+		return
 	if id == "louco":
 		await MO.louco_bar(self, M, pid)
 		return
@@ -1950,15 +1973,15 @@ func _cliente_oficina(pid: String) -> void:
 	match id:
 		"honesto":
 			var r: Dictionary = await M.run_minigame(Conserto.new("Consertar %s" % qual, 3, GS.attr("tonhao", "gambiarra")))
-			var ganho: float = (40.0 if r["score"] >= 3 else 25.0) * sexta
-			GS.add_money(ganho, "tonhao", "serviço honesto")
-			await M.desfecho("Cliente satisfeito", "O %s saiu buzinando e prometeu indicar a oficina. Ele indica pra todo mundo. Inclusive pra quem não tem carro." % GS.NAMES[pid], {"honestidade": 15, "gambiarra": 10, "moral": 5})
-		"enrola":
-			if _check("tonhao", "labia", 0.35, 0.08, "Enrolação"):
-				GS.add_money(10.0 * sexta, "tonhao", "sinal")
-				await M.desfecho("O sinal da enrolação", "O %s deixou dez de sinal e foi embora feliz. Amanhã volta. Depois de amanhã também. É um relacionamento." % GS.NAMES[pid], {"labia": 15, "honestidade": -10})
+			if int(r["score"]) >= 2:
+				var ganho: float = (40.0 if r["score"] >= 3 else 25.0) * sexta
+				GS.add_money(ganho, "tonhao", "serviço honesto")
+				await M.desfecho("Cliente satisfeito", "O %s saiu buzinando e prometeu indicar a oficina. Ele indica pra todo mundo. Inclusive pra quem não tem carro." % GS.NAMES[pid], {"honestidade": 15, "gambiarra": 10, "moral": 5})
 			else:
-				await M.desfecho("Levou pro Juvenal", "O %s foi pro Juvenal da outra rua. O Juvenal é pior que você, mas pelo menos atende." % GS.NAMES[pid], {"labia": -5, "moral": -5})
+				await M.say("tonhao", "(O carro tá pior do que chegou. Sobrou um parafuso e faltou uma roda. Hora da desculpa.)")
+				await _desculpa_tonhao(pid, sexta)
+		"enrola":
+			await _desculpa_tonhao(pid, sexta)
 		"caro":
 			Sfx.say("tonhao", "junta")
 			if randf() < 0.55:
@@ -1975,6 +1998,28 @@ func _cliente_oficina(pid: String) -> void:
 	_sf("cliente_feito", true)
 	M.remove_npc(pid)
 	await _acao("atendeu o %s" % GS.NAMES[pid])
+
+## O Tonhão monta a desculpa com 3 cartas (culpado, motivo, prazo). Absurda demais vira lenda.
+func _desculpa_tonhao(pid: String, sexta: float) -> void:
+	var nome: String = GS.NAMES[pid]
+	await M.say(pid, ["E aí, Tonhão? Tá pronto?", "Tonhão, eu vim buscar. Tá pronto, né? NÉ?", "Já é a terceira vez que eu venho, Tonhão."][randi() % 3])
+	var r: Dictionary = await M.run_minigame(Desculpa.new(pid, GS.attr("tonhao", "labia")))
+	var frase: String = String(r.get("frase", ""))
+	var absurdo: int = int(r.get("absurdo", 0))
+	if frase != "": await M.say("tonhao", frase)
+	if r.get("win", false):
+		GS.add_money(10.0 * sexta, "tonhao", "sinal da desculpa")
+		if absurdo >= 7:
+			_inc("desc_lendas")
+			await M.desfecho("Desculpa lendária", "O %s acreditou tanto que foi contar pro bairro. Agora metade da rua acha que %s. A outra metade quer o telefone do Tonhão pra usar a mesma desculpa." % [nome, frase.to_lower().trim_suffix(".")], {"labia": 18, "honestidade": -8, "moral": 3})
+		else:
+			await M.desfecho("O sinal da enrolação", "O %s deixou dez de sinal e foi embora feliz. Amanhã volta. Depois de amanhã também. É um relacionamento." % nome, {"labia": 15, "honestidade": -10})
+	else:
+		Sfx.play("fracasso", -2)
+		var t := ["O %s pegou o carro do jeito que tava, empurrou até a esquina e levou pro Juvenal da outra rua. O Juvenal é pior que você, mas pelo menos inventa desculpa melhor." % nome,
+			"O %s gravou a desculpa no celular e mandou no grupo do bairro. Já virou figurinha. Tem até versão remix do Naldo." % nome,
+			"O %s riu na tua cara, chamou o Expedito e deu entrevista. Manchete de amanhã: 'MECÂNICO CULPA %s'." % [nome, frase.get_slice(",", 0).trim_prefix("Foi culpa ").to_upper()]]
+		await M.desfecho("Não colou", t[randi() % t.size()], {"labia": -5, "moral": -5})
 
 # ------------------------------------------------------------------ OSVALDO
 func _balcao() -> void:
@@ -2194,7 +2239,7 @@ func _final() -> void:
 	for k in cand:
 		if float(cand[k]) >= best:
 			best = float(cand[k]); nome = k
-	if not bar_salvo: nome = "BETO CELULARES & CAPINHAS"
+	var nome_sem_despejo := nome
 	var FINAIS := {
 		"LENDA DO BAIRRO": ["Festa surpresa no bar: os três ganham a placa 'Patrimônio Imaterial do Bairro'. A placa foi paga no fiado.", "res://assets/endings/desfecho_seis_meses.jpg"],
 		"CENTRAL DE NOTÍCIAS": ["A Bira FM te contrata como 'correspondente especial'. Salário: fiado liberado. Metade do bairro não fala mais com você. A outra metade só fala com você.", "res://assets/endings/desfecho_dedicatoria.jpg"],
@@ -2205,6 +2250,14 @@ func _final() -> void:
 		"BETO CELULARES & CAPINHAS": [DP.FINAL_DESPEJO, "res://assets/endings/desfecho_procissao.jpg"],
 		"MAIS UM DOMINGO NO BAIRRO": ["Ninguém ficou rico, ninguém foi preso, o Del Rey funciona às terças. O bar fecha às duas, reabre às duas e cinco. O bairro segue lindo.", "res://assets/endings/desfecho_truco_vitoria.jpg"],
 	}
+	_sf("final_nome", nome)
+	M.state = "busy"
+	await M.go_map("bar", "porta", false, false)
+	M.state = "busy"
+	await M.fade_in()
+	# NOITE DA LATA: o confronto com o Beto (e o bigode) decide se o bar fica
+	bar_salvo = await NL.noite(self, M)
+	nome = nome_sem_despejo if bar_salvo else "BETO CELULARES & CAPINHAS"
 	var txt: String = FINAIS[nome][0]
 	var art: String = FINAIS[nome][1]
 	# artes próprias dos finais (lote 02), quando existirem
@@ -2214,22 +2267,15 @@ func _final() -> void:
 		"BETO CELULARES & CAPINHAS": "res://assets/endings/desfecho_beto_capinhas.jpg"}.get(nome, "")
 	if proprio != "" and ResourceLoader.exists(proprio): art = proprio
 	_sf("final_nome", nome)
-	M.state = "busy"
-	await M.go_map("bar", "porta", false, false)
-	M.state = "busy"
-	await M.fade_in()
 	_sf("bar_salvo", bar_salvo)
 	if bar_salvo:
 		Sfx.say("beto", "fica")
-		if ResourceLoader.exists("res://assets/endings/desfecho_bar_salvo.jpg"): M.DESFECHO_ART_EXTRA["O BAR FICOU!"] = "res://assets/endings/desfecho_bar_salvo.jpg"
-		await M.desfecho("O BAR FICOU!", DP.ENTREGA_OK % GS.brl(DP.lata()), {}, "salve o bar", "osvaldo")
 	else:
 		Sfx.say("beto", "capinhas")
-		Sfx.play("fracasso", -2)
-		await M.desfecho("DESPEJADOS!", DP.ENTREGA_FALHA % [GS.brl(DP.lata()), GS.brl(DP.falta())], {}, "salve o bar", "osvaldo")
 	Sfx.play("vitoria", -2)
 	M.DESFECHO_ART_EXTRA[nome] = art
 	await M.desfecho(nome, txt, {}, "final da semana", "adilson")
+	await NL.epilogos(self, M)
 	await MO.caderneta_tela(M)
 	GS.save_game()
 	M.menus.open_ending(_linhas_final(), "FIM DA SEMANA")
@@ -2248,6 +2294,7 @@ func _linhas_final() -> Array:
 	for pid in ORDER:
 		if MO.apelido(pid) != "": lines.append("Apelido do bairro: %s" % MO.nome_com_apelido(pid))
 	lines.append("Salve o bar: %s (%s de %s)" % ["BAR SALVO" if _f("bar_salvo", false) else "DESPEJADOS", GS.brl(DP.lata()), GS.brl(DP.META)])
+	lines.append("Bigode do Osvaldo: %s • Desculpas lendárias do Tonhão: %d • Dominós derrubados: %d" % ["RASPADO" if _f("bigode_raspado", false) else "intacto", int(_f("desc_lendas", 0)), int(_f("dom_feitos", 0))])
 	lines.append("Amizade Adilson & Tonhão: %s (%d)" % [amizade_titulo(), amizade()])
 	lines.append("Fofoca: %s (%d pontos)" % [fofoca_titulo_de(fofoca_pts()), fofoca_pts()])
 	lines.append("Apostas: %s, %s • Fofocas espalhadas: %d (mentiras: %d)" % [_plural(int(_f("st_apostas_g")), "ganha", "ganhas"), _plural(int(_f("st_apostas_p")), "perdida", "perdidas"), int(_f("st_fofocas")), int(_f("st_mentiras"))])
