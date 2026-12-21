@@ -171,6 +171,7 @@ func _pause_root(page := "missao") -> void:
 	_btn(v, "Ficha / Títulos", func(): show.call(_page_hab), 170)
 	_btn(v, "Inventário", func(): show.call(_page_inv), 170)
 	_btn(v, "Caderneta", func(): show.call(_page_fiado), 170)
+	_btn(v, "Álbum de Causos", func(): show.call(_page_album), 170)
 	_btn(v, "Opções", func(): show.call(_page_opcoes), 170)
 	_btn(v, "Salvar e ir pro menu inicial", func(): GS.save_game(); main.volta_titulo(), 170)
 	show.call(_page_hab if page == "hab" else _page_missao)
@@ -197,6 +198,24 @@ func _wl(v: Node, text: String, size := 12, col := UiTheme.CREAM) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(350, 0)
 	v.add_child(l)
+
+## Álbum de Causos: cada desfecho visto é uma figurinha. Os que faltam aparecem como "???".
+func _page_album() -> Control:
+	var r := _scroll(); var v: VBoxContainer = r[1]
+	var vistos: Array = Album.vistos()
+	_wl(v, "ÁLBUM DE CAUSOS  •  %d de %d" % [vistos.size(), Album.total()], 15, UiTheme.YELLOW)
+	_wl(v, "Cada escolha tem dois desfechos. Joga de novo e escolhe diferente pra completar.", 11, UiTheme.BLUE)
+	var g := GridContainer.new(); g.columns = 2
+	g.add_theme_constant_override("h_separation", 6); g.add_theme_constant_override("v_separation", 4)
+	v.add_child(g)
+	for t in Album.TITULOS:
+		var visto: bool = t in vistos
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", UiTheme.tex("panel_gold" if visto else "panel", 8, 6, 4, 6, 4))
+		var l := UiTheme.label(t if visto else "???", 10, UiTheme.CREAM if visto else Color(UiTheme.CREAM, 0.35))
+		l.custom_minimum_size = Vector2(168, 0); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card.add_child(l); g.add_child(card)
+	return r[0]
 
 func _page_missao() -> Control:
 	var r := _scroll(); var v: VBoxContainer = r[1]

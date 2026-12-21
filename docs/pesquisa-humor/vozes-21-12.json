@@ -1,0 +1,592 @@
+[
+{
+"pid": "dirceu",
+"key": "intro_ad",
+"text": "Olha só quem voltou pro bairro. O ex-genro! A minha filha te largou e quem ficou com o desgosto fui eu."
+},
+{
+"pid": "dirceu",
+"key": "intro",
+"text": "Ô rapaz! Dirceu, trinta anos nessa rua. Sou o ex-sogro do Adilson. Ex, graças a Deus."
+},
+{
+"pid": "dirceu",
+"key": "n01",
+"text": "Nem cumprimenta. É essa juventude. Por isso que nada nesse bairro presta."
+},
+{
+"pid": "dirceu",
+"key": "n02",
+"text": "Pressa! Todo mundo tem pressa. Eu tive pressa uma vez e estourei o joelho. Vai, vai."
+},
+{
+"pid": "dirceu",
+"key": "n03",
+"text": "Ó eu trabalhando! Essa vai pro grupo da família. Legenda: o Dirceu resolvendo, sem ajuda de ninguém."
+},
+{
+"pid": "dirceu",
+"key": "n04",
+"text": "Sabe o genro novo? Instrutor de autoescola. Tem carro, tem carteira, tem paciência. E você tem o quê? Uma bicicleta que nem é sua."
+},
+{
+"pid": "dirceu",
+"key": "n05",
+"text": "Concordou? Assim, de primeira? Nem pra brigar você presta, rapaz. Toma, toma esse café."
+},
+{
+"pid": "dirceu",
+"key": "n06",
+"text": "Quatro vezes?! Ele reprovou você quatro vezes e aprovou a minha filha de primeira? Hm. Isso tá estranho. Vou ficar de olho nesse instrutor."
+},
+{
+"pid": "dirceu",
+"key": "n07",
+"text": "Reprovou porque você dirige que nem joga bola: torto e com medo! Vai, vai!"
+},
+{
+"pid": "dirceu",
+"key": "n08",
+"text": "Pelada? Comigo? Rapaz, eu quase fui do Flamengo! ...tá bom, tá bom, hoje não, que vai chover. O joelho tá avisando."
+},
+{
+"pid": "dirceu",
+"key": "n09",
+"text": "Ô! Seis e meia da manhã chegando agora?! É por isso que a minha filha te largou!"
+},
+{
+"pid": "dirceu",
+"key": "n09b",
+"text": "Ô! Seis e meia da manhã chegando agora?! É por isso que esse bairro não vai pra frente!"
+},
+{
+"pid": "dirceu",
+"key": "n10",
+"text": "É com açúcar? É. Hm. Tá bom. Eu não vi nada. Vi, mas o café apagou."
+},
+{
+"pid": "dirceu",
+"key": "n11",
+"text": "Não conto. Não conto pra ninguém. Só pro grupo da família, que não é ninguém, é família."
+},
+{
+"pid": "dirceu",
+"key": "n12",
+"text": "Não fala alto, rapaz! Se a Dona Neusa descobre, eu durmo no sofá até o Natal! Tá bom, tá bom. Ninguém viu ninguém."
+},
+{
+"pid": "dirceu",
+"key": "n13",
+"text": "Bingo é esporte, rapaz! Tem regra, tem cartela e tem atleta! Agora eu conto pra todo mundo duas vezes!"
+},
+{
+"pid": "cicero",
+"key": "n01",
+"text": "Cuida, papai! Cícero Diferenciado, espetinho que num é brinquedo não, visse? Vim do sertão com um carrinho, uma faca e uma vontade. A faca ainda tá comigo!"
+},
+{
+"pid": "cicero",
+"key": "n02",
+"text": "Aqui o sabor da vida é diferente, papai! Espeto de carne, de frango, de coração... e o especial da casa, que só os home de coragem pede. Óia! Óia! Eita, chama!"
+},
+{
+"pid": "cicero",
+"key": "n03",
+"text": "Sabe por que eu vim pra cá? A minha filha passou em medicina aqui na capital. Eu vendo espeto pra pagar o livro dela. Cada livro custa um boi, papai. Já vendi dois boi em espeto."
+},
+{
+"pid": "cicero",
+"key": "n04",
+"text": "Salzinho diferenciado, farofinha safadinha por cima... chama e aperta! Tchau e obrigado, papai!"
+},
+{
+"pid": "cicero",
+"key": "n05",
+"text": "Sem dinheiro? Eita, chama! Toma esse pedacinho de pão de alho que caiu no chão. Caiu do lado limpo."
+},
+{
+"pid": "cicero",
+"key": "n06",
+"text": "Tchau e obrigado! Volta quando tiver coragem, papai!"
+},
+{
+"pid": "cicero",
+"key": "n07",
+"text": "O espeto do capeta, papai! Picanha do sertão afogada na pimenta bico-de-capeta, que nem passarinho come... e um torresmo no topo, pra dar coragem. Comeu sem chorar, não paga. Chorou, paga dez e ainda vira vídeo!"
+},
+{
+"pid": "cicero",
+"key": "n08",
+"text": "ÓIA! ÓIA! Olha de novo! Esse é dos meu, papai! É DIFERENTE! O povo do sertão te saúda!"
+},
+{
+"pid": "cicero",
+"key": "n09",
+"text": "Tem caranguejo nesse bueiro, papai! Eu ouvi ele! No sertão a gente pega no braço, visse? Aqui é no braço! Segura minhas perna que eu vou entrar!"
+},
+{
+"pid": "cicero",
+"key": "n10",
+"text": "PEGUEI! PEGUEI, PAPAI! Óia o tamanho dele! ...ah. É o chinelo do Jurandir. Mas tá inteiro, visse?"
+},
+{
+"pid": "cicero",
+"key": "n11",
+"text": "Óia! Óia! Óia! Tirou o quê?! Tirou DINHEIRO?! Eita, chama! Esse bueiro é diferenciado, papai!"
+},
+{
+"pid": "cicero",
+"key": "n12",
+"text": "Tirou o quê? ...isso é uma dentadura, papai! Tá sorrindo pra gente!"
+},
+{
+"pid": "expedito",
+"key": "n01",
+"text": "Plantão do Expedito! Ao vivo de um bueiro! Um homem, um chapéu de couro e um mistério. Fica comigo que depois do intervalo a gente descobre se tem caranguejo!"
+},
+{
+"pid": "tico",
+"key": "n01",
+"text": "Ó, ó, chega aí, cachorro. Tico Desapego, empreendedor do bairro. Tudo que tu precisar eu arrumo. Tudo que tu não precisar eu arrumo também. Satisfação, é nós."
+},
+{
+"pid": "tico",
+"key": "n02",
+"text": "De onde?! Do mercado, cachorro! Do mercado livre. Livre de nota, livre de dono, livre de tudo. Sou empreendedor, tenho até CNPJ. É o meu RG, mas eu chamo de CNPJ."
+},
+{
+"pid": "tico",
+"key": "n03",
+"text": "Acabou o estoque, cachorro. O bairro tá vigiado. O Expedito tá filmando tudo. Mês que vem eu volto com novidade."
+},
+{
+"pid": "tico",
+"key": "n04",
+"text": "Tu gosta de me humilhar, né, mano? Vai, vai. Depois não chora quando o Prefeito comprar."
+},
+{
+"pid": "tico",
+"key": "n05",
+"text": "FECHOU! É nós, cachorro! ...podia ter chorado mais, viu? Eu ia aceitar vinte."
+},
+{
+"pid": "tico",
+"key": "n06",
+"text": "...meio pastel? É de carne? ...dá aqui, dá aqui. Me deu uma fome do nada. É nós, cachorro."
+},
+{
+"pid": "tico",
+"key": "n07",
+"text": "Não tem? Nem isso? Me dá o que tiver, cachorro, eu aceito até moeda."
+},
+{
+"pid": "tico",
+"key": "n08",
+"text": "Ó... já que eu te fiz esse precinho... me dá um pedacinho? Não? Fominha! Tamo junto, hein. Se alguém perguntar, tu nem me viu."
+},
+{
+"pid": "osvaldo",
+"key": "n01",
+"text": "MINHA CADERNETA! Trinta anos de fiado! Quem trouxe esse ventilador do capeta pra dentro do meu bar?!"
+},
+{
+"pid": "naldo",
+"key": "n01",
+"text": "Peraí... ESSE SOM É MEU! É o som da minha serenata! Eu deixei ele em cima do carro pra pegar um sol!"
+},
+{
+"pid": "zemaria",
+"key": "tico_pizza",
+"text": "Ô meu fíi... essa pizza aí é a MINHA! A do meu aniversário! Eu deixei no muro pra esfriar!"
+},
+{
+"pid": "osvaldo",
+"key": "tico_fiado",
+"text": "Ô! Esse é o FIADO! O meu cachorro! Ele saiu pra fazer xixi faz dez minutos! Quem vendeu o meu cachorro pra você?!"
+},
+{
+"pid": "dirceu",
+"key": "tico_colchao",
+"text": "PARADO! Esse colchão é MEU! Deixei tomando sol no muro! No meu tempo a gente respeitava colchão alheio!"
+},
+{
+"pid": "osvaldo",
+"key": "tico_caderneta",
+"text": "ESSA CADERNETA É MINHA! O que ela tá fazendo na sua mão?! Trinta anos de fiado, e você comprou do TICO?!"
+},
+{
+"pid": "prefeito",
+"key": "tico_asp0",
+"text": "Maninho! Sumiu o aspirador da campanha! Eu aspirava os santinho da calçada pra distribuir de novo! Economia é tudo! Tu viu um aspirador por aí?"
+},
+{
+"pid": "prefeito",
+"key": "tico_asp1",
+"text": "Comprou do Tico?! Então é meu eleitor, maninho! Fica com ele, fica! Mas no domingo tu vota em mim, que eu te dou o carregador!"
+},
+{
+"pid": "dirceu",
+"key": "tempo0",
+"text": "No meu tempo eu jogava bola descalço no asfalto quente. Ia pro Flamengo, rapaz. Aí o joelho estourou. Hoje ele só serve de meteorologista."
+},
+{
+"pid": "dirceu",
+"key": "tempo1",
+"text": "No meu tempo o ônibus atrasava três horas e a gente agradecia, porque pelo menos passava. Hoje vocês reclamam de cinco minutos olhando pro celular."
+},
+{
+"pid": "dirceu",
+"key": "tempo2",
+"text": "No meu tempo a gente respeitava os mais velho. Eu olhava torto e o menino já pedia desculpa. Hoje eu olho torto e o menino me filma."
+},
+{
+"pid": "dirceu",
+"key": "tempo3",
+"text": "Quase fui do Flamengo, rapaz. O olheiro falou: esse menino tem futuro. E eu tinha. Gastei tudo no joelho."
+},
+{
+"pid": "dirceu",
+"key": "tempo4",
+"text": "No meu tempo televisão a gente consertava no tapa. Um tapa do lado, um em cima. Se não voltasse, a gente assistia pela janela do vizinho."
+},
+{
+"pid": "dirceu",
+"key": "fof0",
+"text": "Ó... o Naldo tá cantando serenata pra três janela diferente na mesma rua. Coitado. Que dó. Eu não falei nada, hein. Aposentado não fofoca, aposentado informa."
+},
+{
+"pid": "dirceu",
+"key": "fof1",
+"text": "O Prefeito comprou dentadura nova pra campanha. A velha ele deu pro irmão. Que dó dos dois. Eu não falei nada."
+},
+{
+"pid": "dirceu",
+"key": "fof2",
+"text": "A Dona Zuleide disse que tá de dieta. Ontem eu vi ela atrás do isopor do Cícero com dois espeto em cada mão. Que dó. Fome é doença."
+},
+{
+"pid": "dirceu",
+"key": "fof3",
+"text": "O Expedito filma tudo, né? Pois a câmera dele nem liga. Ele narra pro nada faz dois ano. Coitado. Aposentado sabe de tudo."
+},
+{
+"pid": "dirceu",
+"key": "fof4",
+"text": "O Padre Quirino tá aprendendo truco. Diz que é pra entender o pecado. Ganhou do Zé Maria ontem. Que dó do Zé Maria."
+},
+{
+"pid": "tico",
+"key": "desc0",
+"text": "Roubado?! Que isso, cachorro! É herança. Minha vó deixou pra mim. Ela ainda não sabe, mas deixou."
+},
+{
+"pid": "tico",
+"key": "desc1",
+"text": "Ganhei numa rifa, mano! Eu que organizei a rifa, eu que vendi os número, mas ganhei limpo."
+},
+{
+"pid": "tico",
+"key": "desc2",
+"text": "É doação, cachorro. O dono doou. Ele tava dormindo, mas no sonho ele doou, eu senti."
+},
+{
+"pid": "tico",
+"key": "desc3",
+"text": "Achei. Tava perdido. Perdido dentro de uma casa, com o portão fechado, mas perdido."
+},
+{
+"pid": "tico",
+"key": "desc4",
+"text": "Troquei, mano! Troquei por um favor. O favor foi eu sair correndo antes do dono chegar."
+},
+{
+"pid": "tico",
+"key": "desc5",
+"text": "Sobra de campanha do Prefeito, cachorro. Ele que distribuiu. Pra mim. Às três da manhã. Pela janela."
+},
+{
+"pid": "dirceu",
+"key": "p0",
+"text": "Segura essa escada! Firme! FIRME, rapaz! Mas não aperta, que machuca a escada!"
+},
+{
+"pid": "dirceu",
+"key": "p1",
+"text": "Agora pinta o muro. Reta, hein! RETA! O genro novo pinta reto até de olho fechado."
+},
+{
+"pid": "dirceu",
+"key": "p2",
+"text": "Mexe na antena que o jogo vai começar! Mais pra esquerda! Pra direita! Voltou! Segura aí! Não respira!"
+},
+{
+"pid": "dirceu",
+"key": "menu",
+"text": "Ô rapaz, chega aqui! Serviço lá em casa. Eu mando, você faz, e no fim eu falo que ficou ruim. Combinado?"
+},
+{
+"pid": "dirceu",
+"key": "foto",
+"text": "Agora tira uma foto minha aqui, pro grupo da família. Você não aparece. Lá eu falo que fiz tudo sozinho."
+},
+{
+"pid": "tico",
+"key": "pitch_aspirador",
+"text": "Ó o bagulho, cachorro: aspirador turbo, sete velocidade. A sétima puxa até o sinal do wi-fi do vizinho. E liga sozinho de madrugada pra limpar, é inteligente. Na loja tá mais de mil conto."
+},
+{
+"pid": "tico",
+"key": "pitch_som",
+"text": "Ó isso aqui: som de porta-malas, dois mil watts, grave que mexe até a dentadura do Firmino. Tu liga e a rua inteira vira baile. Coisa de playboy."
+},
+{
+"pid": "tico",
+"key": "pitch_pizza",
+"text": "Pizza, cachorro! De restaurante chique, daqueles que o garçom fala francês. Veio inteira. Quase inteira. Faltam três pedaço, mas os três era os ruim."
+},
+{
+"pid": "tico",
+"key": "pitch_cachorro",
+"text": "Ó o bichinho, cachorro: cão de guarda treinado. Late em três idioma. Já pegou ladrão! Pegou e trouxe pra mim, mas pegou."
+},
+{
+"pid": "tico",
+"key": "pitch_colchao",
+"text": "Colchão ortopédico magnético, cachorro! Tem memória: lembra até de quem dormiu nele antes. Uma noite nele e tu acorda com a coluna de atleta. Eu dormi e acordei sabendo inglês."
+},
+{
+"pid": "tico",
+"key": "pitch_caderneta",
+"text": "Ó, cachorro... achei isso aqui. Caderneta do fiado do bar do Osvaldo. Trinta ano de dívida do bairro inteiro. O Beto do Rolo já me ofereceu cem conto nela. Mas pra tu eu faço oitenta, porque eu sou do bairro."
+},
+{
+"pid": "tico",
+"key": "pede_aspirador",
+"text": "Nem pra mim nem pra você: me dá cento e vinte conto e o bagulho é teu."
+},
+{
+"pid": "tico",
+"key": "pede_som",
+"text": "Nem pra mim nem pra você: me dá cento e cinquenta conto e o bagulho é teu."
+},
+{
+"pid": "tico",
+"key": "pede_pizza",
+"text": "Nem pra mim nem pra você: me dá sessenta conto e o bagulho é teu."
+},
+{
+"pid": "tico",
+"key": "pede_cachorro",
+"text": "Nem pra mim nem pra você: me dá duzentos conto e o bagulho é teu."
+},
+{
+"pid": "tico",
+"key": "pede_colchao",
+"text": "Nem pra mim nem pra você: me dá noventa conto e o bagulho é teu."
+},
+{
+"pid": "tico",
+"key": "pede_caderneta",
+"text": "Nem pra mim nem pra você: me dá oitenta conto e o bagulho é teu."
+},
+{
+"pid": "dirceu",
+"key": "enc_dirceu_tico_0",
+"text": "Ô TICO! Vendendo coisa na frente da minha casa?! No meu tempo até ladrão tinha vergonha!"
+},
+{
+"pid": "tico",
+"key": "enc_dirceu_tico_1",
+"text": "Ladrão não, tio! Empreendedor! Ó, tenho uma antena aqui novinha. Faço barato pro senhor, cachorro."
+},
+{
+"pid": "dirceu",
+"key": "enc_dirceu_tico_2",
+"text": "Essa antena é a MINHA, rapaz! Tava no meu telhado hoje de manhã!"
+},
+{
+"pid": "tico",
+"key": "enc_dirceu_tico_3",
+"text": "Então já vem até instalada. É nós, tio."
+},
+{
+"pid": "genivaldo",
+"key": "enc_dirceu_genivaldo_0",
+"text": "Seu Dirceu, é verdade que o senhor quase jogou no Flamengo?"
+},
+{
+"pid": "dirceu",
+"key": "enc_dirceu_genivaldo_1",
+"text": "Quase, rapaz! Passei no teste. Aí o joelho estourou no ônibus, na ida pro primeiro treino."
+},
+{
+"pid": "genivaldo",
+"key": "enc_dirceu_genivaldo_2",
+"text": "No ônibus?!"
+},
+{
+"pid": "dirceu",
+"key": "enc_dirceu_genivaldo_3",
+"text": "Freada de motorista ruim. Hoje esse joelho só serve pra avisar quando vai chover. E vai chover, viu."
+},
+{
+"pid": "firmino",
+"key": "enc_dirceu_firmino_0",
+"text": "Dirceu, no meu tempo a gente ia pra escola a pé, uai. Doze quilômetro."
+},
+{
+"pid": "dirceu",
+"key": "enc_dirceu_firmino_1",
+"text": "Doze? No meu tempo eram vinte. Subindo. Na ida E na volta."
+},
+{
+"pid": "firmino",
+"key": "enc_dirceu_firmino_2",
+"text": "No meu tempo a escola mudava de lugar todo dia, sô. A gente tinha que achar ela."
+},
+{
+"pid": "dirceu",
+"key": "enc_dirceu_firmino_3",
+"text": "...essa você ganhou, Firmino. Essa você ganhou."
+},
+{
+"pid": "osvaldo",
+"key": "enc_cicero_osvaldo_0",
+"text": "Ô Cícero! Esse teu espetinho aí na praça tá roubando meu freguês!"
+},
+{
+"pid": "cicero",
+"key": "enc_cicero_osvaldo_1",
+"text": "Roubando nada, papai! Espeto dá sede, sede pede cerveja, cerveja é tua! Eu sou teu sócio e tu nem sabia!"
+},
+{
+"pid": "osvaldo",
+"key": "enc_cicero_osvaldo_2",
+"text": "...então paga metade do aluguel, sócio."
+},
+{
+"pid": "cicero",
+"key": "enc_cicero_osvaldo_3",
+"text": "Tchau e obrigado, papai!"
+},
+{
+"pid": "zemaria",
+"key": "enc_cicero_zemaria_0",
+"text": "Ô Cícero, meu fíi... tu gosta de espeto?"
+},
+{
+"pid": "cicero",
+"key": "enc_cicero_zemaria_1",
+"text": "Gosto demais, papai! Quanto maior, melhor! Eu como até três de uma vez!"
+},
+{
+"pid": "zemaria",
+"key": "enc_cicero_zemaria_2",
+"text": "TRÊS DE UMA VEZ! Ô Osvaldo, anota aí! O bar todo ouviu!"
+},
+{
+"pid": "cicero",
+"key": "enc_cicero_zemaria_3",
+"text": "...eita. Caí, foi? Caí bonito. Cuida!"
+},
+{
+"pid": "expedito",
+"key": "enc_tico_expedito_0",
+"text": "Plantão do Expedito! Onda de sumiço no bairro: um som de carro, um aspirador e a paciência do Seu Osvaldo. Tico, você sabe de alguma coisa?"
+},
+{
+"pid": "tico",
+"key": "enc_tico_expedito_1",
+"text": "Eu? Tava na igreja, Expedito. Rezando pelo dono do som. Que Deus conforte ele, cachorro."
+},
+{
+"pid": "expedito",
+"key": "enc_tico_expedito_2",
+"text": "E o aspirador?"
+},
+{
+"pid": "tico",
+"key": "enc_tico_expedito_3",
+"text": "Rezei pelo dono do aspirador também. Sou muito religioso. É nós."
+},
+{
+"pid": "tico",
+"key": "enc_tico_cicero_0",
+"text": "Ó, Cícero, cachorro... te faço um carrinho de espeto novo, motor de geladeira, roda de skate. Me dá trinta."
+},
+{
+"pid": "cicero",
+"key": "enc_tico_cicero_1",
+"text": "Papai, esse carrinho aí é o MEU! Tu pintou de azul!"
+},
+{
+"pid": "tico",
+"key": "enc_tico_cicero_2",
+"text": "Então te faço vinte, porque tu é cliente antigo. É nós."
+},
+{
+"pid": "adilson",
+"key": "pg_roubo",
+"text": "Isso aí não é roubado não, né, Tico?"
+},
+{
+"pid": "tonhao",
+"key": "pg_roubo",
+"text": "Ô Tico, isso aí não é roubado não, né, véi?"
+},
+{
+"pid": "osvaldo",
+"key": "pg_roubo",
+"text": "Tico, isso aí não é roubado não, né?"
+},
+{
+"pid": "zemaria",
+"key": "vara_s",
+"text": "Ô meu fíi... domingo nós vai pescar. Tu leva a tua vara ou vai querer usar a minha?"
+},
+{
+"pid": "zemaria",
+"key": "vara_p",
+"text": "Ele quer usar a do titio! O bar todo ouviu, Osvaldo!"
+},
+{
+"pid": "zemaria",
+"key": "minhoca_s",
+"text": "Me ensina uma coisa, rapáiz... pra pegar minhoca, tu enfia o dedo no buraco ou cava com a pá?"
+},
+{
+"pid": "zemaria",
+"key": "minhoca_p",
+"text": "Enfia o dedo no buraco! Que homem corajoso, rapáiz!"
+},
+{
+"pid": "zemaria",
+"key": "piranha_s",
+"text": "Rapáiz... tu sabe se tem piranha lá no rio que a gente vai?"
+},
+{
+"pid": "zemaria",
+"key": "piranha_p",
+"text": "Ele quer saber das piranha! Ô Osvaldo, avisa a esposa do rapaz!"
+},
+{
+"pid": "zemaria",
+"key": "linguica_s",
+"text": "Ô meu fíi... no churrasco, quem é que manda melhor na linguiça: tu ou o Cícero?"
+},
+{
+"pid": "zemaria",
+"key": "linguica_p",
+"text": "Ele manda na linguiça! Anota, Osvaldo, anota!"
+},
+{
+"pid": "zemaria",
+"key": "cobra_s",
+"text": "Rapáiz... morar perto do mato é perigoso, né? Dizem que lá tem cobra que vem por trás..."
+},
+{
+"pid": "zemaria",
+"key": "cobra_p",
+"text": "E ele deixa a cobra vir! Ninguém tá seguro nesse bairro, rapáiz!"
+}
+]

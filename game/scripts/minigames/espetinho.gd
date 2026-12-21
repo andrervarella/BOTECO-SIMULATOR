@@ -90,6 +90,7 @@ func _visible_to_sev() -> bool:
 	return not _hidden() and x > COVER[1] - 0.02   # do isopor pra trás ele nem enxerga
 
 func _process(delta: float) -> void:
+	_shk = maxf(0.0, _shk - delta * 4.0)
 	_flash = maxf(0.0, _flash - delta * 3)
 	_pop = maxf(0.0, _pop - delta)
 	cseq_t += delta
@@ -110,6 +111,7 @@ func _process(delta: float) -> void:
 			"costas": _plan("hmm")
 			"hmm":
 				_plan("olhando"); Sfx.play("meme_boom", -10)
+				_impacto(1.0)
 				if _stole_unseen:
 					_stole_unseen = false
 			"olhando":
@@ -149,6 +151,7 @@ func _process(delta: float) -> void:
 				else:
 					_coitado_lock = 2.0
 					Sfx.play("meme_scratch", -6)
+					_impacto(0.7)
 					sub = ["\"Sai pra lá, cachorro! Esse aqui eu paguei!\"", "\"Coitado é eu, que tô devendo o Osvaldo.\""][randi() % 2]
 		else:
 			coitado = maxf(0.0, coitado - delta)
@@ -245,6 +248,8 @@ func _sheet(key: String, row: int, col: int, cell: int, r: Rect2, mod := Color.W
 	draw_texture_rect_region(_tex[key], r, Rect2(col * cell, row * cell, cell, cell), mod)
 
 func _draw() -> void:
+	if _shk > 0.0: draw_set_transform(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shk * 6.0)
+	else: draw_set_transform(Vector2.ZERO)
 	var W := size.x; var H := size.y
 	var ground := H * 0.86
 	if _tex.has("bg"):
@@ -352,3 +357,9 @@ func _balao(p: Vector2, t: String, c: Color) -> void:
 	var r := Rect2(p.x - 74, p.y - 30, 148, 26)
 	draw_rect(r, Color(0.1, 0.07, 0.06, 0.92)); draw_rect(r, c, false, 2.0)
 	draw_string(_font, Vector2(r.position.x, r.position.y + 19), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15, c)
+
+## Impacto (aprendizados 1.3): pausa curtinha no tempo do jogo + tremida do painel do minigame.
+var _shk := 0.0
+func _impacto(forca: float) -> void:
+	_shk = maxf(_shk, 0.6 * forca)
+	Impacto.hit_stop(get_tree(), 0.035 * forca)

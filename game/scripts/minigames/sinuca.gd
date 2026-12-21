@@ -91,6 +91,7 @@ func _new_shot() -> void:
 	cue.y = clampf(cue.y, _table.position.y + 14, _table.end.y - 14)
 
 func _process(delta: float) -> void:
+	_shk = maxf(0.0, _shk - delta * 4.0)
 	cseq_t += delta
 	t += delta
 	match phase:
@@ -141,12 +142,14 @@ func _shoot(ok: bool, by_me: bool) -> void:
 		_anim_to_b.y = clampf(_anim_to_b.y, _table.position.y + 10, _table.end.y - 10)
 	phase = "roll" if by_me else "opp"
 	Sfx.play("tacada", -2)
+	_impacto(0.35)
 
 func _end_shot() -> void:
 	var was := phase
 	phase = "wait"
 	if _anim_ok:
 		Sfx.play("cacapa", -2)
+		_impacto(0.8)
 		if _anim_by_me:
 			me_pts += 1
 			cseq += 1; cseq_t = 0.0
@@ -178,6 +181,8 @@ func _end_shot() -> void:
 		msg = "Sua vez: toque pra travar a MIRA."
 
 func _draw() -> void:
+	if _shk > 0.0: draw_set_transform(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shk * 6.0)
+	else: draw_set_transform(Vector2.ZERO)
 	var W := size.x; var H := size.y
 	if _bg: MgUi.cover(self, _bg, W, H)
 	else: draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.05, 0.05, 0.9))
@@ -241,3 +246,9 @@ func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.8))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+## Impacto (aprendizados 1.3): pausa curtinha no tempo do jogo + tremida do painel do minigame.
+var _shk := 0.0
+func _impacto(forca: float) -> void:
+	_shk = maxf(_shk, 0.6 * forca)
+	Impacto.hit_stop(get_tree(), 0.035 * forca)

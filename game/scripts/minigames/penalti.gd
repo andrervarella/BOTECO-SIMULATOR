@@ -50,6 +50,7 @@ func _vel() -> float:
 	return 1.25 + 0.14 * kick + 0.12 * float(GS.f("mg_handicap", 0.0))
 
 func _process(delta: float) -> void:
+	_shk = maxf(0.0, _shk - delta * 4.0)
 	seq_t += delta
 	if fase == "lado" or fase == "altura":
 		t += delta * _vel()
@@ -84,6 +85,7 @@ func _tap() -> void:
 		var leitura := clampf(0.30 - 0.05 * forca, 0.05, 0.30)
 		kx = mx if randf() < leitura else [0.14, 0.5, 0.86][randi() % 3]
 		Sfx.play("chute_gol", -3)
+		_impacto(0.5)
 
 func _resolve() -> void:
 	var alcance := clampf(0.21 - 0.02 * forca + 0.02 * float(GS.f("mg_handicap", 0.0)), 0.1, 0.3)
@@ -103,7 +105,7 @@ func _resolve() -> void:
 	msg_col = UiTheme.GREEN if marcou else UiTheme.RED
 	zoa = (ZOA_GOL if marcou else ZOA_ERRO)[randi() % 4]
 	if not marcou: seq = 0
-	if marcou: Sfx.play("torcida_gol", -2)
+	if marcou: Sfx.play("torcida_gol", -2); _impacto(1.0)
 	else: Sfx.play("torcida_uuh", -2)
 	placar.append(marcou)
 	kick += 1
@@ -120,6 +122,8 @@ func _resolve() -> void:
 	msg = "Cobrança %d de %d. Toque pra travar o LADO!" % [kick + 1, total]; msg_col = Color.WHITE
 
 func _draw() -> void:
+	if _shk > 0.0: draw_set_transform(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shk * 6.0)
+	else: draw_set_transform(Vector2.ZERO)
 	var W := size.x; var H := size.y
 	var gw := minf(W * 0.56, 520.0); var gh := gw * 0.36
 	var g := Rect2((W - gw) / 2, H * 0.2, gw, gh)
@@ -191,3 +195,9 @@ func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.8))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+## Impacto (aprendizados 1.3): pausa curtinha no tempo do jogo + tremida do painel do minigame.
+var _shk := 0.0
+func _impacto(forca: float) -> void:
+	_shk = maxf(_shk, 0.6 * forca)
+	Impacto.hit_stop(get_tree(), 0.035 * forca)

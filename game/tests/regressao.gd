@@ -82,5 +82,51 @@ func _ready() -> void:
 	br._toque(1)
 	ok(br.served == 1 and br.sk[1]["up"] == 1, "brasa: espetinho cru ainda vira, não serve")
 	br.queue_free()
+	# 8) espeto do Cícero é de carne (pedido do André 21/12): nenhum pixel verde de espeto nas artes dele
+	for f in ["res://assets/chars/cicero.png", "res://assets/portraits/cicero.png", "res://assets/ui/minigames/cicero_corre.png"]:
+		var img: Image = load(f).get_image()
+		if img.is_compressed(): img.decompress()
+		var verdes := 0
+		for y in range(0, img.get_height()):
+			for x in range(0, img.get_width()):
+				var c: Color = img.get_pixel(x, y)
+				if c.a > 0.1 and c.s > 0.35 and c.v > 0.15 and c.h > 0.17 and c.h < 0.45: verdes += 1
+		ok(verdes == 0, "%s sem espeto verde (%d px verdes)" % [f.get_file(), verdes])
+	# 9) toda fala com voz dos personagens novos tem o áudio gravado
+	var src := FileAccess.get_file_as_string("res://scripts/semana/tiozada.gd")
+	var rx := RegEx.new(); rx.compile('M\\.say\\("(\\w+)", "[^"]+", "(\\w+)"\\)')
+	var faltando := []
+	for m in rx.search_all(src):
+		if not ResourceLoader.exists("res://assets/audio/vox/%s/%s.ogg" % [m.get_string(1), m.get_string(2)]): faltando.append(m.get_string(1) + "/" + m.get_string(2))
+	for prota in ["adilson", "tonhao", "osvaldo"]:
+		if not ResourceLoader.exists("res://assets/audio/vox/%s/pg_roubo.ogg" % prota): faltando.append(prota + "/pg_roubo")
+	for i in 6:
+		if not ResourceLoader.exists("res://assets/audio/vox/tico/desc%d.ogg" % i): faltando.append("tico/desc%d" % i)
+	ok(faltando.is_empty(), "todas as falas novas têm voz gravada %s" % str(faltando))
+	# 10) o Tico tem uma desculpa diferente pra cada venda e a última compra é obrigatória
+	var TZ = load("res://scripts/semana/tiozada.gd")
+	ok(TZ.DESCULPAS.size() >= TZ.TICO_ITENS.size(), "Tico: uma desculpa nova por venda")
+	ok(TZ.TICO_ITENS[TZ.TICO_ITENS.size() - 1].get("obrigado", false), "Tico: a caderneta do fiado é compra obrigatória")
+	# 11) Zé Maria: as ciladas novas de tiozão têm armação e arremate gravados
+	var ZM = load("res://scripts/semana/zemaria.gd")
+	var sem_voz := []
+	for c in ZM.CILADAS:
+		for k in ["_s", "_p"]:
+			if not ResourceLoader.exists("res://assets/audio/vox/zemaria/%s%s.ogg" % [c["id"], k]): sem_voz.append(c["id"] + k)
+	ok(sem_voz.is_empty(), "Zé Maria: %d ciladas, todas com voz %s" % [ZM.CILADAS.size(), str(sem_voz)])
+	# 12) minigames que faltavam: impacto (pausa + tremida) e toque guardado no tijolo
+	for mgn in ["tijolo", "espetinho", "sinuca", "penalti"]:
+		var src_mg := FileAccess.get_file_as_string("res://scripts/minigames/%s.gd" % mgn)
+		ok(src_mg.count("_impacto(") >= 3, "%s: tem impacto nos momentos de pancada" % mgn)
+	var Tj = load("res://scripts/minigames/tijolo.gd")
+	ok(Tj.PERFEITO_TOL >= 0.015, "tijolo: soltar um tiquinho fora do prumo ainda é perfeito")
+	# 13) Álbum de Causos: desfecho visto vira figurinha uma vez só, e só conta o que existe no jogo
+	Album.zera()
+	var t0: String = Album.TITULOS[0]
+	ok(Album.total() > 100, "álbum tem %d causos" % Album.total())
+	ok(Album.marca(t0) and not Album.marca(t0), "figurinha nova só conta na primeira vez")
+	ok(not Album.marca("título que não existe"), "título inventado não entra no álbum")
+	ok(Album.vistos().size() == 1, "álbum com 1 figurinha depois do teste")
+	Album.zera()
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)

@@ -109,3 +109,37 @@ patinete "350 na descida", PS5 "tava de bobeira na mesa de um playboy" (e a maqu
 - Pai ensinando a dirigir no Del Rey (quem ensina é o Dirceu).
 - "Amigo que não para em trampo": um personagem que aparece em cada comércio do bairro com um emprego diferente.
 - Tico: colchão ortopédico, patinete 350 na descida, PS5 com maquininha que cobra a mais.
+
+---
+# Rodada 21/12 (pedido do André: tiozão mais original, Tico com desculpa nova a cada venda)
+
+## Mais 10 vídeos de tiozão do Higor (YouTube)
+- Tiozão raiz: fofoca com falsa pena ("que dó, menino novo"); pede ajuda no celular pra achar contato e a virada
+  é que ele deve dinheiro pra todas; susto do passarinho que bica.
+- Tiozão raiz 2: sonho dele é ganhar na loteria; "se eu ganhar no bicho eu pago tua cerveja"; foto de baixo pra cima com joinha.
+- Tiozão raiz 3: conversa em looping que não vai a lugar nenhum; "se for pra deixar pra depois, deixa que eu mesmo faço";
+  pose de mestre da sinuca e erra a tacada final.
+- Churrasco 1 e 2: conta vantagem ("picanha") e é desmentido ("miolo de paleta") → "cala a boca, moleque"; critica quem
+  ajuda na churrasqueira; piada de duplo sentido e cai na gargalhada sozinho.
+- Pescaria: ensina o óbvio como segredo; bravata desmorona com "vou contar pra tia".
+- Tiozinhos da praça: joelho que estala e prevê chuva; contam mentira de feito físico ("fui até Mato Grosso pedalando").
+- Tio viúvo aposentado: ostenta pensão, Corcel e viagem pro Paraguai.
+- Borracheiro: terror psicológico pra vender o caro; "garantia do portão pra dentro"; rasga a peça velha pra não ter volta.
+- Tio do sítio: "eu carpi tudo isso sozinho" → "...se eu fico doido" e sai correndo.
+
+**O que entra no Seu Dirceu (original, não copiado):** fiscal autonomeado da rua; pede tudo e nada presta; conta vantagem e
+é desmentido; fofoca com falsa pena; deve pra meio mundo; joelho estourado que avisa chuva; quase jogou no Flamengo (secundário).
+
+## Mais 8 reels do Billy (Instagram)
+- Marmita na chuva: come a linguiça no meio da venda; aceita 10 de 20; promete trazer aspirador à noite.
+- Cachorro: "Labrador com Pitbull"; 30 → aceita 4 com moedas; virada: "tem que vacinar, tá com raiva".
+- PS5: "minha tia mandou de Miami"; 500 → 150 + maquininha que cobra 3 mil e foge.
+- Air fryer: "frost free, cinco velocidades, funciona até fora da tomada"; "ganhei no bingo"; pega os 10 e foge com a panela.
+- Patinete: "350 na descida"; "veio de outra quebrada"; virada: "se ver a Brenda, nem me viu".
+- "Mudei de vida, tô indo pra igreja" → "boa noite" ao meio-dia.
+- Tênis no shopping (furto) e parceiro paranoico na escada (sem venda).
+
+**Regra pro Tico (André, 21/12):** manter a voz, o jeitão paulista e bordões como "cachorro", "é nós", "nem pra mim nem pra
+você". NÃO repetir as piadas/viradas dos vídeos (fora da tomada, direto da Itália, tem que vacinar, tia de Miami, ganhei no
+bingo, boa noite ao meio-dia, rabiola de pipa). Cada venda tem desculpa NOVA e engraçada pra "isso aí não é roubado não, né?".
+O uso de droga fica só subentendido (olhão, pressa, fome repentina), nunca dito.

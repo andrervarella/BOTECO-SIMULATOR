@@ -57,6 +57,7 @@ func _pos_x() -> float:
 	return ida * (1.0 - cur_w)
 
 func _process(delta: float) -> void:
+	_shk = maxf(0.0, _shk - delta * 4.0)
 	if not done:
 		t += delta * speed
 	_flash = maxf(0, _flash - delta * 3)
@@ -83,6 +84,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		_soltar()
 		get_viewport().set_input_as_handled()
 
+## Toque guardado (aprendizados 1.1): soltar um tiquinho fora do prumo ainda conta como encaixe perfeito.
+const PERFEITO_TOL := 0.018
+
 func _soltar() -> void:
 	if done:
 		return
@@ -96,19 +100,21 @@ func _soltar() -> void:
 		caidos += 1
 		_cut.append({"x": x, "w": cur_w, "y": 0.0, "vy": 0.0, "row": lvl})
 		Sfx.play("tombo", -6)
+		_impacto(1.0)
 		var ic := randi() % FALAS_CAIU.size(); msg = FALAS_CAIU[ic]; Sfx.say("vardeci", "tj_caiu%d" % ic)
 		_flash = 1.0; _flash_col = UiTheme.RED
 		cseq = 0
 	else:
 		if x < l: _cut.append({"x": x, "w": l - x, "y": 0.0, "vy": 0.0, "row": lvl})
 		if x + cur_w > r: _cut.append({"x": r, "w": x + cur_w - r, "y": 0.0, "vy": 0.0, "row": lvl})
-		var perfeito := absf(x - base["x"]) < 0.012
+		var perfeito := absf(x - base["x"]) < PERFEITO_TOL
 		if perfeito:
 			w = base["w"]; l = base["x"]     # encaixe perfeito não perde nada
 			bons += 1
 			var ip := randi() % FALAS_PERFEITO.size(); msg = FALAS_PERFEITO[ip]; Sfx.say("vardeci", "tj_perf%d" % ip)
 			_flash_col = UiTheme.GREEN
 			Sfx.play("chave", -2)
+			_impacto(0.6)
 		else:
 			var io := randi() % FALAS_OK.size(); msg = FALAS_OK[io]; Sfx.say("vardeci", "tj_ok%d" % io)
 			_flash_col = UiTheme.YELLOW
@@ -136,6 +142,8 @@ const BG_TIJ_H := 16.0
 const VARDECI := Vector2(560, 158)   # cabeça do Vardeci na rede (para o balão)
 
 func _draw() -> void:
+	if _shk > 0.0: draw_set_transform(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shk * 6.0)
+	else: draw_set_transform(Vector2.ZERO)
 	var W := size.x; var H := size.y
 	var kk: Array = MgUi.cover(self, _bg, W, H) if _bg else [1.0, Vector2.ZERO]
 	var k: float = kk[0]; var off: Vector2 = kk[1]
@@ -195,3 +203,9 @@ func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.8))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+## Impacto (aprendizados 1.3): pausa curtinha no tempo do jogo + tremida do painel do minigame.
+var _shk := 0.0
+func _impacto(forca: float) -> void:
+	_shk = maxf(_shk, 0.6 * forca)
+	Impacto.hit_stop(get_tree(), 0.035 * forca)

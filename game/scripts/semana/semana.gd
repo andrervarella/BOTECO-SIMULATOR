@@ -511,12 +511,13 @@ func layout(map: String) -> Array:
 		L.append({"pid": "dico", "pos": VN.POS_DICO, "face": "s"})
 		L.append({"pid": "lourival", "pos": MO.POS["lourival"], "face": "s"})
 		L.append({"pid": "uelinton", "pos": MO.POS["uelinton"], "face": "s"})
-		if int(_f("dia", 2)) >= 2: L.append({"pid": "dirceu", "pos": TZ.POS_DIRCEU, "face": "s"})
-		if t < 2: L.append({"pid": "cicero", "pos": TZ.POS_CICERO, "face": "s"})
-		if t < 2: L.append({"pid": "tico", "pos": TZ.POS_TICO, "face": "w"})
-		if t < 2:
-			L.append({"pid": "padre", "pos": MO.POS["padre"], "face": "s"})
-			L.append({"pid": "zuleide", "pos": MO.POS["zuleide"], "face": "s"})
+		# bairro por horário (21/12): cada um no seu lugar conforme a hora do dia
+		if int(_f("dia", 2)) >= 2 and t < 2: L.append({"pid": "dirceu", "pos": TZ.POS_DIRCEU, "face": "s"})   # de dia na calçada; de noite vai pro bar
+		if t >= 1: L.append({"pid": "cicero", "pos": TZ.POS_CICERO, "face": "s"})   # espetinho é de tarde e de noite
+		if t == 0: L.append({"pid": "tico", "pos": TZ.POS_TICO, "face": "w"})       # o Tico aparece num lugar diferente
+		elif t == 1: L.append({"pid": "tico", "pos": TZ.POS_TICO_TARDE, "face": "e"})  # de noite ele some
+		if t < 2: L.append({"pid": "padre", "pos": MO.POS["padre"], "face": "s"})
+		if t == 0: L.append({"pid": "zuleide", "pos": MO.POS["zuleide"], "face": "s"})   # benzedeira só de manhã
 		if t < 2: L.append({"pid": "prefeito", "pos": VN.POS_PREFEITO, "face": "s"})
 		if t < 2:
 			L.append({"pid": "firmino", "pos": Vector2(2300, 712), "face": "e"})
@@ -530,6 +531,7 @@ func layout(map: String) -> Array:
 		if t == 2 or me == "adilson":
 			L.append({"pid": "naldo", "pos": S.R(214, 122), "face": "w"})
 		if t == 2:
+			if int(_f("dia", 2)) >= 2: L.append({"pid": "dirceu", "pos": S.R(232, 190), "face": "w"})   # de noite o Seu Dirceu reclama no bar
 			L.append({"pid": "genivaldo", "pos": S.R(166, 96), "face": "s"})
 			L.append({"pid": "nelsinho", "pos": S.R(132, 210), "face": "w"})
 			L.append({"pid": "gumercindo", "pos": S.R(196, 160), "face": "s"})
@@ -568,7 +570,7 @@ func label_for(id: String) -> String:
 		"zuleide": return "Dona Zuleide (benzedeira)"
 		"lourival": return "Seu Lourival (Unidos do Fiado)"
 		"uelinton": return "Uélinton (entregas)"
-		"dirceu": return "Seu Dirceu (tiozão da rua)"
+		"dirceu": return "Seu Dirceu (ex-sogro do Adilson)"
 		"cicero": return "Cícero (espetinho diferenciado)"
 		"tico": return "Tico Desapego (achados)"
 		"ferrovelho": return "Ferro-velho" if me == "adilson" else ""
@@ -2233,8 +2235,24 @@ func _vaquinha_final() -> void:
 	else:
 		await M.desfecho("Faltou pouco", "Viraram os bolsos, o forro do sofá e a caixinha do Naldo. Ainda faltaram %s. O bairro viu o esforço. O Beto também, e fingiu que não." % GS.brl(DP.falta()), {"moral": 6}, "salve o bar", "osvaldo")
 
+## A fofoca do Seu Dirceu vale no domingo: lembrar o Beto da ex-sogra rende um "desconto de silêncio".
+func _fofoca_final() -> void:
+	var falta: float = DP.falta()
+	if falta <= 0.0: return
+	if GS.f("fofoca_beto", false) and not GS.f("fofoca_usada", false):
+		GS.setf("fofoca_usada", true)
+		var u := await _menu("osvaldo", "O Beto chegou com a calculadora na mão. Faltam %s. Você lembra da fofoca que o Seu Dirceu te contou." % GS.brl(falta), [
+			{"t": "Perguntar alto se a ex-sogra dele já recebeu a pensão", "id": "fof", "tag": "FOFOCA DO DIRCEU"},
+			{"t": "Deixar quieto. Fofoca é coisa feia.", "id": "nao"}])
+		if u == "fof":
+			var desc: float = minf(falta, 40.0)
+			_sf("lata_bar", DP.lata() + desc)
+			Sfx.play("risada", -4)
+			await M.desfecho("Desconto de silêncio", "O Beto ficou da cor do letreiro. Olhou pros lados, baixou a voz e deu %s de 'desconto de boa vizinhança'. O Seu Dirceu, lá da janela, fez joinha. Aposentado não fofoca, aposentado informa." % GS.brl(desc), {"moral": 4})
+
 func _final() -> void:
 	GS.step = "fim_semana"
+	await _fofoca_final()
 	await _vaquinha_final()
 	var bar_salvo := DP.salvo()
 	var adf: float = GS.fiado.get("Adilson", 0.0)
@@ -2552,6 +2570,7 @@ func _vend_praca(me: String) -> void:
 
 func _prefeito() -> void:
 	var me := GS.current
+	if await TZ.prefeito_volta(self, M): return   # o dono do aspirador que o Tico vendeu aparece procurando
 	var pi: int = randi() % VN.PROMESSAS.size()
 	await M.say("prefeito", VN.PROMESSAS[pi], "p%d" % pi)
 	var opts := [{"t": "Cobrar o asfalto que ele promete há doze anos", "id": "asfalto", "tag": "DUVIDO!"}]

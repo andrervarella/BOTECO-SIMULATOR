@@ -143,7 +143,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "barnoite", "album", "seta"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -203,7 +203,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -239,17 +239,42 @@ func _debug_scene(c: String) -> void:
 					for rodada in 2:
 						GS.setf("tico_conhece", false); GS.setf("tico_vendas", 0); GS.setf("tico_dia", 0)
 						await TZ.tico(story.semana, self)
-						for k in 4:
+						for k in TZ.TICO_ITENS.size():
 							GS.setf("tico_dia", 0); GS.add_money(30.0, GS.current, "teste")
+							GS.current = ["adilson", "tonhao", "osvaldo"][k % 3]
 							await TZ.tico(story.semana, self)
-						for k2 in ["enc_dirceu_tico", "enc_dirceu_firmino", "enc_cicero_osvaldo", "enc_cicero_zemaria", "enc_tico_expedito", "enc_tico_cicero"]: GS.setf(k2, false)
-						for q in ["dirceu", "cicero", "tico", "dirceu", "cicero", "tico"]:
+						print("TICO vendas ", GS.f("tico_vendas", 0), " desculpas ", GS.f("tico_desc", 0))
+						GS.setf("pref_aspirador", false)
+						print("PREFEITO VOLTA ", await TZ.prefeito_volta(story.semana, self))
+						GS.setf("fofoca_beto", true); GS.setf("fofoca_usada", false); GS.setf("lata_bar", 100.0)
+						await story.semana._fofoca_final()
+						print("FOFOCA lata ", GS.f("lata_bar", 0.0))
+						for k2 in ["enc_dirceu_tico", "enc_dirceu_genivaldo", "enc_dirceu_firmino", "enc_cicero_osvaldo", "enc_cicero_zemaria", "enc_tico_expedito", "enc_tico_cicero"]: GS.setf(k2, false)
+						for q in ["dirceu", "cicero", "tico", "dirceu", "cicero", "tico", "dirceu"]:
 							GS.setf("enc_dia", 0); GS.setf("dia", 2 + randi() % 5)
 							await TZ.encontro(story.semana, self, q)
 					print("TIOZADA OK")
 				"dirceu": GS.setf("dia", 5); await story.semana.interact("dirceu")
 				"cicero": GS.setf("dia", 5); GS.setf("cicero_conhece", true); await story.semana.interact("cicero")
 				"tico": GS.setf("dia", 3); GS.setf("tico_conhece", true); await story.semana.interact("tico")
+				"barnoite":
+					GS.setf("dia", 4); GS.setf("turno", 2)
+					await go_map("bar", "", false)
+					print("BAR NOITE: ", npcs.keys())
+					await get_tree().create_timer(30.0).timeout
+				"album":
+					for t in Album.TITULOS.slice(0, 9): Album.marca(t)
+					state = "play"
+					menus.open_pause("missao")
+					await get_tree().create_timer(0.5).timeout
+					for b in menus.find_children("*", "Button", true, false):
+						if (b as Button).text == "Álbum de Causos": (b as Button).pressed.emit()
+					await get_tree().create_timer(30.0).timeout
+				"seta":
+					GS.step = "a1_intro"; state = "play"; refresh_objective(); player.global_position = Vector2(380, 690); camera.reset_smoothing()
+					await get_tree().create_timer(1.0).timeout
+					print("SETA: ", _seta != null and _seta.visible, " alvo ", story.marker_target(), " ", _seta.position if _seta else Vector2.ZERO, " npc ", npc("nelsinho").global_position if npc("nelsinho") else "nenhum")
+					await get_tree().create_timer(30.0).timeout
 				"vt_tico", "vt_dirceu", "vt_cicero":
 					# vitrine pro comercial: o personagem anda até o NPC, sem caixa de diálogo
 					GS.setf("dia", 5); GS.setf("turno", 0)
@@ -528,7 +553,29 @@ func npc(pid: String):
 	return npcs.get(pid)
 
 # ================================================================= LOOP
+## Seta do primeiro dia (aprendizados: ensinar sem texto): uma setinha pulando em cima de quem você
+## tem que procurar agora. Só nos passos do começo; some quando a semana começa.
+var _seta: Node2D
+func _atualiza_seta() -> void:
+	var alvo: String = story.marker_target() if story and story.has_method("marker_target") else ""
+	var n = npc(alvo) if alvo != "" else null
+	if n == null or state != "play" or auto:
+		if _seta: _seta.visible = false
+		return
+	if _seta == null:
+		_seta = Node2D.new(); _seta.z_index = 50
+		var borda := Polygon2D.new(); borda.polygon = PackedVector2Array([Vector2(-13, -12), Vector2(13, -12), Vector2(0, 6)]); borda.color = Color("2a1a10")
+		var tri := Polygon2D.new(); tri.polygon = PackedVector2Array([Vector2(-9, -9), Vector2(9, -9), Vector2(0, 2)]); tri.color = UiTheme.YELLOW
+		_seta.add_child(borda); _seta.add_child(tri)
+		world.add_child(_seta)
+	if _seta.get_parent() != world:
+		_seta.get_parent().remove_child(_seta); world.add_child(_seta)
+	_seta.visible = true
+	var tt := Time.get_ticks_msec() / 1000.0
+	_seta.position = (n as Node2D).global_position + Vector2(0, -74 - 6.0 * absf(sin(tt * 4.0)))
+
 func _physics_process(delta: float) -> void:
+	_atualiza_seta()
 
 	if player == null or not player.is_inside_tree():
 		return
@@ -944,9 +991,12 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 		var quem: String = pid if pid != "" else GS.current
 		MO.zap_comenta(title, mo, quem)
 		MO.batiza(self, title, mo, quem)
+	var novo_album: bool = Album.marca(title)
 	if auto:
 		print("  DESFECHO: %s | %s | %s" % [title, text, lines])
 		return
+	if novo_album:
+		GS.toast.emit("Figurinha nova no Álbum de Causos! (%d de %d)" % [Album.vistos().size(), Album.total()], "xp")
 	state = "busy"
 	touch.release_all()
 	var dim := ColorRect.new(); dim.color = Color(0, 0, 0, 0.55)

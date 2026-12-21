@@ -28,6 +28,17 @@ func chapter_title() -> String:
 func objective_place() -> String:
 	return semana.objective_place() if semana and semana.has_method("objective_place") else ""
 
+## Quem a seta do primeiro dia aponta em cada passo (só onde o alvo é uma pessoa no mapa).
+func marker_target() -> String:
+	match GS.step:
+		"a1_intro": return "nelsinho"
+		"a1_bico", "a1_pagar", "t4_bobina": return "osvaldo"
+		"a1_cobrar", "o2_tonhao": return "tonhao"
+		"t1_beto": return "beto"
+		"o3_cobrar": return "nelsinho" if GS.f("geni_cobrado", false) else "genivaldo"
+		"f1_truco": return "firmino"
+	return ""
+
 func objective() -> String:
 	if GS.step == "semana": return semana.objective()
 	if GS.step == "fim_semana": return "Fim da semana! Jogue de novo para outro final."
@@ -944,6 +955,7 @@ func _cobrar(nome: String, valor: float) -> void:
 		GS.add_money(valor, "osvaldo", "fiado recebido")
 	GS.add_xp(15 if valor > 0 else 5, "cobrança", "osvaldo")
 	GS.setf("cobrados", GS.f("cobrados", 0) + 1)
+	if nome.begins_with("Genivaldo"): GS.setf("geni_cobrado", true)
 	GS.record("Cobrou %s: recebeu %s" % [nome, GS.brl(valor)])
 
 func _check_cobrancas() -> void:

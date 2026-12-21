@@ -50,3 +50,42 @@ Cena de teste `?cena=nivel` agora mostra também o dinheiro subindo e o KABUM!.
 - Toque guardado nos outros minigames: **pênalti e sinuca** usam ponteiro em movimento; guardar o toque ali mudaria a mira e pede teste no celular. **Espetinho e tijolo** ficam para a próxima entrega.
 - Impacto dentro dos minigames: a tremida mexe só a câmera do mundo (o minigame fica por cima). Tremer o painel do minigame fica para quando cada um ganhar suas camadas.
 - Recompensa "voando até onde fica guardada" (moeda voando até o caixa): pede arte de moeda própria do jogo; anotado.
+
+---
+
+# Terceira rodada — 21/12/2026 (tarde): personagens refeitos e 4 melhorias pedidas
+
+Pedidos do André nesta tarde: Dirceu sem copiar o Higor (virou **ex-sogro do Adilson**, com o "quase jogou no Flamengo"
+secundário), Tico com voz e "cachorro" mantidos mas **desculpa nova a cada venda** e **dono voltando atrás da coisa**,
+**compra obrigatória**, retrato do Tico **mantido**, espeto do Cícero **de carne** (não verde), piadas de duplo sentido de
+tiozão no **Zé Maria**, e as melhorias: primeiro dia gradual, Álbum de Causos, bairro por horário, minigames que faltavam.
+
+Pesquisa: 10 vídeos de tiozão do Higor e 8 reels do Billy assistidos (notas em `docs/pesquisa-humor/NOTAS-BRUTAS-20-12.md`).
+Falas gravadas nas vozes já aprovadas (Dirceu = voz 2 criada; Tico = voz 2; Osvaldo, Zé Maria, Prefeito, Genivaldo,
+Expedito, Cícero, Adilson e Tonhão nas vozes aprovadas). Manifesto: `docs/pesquisa-humor/vozes-21-12.json`.
+
+| O que | Onde |
+|---|---|
+| Seu Dirceu = ex-sogro do Adilson: nada presta, compara com o genro novo (instrutor da autoescola), bronca da madrugada, fofoca, "no meu tempo", joelho do Flamengo que avisa chuva; encontros com Tico (antena) e Genivaldo (Flamengo) | `scripts/semana/tiozada.gd` (dirceu, poste, negocio, sermao), `semana.gd` (nome, bar à noite) |
+| A fofoca do Dirceu vale no domingo: "desconto de silêncio" do Beto | `semana.gd` `_fofoca_final` |
+| Tico: 6 vendas (aspirador, som, pizza, cão de guarda = o Fiado, colchão do Dirceu, caderneta do fiado OBRIGATÓRIA), pergunta "isso aí não é roubado não, né?" com 6 desculpas diferentes, dono sempre volta (Naldo, Zé Maria, Osvaldo, Dirceu, Prefeito procurando o aspirador) | `tiozada.gd` (TICO_ITENS, DESCULPAS, pechincha, _fim_*, prefeito_volta), `semana.gd` `_prefeito` |
+| Cícero: espeto de carne no sprite, retrato e corrida (sem verde); espeto do capeta agora é picanha com pimenta | `assets/chars/cicero.png`, `assets/portraits/cicero.png`, `assets/ui/minigames/cicero_corre.png`, `tiozada.gd` capeta |
+| Zé Maria: 5 ciladas novas de tiozão de pescaria/churrasco (vara, minhoca, piranha, linguiça, cobra) — 26 no total | `scripts/semana/zemaria.gd` |
+| Primeiro dia: setinha amarela pulando em cima de quem procurar em cada passo (sem ler texto) | `main.gd` `_atualiza_seta`, `story.gd` `marker_target` |
+| Álbum de Causos: todo desfecho vira figurinha (341 no jogo, já contando os desfechos novos do Dominó, Noite da Lata e família do Tonhão), salvo fora do save, página na pausa e aviso de figurinha nova | `scripts/album.gd`, `main.gd` desfecho, `ui/menus.gd` `_page_album`, `tools/gera_album.py` |
+| Bairro por horário: Cícero tarde/noite, Dirceu calçada de dia e bar de noite, Tico muda de esquina e some de noite, Zuleide só de manhã | `semana.gd` layout |
+| Minigames que faltavam: impacto (pausa curta + tremida do painel) no tijolo, espetinho, sinuca e pênalti; toque guardado no tijolo (tolerância do prumo) | `scripts/minigames/*.gd` `_impacto`, `tijolo.gd` `PERFEITO_TOL` |
+
+Testes rodados: `tests/regressao.tscn` 41 verificações, 0 falhas (novos: espeto sem verde, todas as falas com voz,
+desculpa por venda, compra obrigatória, ciladas com voz, impacto nos 4 minigames, tolerância do tijolo, álbum);
+cena `--cena=tiozada --robo` até "TIOZADA OK"; semanas completas no automático; capturas de tela (bar à noite com o
+Dirceu, menu do Tico com a pergunta do roubo, álbum, setinha em cima do Nelsinho, tijolo).
+
+Ficou de fora / pendências:
+- Pênalti e sinuca sem toque guardado (ponteiro em movimento: mexer muda a mira; pede teste no celular).
+- Seta do primeiro dia só aponta pra pessoas; passos que pedem objeto (engradado, chave 13) seguem só com texto.
+- Retrato do Tico: mantido o atual por decisão do André.
+- Ouvir as falas novas no celular (não dá pra eu ouvir).
+- Junção com a outra rodada do mesmo dia (abertura gradual, balcão com gestos, Dominó, Noite da Lata): o Dirceu chega na
+  quinta e o Tico e o Cícero na sexta, então numa semana o jogador vê só parte das 6 vendas do Tico (as outras ficam pra
+  semana seguinte/rejogada). Os horários deste lote valem por cima da chegada por dia.
