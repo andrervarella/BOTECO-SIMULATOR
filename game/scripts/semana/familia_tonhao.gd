@@ -44,6 +44,13 @@ static func liga(S, M) -> void:
 	var L: Dictionary = LIGACOES[n % LIGACOES.size()]
 	Sfx.play("meme_boing", -6)
 	M.shake(3.0, 0.25)
+	if not M.auto and M.player:   # o Tonhão pula de susto a cada toque do telefone
+		for i in 3:
+			var tw: Tween = M.create_tween()
+			tw.tween_property(M.player, "position:y", M.player.position.y - 8.0, 0.08)
+			tw.tween_property(M.player, "position:y", M.player.position.y, 0.08)
+			await tw.finished
+			await M.wait(0.18)
 	await M.say("tonhao", "TRIIIIM! TRIIIIM! ...É a Nalva. Se eu não atender é pior. Se eu atender também.")
 	await M.say("nalva", String(L["fala"]))
 	var c: int = await M.choose("tonhao", "A Nalva tá esperando. O cliente também. O Fiado também, mas ele espera qualquer coisa.", [

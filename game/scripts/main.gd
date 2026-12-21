@@ -143,7 +143,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -153,6 +153,23 @@ func _debug_scene(c: String) -> void:
 		await go_map("rua", "inicio", false)
 		if c == "praca": player.global_position = Vector2(2050, 640); camera.reset_smoothing()
 		if c == "bike": GS.setf("bike"); set_bike(true)
+		if c.begins_with("mg_"):   # teste visual dos minigames novos (21/12)
+			state = "busy"
+			var mgs := {"mg_balcao": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 6, false, "genivaldo"),
+				"mg_rush": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 8, true, "nelsinho"),
+				"mg_desculpa": func(): return preload("res://scripts/minigames/desculpa.gd").new("beto", 3)}
+			if ResourceLoader.exists("res://scripts/minigames/apartar.gd"): mgs["mg_apartar"] = func(): return load("res://scripts/minigames/apartar.gd").new("naldo", "gumercindo", 3)
+			if mgs.has(c):
+				var r: Dictionary = await run_minigame(mgs[c].call())
+				print("RESULTADO ", c, ": ", r)
+			return
+		if c in ["nalva", "domino", "noitelata"]:
+			state = "busy"
+			var sem = story.semana
+			if c == "nalva": GS.current = "tonhao"; GS.setf("acoes", 2); await sem.FAM.liga(sem, self)
+			elif c == "domino": GS.current = "adilson"; await sem.DOM.manha(sem, self)
+			else: GS.current = "osvaldo"; GS.setf("lata_bar", 180.0); GS.setf("beto_pistas", 2); await go_map("bar", "porta", false, false); await sem.NL.noite(sem, self)
+			return
 		if c == "nivel":   # teste visual: subir de nível e onomatopeia
 			state = "play"; refresh_objective()
 			player.global_position = Vector2(760, 640); camera.reset_smoothing()
@@ -519,6 +536,7 @@ func _physics_process(delta: float) -> void:
 	if map_id == "rua" and state == "play" and Engine.get_physics_frames() % 20 == 0:
 		Sfx.music("praca" if player.global_position.x > 1820 else "rua")
 	camera.global_position = player.global_position + Vector2(0, -20)
+	if story and story.semana: story.semana.GAG.tick(self, delta)   # bairro vivo: cenas curtas na rua
 	prompt.visible = false
 	if state != "play":
 		player.move_dir(Vector2.ZERO, 0)

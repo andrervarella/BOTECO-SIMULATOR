@@ -147,7 +147,9 @@ func _draw() -> void:
 	_text("Cliente: %s   •   Lábia %d" % [GS.NAMES.get(cliente, cliente), labia], Vector2(W / 2, 44), 12, UiTheme.CREAM)
 	# a frase sendo montada
 	var monta := ""
-	for k in escolhas: monta += String(k[0]) + "  "
+	if escolhas.size() >= 1: monta = "Foi culpa " + String(escolhas[0][0])
+	if escolhas.size() >= 2: monta += ", " + String(escolhas[1][0])
+	if escolhas.size() >= 3: monta += ". Fica pronto " + String(escolhas[2][0])
 	var fy := 74.0
 	draw_rect(Rect2(16, fy, W - 32, 46), Color(0.05, 0.03, 0.02, 0.7))
 	_text(("\"" + monta.strip_edges() + "...\"") if monta != "" else "\"Ô, então, sobre o seu carro...\"", Vector2(W / 2, fy + 28), 13, UiTheme.CREAM)
@@ -156,8 +158,8 @@ func _draw() -> void:
 	var p := chance() if escolhas.size() > 0 else 0.15 + 0.05 * labia
 	_text("DESCONFIÔMETRO", Vector2(W / 2, my + 10), 11, Color(UiTheme.CREAM, 0.8))
 	var mw := minf(360.0, W - 60); var mx := (W - mw) / 2
-	draw_rect(Rect2(mx, my + 16, mw, 12), UiTheme.RED.darkened(0.2))
-	draw_rect(Rect2(mx, my + 16, mw * p, 12), UiTheme.GREEN)
+	draw_rect(Rect2(mx, my + 16, mw, 12), Color("2a1e18"))
+	draw_rect(Rect2(mx, my + 16, mw * p, 12), UiTheme.RED.lerp(UiTheme.GREEN, p))
 	draw_rect(Rect2(mx, my + 16, mw, 12), UiTheme.CREAM, false, 1.5)
 	_text("desconfia", Vector2(mx + 30, my + 44), 10, UiTheme.RED.lightened(0.3))
 	_text("acredita", Vector2(mx + mw - 28, my + 44), 10, UiTheme.GREEN.lightened(0.3))
@@ -169,7 +171,7 @@ func _draw() -> void:
 		var tw := minf(300.0, W - 80)
 		draw_rect(Rect2((W - tw) / 2, ry + 8, tw * clampf(tempo / tempo_max, 0, 1), 5), UiTheme.YELLOW if tempo > 1.5 else UiTheme.RED)
 		# três cartas
-		var cw := minf(200.0, (W - 48) / 3.0); var ch := 120.0
+		var cw := minf(200.0, (W - 48) / 3.0); var ch := clampf(H - (ry + 26) - 48, 60.0, 110.0)
 		var cy := ry + 26
 		var gap := (W - cw * 3) / 4.0
 		for i in ofertas.size():

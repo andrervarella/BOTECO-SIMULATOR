@@ -55,7 +55,10 @@ const AB := preload("res://scripts/semana/abertura.gd")
 const FAM := preload("res://scripts/semana/familia_tonhao.gd")
 const DOM := preload("res://scripts/semana/domino.gd")
 const NL := preload("res://scripts/semana/noite_lata.gd")
+const GAG := preload("res://scripts/semana/gags.gd")
 const Desculpa := preload("res://scripts/minigames/desculpa.gd")
+const Balcao := preload("res://scripts/minigames/balcao.gd")
+const Apartar := preload("res://scripts/minigames/apartar.gd")
 func raridade(id: String) -> int: return int(_fofoca(id).get("r", 0))
 func _tag_raro(id: String) -> String: return ["", "BOMBA", "LENDÁRIA"][raridade(id)]
 const FOFOCA_LV := [0, 20, 50, 90, 140, 200]
@@ -488,7 +491,7 @@ func objective() -> String:
 		"tonhao":
 			dica = ("O cliente do dia e o Adilson estão na oficina. Enrolar ou consertar?" if _f("dr_pendente") else "O cliente do dia está na oficina. Enrolar ou consertar?")
 		"osvaldo":
-			dica = "Balcão, caderneta, o chato do dia (%s), futebol na TV e política." % GS.NAMES[_f("chato")]
+			dica = "Balcão, caderneta, o chato do dia (%s), futebol na TV e política." % GS.NAMES.get(str(_f("chato", "")), "ninguém")
 	dica += (" BAR SALVO!" if DP.salvo() else " " + DP.barra() + " até domingo.")
 	if _pauta() != "": dica += " Pauta do Expedito: fofoca do %s." % GS.NAMES.get(_pauta(), _pauta())
 	var trl: String = TR.painel()
@@ -1036,7 +1039,7 @@ func _pagode_feijoada() -> void:
 	if ResourceLoader.exists("res://assets/ui/cenas/pagode_feijoada.png"): _fundo_cena("res://assets/ui/cenas/pagode_feijoada.png")
 	await M.say("naldo", "Boa noite, minha gente! Hoje o pagode é beneficente: cada garfada salva um copo americano!")
 	_fundo_fora()
-	var res: Dictionary = await M.run_minigame(Atendimento.new(GS.attr("osvaldo", "paciencia")))
+	var res: Dictionary = await M.run_minigame(Balcao.new(GS.attr("osvaldo", "paciencia"), 7, true))
 	var v: float = snappedf(float(res["money"]) * 2.5 + 15.0, 0.5)
 	_sf("lata_bar", DP.lata() + v)
 	Sfx.play("moedas", -2)
@@ -2023,7 +2026,7 @@ func _desculpa_tonhao(pid: String, sexta: float) -> void:
 
 # ------------------------------------------------------------------ OSVALDO
 func _balcao() -> void:
-	var r: Dictionary = await M.run_minigame(Atendimento.new(GS.attr("osvaldo", "paciencia")))
+	var r: Dictionary = await M.run_minigame(Balcao.new(GS.attr("osvaldo", "paciencia"), 6, false, String(_f("chato", "")) if not _f("chato_feito") else ""))
 	var mult := 1.5 if int(_f("dia")) == 5 else 1.0
 	GS.add_money(float(r["money"]) * mult, "osvaldo", "balcão")
 	if r["ok"] == r["total"]:
@@ -2142,6 +2145,11 @@ func _futebol() -> void:
 		{"t": "Aqui eu torço pro bar: quem gritar, paga uma.", "tag": "BOTA PILHA"},
 		{"t": "Apostar a rodada com o bar inteiro", "tag": "METE O LOUCO"},
 	])
+	# INTERVALO: o bar inteiro corre pro balcão ao mesmo tempo
+	await M.say("osvaldo", "Apitou o intervalo! Lá vem a manada...")
+	var rr: Dictionary = await M.run_minigame(Balcao.new(GS.attr("osvaldo", "paciencia"), 8, true, String(_f("chato", ""))))
+	GS.add_money(float(rr["money"]), "osvaldo", "intervalo do jogo")
+	if int(rr["ok"]) >= int(rr["total"]) - 1: GS.toast.emit("Intervalo dominado: ninguém ficou sem beber!", "xp")
 	var res := randi() % 3   # 0 Várzea, 1 Fiado, 2 empate
 	var placar: String = ["Pindura 2 x 1 Saideira", "Saideira 3 x 2 Pindura, gol de bunda no último minuto", "0 x 0 e três expulsões"][res]
 	Sfx.play("ooh", -4)
@@ -2181,8 +2189,14 @@ func _politica() -> void:
 			await M.desfecho("Paz no boteco", "Os dois brindaram. Cinco minutos depois estavam discutindo de novo, mas agora sobre futebol. Progresso.", {"paciencia": 15, "resenha": 5})
 		1:
 			Sfx.play("ooh", -2)
-			_pagar("osvaldo", 12.0, "", "copo quebrado")
-			await M.desfecho("Debate acalorado", "Quebraram um copo, uma cadeira e a amizade de 40 anos. A amizade voltou em 10 minutos. O copo não.", {"resenha": 20, "moral": -5})
+			await M.say("gumercindo", "Bah, repete isso aqui fora, velho!")
+			await M.say("firmino", "Fora é longe, sô! Repito aqui dentro mesmo!")
+			var ra: Dictionary = await M.run_minigame(Apartar.new("gumercindo", "firmino", GS.attr("osvaldo", "pulso")))
+			if ra.get("win", false):
+				await M.desfecho("Debate apartado", "Você botou pilha, eles partiram pra cima e você mesmo apartou. Os dois saíram abraçados xingando o Prefeito juntos. Política une.", {"resenha": 20, "pulso": 10})
+			else:
+				_pagar("osvaldo", 12.0, "", "copo quebrado")
+				await M.desfecho("Debate acalorado", "Quebraram um copo, uma cadeira e a amizade de 40 anos. A amizade voltou em 10 minutos. O copo não.%s" % (" E o Osvaldo levou um tapa de brinde." if int(ra.get("levou", 0)) > 0 else ""), {"resenha": 20, "moral": -5})
 		2:
 			Sfx.say("osvaldo", "prefeito")
 			Sfx.play("risada", -6)

@@ -66,12 +66,38 @@ static func zap_rosi(MO) -> void:
 	var d: int = int(GS.f("dia", 2))
 	if ROSI.has(d): MO.zap_add("Rosimeire (ex do Adilson)", String(ROSI[d]))
 
+
+# ------------------------------------------------------------------ cena animada com os sprites
+static func _R(x: float, y: float) -> Vector2: return preload("res://scripts/story.gd").R(x, y)
+
+static func _anda(M, pid: String, de: Vector2, para: Vector2, spd := 80.0) -> void:
+	if M.auto: return
+	var a = M.add_npc(pid, de, "n")
+	a.set_meta("cena", true)
+	await a.walk_to(para, spd)
+
+static func _pula(M, pid: String, vezes := 3) -> void:
+	if M.auto or not M.npcs.has(pid): return
+	var a: Node2D = M.npcs[pid]
+	for i in vezes:
+		var tw: Tween = M.create_tween()
+		tw.tween_property(a, "position:y", a.position.y - 10.0, 0.09)
+		tw.tween_property(a, "position:y", a.position.y, 0.09)
+		await tw.finished
+
+static func _foge(M, pid: String, para: Vector2) -> void:
+	if M.auto or not M.npcs.has(pid): return
+	await M.npcs[pid].walk_to(para, 190.0)
+	M.remove_npc(pid)
+
 # ------------------------------------------------------------------ o clímax
 ## Devolve se o bar ficou. Também marca se o Osvaldo perdeu o bigode.
 static func noite(S, M) -> bool:
 	var salvo: bool = DP.salvo()
 	GS.setf("bigode_raspado", false)
 	Sfx.music("truco")
+	Sfx.play("porta", -4)
+	await _anda(M, "beto", _R(128, 236), _R(128, 150), 60.0)
 	await M.narrate("Domingo, oito da noite. O Beto do Rolo entra no bar com uma calculadora de feira e o letreiro 'BETO CELULARES & CAPINHAS' debaixo do braço. O bairro inteiro tá de plateia.")
 	await M.say("beto", "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito.")
 	if salvo:
@@ -98,15 +124,26 @@ static func noite(S, M) -> bool:
 			await M.say("firmino", "A BRASÍLIA! É MINHA, UAI! Eu lembrei agora! Amarela, banco de couro, cheiro de cigarro! MINHA!")
 			Sfx.play("meme_boom", -4)
 			M.shake(6.0, 0.4)
+			await _pula(M, "firmino", 4)
+			Sfx.play("cadeira", -4)
+			await _foge(M, "beto", _R(20, 110))
 			GS.setf("brasilia_firmino", true)
 			await M.desfecho("A noite da Brasília", "O Firmino subiu na cadeira, a cadeira quebrou, o bar inteiro gritou 'CALOTEIRO'. O Beto saiu correndo pela porta dos fundos, a mesma de 98, e esqueceu o letreiro. O Osvaldo pendurou o letreiro no banheiro. O Firmino ganhou a chave da Brasília.", {"resenha": 20, "moral": 10}, "noite da lata", "osvaldo")
 			salvo = true
 		"recusa":
 			await M.say("osvaldo", "Bigode não se aposta duas vezes, Beto. Isso aqui é patrimônio do bairro.")
+			if M.npcs.has("beto") and not M.auto: await M.npcs["beto"].walk_to(_R(128, 236), 45.0)
+			await _anda(M, "fiado", _R(150, 236), _R(136, 236), 50.0)
+			Sfx.play("latido", -4)
+			if not M.auto: M.remove_npc("beto")
 			await M.desfecho("O bar ficou (o bigode também)", "O Beto saiu chorando, com o letreiro debaixo do braço. O Fiado fez xixi no letreiro na saída. O bairro considerou isso o voto final.", {"pulso": 10, "moral": 6}, "noite da lata", "osvaldo")
 		"raspa":
 			GS.setf("bigode_raspado", true)
+			await _anda(M, "genivaldo", _R(60, 200), _R(110, 112), 70.0)
 			Sfx.play("meme_trombone", -4)
+			for i in 3:
+				M.shake(2.0, 0.15); Sfx.play("meme_scratch", -10)
+				if not M.auto: await M.wait(0.35)
 			await M.desfecho("A raspagem do século", "O Genivaldo segurou a bacia. O Naldo tocou marcha fúnebre no cavaquinho. O Beto raspou devagar, chorando, filmando e narrando. O Osvaldo sem bigode parece um bebê de 58 anos. Mas o bar ficou.", {"moral": 12, "resenha": 8}, "noite da lata", "osvaldo")
 			salvo = true
 		"truco":
@@ -114,6 +151,7 @@ static func noite(S, M) -> bool:
 			var r: Dictionary = await M.run_minigame(Truco.new(4, false, "O BIGODE" if salvo else "O BAR E O BIGODE"))
 			if r.get("win", false):
 				Sfx.play("vitoria", -2)
+				await _pula(M, "firmino", 2)
 				await M.desfecho("Revanche de 98", "O Osvaldo gritou o último TRUCO tão alto que o letreiro do Beto caiu e quebrou. O Beto pagou a aposta dele: raspou a sobrancelha. As duas. O bairro tirou foto. A foto tá no grupo.", {"resenha": 20, "moral": 8}, "noite da lata", "osvaldo")
 				salvo = true
 			else:
@@ -145,3 +183,5 @@ static func epilogos(S, M) -> void:
 	elif GS.f("brasilia_firmino", false): o += "o bigode ficou, o Firmino ganhou a Brasília e agora leva o Osvaldo pra pescar todo domingo. Andam a 20 por hora. Chegam na segunda."
 	else: o += "o bigode continua intacto, penteado com pente de bolso toda manhã, na frente do espelho do banheiro, onde agora mora o letreiro do Beto."
 	await M.narrate(o)
+	var fe: String = preload("res://scripts/semana/gags.gd").epilogo()
+	if fe != "": await M.narrate(fe)

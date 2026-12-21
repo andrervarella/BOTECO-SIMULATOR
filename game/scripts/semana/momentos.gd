@@ -559,7 +559,11 @@ static func jogo(S, M) -> void:
 	var briga := false
 	match c:
 		"aparta":
-			GS.mexe({"moral": 6}, "apartou a briga", me)
+			var ra: Dictionary = await M.run_minigame(preload("res://scripts/minigames/apartar.gd").new("genivaldo", "goleiro_matismo", GS.attr(me, String(CORAGEM[me]))))
+			if ra.get("win", false):
+				GS.mexe({"moral": 6}, "apartou a briga", me)
+			else:
+				GS.toast.emit("Não deu pra segurar: virou voadora pra todo lado.", "loss"); briga = true
 		"segura":
 			if torcida() >= 3 or S._check(me, pap, 0.5, 0.1, "Segura eu"):
 				GS.toast.emit("Seguraram você. Ufa. Era o plano.", "xp")

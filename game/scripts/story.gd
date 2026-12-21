@@ -4,6 +4,7 @@ extends RefCounted
 
 const Conserto := preload("res://scripts/minigames/conserto.gd")
 const Atendimento := preload("res://scripts/minigames/atendimento.gd")
+const Balcao := preload("res://scripts/minigames/balcao.gd")
 const Truco := preload("res://scripts/minigames/truco.gd")
 
 var M   # main
@@ -791,18 +792,18 @@ func _to_osvaldo() -> void:
 	M.refresh_objective()
 
 func _atender() -> void:
-	await M.narrate("Atenda os pedidos: toque no item que o freguês pediu antes da paciência acabar.")
-	var r: Dictionary = await M.run_minigame(Atendimento.new(GS.attr("osvaldo", "paciencia")))
+	await M.narrate("Hora do balcão: toque na garrafa, SEGURE pra virar e solte quando o copo chegar na linha verde. Depois ARRASTE o copo pro freguês que pediu.")
+	var r: Dictionary = await M.run_minigame(Balcao.new(GS.attr("osvaldo", "paciencia"), 4, false, "", ["cerveja", "pinga"]))
 	GS.add_money(r["money"], "osvaldo", "no caixa")
 	GS.add_xp(8 * r["ok"], "atendimento %d/%d" % [r["ok"], r["total"]], "osvaldo")
 	if r["ok"] == r["total"]:
-		await M.desfecho("Balcão de ouro", "Cinco pedidos, cinco acertos. O Firmino pediu café e veio café. Ele ficou desconfiado.", {"paciencia": 20, "resenha": 10, "moral": 5}, "", "osvaldo")
+		await M.desfecho("Balcão de ouro", "Quatro fregueses, quatro copos no ponto. Ninguém derramou nada. O Firmino ficou tão desconfiado que conferiu o copo contra a luz.", {"paciencia": 20, "resenha": 10, "moral": 5}, "", "osvaldo")
 	elif r["ok"] >= 3:
-		await M.desfecho("Serviço de boteco", "Errou um pedido ou dois. Ninguém reclamou: quem bebe fiado não tem direito a reclamação.", {"paciencia": 10}, "", "osvaldo")
+		await M.desfecho("Serviço de boteco", "Um copo de espuma aqui, um deslize no colo do Genivaldo ali. Ninguém reclamou: quem bebe fiado não tem direito a reclamação.", {"paciencia": 10}, "", "osvaldo")
 	else:
-		await M.desfecho("Pediu cerveja, veio torresmo", "O caos tomou conta do balcão. O Genivaldo diz que foi a melhor tarde da vida dele.", {"paciencia": -5, "resenha": 10}, "", "osvaldo")
+		await M.desfecho("Pediu cerveja, veio banho", "Cerveja no chão, pinga no balcão, copo no colo do freguês. O Genivaldo diz que foi a melhor tarde da vida dele.", {"paciencia": -5, "resenha": 10}, "", "osvaldo")
 	if r["ok"] <= 2:
-		await M.say("firmino", "Osvaldo, eu pedi café e veio pinga. Num tô reclamando não, sô. Só tô informando.", "x17")
+		await M.say("firmino", "Osvaldo, eu pedi uma gelada e veio um copo de espuma. Num tô reclamando não, sô. Só tô informando.")
 	await M.say("genivaldo", "A cerveja tá morna, Osvaldo... morna igual meu casamento.", "x25")
 	await M.say("osvaldo", "É o freezer. Depois eu vejo. ...Agora sim, Tonhão. Fala.", "v19_19")
 	GS.step = "o2_tonhao"
