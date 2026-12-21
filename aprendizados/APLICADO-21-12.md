@@ -89,3 +89,12 @@ Ficou de fora / pendências:
 - Junção com a outra rodada do mesmo dia (abertura gradual, balcão com gestos, Dominó, Noite da Lata): o Dirceu chega na
   quinta e o Tico e o Cícero na sexta, então numa semana o jogador vê só parte das 6 vendas do Tico (as outras ficam pra
   semana seguinte/rejogada). Os horários deste lote valem por cima da chegada por dia.
+
+## Decisões do Claude no que dependia do André (21/12, noite)
+- **Pênalti e sinuca:** a outra conversa já trocou pelo arrasto (sinuca estilingue, pênalti de dedo). Fiquei com a versão dela.
+- **Tico:** uma venda por turno (manhã ou tarde), não por dia, e nova ordem: aspirador → colchão do Dirceu → caderneta
+  do fiado (obrigatória) → som → pizza → cão. Com a chegada na sexta, o jogador agora vê o rolo da caderneta.
+  O soprador do aspirador joga a caderneta na rua e na venda seguinte o Tico "acha" ela: a história fecha.
+  O Expedito só fala do sumiço do som depois da 4ª venda.
+- **Vozes:** sem trocar voz nenhuma, igualei o volume de todas as falas em -19 LUFS (antes iam de -22 a -12:
+  umas sussurradas, outras estourando). 249 arquivos ajustados.

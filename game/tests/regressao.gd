@@ -144,7 +144,10 @@ func _ready() -> void:
 	# 10) o Tico tem uma desculpa diferente pra cada venda e a última compra é obrigatória
 	var TZ = load("res://scripts/semana/tiozada.gd")
 	ok(TZ.DESCULPAS.size() >= TZ.TICO_ITENS.size(), "Tico: uma desculpa nova por venda")
-	ok(TZ.TICO_ITENS[TZ.TICO_ITENS.size() - 1].get("obrigado", false), "Tico: a caderneta do fiado é compra obrigatória")
+	var ic := -1
+	for i in TZ.TICO_ITENS.size():
+		if TZ.TICO_ITENS[i]["id"] == "caderneta" and TZ.TICO_ITENS[i].get("obrigado", false): ic = i
+	ok(ic >= 0 and ic <= 2, "Tico: a caderneta do fiado é obrigatória e chega cedo (venda %d)" % (ic + 1))
 	# 11) Zé Maria: as ciladas novas de tiozão têm armação e arremate gravados
 	var ZM = load("res://scripts/semana/zemaria.gd")
 	var sem_voz := []

@@ -298,24 +298,26 @@ static func DP_lata(me: String, v: float) -> void:
 ## O "empreendedor" do bairro (personagem original). Jeitão paulista, "cachorro", "é nós" (bordões mantidos
 ## a pedido do André). Todo dia aparece com UMA coisa que "achou": inventa qualidade absurda, pede caro e no
 ## fim aceita quase nada. A pergunta "isso aí não é roubado não, né?" rende uma desculpa NOVA a cada vez.
-## O dono sempre aparece depois procurando a coisa, e dá rolo. Uma venda por dia, em ordem.
-## A última é a caderneta do fiado: essa você é OBRIGADO a comprar (senão ele vende pro Beto do Rolo).
+## O dono sempre aparece depois procurando a coisa, e dá rolo. Uma venda por turno (manhã ou tarde), em ordem.
+## A terceira é a caderneta do fiado: essa você é OBRIGADO a comprar (senão ele vende pro Beto do Rolo).
+## Ordem pensada pra chegada do Tico na sexta: aspirador (o Prefeito volta), colchão (o Dirceu já está no bairro),
+## caderneta (o rolo maior) e depois som, pizza e cão de guarda pra quem rejogar ou tiver turno sobrando.
 const POS_TICO := Vector2(1280, 652)
 const POS_TICO_TARDE := Vector2(560, 650)   # de tarde ele muda de esquina
 const EXTENSO := {120: "cento e vinte", 150: "cento e cinquenta", 60: "sessenta", 200: "duzentos", 90: "noventa", 80: "oitenta"}
 const TICO_ITENS := [
 	{"id": "aspirador", "nome": "aspirador de pó", "preco": 120,
 		"pitch": "Ó o bagulho, cachorro: aspirador turbo, sete velocidade. A sétima puxa até o sinal do wi-fi do vizinho. E liga sozinho de madrugada pra limpar, é inteligente. Na loja tá mais de mil conto."},
+	{"id": "colchao", "nome": "colchão ortopédico", "preco": 90,
+		"pitch": "Colchão ortopédico magnético, cachorro! Tem memória: lembra até de quem dormiu nele antes. Uma noite nele e tu acorda com a coluna de atleta. Eu dormi e acordei sabendo inglês."},
+	{"id": "caderneta", "nome": "caderneta do fiado", "preco": 80, "obrigado": true,
+		"pitch": "Ó, cachorro... achei isso aqui. Caderneta do fiado do bar do Osvaldo. Trinta ano de dívida do bairro inteiro. O Beto do Rolo já me ofereceu cem conto nela. Mas pra tu eu faço oitenta, porque eu sou do bairro."},
 	{"id": "som", "nome": "som de porta-malas", "preco": 150,
 		"pitch": "Ó isso aqui: som de porta-malas, dois mil watts, grave que mexe até a dentadura do Firmino. Tu liga e a rua inteira vira baile. Coisa de playboy."},
 	{"id": "pizza", "nome": "pizza", "preco": 60,
 		"pitch": "Pizza, cachorro! De restaurante chique, daqueles que o garçom fala francês. Veio inteira. Quase inteira. Faltam três pedaço, mas os três era os ruim."},
 	{"id": "cachorro", "nome": "cão de guarda", "preco": 200,
 		"pitch": "Ó o bichinho, cachorro: cão de guarda treinado. Late em três idioma. Já pegou ladrão! Pegou e trouxe pra mim, mas pegou."},
-	{"id": "colchao", "nome": "colchão ortopédico", "preco": 90,
-		"pitch": "Colchão ortopédico magnético, cachorro! Tem memória: lembra até de quem dormiu nele antes. Uma noite nele e tu acorda com a coluna de atleta. Eu dormi e acordei sabendo inglês."},
-	{"id": "caderneta", "nome": "caderneta do fiado", "preco": 80, "obrigado": true,
-		"pitch": "Ó, cachorro... achei isso aqui. Caderneta do fiado do bar do Osvaldo. Trinta ano de dívida do bairro inteiro. O Beto do Rolo já me ofereceu cem conto nela. Mas pra tu eu faço oitenta, porque eu sou do bairro."},
 ]
 ## Desculpas pra "isso aí não é roubado não, né?" — uma nova por venda, na ordem.
 const DESCULPAS := [
@@ -342,8 +344,8 @@ static func tico(S, M) -> void:
 		await M.say("tico", "De onde?! Do mercado, cachorro! Do mercado livre. Livre de nota, livre de dono, livre de tudo. Sou empreendedor, tenho até CNPJ. É o meu RG, mas eu chamo de CNPJ.", "n02")
 		return
 	await encontro(S, M, "tico")
-	if int(GS.f("tico_dia", 0)) == d:
-		await M.say("tico", ["Hoje já foi, cachorro. Amanhã eu trago um bagulho mais top. Tô vendo uma geladeira ali que tá dando sopa.", "Tô na correria, mano. Vai, vai, vai. Se alguém perguntar, tu nem me viu.", "Hoje não, cachorro. Hoje eu tô de folga. Folga de quem? Não te interessa."][randi() % 3])
+	if int(GS.f("tico_dia", 0)) == d * 10 + int(GS.f("turno", 0)):
+		await M.say("tico", ["Agora já foi, cachorro. Mais tarde eu trago um bagulho mais top. Tô vendo uma geladeira ali que tá dando sopa.", "Tô na correria, mano. Vai, vai, vai. Se alguém perguntar, tu nem me viu.", "Hoje não, cachorro. Hoje eu tô de folga. Folga de quem? Não te interessa."][randi() % 3])
 		return
 	var it: Dictionary = _tico_item()
 	if it.is_empty():
@@ -356,7 +358,7 @@ static func tico(S, M) -> void:
 static func pechincha(S, M, it: Dictionary) -> void:
 	var me: String = GS.current
 	var obrigado: bool = it.get("obrigado", false)
-	GS.setf("tico_dia", int(GS.f("dia", 2)))
+	GS.setf("tico_dia", int(GS.f("dia", 2)) * 10 + int(GS.f("turno", 0)))
 	await M.say("tico", String(it["pitch"]), "pitch_" + String(it["id"]))
 	await M.say("tico", "Nem pra mim nem pra você: me dá %s conto e o bagulho é teu." % String(EXTENSO[int(it["preco"])]), "pede_" + String(it["id"]))
 	if obrigado:
@@ -572,7 +574,7 @@ static func encontro(S, M, quem: String) -> void:
 	for e in ENCONTROS.get(quem, []):
 		var k: String = String(e[0])
 		if GS.f("enc_" + k, false): continue
-		if k == "tico_expedito" and int(GS.f("tico_vendas", 0)) < 2: continue   # o Expedito cita o som e o aspirador
+		if k == "tico_expedito" and int(GS.f("tico_vendas", 0)) < 4: continue   # o Expedito cita o som e o aspirador (som é o 4º)
 		if k == "dirceu_tico" and not GS.f("tico_conhece", false): continue
 		if k == "dirceu_genivaldo" and int(GS.f("dia", 2)) < 3: continue
 		if k == "tico_cicero" and not GS.f("cicero_conhece", false): continue
