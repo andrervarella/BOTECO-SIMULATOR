@@ -228,7 +228,7 @@ func _debug_scene(c: String) -> void:
 					var vt_alvo: Vector2 = {"vt_tico": vt_tz.POS_TICO, "vt_dirceu": vt_tz.POS_DIRCEU, "vt_cicero": vt_tz.POS_CICERO}[c]
 					var vt_q: String = c.substr(3)
 					if npc(vt_q) == null: add_npc(vt_q, vt_alvo, "w")
-					player.global_position = vt_alvo + Vector2(-260, 30)
+					player.global_position = vt_alvo + Vector2(-420, 30)
 					await player.walk_to(vt_alvo + Vector2(-60, 30), 70.0)
 					player.play_idle()
 					await get_tree().create_timer(30.0).timeout
