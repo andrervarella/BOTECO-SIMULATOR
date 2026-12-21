@@ -30,7 +30,7 @@ Atalho de teste visual novo: `index.html?cena=nivel` (onomatopeia + subir de ní
 
 # Segunda rodada — 21/12/2026 (manhã)
 
-Testes que rodaram de verdade: `tests/regressao.tscn` (**26 verificações, 0 falhas**), jogada automática completa (sementes 1, 3 e 7: semana inteira até o fim, 0 erros de script), robô das cenas (`tools/testa_cenas.sh`, 0 erros) e capturas da versão web (cena `?cena=nivel` gravada quadro a quadro, `?cena=brasa`). **Não testado em Android.**
+Testes que rodaram de verdade: `tests/regressao.tscn` (**25 verificações, 0 falhas**), jogada automática completa (sementes 1, 3 e 7: semana inteira até o fim, 0 erros de script), robô das cenas (`tools/testa_cenas.sh`, 0 erros) e capturas da versão web (cena `?cena=nivel` gravada quadro a quadro, `?cena=brasa`). **Não testado em Android.**
 
 ## Aplicado (uma por vez, cada uma com teste)
 | Recomendação | O que mudou | Onde | Teste |
