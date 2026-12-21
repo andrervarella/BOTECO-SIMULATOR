@@ -11,3 +11,7 @@
 - Comece por docs/LEIA-PRIMEIRO-CLAUDE.md. Inspecione as imagens de todas as pastas de assets/referencias e leia MAPA-E-CENARIOS, UI-UX, ASSETS-E-PIPELINE e manifesto-assets.csv. Mapa, UI e escala são propostas. Primeiro protótipo com rua, bar e oficina; não produzir todo o catálogo antes do slice.
 
 - Priorize uma demo testável em Android/celular via Web, quando exportação e hospedagem forem viáveis; entregue build ou projeto executável com instruções se houver impedimento. Registre testes reais. Preferir branch prototype/vertical-slice, código em game/ e preservar documentos e imagens do main.
+
+
+## Aprendizados de game dev (ler antes de trabalhar)
+Antes de mexer neste jogo, ler `aprendizados/APRENDIZADOS-GAME-DEV.md` (recomendações de sensação de jogo, design, pixel art, chefes, recompensas, método com IA e venda, de 20/12/2026) e aplicar o que couber na etapa atual: um item por entrega, testado. Registrar no arquivo de decisões do jogo o que foi aplicado ou por que não.
