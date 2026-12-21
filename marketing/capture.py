@@ -36,6 +36,12 @@ SCENES={
  'goleiro': ('?cena=goleiro', [('w',7000),('rec',6000)]),
  'penalti': ('?cena=penalti', [('w',7000),('rec',6000)]),
  'camptruco': ('?cena=camptruco', [('w',9000),('rec',3500)]),
+ 'vt_tico': ('?cena=vt_tico', [('w',6500),('rec',5000)]),
+ 'vt_dirceu': ('?cena=vt_dirceu', [('w',6500),('rec',5000)]),
+ 'vt_cicero': ('?cena=vt_cicero', [('w',6500),('rec',5000)]),
+ 'tico_d': ('?cena=tico', [('w',9000),('rec',3000)]),
+ 'dirceu_d': ('?cena=dirceu', [('w',9000),('rec',3000)]),
+ 'cicero_d': ('?cena=cicero', [('w',9000),('rec',3000)]),
  'evcamp': ('?cena=evcamp', [('w',7000),('rec',6000)]),
 }
 async def run(name):

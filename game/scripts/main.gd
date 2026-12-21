@@ -142,7 +142,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -173,7 +173,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -220,6 +220,18 @@ func _debug_scene(c: String) -> void:
 				"dirceu": GS.setf("dia", 5); await story.semana.interact("dirceu")
 				"cicero": GS.setf("dia", 5); GS.setf("cicero_conhece", true); await story.semana.interact("cicero")
 				"tico": GS.setf("dia", 3); GS.setf("tico_conhece", true); await story.semana.interact("tico")
+				"vt_tico", "vt_dirceu", "vt_cicero":
+					# vitrine pro comercial: o personagem anda até o NPC, sem caixa de diálogo
+					GS.setf("dia", 5); GS.setf("turno", 0)
+					await go_map("rua", "", false)
+					var vt_tz = preload("res://scripts/semana/tiozada.gd")
+					var vt_alvo: Vector2 = {"vt_tico": vt_tz.POS_TICO, "vt_dirceu": vt_tz.POS_DIRCEU, "vt_cicero": vt_tz.POS_CICERO}[c]
+					var vt_q: String = c.substr(3)
+					if npc(vt_q) == null: add_npc(vt_q, vt_alvo, "w")
+					player.global_position = vt_alvo + Vector2(-260, 30)
+					await player.walk_to(vt_alvo + Vector2(-60, 30), 70.0)
+					player.play_idle()
+					await get_tree().create_timer(30.0).timeout
 				"loucomenu2":
 					var rr: String = await story.semana._menu_l("vendinha", "dico", "Vai levar o quê, macho?", [{"t": "Pão com mortadela (R$ 4)", "id": "pao"}, {"t": "Só olhando, Zizico.", "id": "nada"}])
 					print("MENU_L devolveu ", rr)

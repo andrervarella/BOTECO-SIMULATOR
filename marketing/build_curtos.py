@@ -94,12 +94,13 @@ def clip(n):
         C2[n] = seq(f'{T}/cap/{n}')
         if n == 'cot': C2[n] = [im.crop((262, 84, 703, 332)).resize((960, 540), Image.NEAREST) for im in C2[n]]
     return C2[n]
+GAP_FALA, GAP_NARR = 0.35, 0.15
 def monta(saida, blocos):
     # bloco: (clipe, titulo, audio, quem, texto, musica)
     for f in glob.glob(f'{OUT4}/*.jpg'): os.remove(f)
     segs, t = [], 0.0
     for b in blocos:
-        d = dur(b[2]) + (0.35 if b[3] else 0.15)
+        d = dur(b[2]) + (GAP_FALA if b[3] else GAP_NARR)
         segs.append((t, t + d, b)); t += d
     TOTAL = t + 0.8
     def frame(tt):
