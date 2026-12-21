@@ -1,0 +1,35 @@
+# O que foi aplicado da análise profunda — 21/12/2026
+
+O André aprovou toda a `ANALISE-PROFUNDA-21-12.md` e pediu também o balcão com gestos e o apartar briga com gesto próprio. Tom: popular, pastelão, toscão, sempre com alguém entrando numa fria.
+
+## Implementado (branch `prototype/vertical-slice`)
+| Item | Onde | O que faz |
+|---|---|---|
+| Abertura gradual (P4) | `semana/abertura.gd`, `layout()` | Terça só o povo da história principal; quarta Expedito, Padre, Zuleide e Lourival; quinta Uélinton, Zizico e Dirceu; sexta Prefeito, Cícero e Tico. Vendinha fechada com plaquinha até quinta. Menos narração por turno (o chato do dia e o "SEXTOU" viraram aviso curto). |
+| Desculpas do Tonhão (P2) | `minigames/desculpa.gd`, `_desculpa_tonhao()` | 3 cartas (culpado, motivo, prazo), relógio por fileira, desconfiômetro, desculpa repetida o cliente lembra, absurda demais vira "desculpa lendária". Entra no "enrolar" e quando o conserto dá errado. |
+| Família do Tonhão (H3) | `semana/familia_tonhao.gd` | Dona Nalva liga no meio da tarde (quarta em diante): mistura, excursão da Kellyane, Tonhão Júnior e o ventilador, trigêmeos e a janela do Dirceu. Duas saídas prontas em cada ligação. Epílogo no domingo. |
+| Dominó do Dia (P1) | `semana/domino.gd` | Quarta (bilhete do avestruz), sexta (caixa de som "doa-se") e sábado (bolo da Dona Cotinha): a manhã do Adilson decide o galho; a tarde do Tonhão e a noite do Osvaldo caem nele. |
+| Noite da Lata (P5, H1, H7) | `semana/noite_lata.gd`, `_final()` | Segredo do Beto: o bigode do Osvaldo apostado no truco de 98. Pistas com o Firmino (quarta+) e o Genivaldo (quinta+). Domingo: revanche no truco, raspar o bigode, recusar, entregar a chave ou jogar na cara a Brasília que o Beto deve ao Firmino. Epílogos de Adilson, Tonhão e Osvaldo. |
+| Bicicleta e ex (H4, H5) | `noite_lata.gd` | Domingo cedo o Uélinton cobra a bicicleta. A Rosimeire (ex do Adilson) manda áudio no zap toda noite. |
+| Balcão com gestos (pedido do André) | `minigames/balcao.gd` | Cerveja: segurar pra virar a garrafa e encher o copo americano até a linha (rápido vira espuma, passou transborda). Pinga: dose no copinho ("pro santo"). Coxinha: pinça na estufa, foge da de ontem. Espetinho: virar e tirar na brasa. Entrega: arrastar o copo até o freguês com a força certa. Fila de 3 com pedido em gíria; o chato muda o pedido. Primeiro dia só cerveja e pinga. |
+| Intervalo do jogo (P6) | `_futebol()` | Antes do placar, rush de 8 fregueses no balcão. |
+| Apartar briga | `minigames/apartar.gd` | Deslizar pro lado de quem avança, segurar no meio quando os dois vêm, tocar na cadeira voando. Usado na briga da política e na briga do futebol. |
+| Fundo do bar com o elenco | `minigames/bar_fundo.gd`, `assets/ui/minigames/balcao_vazio_bg.png` | Fundo antigo tinha pessoas pintadas que não são do elenco. Agora o salão está vazio (inpaint PixelLab) e o nosso elenco aparece animado nas mesas, reagindo (festa num acerto, susto num desastre). |
+| Cenas animadas com sprites | `noite_lata.gd`, `familia_tonhao.gd` | Beto entra no bar andando, Firmino pula, Beto foge, Genivaldo vem com a bacia, o Fiado late na saída, o Tonhão pula a cada toque do telefone. |
+| Bairro vivo e piada que volta (P3) | `semana/gags.gd` | Na rua, cenas curtas sem menu: o Fiado foge com um objeto roubado (um por dia), o Genivaldo cambaleia, o Osvaldo corre atrás do Nelsinho. No domingo acham a casinha do Fiado. |
+| Sons novos | `assets/audio/sfx/despeja, desliza, chiado, derrama.ogg` | Gerados no PixelLab. |
+
+## Testes que rodaram de verdade
+- Regressão: 0 falhas.
+- Partidas completas no robô, sementes 1, 3 e 7: 0 erros de script, semana até o final.
+- Cenas de teste no robô: `mg_balcao`, `mg_rush`, `mg_desculpa`, `mg_apartar`, `nalva`, `domino`, `noitelata`: 0 erros.
+- Capturas na versão web: balcão (garrafa virando, espuma, copo pronto pra arrastar), apartar, desculpa, Noite da Lata com o Beto entrando e fugindo, gag do Fiado na rua.
+- **Não testado num Android de verdade.**
+
+## Pendências
+- Testar no Android: força do arrasto do copo, tempo de segurar a garrafa e tamanho dos botões.
+- Falas novas estão só escritas (sem voz). Se o André quiser, gravar com as vozes aprovadas (`VOZES-IDS.txt`).
+- Retratos da Nalva e da Rosimeire não existem (aparecem sem retrato, no telefone e no zap).
+- Sprite do Osvaldo sem bigode (depois da raspagem) não existe; hoje é só texto.
+- O "pro santo" da pinga é só fala; poderia virar animação.
+- Levar o balcão com gestos e o apartar para o Fiado Só Amanhã (próxima tarefa).
