@@ -76,7 +76,9 @@ func _hit() -> void:
 		return
 	tries += 1
 	var p := _pos()
-	if absf(p - zone_c) <= zone_w / 2:
+	# toque guardado ~0,1 s antes de entrar no verde e ~0,06 s depois de sair: o jogo responde como o jogador espera
+	var dentro := func(tt: float) -> bool: return absf((0.5 - 0.5 * cos(tt * PI)) - zone_c) <= zone_w / 2
+	if dentro.call(t) or dentro.call(t + 0.10 * speed) or dentro.call(t - 0.06 * speed):
 		hits += 1
 		seq += 1; seq_t = 0.0
 		if seq >= 2: Sfx.play("combo", -6)

@@ -71,6 +71,7 @@ func _ready() -> void:
 	root_ui.add_child(fader)
 	menus = Menus.new(); menus.main = self; root_ui.add_child(menus)
 	GS.level_up.connect(_level_banner)
+	Sfx.onomato.connect(_onomato)
 	GS.fama_up.connect(func(t): _banner("FAMA DE MALANDRO SUBIU!", t))
 	touch.action_pressed.connect(_on_action)
 	touch.aux_pressed.connect(_on_aux)
@@ -142,7 +143,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -152,6 +153,14 @@ func _debug_scene(c: String) -> void:
 		await go_map("rua", "inicio", false)
 		if c == "praca": player.global_position = Vector2(2050, 640); camera.reset_smoothing()
 		if c == "bike": GS.setf("bike"); set_bike(true)
+		if c == "nivel":   # teste visual: subir de nível e onomatopeia
+			state = "play"; refresh_objective()
+			player.global_position = Vector2(760, 640); camera.reset_smoothing()
+			await get_tree().create_timer(1.2).timeout
+			Sfx.play("soco_mesa")
+			await get_tree().create_timer(1.0).timeout
+			GS.add_xp(GS.LEVELS[mini(GS.chars["adilson"]["level"], GS.LEVELS.size() - 1)] + 10, "teste")
+			return
 		if c == "latas": player.global_position = Vector2(1250, 672); camera.reset_smoothing()
 		if c == "cotinha":
 			player.global_position = Vector2(2064, 380); camera.reset_smoothing()
@@ -564,16 +573,28 @@ func _try_exit(e: Dictionary) -> void:
 		return
 	await go_map(e["to"], e["spawn"])
 
+## Zona de interação: raio de 44 px para entrar, 54 px para sair (o botão não pisca na borda)
+## e quem está na frente do personagem conta como mais perto.
+const ZONA_ENTRA := 44.0
+const ZONA_SAI := 54.0
+func _dist_zona(alvo: Vector2, id: String) -> float:
+	var dv := alvo - player.global_position
+	var d := dv.length()
+	var frente: Vector2 = {"s": Vector2.DOWN, "n": Vector2.UP, "e": Vector2.RIGHT, "w": Vector2.LEFT}.get(player.facing, Vector2.DOWN)
+	if d > 1.0 and dv.normalized().dot(frente) > 0.5: d *= 0.8
+	if id == near_id: d -= (ZONA_SAI - ZONA_ENTRA)
+	return d
+
 func _check_near() -> void:
 	var best := ""
-	var bd := 44.0
+	var bd := ZONA_ENTRA
 	var bpos := Vector2.ZERO
 	for pid in npcs:
-		var d: float = npcs[pid].global_position.distance_to(player.global_position)
+		var d: float = _dist_zona(npcs[pid].global_position, pid)
 		if d < bd and story.label_for(pid) != "":
 			bd = d; best = pid; bpos = npcs[pid].global_position + Vector2(0, -70)
 	for s in map_data.get("spots", []) + story.extra_spots(map_id):
-		var d: float = (s["pos"] as Vector2).distance_to(player.global_position)
+		var d: float = _dist_zona(s["pos"] as Vector2, s["id"])
 		if d < bd and story.label_for(s["id"]) != "":
 			bd = d; best = s["id"]; bpos = s["pos"] + Vector2(0, -34)
 	near_id = best
@@ -1021,9 +1042,73 @@ func chapter_card(n: int, titulo: String, intro: String, meta: String, art: Stri
 
 ## Faixa de subida de nível geral, com o título novo (não trava o jogo).
 func _level_banner(pid: String, lv: int, title: String) -> void:
-	_banner("%s SUBIU PARA O NÍVEL %d!" % [GS.NAMES[pid].to_upper(), lv], title)
+	# momento de recompensa: segura um instante, clarão, onda no chão, confete, banner que salta
+	if not auto and player and player.is_inside_tree():
+		Sfx.play("levelup", 2)
+		var fx := _FxNivel.new()
+		fx.position = player.global_position
+		player.get_parent().add_child(fx)
+		var flash := ColorRect.new()
+		flash.color = Color(1, 0.95, 0.7, 0.55)
+		flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.add_child(flash)
+		var tf := create_tween(); tf.tween_property(flash, "color:a", 0.0, 0.45); tf.tween_callback(flash.queue_free)
+		await get_tree().create_timer(0.35).timeout
+	_banner("%s SUBIU PARA O NÍVEL %d!" % [GS.NAMES[pid].to_upper(), lv], title, true)
 
-func _banner(top: String, title: String) -> void:
+## Onda de luz no chão + confete em volta de quem subiu de nível (some sozinho em ~1,4 s).
+class _FxNivel extends Node2D:
+	var t := 0.0
+	var conf := []
+	func _ready() -> void:
+		z_index = 5
+		for i in 40:
+			var a := randf() * TAU
+			conf.append({"p": Vector2.ZERO, "v": Vector2(cos(a), sin(a) * 0.6 - 0.9) * randf_range(60, 140), "c": [UiTheme.YELLOW, UiTheme.RED, UiTheme.GREEN, UiTheme.CREAM][i % 4]})
+	func _process(d: float) -> void:
+		t += d
+		for c in conf:
+			c["v"].y += 160 * d; c["p"] += c["v"] * d
+		if t > 1.4: queue_free()
+		queue_redraw()
+	func _draw() -> void:
+		var r := 8.0 + t * 90.0
+		draw_arc(Vector2(0, -2), r, 0, TAU, 40, Color(1, 0.9, 0.4, maxf(0.0, 1.0 - t / 0.9)), 3.0)
+		draw_arc(Vector2(0, -40), 6.0 + t * 30.0, 0, TAU, 24, Color(1, 1, 0.8, maxf(0.0, 0.8 - t)), 2.0)
+		for c in conf:
+			draw_rect(Rect2((c["p"] + Vector2(0, -40)).round(), Vector2(3, 3)), Color(c["c"], maxf(0.0, 1.4 - t)))
+
+var _onomato_t := 0
+## Palavra de efeito pastelão que salta na tela (ligada aos sons em audio.gd).
+func _onomato(texto: String) -> void:
+	if auto: return
+	var agora := Time.get_ticks_msec()
+	if agora - _onomato_t < 350: return
+	_onomato_t = agora
+	var l := UiTheme.label(texto, 20, UiTheme.YELLOW, 4)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.z_index = 30
+	overlay.add_child(l)
+	await get_tree().process_frame
+	if not is_instance_valid(l): return
+	var base := overlay.size * Vector2(0.5, 0.38)
+	if state == "play" and player and player.is_inside_tree():
+		base = player.get_global_transform_with_canvas().origin + Vector2(0, -78)
+	base += Vector2(randf_range(-30, 30), randf_range(-8, 8))
+	l.pivot_offset = l.size / 2
+	l.position = (base - l.size / 2).round()
+	l.rotation = randf_range(-0.18, 0.18)
+	l.scale = Vector2(0.3, 0.3)
+	var tw := create_tween()
+	tw.tween_property(l, "scale", Vector2(1.15, 1.15), 0.12).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(l, "scale", Vector2.ONE, 0.08)
+	tw.tween_interval(0.35)
+	tw.parallel().tween_property(l, "position:y", l.position.y - 14, 0.5)
+	tw.tween_property(l, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(l.queue_free)
+
+func _banner(top: String, title: String, salta := false) -> void:
 	if auto:
 		print("  BANNER: %s %s" % [top, title])
 		return
@@ -1040,6 +1125,19 @@ func _banner(top: String, title: String) -> void:
 	p.position = Vector2((overlay.size.x - p.size.x) / 2, -p.size.y)
 	p.z_index = 20
 	var tw := create_tween()
+	if salta:   # nível novo: banner grande que salta no meio e depois sobe
+		p.pivot_offset = p.size / 2
+		p.position = ((overlay.size - p.size) / 2).round()
+		p.scale = Vector2(0.2, 0.2)
+		tw.tween_property(p, "scale", Vector2(1.35, 1.35), 0.22).set_trans(Tween.TRANS_BACK)
+		tw.tween_property(p, "scale", Vector2(1.2, 1.2), 0.1)
+		tw.tween_interval(1.3)
+		tw.tween_property(p, "scale", Vector2.ONE, 0.25)
+		tw.parallel().tween_property(p, "position:y", 6.0, 0.25)
+		tw.tween_interval(1.2)
+		tw.tween_property(p, "modulate:a", 0.0, 0.4)
+		tw.tween_callback(p.queue_free)
+		return
 	tw.tween_property(p, "position:y", 6.0, 0.35).set_trans(Tween.TRANS_BACK)
 	tw.tween_interval(2.6)
 	tw.tween_property(p, "modulate:a", 0.0, 0.4)

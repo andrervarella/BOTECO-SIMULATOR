@@ -20,6 +20,7 @@ signal map_pressed
 signal ficha_pressed
 var _ficha_tab: Control
 var _pulse := 0.0
+var _xp_tw: Tween
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -156,7 +157,11 @@ func refresh() -> void:
 	lvl_l.text = "Nv. %d" % ch["level"]
 	title_l.text = GS.title(pid) if ap == "" else "vulgo \"%s\"" % ap
 	var pr := GS.xp_progress(pid)
-	xp_bar.max_value = pr[1]; xp_bar.value = pr[0]
+	# a barra enche deslizando (nunca troca o número de uma vez); se subiu de nível, recomeça do zero
+	if xp_bar.max_value != pr[1] or pr[0] < xp_bar.value:
+		xp_bar.max_value = pr[1]; xp_bar.value = 0
+	if _xp_tw and _xp_tw.is_valid(): _xp_tw.kill()
+	_xp_tw = create_tween(); _xp_tw.tween_property(xp_bar, "value", float(pr[0]), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	money_l.text = GS.brl(ch["money"])
 	clock_l.text = GS.clock()
 	if lata_box:

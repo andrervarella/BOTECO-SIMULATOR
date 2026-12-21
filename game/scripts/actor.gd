@@ -18,7 +18,8 @@ var facing := "s"
 var speed := 70.0
 var is_player := false
 var extra := Node2D.new()   # coisas carregadas (engradado etc.)
-var bob_t := 0.0
+var bob_t := randf() * 1.6   # cada um começa num ponto do ciclo: ninguém respira junto
+var bob_per := randf_range(1.4, 1.9)
 var idle_bob := true
 
 func setup(p: String) -> void:
@@ -154,7 +155,7 @@ func _process(delta: float) -> void:
 		sprite.position.y = -9.0 + (-1.0 if fmod(_pedal_t, 2.0) < 1.0 else 0.0)
 	elif sprite and idle_bob and sprite.animation.begins_with("idle"):
 		bob_t += delta
-		sprite.position.y = -0.6 if fmod(bob_t, 1.6) < 0.8 else 0.0
+		sprite.position.y = -1.0 if fmod(bob_t, bob_per) < bob_per * 0.5 else 0.0   # pixel inteiro, sem tremer
 	elif sprite:
 		sprite.position.y = 0
 	# quem só tem um desenho por direção ginga e dá passinhos, pra não parecer que desliza

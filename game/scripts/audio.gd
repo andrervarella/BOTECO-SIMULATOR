@@ -189,6 +189,13 @@ const MEME := {
 	"fracasso": ["meme_trombone", "meme_apito", "meme_scratch", "meme_grilo"],
 }
 
+## Onomatopeia pastelão: alguns efeitos soltam uma palavra na tela (ver main.gd _onomato).
+signal onomato(texto: String)
+const ONOMATO := {
+	"soco_mesa": "TUM!", "tombo": "PLOFT!", "cadeira": "CATAPLOFT!", "meme_bonk": "BONK!",
+	"meme_boing": "BOING!", "latido": "AU AU!", "meme_boom": "KABUM!",
+}
+
 func play(name: String, db := 0.0) -> void:
 	if MEME.has(name):
 		var op: Array = MEME[name]
@@ -196,10 +203,13 @@ func play(name: String, db := 0.0) -> void:
 	var s := _load("res://assets/audio/sfx/%s.ogg" % name)
 	if s == null:
 		return
+	if ONOMATO.has(name): onomato.emit(ONOMATO[name])
+	# o mesmo som duas vezes soa falso: tom sorteado a cada toque (±7%)
+	var tom := randf_range(0.93, 1.07)
 	for p in sfx_pool:
 		if not p.playing:
-			p.stream = s; p.volume_db = -4.0 + db + g("Efeitos"); p.play(); return
-	sfx_pool[0].stream = s; sfx_pool[0].play()
+			p.stream = s; p.volume_db = -4.0 + db + g("Efeitos"); p.pitch_scale = tom; p.play(); return
+	sfx_pool[0].stream = s; sfx_pool[0].pitch_scale = tom; sfx_pool[0].play()
 
 ## Risada curta de plateia logo depois que a fala atual termina (piada do Zé Maria).
 func plateia_depois(extra := 0.15) -> void:
