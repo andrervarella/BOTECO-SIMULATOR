@@ -174,6 +174,7 @@ func mexe(deltas: Dictionary, reason := "", pid: String = "") -> Array:
 		if not asp.has(a):
 			asp[a] = 0
 		var old_lv := asp_level(int(asp[a]))
+		var old_v: int = int(asp[a])
 		asp[a] = maxi(0, int(asp[a]) + d)
 		var new_lv := asp_level(int(asp[a]))
 		net += d if d > 0 else d / 2
@@ -186,7 +187,7 @@ func mexe(deltas: Dictionary, reason := "", pid: String = "") -> Array:
 			toast.emit("%s caiu... Agora: %s" % [ATTR_NAMES.get(a, a), asp_title(a, new_lv)], "loss")
 		if new_lv != old_lv:
 			aspect_changed.emit(pid, a, old_lv, new_lv)
-		lines.append([line, d])
+		lines.append([line, d, a, old_v, int(asp[a])])
 	var fam := 0
 	for a in deltas:
 		var dd: int = int(deltas[a])

@@ -32,7 +32,15 @@
   "TONHÃO! Ganhei no bicho! Quero botar um turbo na minha Biz. Tenho cento e quinze conto e muita fé.": "n21_01",
   "Tonhão, alguém pegou meu bilhete do avestruz. O Adilson disse que VOCÊ tava na padaria hoje cedo. Hein? Hein?": "n21_02",
   "RODADA PRA TODO MUNDO, OSVALDO! POR CONTA DO AVESTRUZ!": "n21_03",
-  "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04"
+  "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04",
+  "Semana passada uns moleque levaram a Dona Jurema, de bolsa e tudo. Duas hora depois devolveram, rapá. E ainda me deram cinquenta conto pra eu não mandar ela de volta pra eles.": "n22_02",
+  "A Dona Jurema tá em Caxias benzendo time de várzea desde ontem, rapá. Tu é mané até mentindo. Agora é quinze.": "n22_06",
+  "Tu me pegou com a Jurema, mermão. Mas eu não esqueço. Malandro tem memória de elefante e paciência de sogra.": "n22_08",
+  "Pagou de primeira? Ih, mané. Era cinco. Mas obrigado pela gorjeta, meu patrão.": "n22_04",
+  "Fala baixo, pelo amor de Deus! Leva a magrela, leva de graça, e toma cinco conto pra tu esquecer meu nome.": "n22_05",
+  "Ó, tenho essa magrela aqui. É da minha sogra, a Dona Jurema.": "n22_01",
+  "Se a Dona Jurema perguntar, tu achou a magrela na rua, valeu? Na rua. Do lado da casa dela.": "n22_07",
+  "Te alugo a magrela. A bicicleta, não a sogra. Dez conto o dia, pagamento adiantado, que eu conheço a peça.": "n22_03"
  },
  "naldo": {
   "Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
@@ -51,6 +59,15 @@
   "Seu Osvaldo! Eu exijo justiça!": "n21_02"
  },
  "gumercindo": {
-  "Bah, repete isso aqui fora, velho!": "n21_01"
+  "Bah, repete isso aqui fora, velho!": "n21_01",
+  "Conquistei. Hoje ela toma o mate e eu lavo a cuia. Mas quem escolheu a erva fui eu, tchê!": "n22_03",
+  "Terceiro: flor é coisa de gringo. O gaúcho chega com uma cuia e um quilo de erva. Se ela aceitar o chimarrão, já tá noiva.": "n22_02",
+  "Quarto: nunca perca uma discussão. Algumas tu encerra por motivo de sobrevivência.": "n22_04",
+  "Mas bah... e essa magrela aí é da Jurema, a sogra do Nelsinho! Devolve antes de domingo, guri, que a Jurema benze até poste.": "n22_05",
+  "Segundo: mulher se conquista igual costela. Fogo baixo, doze hora de paciência, e nunca deixa a sogra chegar perto da grelha.": "n22_01"
+ },
+ "adilson": {
+  "Engraçado... a Dona Jurema tava agora na praça perguntando quem foi que pegou a bicicleta dela.": "n22_01",
+  "E o senhor conquistou a patroa assim?": "n22_02"
  }
 }

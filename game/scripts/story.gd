@@ -344,17 +344,23 @@ func _nelsinho() -> void:
 		await M.say("adilson", "Perdi os dois, Nelsinho. E ainda tô a pé.", "v19_13")
 		await M.say("nelsinho", "A pé? Teu Del Rey não tá no Tonhão desde o carnaval?")
 		await M.say("adilson", "Desde o carnaval. Seis meses, Nelsinho. Seis!", "v19_14")
-		await M.say("nelsinho", "Ó, tenho essa magrela aqui. Te empresto. Emprestada, hein? Não é dada. Se sumir, eu te acho.")
-		var c: int = await M.choose("adilson", "O que você responde?", [
-			{"t": "Valeu, Nelsinho. Te devo uma."},
+		await M.say("nelsinho", "Ó, tenho essa magrela aqui. É da minha sogra, a Dona Jurema.")
+		await M.say("nelsinho", "Semana passada uns moleque levaram a Dona Jurema, de bolsa e tudo. Duas hora depois devolveram, rapá. E ainda me deram cinquenta conto pra eu não mandar ela de volta pra eles.")
+		await M.say("nelsinho", "Te alugo a magrela. A bicicleta, não a sogra. Dez conto o dia, pagamento adiantado, que eu conheço a peça.")
+		var c: int = await M.choose("adilson", "Dez reais por uma bicicleta de sogra. O que você faz?", [
+			{"t": "Pagar os dez e agradecer."},
 			{"t": "Essa bicicleta é roubada de quem?", "tag": "BOTA PILHA"},
+			{"t": "Dar a volta no malandro", "tag": "MALANDRAGEM"},
 			{"t": "Troco pela chave do Del Rey.", "tag": "METE O LOUCO"},
 		])
+		var din: float = float(GS.chars["adilson"]["money"])
 		match c:
 			0:
-				await M.say("nelsinho", "Deve duas. Uma pela bike e outra pela tua cara de enterro.")
-				GS.record("Agradeceu a bicicleta ao Nelsinho")
-				await M.desfecho("Gratidão de malandro", "O Nelsinho ficou tão comovido que quase devolveu o relógio que pegou emprestado de você em 2019. Quase.", {"moral": 10, "labia": 5, "malandragem": 5})
+				GS.add_money(-minf(10.0, din), "adilson", "aluguel da magrela")
+				Sfx.play("moedas", -6)
+				await M.say("nelsinho", "Pagou de primeira? Ih, mané. Era cinco. Mas obrigado pela gorjeta, meu patrão.")
+				GS.record("Pagou aluguel de bicicleta de sogra")
+				await M.desfecho("Malandro é malandro, mané é mané", "Você pagou dez numa bicicleta que valia cinco, de uma sogra que nem sabe que alugaram a bicicleta dela. O Nelsinho comprou uma gelada com o seu dinheiro e brindou em sua homenagem.", {"moral": 6, "malandragem": -5, "labia": 3})
 			1:
 				await M.say("nelsinho", "Deixa de caô, rapaz! É da minha sogra. Que é pior que roubada. A velha é tão ruim que o diabo devolveu.", "f_cao")
 				await M.say("nelsinho", "Mas pra aprender a respeitar, vai com o pneu meio murcho. Calibra quando tiver dinheiro.")
@@ -363,6 +369,23 @@ func _nelsinho() -> void:
 				GS.achieve("Ganhou do carioca no caô")
 				await M.desfecho("Pneu murcho, ego cheio", "Você ganhou a discussão e perdeu a calibragem. A bike agora anda igual fila de banco em dia de pagamento.", {"coragem": 15, "malandragem": 10, "moral": -5})
 			2:
+				await M.say("adilson", "Engraçado... a Dona Jurema tava agora na praça perguntando quem foi que pegou a bicicleta dela.")
+				var ok := randf() < 0.55 + 0.06 * GS.attr("adilson", "malandragem")
+				if ok:
+					Sfx.play("meme_scratch", -6)
+					await M.say("nelsinho", "Fala baixo, pelo amor de Deus! Leva a magrela, leva de graça, e toma cinco conto pra tu esquecer meu nome.")
+					GS.add_money(5, "adilson", "silêncio do Nelsinho")
+					GS.setf("deu_volta_nelsinho")
+					GS.achieve("Deu a volta no malandro")
+					GS.record("Deu a volta no Nelsinho com a sogra dele")
+					await M.desfecho("Malandro deu a volta no malandro", "O Nelsinho saiu andando de costas olhando pros dois lados da rua. A Dona Jurema nem tava na praça. Ela tava em casa, vendo novela, sem saber que a bicicleta dela é a moeda mais forte do bairro.", {"malandragem": 20, "labia": 10, "moral": 3})
+				else:
+					Sfx.play("meme_trombone", -6)
+					await M.say("nelsinho", "A Dona Jurema tá em Caxias benzendo time de várzea desde ontem, rapá. Tu é mané até mentindo. Agora é quinze.")
+					GS.add_money(-minf(15.0, din), "adilson", "multa de mentira ruim")
+					GS.record("Tentou enganar o Nelsinho e pagou quinze")
+					await M.desfecho("Mentiu pro mestre", "Você tentou dar a volta no Nelsinho e deu a volta no próprio bolso. Ele ainda contou pra calçada inteira. Agora a calçada te chama de Jurema.", {"malandragem": 5, "moral": -4})
+			3:
 				await M.say("nelsinho", "Tu tá doido? Tua chave abre um carro que nem anda! Vou pendurar no retrovisor da bike, isso sim.")
 				await M.say("nelsinho", "Pega a magrela e some, vai. Antes que eu me arrependa.")
 				GS.setf("ofereceu_chave")
@@ -385,6 +408,8 @@ func _nelsinho() -> void:
 				ln = [["Qual é, meu irmão? Tá de bobeira, de volta na cidade e a mulher largou de tu. Bem-vindo ao clube, rapá. A mensalidade é uma gelada.", "clube"],
 					["Duvido, porra! Duvido que o Tonhão te entrega esse carro esse ano!", "duvido"]]
 				if GS.f("bike"): ln.append(["Ó, cuida da minha magrela, hein. Se voltar com pneu furado, quem fura é tu.", "magrela"])
+				if GS.f("bike"): ln.append(["Se a Dona Jurema perguntar, tu achou a magrela na rua, valeu? Na rua. Do lado da casa dela.", ""])
+				if GS.f("deu_volta_nelsinho"): ln.append(["Tu me pegou com a Jurema, mermão. Mas eu não esqueço. Malandro tem memória de elefante e paciência de sogra.", ""])
 			"tonhao":
 				ln = [["Fala, Tonhão! E o Del Rey do Adilson, sai quando? No dia de São Nunca, né, rapá?", "tonhao"]]
 			_:
@@ -1010,7 +1035,11 @@ func _gumercindo() -> void:
 			c = 1 if await _louco_dia1("adilson", "coragem", "O Gumercindo ficou tão sem ação que tirou o chapéu. Embaixo tinha outro chapéu, menor. Ele ficou vermelho.", "O Gumercindo segurou o chapéu com as duas mãos. 'Guri, o chapéu de um gaúcho só sai no velório. E olhe lá.'") else 2
 		match c:
 			0:
-				await M.say("gumercindo", "Segundo: nunca perca uma discussão. Algumas tu encerra por motivo de sobrevivência.", "f_discussao")
+				await M.say("gumercindo", "Segundo: mulher se conquista igual costela. Fogo baixo, doze hora de paciência, e nunca deixa a sogra chegar perto da grelha.")
+				await M.say("gumercindo", "Terceiro: flor é coisa de gringo. O gaúcho chega com uma cuia e um quilo de erva. Se ela aceitar o chimarrão, já tá noiva.")
+				await M.say("adilson", "E o senhor conquistou a patroa assim?")
+				await M.say("gumercindo", "Conquistei. Hoje ela toma o mate e eu lavo a cuia. Mas quem escolheu a erva fui eu, tchê!")
+				await M.say("gumercindo", "Quarto: nunca perca uma discussão. Algumas tu encerra por motivo de sobrevivência.")
 				await M.desfecho("Sabedoria duvidosa", "Você aprendeu a nunca perder uma discussão. E também que o Gumercindo perde todas em casa.", {"labia": 10, "moral": 5})
 			1:
 				await M.say("gumercindo", "Barbaridade! Segui. Quando a patroa deixava.", "f_barbaridade")
@@ -1018,6 +1047,9 @@ func _gumercindo() -> void:
 			2:
 				await M.say("gumercindo", "Vai com Deus, guri. E vai de bicicleta, que Deus anda devagar.")
 				await M.desfecho("Deus anda devagar", "Você saiu com a bênção do gaúcho e a confirmação de que vai chegar atrasado em tudo.", {"moral": 8})
+		if GS.f("bike"):
+			await M.say("gumercindo", "Mas bah... e essa magrela aí é da Jurema, a sogra do Nelsinho! Devolve antes de domingo, guri, que a Jurema benze até poste.")
+			GS.setf("sabe_jurema")
 		GS.setf("conselho")
 		GS.record("Ouviu um conselho do Gumercindo")
 		return

@@ -33,3 +33,13 @@ O André aprovou toda a `ANALISE-PROFUNDA-21-12.md` e pediu também o balcão co
 - Sprite do Osvaldo sem bigode (depois da raspagem) não existe; hoje é só texto.
 - O "pro santo" da pinga é só fala; poderia virar animação.
 - Levar o balcão com gestos e o apartar para o Fiado Só Amanhã (próxima tarefa).
+
+## 21/12 tarde — pedidos novos do André
+- Primeiro contato com o Nelsinho refeito: a bicicleta é da sogra dele, Dona Jurema ("levaram a sogra e pagaram pra não devolver", tema de samba de malandro contado com palavras nossas, sem copiar letra). Ele aluga a magrela por dez; opções: pagar (mané), botar pilha, **dar a volta no malandro** (teste de malandragem: ganha a bike de graça + R$5, ou paga quinze) e trocar pela chave do Del Rey. Ligação: o Gumercindo reconhece a bike da Jurema; o Nelsinho comenta na calçada depois.
+- Gumercindo com conselhos "de bagual" (costela, chimarrão, quem lava a cuia). Pesquisa sobre o "Rubão do Pontaço" não achou fonte; o estilo foi escrito no tom do gaúcho que já existe.
+- 15 falas novas gravadas nas vozes aprovadas (Nelsinho, Adilson, Gumercindo), conferidas pela transcrição; mapeadas em `vox/falas.json`.
+- Barrinha de XP animada em cada atributo no cartão de desfecho (enche com som; pisca ao subir de nível). Cena de teste `?cena=xpbar`.
+- Dona Nalva e Rosimeire: sprite andando (PixelLab) e retrato; a Nalva aparece em pessoa de chinelo quando a enrolação falha; a Rosimeire aparece em 3 noites com a fala escrita (sem voz).
+- Osvaldo sem bigode: sprite e retrato trocam quando o bigode é raspado na Noite da Lata.
+- Animação "pro santo" no balcão (copinho inclina, gole cai, poça e aureolinha).
+- Testes: regressão 0 falhas; jogadas automáticas sementes 1, 2, 3, 5, 7 sem erro; captura web da barra de XP. Não testado em Android real.

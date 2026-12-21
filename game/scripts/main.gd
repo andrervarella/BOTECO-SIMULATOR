@@ -143,7 +143,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "barnoite", "album", "seta"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -162,6 +162,10 @@ func _debug_scene(c: String) -> void:
 			if mgs.has(c):
 				var r: Dictionary = await run_minigame(mgs[c].call())
 				print("RESULTADO ", c, ": ", r)
+			return
+		if c == "xpbar":   # teste visual: barrinhas de XP no desfecho
+			state = "busy"; GS.current = "adilson"
+			await desfecho("Malandro deu a volta no malandro", "O Nelsinho saiu andando de costas olhando pros dois lados da rua.", {"malandragem": 25, "labia": 10, "moral": 3}, "", "adilson")
 			return
 		if c in ["nalva", "domino", "noitelata"]:
 			state = "busy"
@@ -1034,9 +1038,11 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	var t := UiTheme.label(title, 18, UiTheme.YELLOW, 3); v.add_child(t)
 	var body := UiTheme.label(text, 13); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(250 if art_path != "" else 360, 0); v.add_child(body)
+	var barras := []
 	for l in lines:
 		var col := UiTheme.GREEN if int(l[1]) > 0 else UiTheme.RED
 		v.add_child(UiTheme.label(("+ " if int(l[1]) > 0 else "- ") + l[0], 12, col))
+		if l.size() >= 5: barras.append(_barra_xp(v, int(l[3]), int(l[4]), col))
 	v.add_child(UiTheme.label("%s — Nível %d: %s" % [GS.NAMES[pid if pid != "" else GS.current], GS.c(pid)["level"], GS.title(pid)], 11, UiTheme.BLUE))
 	var hint := UiTheme.label("toque para continuar", 10, Color(UiTheme.CREAM, 0.6))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(hint)
@@ -1050,9 +1056,35 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	elif subiu or net >= 30: Sfx.play("risada", -3)
 	else: Sfx.play("tumtss", -4)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	for i in barras.size():   # as barrinhas enchem uma depois da outra, com "plim"
+		var b: Array = barras[i]
+		var tw := create_tween(); tw.tween_interval(0.25 + i * 0.35)
+		tw.tween_callback(func(): Sfx.play("xp" if b[2] else "fracasso", -12))
+		tw.tween_property(b[0], "value", float(b[1]), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		if b[3]:
+			tw.tween_callback(func(): Sfx.play("levelup", -6); b[0].modulate = Color(1.6, 1.6, 0.6))
+			tw.tween_property(b[0], "modulate", Color.WHITE, 0.4)
 	await get_tree().create_timer(0.4).timeout
 	await _tap_on(dim, cc, card)
 	dim.queue_free(); cc.queue_free()
+
+## Barrinha de XP do aspecto: mostra o pedaço do nível atual enchendo (ou esvaziando) no desfecho.
+func _barra_xp(box: Control, de: int, para: int, col: Color) -> Array:
+	var L: Array = GS.ASP_LEVELS
+	var lv_de: int = GS.asp_level(de); var lv_para: int = GS.asp_level(para)
+	var base: int = int(L[lv_para - 1]) if lv_para - 1 < L.size() else 0
+	var topo: int = int(L[lv_para]) if lv_para < L.size() else base + 100
+	var pb := ProgressBar.new()
+	pb.show_percentage = false
+	pb.custom_minimum_size = Vector2(170, 7)
+	pb.min_value = base; pb.max_value = maxi(topo, base + 1)
+	pb.value = clampf(de if lv_de == lv_para else (base if para > de else topo), base, topo)
+	var fundo := StyleBoxFlat.new(); fundo.bg_color = Color(0, 0, 0, 0.45); fundo.set_corner_radius_all(3)
+	var cheio := StyleBoxFlat.new(); cheio.bg_color = col; cheio.set_corner_radius_all(3)
+	pb.add_theme_stylebox_override("background", fundo); pb.add_theme_stylebox_override("fill", cheio)
+	pb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(pb)
+	return [pb, para, para >= de, lv_para > lv_de]
 
 func _tap_on(dim: Control, cc: Control, card: Control) -> void:
 	if demo:
