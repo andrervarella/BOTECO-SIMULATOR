@@ -407,8 +407,8 @@ func _abertura(t: int) -> void:
 	if t == 1 and DOM.pode_tarde(): await DOM.tarde(self, M)
 	if t == 2 and DOM.pode_noite(): await DOM.noite(self, M)
 	if t == 2:
-		var chato: String = _f("chato")
-		GS.toast.emit("Chato do dia no bar: %s" % GS.NAMES[chato], "info")
+		var chato: String = str(_f("chato"))
+		if GS.NAMES.has(chato): GS.toast.emit("Chato do dia no bar: %s" % GS.NAMES[chato], "info")
 		if d == 5: GS.toast.emit("SEXTOU! Bar cheio: tudo dá mais grana e mais confusão", "level")
 		if d == 4 and _f("pensao_feita") == 0:
 			await _pensao()
@@ -541,7 +541,7 @@ func layout(map: String) -> Array:
 		L.append({"pid": "fiado", "pos": S.R(70, 204), "face": "e"})
 		if me == "tonhao":
 			if _f("dr_pendente") or int(_f("adilson_deve_tonhao", 0)) > 0: L.append({"pid": "adilson", "pos": S.R(150, 206), "face": "n"})
-			if not _f("cliente_feito"): L.append({"pid": _f("cliente"), "pos": S.R(70, 150), "face": "e"})
+			if not _f("cliente_feito") and _f("cliente") is String: L.append({"pid": _f("cliente"), "pos": S.R(70, 150), "face": "e"})
 	# sem duplicatas, sem o próprio jogador e só quem já chegou no bairro (abertura gradual)
 	var out := []; var seen := {}
 	for n in L:

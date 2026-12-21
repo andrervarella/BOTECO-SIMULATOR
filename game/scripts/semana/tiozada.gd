@@ -394,6 +394,7 @@ static func pechincha(S, M, it: Dictionary) -> void:
 					await M.say("tico", ["DEZ?! Tu tá achando que eu sou o quê, cachorro? Isso aí é importado! Tá, tá... faz %s, vai.", "Dez conto, mano? Tu tá me tirando... Faz %s e eu ainda te dou um abraço."][rodada] % GS.brl(preco))
 				else:
 					fechou = 10.0
+					await M.say("tico", "...Dez. Tá. DEZ. Vou chorar no ônibus, cachorro. Mas é nós.")
 			"cinq":
 				await M.say(me, "Pago cinquentão, e olhe lá.", "pg_cinq")
 				if preco <= 50.0:
@@ -423,7 +424,10 @@ static func pechincha(S, M, it: Dictionary) -> void:
 	if fechou > 0.0: GS.add_money(-fechou, me, "comprou %s do Tico" % String(it["nome"]))
 	GS.setf("tico_vendas", int(GS.f("tico_vendas", 0)) + 1)
 	GS.setf("tico_comprou_" + String(it["id"]), me)
-	await M.say("tico", "Ó... já que eu te fiz esse precinho... me dá um pedacinho? Não? Fominha! Tamo junto, hein. Se alguém perguntar, tu nem me viu.", "n08")
+	if String(it["id"]) == "pizza":
+		await M.say("tico", "Ó... já que eu te fiz esse precinho... me dá um pedacinho? Não? Fominha! Tamo junto, hein. Se alguém perguntar, tu nem me viu.", "n08")
+	else:
+		await M.say("tico", ["Tamo junto, cachorro. Se alguém perguntar, tu nem me viu.", "É nós. E não fala pra ninguém de onde veio, que nem eu sei.", "Valeu, mano. Garantia de sete dias. Sete segundos. Tchau."][randi() % 3])
 	match String(it["id"]):
 		"aspirador": await _fim_aspirador(S, M)
 		"som": await _fim_som(S, M)

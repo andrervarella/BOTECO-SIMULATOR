@@ -98,3 +98,12 @@ Ficou de fora / pendências:
   O Expedito só fala do sumiço do som depois da 4ª venda.
 - **Vozes:** sem trocar voz nenhuma, igualei o volume de todas as falas em -19 LUFS (antes iam de -22 a -12:
   umas sussurradas, outras estourando). 249 arquivos ajustados.
+
+## Auditoria depois das duas conversas (21/12, noite)
+Rodado no código já juntado (as duas conversas): testes automáticos 45/45; 5 semanas completas no automático
+(sementes 3, 5, 11, 29, 47) sem erro, com 3 finais diferentes; 74 cenas de teste; cena dos tiozões até o fim;
+capturas da sinuca estilingue, pênalti de dedo, balcão, Tico, Dirceu e manhã de terça.
+Corrigido:
+- Tico fechava no "dezão" calado e sempre pedia "um pedacinho" (fala da pizza) em qualquer venda: agora aceita o dez
+  com fala própria e só pede pedaço na pizza; nas outras, despedida própria (escrita).
+- Duas linhas da semana quebravam se o "chato do dia" ou o "cliente" ainda não estivessem sorteados.
