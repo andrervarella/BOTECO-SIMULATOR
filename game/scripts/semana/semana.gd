@@ -440,7 +440,7 @@ func _fim_turno() -> void:
 func _fim_dia() -> void:
 	var d: int = _f("dia")
 	await ARCO.fecha(self, M, d)
-	NL.zap_rosi(MO)
+	await NL.zap_rosi(MO, M)
 	await MO.zap_tela(M)
 	await M.narrate(_boletim())
 	await M.fade_out()

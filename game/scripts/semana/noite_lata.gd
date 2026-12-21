@@ -31,8 +31,8 @@ static func pista(S, M, pid: String) -> void:
 		await M.desfecho("O segredo do bigode", "Agora você sabe: o Beto não quer o bar. O Beto quer o BIGODE. O resto é desculpa com papel timbrado.", {"moral": 3}, "mistério do Beto", me)
 	else:
 		S._pagar(me, 5.0, "", "uma pro Genivaldo")
-		await M.say("genivaldo", "(hic) Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.")
-		await M.say("genivaldo", "O Firmino nem lembra, coitado. Ele lembra de 1962 inteirinho, mas de anteontem não. (hic) Não conta pra ninguém. Conta pra todo mundo.")
+		await M.say("genivaldo", "Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.")
+		await M.say("genivaldo", "O Firmino nem lembra, coitado. Ele lembra de mil novecentos e sessenta e dois inteirinho, mas de anteontem não. Hic! Não conta pra ninguém. Conta pra todo mundo.")
 		GS.setf("beto_pistas", 2)
 		await M.desfecho("O calote da Brasília", "O Beto cobra bigode, mas deve uma Brasília. Guarda isso. Domingo à noite pode valer um bar.", {"resenha": 6}, "mistério do Beto", me)
 
@@ -62,9 +62,23 @@ const ROSI := {
 	5: "Soube que guincharam teu Del Rey. Tô rindo desde as sete da manhã. A vizinha também. Ela nem te conhece.",
 	6: "Quem é essa tal de Sandra Furacão? Não que eu me importe. É só uma pergunta. Responde. RESPONDE.",
 }
-static func zap_rosi(MO) -> void:
+static func zap_rosi(MO, M = null) -> void:
 	var d: int = int(GS.f("dia", 2))
-	if ROSI.has(d): MO.zap_add("Rosimeire (ex do Adilson)", String(ROSI[d]))
+	if not ROSI.has(d): return
+	MO.zap_add("Rosimeire (ex do Adilson)", String(ROSI[d]))
+	if M != null and not M.auto and int(GS.f("rosi_vista", 0)) < d and d in [2, 4, 6]:   # ela aparece em pessoa 3x, sem voz
+		GS.setf("rosi_vista", d)
+		Sfx.play("meme_grilo", -6)
+		await M.say("rosi", String(ROSI[d]))
+
+## Osvaldo raspado: troca o sprite de quem já está na tela (o retrato troca sozinho).
+static func _troca_cara(M) -> void:
+	var A = preload("res://scripts/actor.gd")
+	var lista: Array = M.npcs.values()
+	if M.player: lista.append(M.player)
+	for a in lista:
+		if is_instance_valid(a) and String(a.pid) == "osvaldo":
+			a.sprite.sprite_frames = A._frames("osvaldo"); a.play_idle()
 
 
 # ------------------------------------------------------------------ cena animada com os sprites
@@ -103,7 +117,8 @@ static func noite(S, M) -> bool:
 	if salvo:
 		await M.say("beto", "Duzentos e... duzentos e quarenta... duzentos e cinquenta... Deu. DEU, desgraça. Tinha até figurinha da Copa aqui dentro.")
 	else:
-		await M.say("beto", "%s. Faltou %s. O bar é meu, Osvaldo. A não ser que..." % [GS.brl(DP.lata()), GS.brl(DP.falta())])
+		GS.toast.emit("Na lata: %s. Faltou %s." % [GS.brl(DP.lata()), GS.brl(DP.falta())], "loss")
+		await M.say("beto", "Faltou dinheiro nessa lata, Osvaldo. Tem mais figurinha que nota. O bar é meu. A não ser que...")
 	if pistas() >= 1:
 		await M.say("osvaldo", "Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?")
 	await M.say("beto", "É o BIGODE! Final do truco de noventa e oito! Tu apostou e perdeu! Falou que a carta tava marcada e fugiu pela porta dos fundos! VINTE E OITO ANOS eu espero esse bigode!")
@@ -138,7 +153,7 @@ static func noite(S, M) -> bool:
 			if not M.auto: M.remove_npc("beto")
 			await M.desfecho("O bar ficou (o bigode também)", "O Beto saiu chorando, com o letreiro debaixo do braço. O Fiado fez xixi no letreiro na saída. O bairro considerou isso o voto final.", {"pulso": 10, "moral": 6}, "noite da lata", "osvaldo")
 		"raspa":
-			GS.setf("bigode_raspado", true)
+			GS.setf("bigode_raspado", true); _troca_cara(M)
 			await _anda(M, "genivaldo", _R(60, 200), _R(110, 112), 70.0)
 			Sfx.play("meme_trombone", -4)
 			for i in 3:
@@ -155,7 +170,7 @@ static func noite(S, M) -> bool:
 				await M.desfecho("Revanche de 98", "O Osvaldo gritou o último TRUCO tão alto que o letreiro do Beto caiu e quebrou. O Beto pagou a aposta dele: raspou a sobrancelha. As duas. O bairro tirou foto. A foto tá no grupo.", {"resenha": 20, "moral": 8}, "noite da lata", "osvaldo")
 				salvo = true
 			else:
-				GS.setf("bigode_raspado", true)
+				GS.setf("bigode_raspado", true); _troca_cara(M)
 				Sfx.play("fracasso", -2)
 				if salvo:
 					await M.desfecho("Perdeu de novo", "Vinte e oito anos depois, o Osvaldo perdeu de novo. Dessa vez não deu pra fugir: o Gumercindo segurou a porta dos fundos. Bigode raspado. Pelo menos o bar ficou.", {"resenha": 6, "moral": 4}, "noite da lata", "osvaldo")

@@ -219,8 +219,20 @@ func plateia_depois(extra := 0.15) -> void:
 	get_tree().create_timer(t).timeout.connect(func(): play(["plateia1", "plateia2"][randi() % 2], -2))
 
 ## Toca uma fala curta. key vazia = aleatória do personagem.
+## Manifesto das falas gravadas por texto (21/12): vox/falas.json = {pid: {texto exato do balão: chave}}.
+var _falas := {}
+func vox_do_texto(pid: String, text: String) -> String:
+	if _falas.is_empty():
+		var f := FileAccess.open("res://assets/audio/vox/falas.json", FileAccess.READ)
+		_falas = {"_": true}
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _falas.merge(d)
+	var m = _falas.get(pid)
+	return String(m.get(text, "")) if m is Dictionary else ""
+
 func say(pid: String, key := "") -> void:
-	if not voices_on or not VOX.has(pid):
+	if not voices_on or (not VOX.has(pid) and key == ""):
 		return
 	if key == "":
 		key = VOX[pid][randi() % VOX[pid].size()]

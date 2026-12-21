@@ -102,7 +102,7 @@ static func tarde(S, M) -> void:
 	var galho: int = int(GS.f("dom_m_%d" % dia(), 0))
 	var b: Dictionary = hoje()["tarde"][galho]
 	GS.toast.emit("DOMINÓ: o que o Adilson fez de manhã chegou na oficina", "info")
-	await M.say(String(b["pid"]), String(b["fala"]))
+	await _fala(M, String(b["pid"]), String(b["fala"]))
 	var c := await _escolhe(M, "tonhao", "O Tonhão coça a cabeça. Isso vai dar ruim pra alguém. Resta saber pra quem.", b["ops"])
 	GS.setf("dom_t_%d" % dia(), c)
 	await _aplica(S, M, b["res"][c], "tonhao")
@@ -115,11 +115,18 @@ static func noite(S, M) -> void:
 	var galho: int = int(GS.f("dom_m_%d" % dia(), 0))
 	var b: Dictionary = hoje()["noite"][galho]
 	GS.toast.emit("DOMINÓ: a confusão do dia caiu no balcão do Osvaldo", "info")
-	await M.say(String(b["pid"]), String(b["fala"]))
+	await _fala(M, String(b["pid"]), String(b["fala"]))
 	var c := await _escolhe(M, "osvaldo", "O Osvaldo respira fundo e enxuga o mesmo copo pela décima vez.", b["ops"])
 	GS.setf("dom_n_%d" % dia(), c)
 	await _aplica(S, M, b["res"][c], "osvaldo")
 	GS.setf("dom_feitos", int(GS.f("dom_feitos", 0)) + 1)
+
+## fala do personagem: o que está entre parênteses é cena (vira narração), o resto é falado
+static func _fala(M, pid: String, t: String) -> void:
+	var i := t.find(" (")
+	if i < 0: await M.say(pid, t); return
+	await M.say(pid, t.substr(0, i))
+	await M.narrate(t.substr(i + 2).trim_suffix(")"))
 
 static func _escolhe(M, pid: String, texto: String, ops: Array) -> int:
 	var opts: Array = []

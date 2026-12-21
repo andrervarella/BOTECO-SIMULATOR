@@ -71,6 +71,7 @@ static func liga(S, M) -> void:
 		else:
 			Sfx.play("fracasso", -2)
 			if id == "juninho": S._amz(-3, "buscou o menino errado")
+			await _nalva_chega(M)
 			await M.desfecho(String(L["mal_b"][0]), String(L["mal_b"][1]), {"labia": 3, "moral": -6}, "família", "tonhao")
 			GS.setf("familia_pontos", int(GS.f("familia_pontos", 0)) - 1)
 
@@ -82,3 +83,23 @@ static func epilogo() -> String:
 	if p >= 0:
 		return "TONHÃO: domingo de almoço em família. O frango veio, a Kellyane postou, o Juninho desmontou o liquidificador. A Nalva disse 'pelo menos tá em casa'. É o máximo de elogio que existe."
 	return "TONHÃO: a Nalva trocou o toque do celular dele por 'Tonhão, atende!' gravado por ela. Toca alto, no meio da missa, no meio do truco, no meio do conserto. Ele nunca mais deixou de atender."
+
+
+## Enrolou e não colou: a Nalva aparece em pessoa, de chinelo na mão. Tonhão foge em círculo.
+static func _nalva_chega(M) -> void:
+	if M.auto or M.player == null: return
+	var p: Vector2 = M.player.global_position
+	var n = M.add_npc("nalva", p + Vector2(-150, 0), "e")
+	n.set_meta("cena", true)
+	Sfx.play("porta", -4)
+	await n.walk_to(p + Vector2(-24, 0), 120.0)
+	for i in 3:
+		Sfx.play("meme_bonk", -4); M.shake(4.0, 0.15)
+		var tw: Tween = M.create_tween()
+		tw.tween_property(M.player, "position:x", M.player.position.x + 10.0, 0.07)
+		tw.tween_property(M.player, "position:x", M.player.position.x, 0.07)
+		await tw.finished
+		await M.wait(0.15)
+	await M.say("nalva", "TONHÃO! Em casa a gente conversa. Conversa eu, você escuta.")
+	await n.walk_to(p + Vector2(-170, 0), 110.0)
+	M.remove_npc("nalva")

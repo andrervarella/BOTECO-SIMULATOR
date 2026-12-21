@@ -791,6 +791,7 @@ func say(pid: String, text: String, vox := "") -> void:
 	touch.active = false
 	var who: String = GS.NAMES.get(pid, pid)
 	dlg.show_line(pid, who, text)
+	if vox == "": vox = Sfx.vox_do_texto(pid, text)   # falas novas: o arquivo vem do manifesto (texto = fala)
 	if vox != "":
 		Sfx.say(pid, vox)
 	if auto:

@@ -53,7 +53,11 @@ func setup(p: String) -> void:
 
 static var _frame_cache := {}
 
+static func skin(p: String) -> String:
+	return "osvaldo_sem_bigode" if p == "osvaldo" and bool(GS.f("bigode_raspado", false)) else p
+
 static func _frames(p: String) -> SpriteFrames:
+	p = skin(p)
 	if _frame_cache.has(p):
 		return _frame_cache[p]
 	var sf := SpriteFrames.new()

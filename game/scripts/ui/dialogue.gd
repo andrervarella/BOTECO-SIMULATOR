@@ -106,7 +106,7 @@ func show_line(pid: String, who: String, text: String) -> void:
 	show()
 	_choice_mode = false
 	for c in choices_box.get_children(): c.queue_free()
-	var path := "res://assets/portraits/%s.png" % pid
+	var path := "res://assets/portraits/%s.png" % preload("res://scripts/actor.gd").skin(pid)
 	port_frame.visible = pid != "" and ResourceLoader.exists(path)
 	if port_frame.visible:
 		portrait.texture = load(path)

@@ -173,7 +173,7 @@ func refresh() -> void:
 		lata_box.visible = GS.step == "semana"
 		lata_bar.max_value = meta; lata_bar.value = minf(v, meta)
 		lata_l.text = "BAR SALVO!" if v >= meta else "SALVE O BAR: %d/%d" % [int(v), int(meta)]
-	var path := "res://assets/portraits/%s.png" % pid
+	var path := "res://assets/portraits/%s.png" % preload("res://scripts/actor.gd").skin(pid)
 	if ResourceLoader.exists(path):
 		portrait.texture = load(path)
 	rp_fix()

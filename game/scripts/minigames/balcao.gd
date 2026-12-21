@@ -45,6 +45,7 @@ var drag := false
 var drag_pts := []
 var cseq := 0
 var cseq_t := 9.0
+var santos := []                    # "pro santo": gole caindo no chão + poça + aureolinha
 var flutua := []                    # textos que sobem (+R$ 9, "TRANSBORDOU!")
 var estrelas := []
 var msg := ""
@@ -130,6 +131,8 @@ func _process(delta: float) -> void:
 	_gesto_tick(delta)
 	_desliza_tick(delta)
 	for f in flutua: f["t"] += delta
+	for sa in santos: sa["t"] += delta
+	santos = santos.filter(func(sa): return sa["t"] < 2.4)
 	flutua = flutua.filter(func(f): return f["t"] < 1.2)
 	for e in estrelas: e["t"] += delta
 	estrelas = estrelas.filter(func(e): return e["t"] < 0.7)
@@ -440,7 +443,10 @@ func _entrega(i: int) -> void:
 	Sfx.play("moedas", -6)
 	flutua.append({"txt": "+%s" % GS.brl(ganho), "p": Vector2(_slot_x(i), _geo()["by"] - 70), "t": 0.0, "c": Color("8dff6a")})
 	var fala: String = BEM[randi() % BEM.size()]
-	if item == "pinga" and randf() < 0.3: fala = "Pera! Primeiro pro santo... (derramou um gole no chão) Agora sim!"
+	if item == "pinga" and randf() < 0.3:
+		fala = "Pera! Primeiro pro santo... Agora sim!"
+		santos.append({"p": Vector2(_slot_x(i), _geo()["by"] - 30), "t": 0.0})
+		Sfx.play("derrama", -10)
 	if s["pid"] == chato: fala = "Hum. Tá bom. Mas eu queria com gelo. (ninguém pediu gelo)"
 	_aviso("%s: \"%s\"" % [String(GS.NAMES.get(s["pid"], s["pid"])).split(" ")[0], fala], UiTheme.GREEN)
 	slots[i] = {}
@@ -554,6 +560,30 @@ func _draw() -> void:
 		var tt: float = e["t"]
 		var pp: Vector2 = Vector2(e["p"]) + Vector2.from_angle(float(e["a"])) * (20 + 90 * tt)
 		draw_circle(pp, 4.0 * (1.0 - tt), Color(1, 0.9, 0.3, 1.0 - tt))
+	for sa in santos:
+		var st: float = sa["t"]; var sp: Vector2 = sa["p"]
+		var chao: float = sp.y + 70.0
+		# o copinho inclina e solta o gole
+		var ang := clampf(st * 4.0, 0.0, 1.2) * (1.0 - clampf((st - 0.9) * 3.0, 0.0, 1.0))
+		draw_set_transform(sh + sp + Vector2(16, -6), ang)
+		draw_rect(Rect2(-5, -9, 10, 12), Color(0.85, 0.9, 1.0, 0.85))
+		draw_rect(Rect2(-4, -4, 8, 6), Color(0.95, 0.85, 0.5, 0.9))
+		draw_set_transform(sh)
+		if st > 0.25 and st < 1.1:
+			for n in 5:
+				var tg := clampf((st - 0.25 - n * 0.08) / 0.5, 0.0, 1.0)
+				if tg <= 0.0 or tg >= 1.0: continue
+				draw_circle(sp + Vector2(22 + n, lerpf(0.0, 70.0, tg * tg)), 2.5, Color(0.95, 0.85, 0.45, 0.95))
+		if st > 0.6:
+			var pa := 1.0 - clampf((st - 1.8) / 0.6, 0.0, 1.0)
+			var rr := minf((st - 0.6) * 30.0, 16.0)
+			draw_set_transform(sh + sp + Vector2(24, 70), 0.0, Vector2(1.0, 0.35))
+			draw_circle(Vector2.ZERO, rr, Color(0.95, 0.85, 0.45, 0.7 * pa))
+			draw_set_transform(sh)
+			# aureolinha do santo subindo da poça
+			var hy := (st - 0.6) * 40.0
+			draw_arc(sp + Vector2(24, 50 - hy), 9.0, 0.0, TAU, 20, Color(1, 0.95, 0.5, pa), 2.0)
+			_text("pro santo", sp + Vector2(24, 34 - hy), 11, Color(1, 0.95, 0.6, pa))
 	for f in flutua:
 		if String(f["txt"]) == "": continue
 		var tt2: float = f["t"]
