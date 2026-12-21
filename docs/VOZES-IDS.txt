@@ -83,3 +83,9 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # Para abrir vaga, o André apagou 3 vozes de teste do 8 Segundos: Zito A3, César Goianeiro e Beto Cerrado (o piloto usa só Bruno Estradeiro e Marreco).
 # Falas novas também gravadas nas vozes aprovadas: Adilson/Tonhão/Osvaldo (pechincha), Osvaldo, Naldo, Expedito, Firmino e Zé Maria (encontros). Lista completa em game/assets/audio/vox/*/ (chaves n01.., enc_*, pg_*, pitch_*, pede_*, orig_*).
 # Corte das gravações em lote: tools/corta_scribe.py (alinha com a transcrição do ElevenLabs Scribe, que é grátis).
+
+# 21/12 noite: ALERTA do André — falas novas do Gumercindo e do Nelsinho saíram com outra cara (mais agudas, menos sotaque).
+# Medido: o mesmo voice_id gera falas 30 a 50% mais agudas que as falas originais aprovadas (que vieram da gravação da criação da voz).
+# Medição em game/../timbre: pitch mediano aprovado Gumercindo ~205 Hz, Nelsinho ~165 Hz.
+# Até o André aprovar a correção (amostras Amostra_Gumercindo.mp3 / Amostra_Nelsinho.mp3), essas falas ficam SÓ ESCRITAS
+# (tiradas de vox/falas.json). Regra nova: toda fala nova é medida (pitch e timbre) contra as aprovadas antes de entrar no jogo.

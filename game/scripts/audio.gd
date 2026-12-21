@@ -196,6 +196,10 @@ const ONOMATO := {
 	"meme_boing": "BOING!", "latido": "AU AU!", "meme_boom": "KABUM!",
 }
 
+## Vibração do celular por tipo de som (ms). Impacto curto e seco; vitória mais longa.
+const VIBRA := {"meme_bonk": 40, "soco_mesa": 45, "tacada": 20, "cacapa": 25, "garrafa": 12, "cadeira": 50, "tombo": 70, "chute_gol": 30,
+	"moedas": 15, "combo": 25, "fracasso": 90, "levelup": 60, "vitoria": 80, "meme_boom": 70, "carta": 8, "derrama": 30, "desliza": 10, "xp": 10}
+
 func play(name: String, db := 0.0) -> void:
 	if MEME.has(name):
 		var op: Array = MEME[name]
@@ -204,6 +208,8 @@ func play(name: String, db := 0.0) -> void:
 	if s == null:
 		return
 	if ONOMATO.has(name): onomato.emit(ONOMATO[name])
+	if VIBRA.has(name) and not DisplayServer.get_name() == "headless":   # tremidinha no celular: o toque "sente" o impacto
+		Input.vibrate_handheld(int(VIBRA[name]))
 	# o mesmo som duas vezes soa falso: tom sorteado a cada toque (±7%)
 	var tom := randf_range(0.93, 1.07)
 	for p in sfx_pool:
