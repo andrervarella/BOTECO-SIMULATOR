@@ -89,3 +89,11 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # Medição em game/../timbre: pitch mediano aprovado Gumercindo ~205 Hz, Nelsinho ~165 Hz.
 # Até o André aprovar a correção (amostras Amostra_Gumercindo.mp3 / Amostra_Nelsinho.mp3), essas falas ficam SÓ ESCRITAS
 # (tiradas de vox/falas.json). Regra nova: toda fala nova é medida (pitch e timbre) contra as aprovadas antes de entrar no jogo.
+
+# 21/12 19h: CORREÇÃO das falas novas do Gumercindo e do Nelsinho (André mandou decidir sem perguntar).
+# Causa achada: (1) o modelo eleven_v3 deixa a voz 20-50% mais aguda que as aprovadas; (2) muitos "!" no texto fazem o gaúcho gritar e subir o tom.
+# Receita que funcionou: modelo eleven_v4, MESMO voice_id aprovado, fala por fala, 2 takes, texto com gíria regional e com pontos em vez de "!"
+# no gaúcho (o balão pode manter "!"). Escolha pela medição (tom e timbre contra as aprovadas) e, só no gaúcho, ajuste leve de tom (rubberband, formante preservado).
+# Resultado: todas dentro da faixa de timbre das aprovadas; tom entre -20% e +15%. De propósito fora: Gumercindo n23_05 (fala melosa com a patroa)
+# e Nelsinho n21_03 (grito "rodada pra geral"), n22_05 (cochicho).
+# Refeitas no Boteco: gumercindo n21_01, n23_01..08; nelsinho n21_01..04, n22_01..08, n23_01..03. No Fiado: gumercindo e1,e2,n23_07,n23_08; nelsinho e1,e2,e3,n01,n02,n23_03.

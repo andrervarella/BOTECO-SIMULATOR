@@ -1,7 +1,8 @@
 extends Control
 ## Sinuca de boteco, versão rápida: quem encaçapar 3 primeiro ganha.
-## Sua vez: 1º toque trava a MIRA (seta que balança), 2º toque trava a FORÇA (barra que sobe e desce).
-## Acerta se a mira ficou perto do centro e a força caiu na faixa verde. A "mão" (atributo) alarga a tolerância.
+## Sua vez (21/12, gesto de estilingue): encosta o dedo, PUXA pra trás e SOLTA. O lado do puxão é a mira,
+## o tamanho do puxão é a força. Puxou demais, a bola pula da mesa. A "mão" (atributo) alarga a tolerância.
+## Bebida: a mira treme enquanto puxa. Teclado: E/Enter dá uma tacada com a mira que balança.
 ## O adversário joga sozinho com uma chance fixa (habilidade). Desenho todo em código: nada de sprite extra.
 
 signal finished(result: Dictionary)
@@ -15,7 +16,7 @@ var stake := ""
 var need := 3
 var me_pts := 0
 var opp_pts := 0
-var phase := "aim"      # aim, power, roll, opp, end
+var phase := "aim"      # aim, drag, roll, opp, end
 var t := 0.0
 var aim_err := 0.0      # -1..1 (0 = no centro)
 var power := 0.0
@@ -81,6 +82,7 @@ func _decisiva() -> bool:
 
 func _new_shot() -> void:
 	t = 0.0
+	power = 0.0; aim_err = 0.0
 	pocket = _pockets[randi() % _pockets.size()]
 	var c := _table.get_center()
 	ball = c + Vector2(randf_range(-0.3, 0.3) * _table.size.x, randf_range(-0.2, 0.2) * _table.size.y)
@@ -95,40 +97,74 @@ func _process(delta: float) -> void:
 	cseq_t += delta
 	t += delta
 	match phase:
-		"aim": aim_err = sin(t * (2.6 + 0.5 * bebado)) + (0.18 * bebado * sin(t * 7.3) if bebado > 0 else 0.0)
-		"power": power = 0.5 - 0.5 * cos(t * 3.2)
+		"aim": _sway = sin(t * (2.6 + 0.5 * bebado))
+		"drag": _calc_drag()
 		"roll", "opp":
 			_anim_t += delta * 1.4
 			if _anim_t >= 1.0:
 				_anim_t = 1.0
 				_end_shot()
-	if autoplay and not done and phase in ["aim", "power"]:
+	if autoplay and not done and phase == "aim":
 		_auto_t += delta
 		if _auto_t > 0.5 and (randf() < 0.06):
 			_auto_t = 0.0
-			_tap()
+			_solta(randf_range(-0.7, 0.7), randf_range(0.3, 1.0))
 	queue_redraw()
 
+var _sway := 0.0
+var _drag_de := Vector2.ZERO
+var _drag_ate := Vector2.ZERO
+var _tick := 0.0
+
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		_tap(); accept_event()
+	if done: return
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed and phase == "aim":
+			phase = "drag"; _drag_de = e.position; _drag_ate = e.position; power = 0.0
+			Sfx.play("clique", -10)
+		elif not e.pressed and phase == "drag":
+			_drag_ate = e.position; _calc_drag()
+			if (_drag_ate - _drag_de).length() < 14.0:
+				phase = "aim"; msg = "Puxa pra TRÁS e solta, igual estilingue!"
+			else:
+				_solta(aim_err, power)
+		accept_event()
+	elif e is InputEventMouseMotion and phase == "drag":
+		_drag_ate = e.position
+		accept_event()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_interact") or e.is_action_pressed("ui_accept"):
-		_tap(); get_viewport().set_input_as_handled()
+		if phase == "aim" and not done: _solta(_sway, 0.65)
+		get_viewport().set_input_as_handled()
 
-func _tap() -> void:
-	if done: return
-	if phase == "aim":
-		phase = "power"; t = 0.0
-		Sfx.play("clique", -8)
-	elif phase == "power":
-		var ok_aim := absf(aim_err) <= _tol()
-		var ok_pow := power >= 0.45 and power <= 0.85
-		_shoot(ok_aim and ok_pow, true)
-		if not ok_aim: msg = ["Mirou na bola, acertou na fé!", "Torto que nem a mesa!"][randi() % 2]
-		elif not ok_pow: msg = ["Fraquinho... a bola desistiu no caminho." if power < 0.45 else "Força demais! A bola quase foi pra rua."][0]
-		else: msg = ["Na caçapa!", "Bonita, porra!", "Encaçapou!"][randi() % 3]
+## Puxão -> mira e força. A tacada vai pro lado CONTRÁRIO do puxão (estilingue).
+func _calc_drag() -> void:
+	var puxa := _drag_ate - _drag_de
+	var pmax := maxf(120.0, _table.size.y * 0.55)
+	var novo := clampf(puxa.length() / pmax, 0.0, 1.3)
+	if puxa.length() > 8.0:
+		var ideal := (ball - cue).normalized()
+		aim_err = ideal.angle_to(-puxa.normalized()) / 0.55
+		if bebado > 0: aim_err += 0.18 * bebado * sin(t * 7.3)
+	# tique do taco esticando (e vibra) a cada 15% de força
+	if int(novo / 0.15) != int(power / 0.15) and novo > power:
+		Sfx.play("clique", -18)
+	power = novo
+
+## Solta a tacada: confere mira e força.
+func _solta(err: float, pw: float) -> void:
+	aim_err = err; power = pw
+	var ok_aim := absf(aim_err) <= _tol()
+	var ok_pow := power >= 0.45 and power <= 0.85
+	if power > 1.05:
+		_shoot(false, true)
+		msg = ["Puxou demais! A bola pulou da mesa e foi no pé do Firmino.", "Força de cavalo! A branca saiu voando pro balcão."][randi() % 2]
+		return
+	_shoot(ok_aim and ok_pow, true)
+	if not ok_aim: msg = ["Mirou na bola, acertou na fé!", "Torto que nem a mesa!"][randi() % 2]
+	elif not ok_pow: msg = "Fraquinho... a bola desistiu no caminho." if power < 0.45 else "Força demais! A bola quase foi pra rua."
+	else: msg = ["Na caçapa!", "Bonita, porra!", "Encaçapou!"][randi() % 3]
 
 func _shoot(ok: bool, by_me: bool) -> void:
 	_anim_ok = ok; _anim_by_me = by_me
@@ -178,7 +214,7 @@ func _end_shot() -> void:
 	else:
 		_new_shot()
 		phase = "aim"; t = 0.0
-		msg = "Sua vez: toque pra travar a MIRA."
+		msg = "Sua vez: puxa o taco pra trás e solta."
 
 func _draw() -> void:
 	if _shk > 0.0: draw_set_transform(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shk * 6.0)
@@ -206,17 +242,18 @@ func _draw() -> void:
 	draw_circle(c_pos + Vector2(1, 2), 7, Color(0, 0, 0, 0.35))
 	draw_circle(c_pos, 9, Color("f4efe0"))
 	# mira: linha ideal (bola -> caçapa) e a seta que balança
-	if phase in ["aim", "power"]:
+	if phase in ["aim", "drag"]:
 		var ideal := (ball - cue).normalized()
-		var ang := aim_err * 0.55
+		var ang := aim_err * 0.55 if phase == "drag" else 0.0
 		var dir := ideal.rotated(ang)
 		draw_dashed_line(ball, pocket, Color(1, 1, 1, 0.25), 1.0, 4.0)
-		var good := absf(aim_err) <= _tol()
+		var good := phase == "drag" and absf(aim_err) <= _tol() and power >= 0.45 and power <= 0.85
 		# mira: pontilhado fino saindo da FRENTE da bola (não atravessa a bola)
-		draw_dashed_line(cue + dir * 16, cue + dir * 120, UiTheme.GREEN if good else UiTheme.YELLOW, 2.0, 7.0)
+		var cor_mira := UiTheme.GREEN if good else (UiTheme.RED if power > 1.05 else UiTheme.YELLOW)
+		draw_dashed_line(cue + dir * 16, cue + dir * (60.0 + 120.0 * minf(power, 1.0)), cor_mira, 2.0, 7.0)
 		draw_circle(pocket, 12, Color(UiTheme.YELLOW, 0.25))
 		# taco: fica ATRÁS da bola, com folga que aumenta conforme a força (puxa pra bater)
-		var folga := 20.0 + power * 34.0
+		var folga := 20.0 + minf(power, 1.3) * 60.0
 		var t0 := cue - dir * folga
 		var t1 := cue - dir * (folga + 150.0)
 		draw_line(t0 + Vector2(2, 3), t1 + Vector2(2, 3), Color(0, 0, 0, 0.35), 7.0)
@@ -224,19 +261,30 @@ func _draw() -> void:
 		draw_line(t0 + (t1 - t0) * 0.62, t1, Color("5a2f1a"), 7.0)
 		draw_line(t0, t0 - dir * -7.0, Color("e8e2d0"), 6.0)
 		draw_circle(t0, 3.2, Color("3f7fbf"))
+	if phase == "drag":
+		draw_line(_drag_de, _drag_ate, Color(1, 1, 1, 0.35), 2.0)
+		draw_circle(_drag_de, 6, Color(1, 1, 1, 0.35))
+		draw_circle(_drag_ate, 16, Color(1, 1, 1, 0.18))
+	elif phase == "aim":
+		# mão-guia: dedo puxando pra trás do taco
+		var ideal2 := (ball - cue).normalized()
+		var k := fmod(t, 1.4) / 1.4
+		var hp := cue - ideal2 * (60.0 + 80.0 * ease(k, 0.6))
+		draw_circle(hp, 13, Color(1, 1, 1, 0.22 * (1.0 - k)))
+		draw_circle(hp, 6, Color(1, 1, 1, 0.5 * (1.0 - k)))
 	# barra de força
 	var bx := _table.end.x + 30; var by := _table.position.y; var bh := _table.size.y
 	draw_rect(Rect2(bx, by, 18, bh), Color("3a302a"))
 	draw_rect(Rect2(bx, by + bh * (1 - 0.85), 18, bh * 0.4), Color(UiTheme.GREEN, 0.7))
-	if phase == "power":
-		var py := by + bh * (1 - power)
+	if phase == "drag":
+		var py := by + bh * (1 - minf(power, 1.05))
 		draw_rect(Rect2(bx - 4, py - 2, 26, 4), UiTheme.YELLOW)
 	draw_rect(Rect2(bx, by, 18, bh), UiTheme.CREAM, false, 1.5)
 	_text("FORÇA", Vector2(bx + 9, by + bh + 14), 9, UiTheme.CREAM)
 	var hint := ""
 	match phase:
-		"aim": hint = "Toque pra travar a MIRA (verde = certo)"
-		"power": hint = "Toque pra travar a FORÇA (faixa verde)"
+		"aim": hint = "Encosta, PUXA pra trás e SOLTA (estilingue)"
+		"drag": hint = "Linha verde = vai na caçapa. Solta!"
 	MgUi.faixa(self, H - 44, 44, W, 0.6)
 	_text(msg, Vector2(W / 2, H - 25), 14, UiTheme.CREAM)
 	_text(hint, Vector2(W / 2, H - 8), 11, Color(UiTheme.CREAM, 0.7))

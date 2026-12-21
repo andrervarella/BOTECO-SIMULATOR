@@ -43,3 +43,9 @@ O André aprovou toda a `ANALISE-PROFUNDA-21-12.md` e pediu também o balcão co
 - Osvaldo sem bigode: sprite e retrato trocam quando o bigode é raspado na Noite da Lata.
 - Animação "pro santo" no balcão (copinho inclina, gole cai, poça e aureolinha).
 - Testes: regressão 0 falhas; jogadas automáticas sementes 1, 2, 3, 5, 7 sem erro; captura web da barra de XP. Não testado em Android real.
+
+## 21/12 noite — toque nos minigames (pesquisa docs/TOQUE-MINIGAMES-21-12.md)
+- Sinuca: estilingue. Encosta, puxa pra trás e solta; lado do puxão = mira, tamanho = força; puxou demais a bola pula da mesa. Bebida treme a mira enquanto puxa.
+- Pênalti: chute de dedo. Desliza da bola pro gol; direção = canto, velocidade = altura (rápido demais vai no telhado), curva = efeito (goleiro alcança menos).
+- Conserto do Tonhão: gira o dedo em volta do parafuso no sentido do relógio; 2 voltas por parafuso; rápido demais espana a rosca (vira erro). Gambiarra deixa girar mais rápido.
+- Testes novos na regressão para os três gestos. Teclado continua funcionando (E/Enter).

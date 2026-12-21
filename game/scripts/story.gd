@@ -344,11 +344,11 @@ func _nelsinho() -> void:
 		await M.say("adilson", "Perdi os dois, Nelsinho. E ainda tô a pé.", "v19_13")
 		await M.say("nelsinho", "A pé? Teu Del Rey não tá no Tonhão desde o carnaval?")
 		await M.say("adilson", "Desde o carnaval. Seis meses, Nelsinho. Seis!", "v19_14")
-		await M.say("nelsinho", "Ó, tenho essa magrela aqui. É da minha sogra, a Dona Jurema.")
+		await M.say("nelsinho", "Ó, sangue bom, tenho essa magrela aqui. É da minha sogra, a Dona Jurema.")
 		await M.say("nelsinho", "Semana passada uns moleque levaram a Dona Jurema, de bolsa e tudo. Duas hora depois devolveram, rapá. E ainda me deram cinquenta conto pra eu não mandar ela de volta pra eles.")
 		await M.say("nelsinho", "Papo reto, Adilson: a Dona Jurema é tão braba que o cachorro dela pediu pra dormir na rua.")
 		await M.say("adilson", "E ela deixa tu pegar a bicicleta dela?")
-		await M.say("nelsinho", "Deixa nada, mermão! Eu pego quando ela tá vendo novela. Ela vê novela de sogra pra estudar.")
+		await M.say("nelsinho", "Deixa nada, mermão! Eu pego quando ela tá vendo novela. Ela vê novela de sogra pra estudar, papo reto.")
 		await M.say("nelsinho", "Te alugo a magrela. A bicicleta, não a sogra. Dez conto o dia, pagamento adiantado, que eu conheço a peça.")
 		var c: int = await M.choose("adilson", "Dez reais por uma bicicleta de sogra. O que você faz?", [
 			{"t": "Pagar os dez e agradecer."},
@@ -1041,14 +1041,14 @@ func _gumercindo() -> void:
 			c = 1 if await _louco_dia1("adilson", "coragem", "O Gumercindo ficou tão sem ação que tirou o chapéu. Embaixo tinha outro chapéu, menor. Ele ficou vermelho.", "O Gumercindo segurou o chapéu com as duas mãos. 'Guri, o chapéu de um gaúcho só sai no velório. E olhe lá.'") else 2
 		match c:
 			0:
-				await M.say("gumercindo", "Mas bah, tchê! Segundo mandamento do macho bagual: em casa quem dá as coordenada sou eu. A patroa só manda, barbaridade!")
-				await M.say("gumercindo", "Terceiro, vivente: o bagual sai pro baile, volta de madrugada, e a prenda ainda esquenta um cafezinho. Tá com frio, meu bem? Bah!")
+				await M.say("gumercindo", "Mas bah, tchê! Segundo mandamento do macho bagual: em casa quem dá as coordenada sou eu. A patroa só manda. Barbaridade!")
+				await M.say("gumercindo", "Terceiro, vivente: o bagual sai pro baile, volta de madrugada, e a prenda ainda esquenta um cafezinho. Tá com frio, meu bem? Bah, tri legal!")
 				await M.say("adilson", "E isso funciona, Seu Gumercindo?")
 				await M.say("gumercindo", "Funcionou uma vez, tchê, em oitenta e sete. Na segunda vez ela esquentou o café e atirou em mim. E trocou a fechadura, barbaridade!")
-				await M.say("gumercindo", "Mas bagual que é bagual não se entrega, guri! Dormi três dia na caminhonete. Toca-lhe ficha, tchê!")
+				await M.say("gumercindo", "Mas bagual que é bagual não se entrega, guri! Dormi três dia na caminhonete, abraçado no cusco. Toca-lhe ficha, tchê!")
 				Sfx.play("meme_boing", -6); M.shake(2.0, 0.2)
 				await M.narrate("TRIM! O celular do Gumercindo toca. Na tela: PATROA. Ele tira o chapéu antes de atender.")
-				await M.say("gumercindo", "Oi, meu amor! Não, não, capaz! Ninguém tá falando de mandamento aqui. Tô indo, tô indo, tchê!")
+				await M.say("gumercindo", "Oi, meu amor! Não, não, capaz! Ninguém tá falando de mandamento aqui. Tô indo, de vereda, tô indo, tchê!")
 				await M.desfecho("Bagual de coleira", "O Gumercindo saiu ligeirinho, segurando o chapéu. Você aprendeu os mandamentos do macho bagual e viu, ao vivo, que a coleira dele toca no celular com o nome PATROA.", {"labia": 10, "moral": 5})
 			1:
 				await M.say("gumercindo", "Barbaridade! Segui. Quando a patroa deixava.", "f_barbaridade")

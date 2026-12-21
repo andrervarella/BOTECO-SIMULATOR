@@ -1,6 +1,7 @@
 extends Control
-## Pênalti de várzea: dois toques por cobrança. 1º trava o LADO (mira vai e volta no gol),
-## 2º trava a ALTURA (barra sobe e desce; alto demais vai no telhado da Dona Cotinha).
+## Pênalti de várzea (21/12, chute de dedo): DESLIZA o dedo na bola em direção ao gol.
+## Direção do deslize = canto; velocidade = altura (rápido demais vai no telhado da Dona Cotinha);
+## deslize em curva = bola com efeito (o goleiro alcança menos). Teclado: E/Enter chuta com a mira que balança.
 ## O goleiro adversário chuta um canto. Time forte (forca) deixa o goleiro mais lento.
 
 signal finished(result: Dictionary)
@@ -16,13 +17,13 @@ var need := 3
 var forca := 0
 var kick := 0
 var gols := 0
-var fase := "lado"      # lado | altura | voo | fim
+var fase := "chute"     # chute | voo | fim
 var t := 0.0
 var mx := 0.5
 var my := 0.5
 var kx := 0.5           # onde o goleiro pulou
 var ball := 0.0         # 0..1 animação do chute
-var msg := "Toque pra travar o LADO do chute!"
+var msg := "Desliza o dedo na bola, pro gol!"
 var msg_col := Color.WHITE
 var marcou := false
 var done := false
@@ -52,34 +53,72 @@ func _vel() -> float:
 func _process(delta: float) -> void:
 	_shk = maxf(0.0, _shk - delta * 4.0)
 	seq_t += delta
-	if fase == "lado" or fase == "altura":
+	if fase == "chute":
 		t += delta * _vel()
-		var p := 0.5 - 0.5 * cos(t * PI)
-		if fase == "lado": mx = p
-		else: my = p
 		if autoplay:
 			_auto_t += delta
 			if _auto_t > 0.7 and randf() < 0.06:
-				_auto_t = 0.0; _tap()
+				_auto_t = 0.0
+				_chuta(randf_range(0.05, 0.95), randf_range(0.1, 0.95), randf_range(-0.6, 0.6))
 	elif fase == "voo":
 		ball = minf(1.0, ball + delta * 2.4)
 		if ball >= 1.0: _resolve()
 	queue_redraw()
 
+var _rastro: PackedVector2Array = []
+var _rastro_t0 := 0
+var _arrastando := false
+var efeito := 0.0        # -1..1: curva do deslize
+var _g := Rect2()        # gol na tela (do último desenho)
+var _b0 := Vector2.ZERO  # bola parada na marca
+
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		_tap(); accept_event()
+	if done or fase != "chute":
+		return
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_arrastando = true; _rastro = PackedVector2Array([e.position]); _rastro_t0 = Time.get_ticks_msec()
+		elif _arrastando:
+			_arrastando = false
+			_rastro.append(e.position)
+			_le_deslize()
+		accept_event()
+	elif e is InputEventMouseMotion and _arrastando:
+		_rastro.append(e.position)
+		accept_event()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_interact") or e.is_action_pressed("ui_accept"):
-		_tap(); get_viewport().set_input_as_handled()
+		if fase == "chute" and not done: _chuta(0.5 - 0.5 * cos(t * PI), 0.5, 0.0)
+		get_viewport().set_input_as_handled()
 
-func _tap() -> void:
-	if done: return
-	if fase == "lado":
-		fase = "altura"; t = randf() * 2.0
-		msg = "Agora a ALTURA! Alto demais vai no telhado!"; msg_col = UiTheme.YELLOW
-	elif fase == "altura":
+## Lê o deslize: pra onde foi (canto), quão rápido (altura) e quanto curvou (efeito).
+func _le_deslize() -> void:
+	if _rastro.size() < 2: return
+	var a := _rastro[0]; var b := _rastro[_rastro.size() - 1]
+	var v := b - a
+	if v.y > -30.0 or v.length() < 40.0:
+		msg = "Desliza PRA CIMA, na direção do gol!"; msg_col = UiTheme.YELLOW
+		return
+	var dt := maxf(0.04, (Time.get_ticks_msec() - _rastro_t0) / 1000.0)
+	var vel := v.length() / dt / maxf(size.y, 1.0)          # telas por segundo
+	# canto: a reta do deslize continuada até a linha do gol
+	var dist := maxf(40.0, _b0.y - _g.get_center().y)
+	var x_gol := _b0.x + v.x / -v.y * dist
+	var cx := (x_gol - _g.position.x) / maxf(_g.size.x, 1.0)
+	# altura pela velocidade: devagar = rasteira, rápido = no ângulo, rápido demais = telhado
+	var cy := clampf((vel - 0.7) / 2.6, 0.02, 1.15)
+	# curva: o meio do rastro saiu da reta
+	var meio := _rastro[_rastro.size() / 2]
+	var n := Vector2(-v.y, v.x).normalized()
+	var cv := clampf((meio - a).dot(n) / maxf(v.length(), 1.0) * 4.0, -1.0, 1.0)
+	_chuta(cx, cy, cv)
+
+func _chuta(cx: float, cy: float, cv: float) -> void:
+	if done or fase != "chute": return
+	efeito = cv
+	mx = clampf(cx + 0.08 * cv, -0.1, 1.1); my = cy
+	if true:
 		fase = "voo"; ball = 0.0
 			# goleiro escolhe um canto (ele "lê" um pouco o batedor quando o time é fraco)
 		var leitura := clampf(0.30 - 0.05 * forca, 0.05, 0.30)
@@ -90,6 +129,7 @@ func _tap() -> void:
 func _resolve() -> void:
 	var alcance := clampf(0.21 - 0.02 * forca + 0.02 * float(GS.f("mg_handicap", 0.0)), 0.1, 0.3)
 	if my > 0.7: alcance *= 0.6      # bola alta no canto é mais difícil pro goleiro
+	if absf(efeito) > 0.3: alcance *= 0.8   # bola com efeito engana o Tonelada
 	marcou = false
 	if my > 0.9:
 		msg = ["ISOLOU! Foi no telhado da Dona Cotinha!", "Mandou na lua! O Fiado foi buscar e não voltou."][randi() % 2]
@@ -102,6 +142,7 @@ func _resolve() -> void:
 		seq += 1; seq_t = 0.0
 		if seq >= 2: Sfx.play("combo", -6)
 		msg = ["GOOOOL! É do Unidos do Fiado!", "GOL! A rede furou de novo!", "GOLAÇO! O Bira já tá narrando em três rádios!"][randi() % 3]
+		if absf(efeito) > 0.3: msg = "GOL DE EFEITO! A bola fez a curva e o Tonelada ficou olhando!"
 	msg_col = UiTheme.GREEN if marcou else UiTheme.RED
 	zoa = (ZOA_GOL if marcou else ZOA_ERRO)[randi() % 4]
 	if not marcou: seq = 0
@@ -118,8 +159,8 @@ func _resolve() -> void:
 		await get_tree().create_timer(1.1).timeout
 		finished.emit({"gols": gols, "win": gols >= need, "score": gols})
 		return
-	fase = "lado"; t = randf() * 2.0; ball = 0.0
-	msg = "Cobrança %d de %d. Toque pra travar o LADO!" % [kick + 1, total]; msg_col = Color.WHITE
+	fase = "chute"; t = randf() * 2.0; ball = 0.0; efeito = 0.0; _rastro = PackedVector2Array()
+	msg = "Cobrança %d de %d. Desliza o dedo na bola!" % [kick + 1, total]; msg_col = Color.WHITE
 
 func _draw() -> void:
 	if _shk > 0.0: draw_set_transform(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shk * 6.0)
@@ -149,30 +190,29 @@ func _draw() -> void:
 		draw_texture_rect_region(_gk, Rect2(gp.x - 32 * k, gp.y - 62 * k, 64 * k, 64 * k), Rect2(0, 0, 64, 64))
 	else:
 		draw_rect(Rect2(gp.x - 14, gp.y - 60, 28, 60), Color("3a6ea8"))
-	# mira
+	# alvo do chute (a bola voa até ele; com efeito, faz a curva)
 	var alvo := Vector2(g.position.x + gw * mx, g.end.y - gh * clampf(my, 0.0, 1.15))
-	if fase == "lado":
-		draw_line(Vector2(alvo.x, g.position.y - 14), Vector2(alvo.x, g.end.y + 6), UiTheme.YELLOW, 3.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(alvo.x - 9, g.position.y - 22), Vector2(alvo.x + 9, g.position.y - 22), Vector2(alvo.x, g.position.y - 10)]), UiTheme.YELLOW)
-	elif fase == "altura":
-		draw_line(Vector2(alvo.x, g.position.y - 14), Vector2(alvo.x, g.end.y + 6), Color(UiTheme.YELLOW, 0.5), 2.0)
-		draw_arc(alvo, 13, 0, TAU, 24, UiTheme.YELLOW, 3.0, true)
-		draw_line(alvo - Vector2(18, 0), alvo + Vector2(18, 0), UiTheme.YELLOW, 2.0)
-		draw_line(alvo - Vector2(0, 18), alvo + Vector2(0, 18), UiTheme.YELLOW, 2.0)
-		# barra de altura
-		var bx := g.end.x + 26; var bh := gh * 1.15
-		draw_rect(Rect2(bx, g.end.y - bh, 16, bh), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(bx, g.end.y - bh, 16, bh * 0.13), Color(UiTheme.RED, 0.85))
-		draw_rect(Rect2(bx, g.end.y - gh * my - 3, 16, 6), UiTheme.YELLOW)
-		draw_rect(Rect2(bx, g.end.y - bh, 16, bh), UiTheme.CREAM, false, 2.0)
+	_g = g
 	# bola
 	var b0 := Vector2(g.get_center().x, H * 0.86)
+	_b0 = b0
+	if fase == "chute":
+		# rastro do dedo
+		if _arrastando and _rastro.size() > 1:
+			draw_polyline(_rastro, Color(1, 1, 1, 0.55), 6.0, true)
+		elif not done:
+			# dica: dedo subindo da bola pro gol
+			var kk := fmod(t * 0.7, 1.0)
+			var hp := b0.lerp(Vector2(g.get_center().x, g.end.y + 30), ease(kk, 0.5))
+			draw_circle(hp, 14, Color(1, 1, 1, 0.25 * (1.0 - kk)))
+			draw_circle(hp, 6, Color(1, 1, 1, 0.55 * (1.0 - kk)))
 	var bp := b0
 	var br := 15.0
 	if fase == "voo" or fase == "fim":
 		var f := ball if fase == "voo" else 1.0
 		bp = b0.lerp(alvo, f); br = lerpf(15.0, 7.0, f)
 		bp.y -= sin(f * PI) * 26.0
+		bp.x -= sin(f * PI) * efeito * 70.0     # curva da bola com efeito
 	draw_circle(bp + Vector2(2, 3), br, Color(0, 0, 0, 0.4))
 	draw_circle(bp, br, Color("f4f0e6"))
 	draw_arc(bp, br, 0, TAU, 20, Color("2a2a2a"), 2.0, true)

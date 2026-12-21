@@ -30,19 +30,44 @@ func _ready() -> void:
 	ok(GS.chars[pid]["rep"] == 100, "moral para em 100")
 	GS.add_rep(-900, pid)
 	ok(GS.chars[pid]["rep"] == -100, "moral para em -100")
-	# 3) conserto: toque um pouco antes do verde conta (toque guardado)
+	# 3) conserto: girar o dedo em volta do parafuso (no ritmo aperta; rápido demais espana)
 	var C = load("res://scripts/minigames/conserto.gd")
 	var mg = C.new("teste", 3, 3)
 	add_child(mg)
-	mg.zone_c = 0.5; mg.zone_w = 0.2; mg.speed = 1.0
-	# ponteiro em 0.37 subindo (fora do verde, que começa em 0.4): t tal que 0.5-0.5cos(tπ)=0.37
-	mg.t = acos(1.0 - 2.0 * 0.37) / PI
-	mg._hit()
-	ok(mg.hits == 1, "toque logo antes do verde conta como acerto")
-	mg.zone_c = 0.5; mg.t = 0.0   # ponteiro no começo, longe do verde
-	mg._hit()
-	ok(mg.hits == 1, "toque longe do verde continua sendo erro")
+	for i in 63: mg._girar(TAU / 30.0, 1.0 / 30.0)   # 1 volta por segundo, pouco mais de 2 voltas
+	ok(mg.hits == 1 and mg.tries == 1, "girar no ritmo aperta o parafuso")
+	for i in 8: mg._girar(TAU * 6.0 / 30.0 * 0.95, 1.0 / 30.0)   # quase 6 voltas por segundo
+	ok(mg.hits == 1 and mg.tries == 2, "girar rápido demais espana a rosca")
+	var g0: float = mg.giro
+	mg._girar(-0.5, 0.1)
+	ok(mg.giro <= g0, "girar ao contrário não aperta")
 	mg.queue_free()
+	# 3b) sinuca: o estilingue — puxão pra trás no rumo certo e força média encaçapa
+	var S = load("res://scripts/minigames/sinuca.gd")
+	var sn = S.new("Teste", 0.0, 3, "R$ 1")
+	add_child(sn)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var ideal: Vector2 = (sn.ball - sn.cue).normalized()
+	var pmax := maxf(120.0, sn._table.size.y * 0.55)
+	sn._drag_de = Vector2(300, 300); sn._drag_ate = sn._drag_de - ideal * pmax * 0.65
+	sn._calc_drag()
+	ok(absf(sn.aim_err) < 0.05 and absf(sn.power - 0.65) < 0.02, "puxar pra trás do taco mira na caçapa com a força do puxão")
+	sn._drag_ate = sn._drag_de - ideal * pmax * 1.3
+	sn._calc_drag()
+	ok(sn.power > 1.05, "puxar demais passa da força (bola pula da mesa)")
+	sn.queue_free()
+	# 3c) pênalti: deslize pra cima e pra direita vai no canto direito; devagar = rasteira
+	var P = load("res://scripts/minigames/penalti.gd")
+	var pn = P.new(2)
+	add_child(pn)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	pn._rastro = PackedVector2Array([pn._b0, pn._b0 + Vector2(60, -100), pn._b0 + Vector2(120, -200)])
+	pn._rastro_t0 = Time.get_ticks_msec() - 900
+	pn._le_deslize()
+	ok(pn.fase == "voo" and pn.mx > 0.55 and pn.my < 0.3, "deslize devagar pra direita = rasteira no canto direito")
+	pn.queue_free()
 	# 4) cada personagem respira no seu tempo
 	var A = load("res://scripts/actor.gd")
 	var a1 = A.new(); var a2 = A.new()

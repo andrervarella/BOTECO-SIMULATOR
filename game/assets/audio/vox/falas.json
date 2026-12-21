@@ -38,7 +38,13 @@
   "Se a Dona Jurema perguntar, tu achou a magrela na rua, valeu? Na rua. Do lado da casa dela.": "n22_07",
   "Te alugo a magrela. A bicicleta, não a sogra. Dez conto o dia, pagamento adiantado, que eu conheço a peça.": "n22_03",
   "Papo reto, Adilson: a Dona Jurema é tão braba que o cachorro dela pediu pra dormir na rua.": "n23_01",
-  "Dei uma passagem só de ida pra minha sogra. Ela trocou por duas de volta, rapá.": "n23_03"
+  "Dei uma passagem só de ida pra minha sogra. Ela trocou por duas de volta, rapá.": "n23_03",
+  "Qual foi, TONHÃO! Ganhei no bicho, rapá! Quero botar um turbo na minha Biz. Tenho cento e quinze conto e muita fé, tá ligado?": "n21_01",
+  "Qual foi, Tonhão? Alguém pegou meu bilhete do avestruz, mermão. O Adilson falou que tu tava na padaria hoje cedo. Hein? Hein?": "n21_02",
+  "RODADA PRA GERAL, OSVALDO! POR CONTA DO AVESTRUZ, RAPÁ!": "n21_03",
+  "Ó, sangue bom, tenho essa magrela aqui. É da minha sogra, a Dona Jurema.": "n22_01",
+  "Deixa nada, mermão! Eu pego quando ela tá vendo novela. Ela vê novela de sogra pra estudar, papo reto.": "n23_02",
+  "RODADA PRA GERAL, OSVALDO! POR CONTA DO AVESTRUZ, RAPÁ! (ele entrou de Biz pela porta do bar)": "n21_03"
  },
  "naldo": {
   "Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
@@ -56,7 +62,17 @@
   "Tonhão, você que é mecânico entende de remendo. Isso aqui no meu bolo foi remendado? Tem pão de forma no recheio!": "n21_01",
   "Seu Osvaldo! Eu exijo justiça!": "n21_02"
  },
- "gumercindo": {},
+ "gumercindo": {
+  "Mas bah, tchê! Repete isso aqui fora, vivente, que eu te ensino o que é um bagual!": "n21_01",
+  "Mas bah, tchê! Segundo mandamento do macho bagual: em casa quem dá as coordenada sou eu. A patroa só manda. Barbaridade!": "n23_01",
+  "Terceiro, vivente: o bagual sai pro baile, volta de madrugada, e a prenda ainda esquenta um cafezinho. Tá com frio, meu bem? Bah, tri legal!": "n23_02",
+  "Funcionou uma vez, tchê, em oitenta e sete. Na segunda vez ela esquentou o café e atirou em mim. E trocou a fechadura, barbaridade!": "n23_03",
+  "Mas bagual que é bagual não se entrega, guri! Dormi três dia na caminhonete, abraçado no cusco. Toca-lhe ficha, tchê!": "n23_04",
+  "Oi, meu amor! Não, não, capaz! Ninguém tá falando de mandamento aqui. Tô indo, de vereda, tô indo, tchê!": "n23_05",
+  "Mas bah, tchê! Essa magrela aí é da Jurema, a sogra do Nelsinho! Devolve antes de domingo, guri, que nem bagual encara a Jurema!": "n23_06",
+  "Mas bah, tchê! Bagual não pede desculpa, vivente. Bagual pede pra patroa abrir a porta!": "n23_07",
+  "Romântico na hora certa, tchê: na hora que ela pega o chinelo. Barbaridade!": "n23_08"
+ },
  "adilson": {
   "Engraçado... a Dona Jurema tava agora na praça perguntando quem foi que pegou a bicicleta dela.": "n22_01",
   "E o senhor conquistou a patroa assim?": "n22_02",

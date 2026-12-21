@@ -2191,7 +2191,7 @@ func _politica() -> void:
 			await M.desfecho("Paz no boteco", "Os dois brindaram. Cinco minutos depois estavam discutindo de novo, mas agora sobre futebol. Progresso.", {"paciencia": 15, "resenha": 5})
 		1:
 			Sfx.play("ooh", -2)
-			await M.say("gumercindo", "Bah, repete isso aqui fora, velho!")
+			await M.say("gumercindo", "Mas bah, tchê! Repete isso aqui fora, vivente, que eu te ensino o que é um bagual!")
 			await M.say("firmino", "Fora é longe, sô! Repito aqui dentro mesmo!")
 			var ra: Dictionary = await M.run_minigame(Apartar.new("gumercindo", "firmino", GS.attr("osvaldo", "pulso")))
 			if ra.get("win", false):
