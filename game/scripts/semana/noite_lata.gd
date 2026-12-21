@@ -32,7 +32,7 @@ static func pista(S, M, pid: String) -> void:
 	else:
 		S._pagar(me, 5.0, "", "uma pro Genivaldo")
 		await M.say("genivaldo", "Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.")
-		await M.say("genivaldo", "O Firmino nem lembra, coitado. Ele lembra de mil novecentos e sessenta e dois inteirinho, mas de anteontem não. Hic! Não conta pra ninguém. Conta pra todo mundo.")
+		await M.say("genivaldo", "O Firmino nem lembra, coitado, daí. Ele lembra de mil novecentos e sessenta e dois inteirinho, mas de anteontem não. Hic! Não conta pra ninguém, piá. Conta pra todo mundo.")
 		GS.setf("beto_pistas", 2)
 		await M.desfecho("O calote da Brasília", "O Beto cobra bigode, mas deve uma Brasília. Guarda isso. Domingo à noite pode valer um bar.", {"resenha": 6}, "mistério do Beto", me)
 
@@ -113,12 +113,12 @@ static func noite(S, M) -> bool:
 	Sfx.play("porta", -4)
 	await _anda(M, "beto", _R(128, 236), _R(128, 150), 60.0)
 	await M.narrate("Domingo, oito da noite. O Beto do Rolo entra no bar com uma calculadora de feira e o letreiro 'BETO CELULARES & CAPINHAS' debaixo do braço. O bairro inteiro tá de plateia.")
-	await M.say("beto", "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito.")
+	await M.say("beto", "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito, ôrra.")
 	if salvo:
-		await M.say("beto", "Duzentos e... duzentos e quarenta... duzentos e cinquenta... Deu. DEU, desgraça. Tinha até figurinha da Copa aqui dentro.")
+		await M.say("beto", "Duzentos e... duzentos e quarenta... duzentos e cinquenta... Deu. DEU, desgraça. Tinha até figurinha da Copa aqui dentro, ôrra meu.")
 	else:
 		GS.toast.emit("Na lata: %s. Faltou %s." % [GS.brl(DP.lata()), GS.brl(DP.falta())], "loss")
-		await M.say("beto", "Faltou dinheiro nessa lata, Osvaldo. Tem mais figurinha que nota. O bar é meu. A não ser que...")
+		await M.say("beto", "Faltou dinheiro nessa lata, Osvaldo. Tem mais figurinha que nota, véio. O bar é meu. A não ser que...")
 	if pistas() >= 1:
 		await M.say("osvaldo", "Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?")
 	await M.say("beto", "É o BIGODE! Final do truco de noventa e oito! Tu apostou e perdeu! Falou que a carta tava marcada e fugiu pela porta dos fundos! VINTE E OITO ANOS eu espero esse bigode!")

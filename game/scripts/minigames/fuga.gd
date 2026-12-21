@@ -184,19 +184,32 @@ func _go(i: int) -> void:
 	_pulo = 1.0
 	Sfx.play("tombo", -12)
 
-func _gui_input(e: InputEvent) -> void:
-	var pos := Vector2.INF
-	if e is InputEventScreenTouch and e.pressed: pos = e.position
-	elif e is InputEventMouseButton and e.pressed: pos = e.position
-	if pos == Vector2.INF:
-		return
-	if _btn.grow(6).has_point(pos):
-		_distrai(); accept_event(); return
+## (21/12, gesto) ARRASTA o Adilson de um esconderijo pro outro (tocar no esconderijo também vale).
+var _arrasta := false
+var _dedo := Vector2.ZERO
+func _spot_em(pos: Vector2) -> int:
 	for i in _boxes.size():
-		if (_boxes[i] as Rect2).grow(6).has_point(pos):
+		if (_boxes[i] as Rect2).grow(6).has_point(pos): return i
+	return -1
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and _arrasta:
+		_dedo = e.position; accept_event(); return
+	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
+	var pos: Vector2 = e.position
+	accept_event()
+	if e.pressed:
+		if _btn.grow(6).has_point(pos):
+			_distrai(); return
+		var i := _spot_em(pos)
+		if i == me and phase == "walk":
+			_arrasta = true; _dedo = pos     # pegou o Adilson: arrasta
+		elif i >= 0:
 			_go(i)
-			accept_event()
-			return
+	elif _arrasta:
+		_arrasta = false
+		var j := _spot_em(pos)
+		if j >= 0: _go(j)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
@@ -247,8 +260,14 @@ func _draw() -> void:
 	for i in _boxes.size():
 		var rl: Rect2 = _boxes[i]
 		_etiqueta(Vector2(rl.get_center().x, minf(rl.end.y - 26, H - 62)) + sh, "%d  %s" % [i + 1, SPOTS[i]], UiTheme.YELLOW if i == me else UiTheme.CREAM)
+	# arrastando: o Adilson agachado vai junto com o dedo
+	if _arrasta and _por:
+		var ps2 := 110.0
+		draw_texture_rect_region(_por, Rect2(_dedo - Vector2(ps2 / 2, ps2 * 0.5), Vector2(ps2, ps2 * 0.62)), Rect2(0, 0, 64, 40))
+		var alvo := _spot_em(_dedo)
+		if alvo >= 0: draw_rect((_boxes[alvo] as Rect2), UiTheme.YELLOW, false, 4.0)
 	# o Adilson espiando de dentro do esconderijo escolhido
-	if me < _boxes.size() and _por:
+	elif me < _boxes.size() and _por:
 		var r2: Rect2 = _boxes[me]
 		var bob := sin(tt * (5.0 + 9.0 * _perto)) * (3.0 + 3.0 * _perto) - _pulo * 14.0
 		var ps := clampf(r2.size.x * 0.95, 96.0, 136.0)
@@ -267,7 +286,7 @@ func _draw() -> void:
 		MgUi.faixa(self, H - 30, 30, W, 0.5)
 		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5, 10), Color("120f0d"))
 		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5 * (1.0 - k), 10), UiTheme.ORANGE)
-		draw_string(ThemeDB.fallback_font, Vector2(0, H - 22), "toque num esconderijo para trocar de lugar", HORIZONTAL_ALIGNMENT_CENTER, W, 11, Color(UiTheme.CREAM, 0.8))
+		draw_string(ThemeDB.fallback_font, Vector2(0, H - 22), "arrasta o Adilson (ou toca) pra outro esconderijo", HORIZONTAL_ALIGNMENT_CENTER, W, 11, Color(UiTheme.CREAM, 0.8))
 	# bolinhas das rodadas
 	for i in rounds:
 		var c := Vector2(W / 2 - (rounds - 1) * 9 + i * 18, 84)

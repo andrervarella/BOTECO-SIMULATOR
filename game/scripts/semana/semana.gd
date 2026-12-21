@@ -2192,7 +2192,7 @@ func _politica() -> void:
 		1:
 			Sfx.play("ooh", -2)
 			await M.say("gumercindo", "Mas bah, tchê! Repete isso aqui fora, vivente, que eu te ensino o que é um bagual!")
-			await M.say("firmino", "Fora é longe, sô! Repito aqui dentro mesmo!")
+			await M.say("firmino", "Fora é longe, sô! Repito aqui dentro mesmo, uai!")
 			var ra: Dictionary = await M.run_minigame(Apartar.new("gumercindo", "firmino", GS.attr("osvaldo", "pulso")))
 			if ra.get("win", false):
 				await M.desfecho("Debate apartado", "Você botou pilha, eles partiram pra cima e você mesmo apartou. Os dois saíram abraçados xingando o Prefeito juntos. Política une.", {"resenha": 20, "pulso": 10})

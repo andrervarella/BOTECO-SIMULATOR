@@ -97,3 +97,8 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # Resultado: todas dentro da faixa de timbre das aprovadas; tom entre -20% e +15%. De propósito fora: Gumercindo n23_05 (fala melosa com a patroa)
 # e Nelsinho n21_03 (grito "rodada pra geral"), n22_05 (cochicho).
 # Refeitas no Boteco: gumercindo n21_01, n23_01..08; nelsinho n21_01..04, n22_01..08, n23_01..03. No Fiado: gumercindo e1,e2,n23_07,n23_08; nelsinho e1,e2,e3,n01,n02,n23_03.
+# 21/12 20h: auditoria de todas as falas criadas hoje (outros personagens). Fora do tom/timbre e REFEITAS com a mesma receita (eleven_v4, mesma voz aprovada, gíria regional):
+# adilson n22_01,n23_01 ("Ara"); beto n21_01..04 ("ôrra", "véio"); cotinha n21_01,n21_02 ("Credo"); firmino n21_03..05 ("uai","sô"); genivaldo n21_02 ("daí","piá");
+# naldo n21_02,n21_03 ("uai","sô"); padre n21_01,n21_02 ("uai","sô"); tonhao n21_01 ("Oxe","meu rei"); uelinton n21_01. Osvaldo n21_* já estavam certas.
+# Falas com tom mais alto de propósito: cotinha n21_02 (grito "Eu exijo justiça!"), naldo n21_02 (anúncio "volume máximo").
+# Pendência: falas de hoje sem uso no mapa falas.json (dirceu fof*, tico desc*/pede_*, zemaria pescaria *_p/*_s, prefeito tico_asp*) — conferir de ouvido; algumas variam de propósito (pergunta/resposta).

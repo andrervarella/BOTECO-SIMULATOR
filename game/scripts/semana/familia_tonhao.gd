@@ -51,7 +51,7 @@ static func liga(S, M) -> void:
 			tw.tween_property(M.player, "position:y", M.player.position.y, 0.08)
 			await tw.finished
 			await M.wait(0.18)
-	await M.say("tonhao", "TRIIIIM! TRIIIIM! ...É a Nalva. Se eu não atender é pior. Se eu atender também.")
+	await M.say("tonhao", "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.")
 	await M.say("nalva", String(L["fala"]))
 	var c: int = await M.choose("tonhao", "A Nalva tá esperando. O cliente também. O Fiado também, mas ele espera qualquer coisa.", [
 		{"t": String(L["a"][0])},

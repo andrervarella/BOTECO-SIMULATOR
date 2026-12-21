@@ -1,7 +1,8 @@
 extends Control
 ## Hora do rush na brasa do Seu Cícero. Quatro espetinhos na grelha, cada um com dois lados.
-## Toque no espetinho para virar. Quando os DOIS lados estiverem dourados, o toque serve.
-## Lado preto queimou: o toque joga fora. Meta: servir a fila antes do tempo acabar.
+## (21/12, gesto) DESLIZA no espetinho: pra CIMA vira (o espeto gira no ar), pro LADO serve no prato,
+## pra BAIXO joga fora. Toque parado só mostra a dica. Meta: servir a fila antes do tempo acabar.
+## Teclado 1-4 e robô de teste continuam com a ação automática (_toque).
 
 signal finished(result: Dictionary)
 
@@ -18,7 +19,7 @@ var sk := []          # {a, b (cozimento de cada lado), up (lado de cima: 0 = a)
 var served := 0
 var perfect := 0
 var burnt := 0
-var msg := "Azul: VIRA. Amarelo: SERVE. Vermelho: joga fora. E de olho no Fiado!"
+var msg := "Desliza: pra CIMA vira, pro LADO serve, pra BAIXO joga fora. E de olho no Fiado!"
 var msg_col := Color.WHITE
 var sev_line := "Bora, que a fila tá dobrando a esquina, visse! Avexe!"
 var _font: Font
@@ -104,17 +105,58 @@ func _process(delta: float) -> void:
 		_finish()
 	queue_redraw()
 
+var _arr_i := -1
+var _arr_de := Vector2.ZERO
+var _arr_ate := Vector2.ZERO
+
 func _gui_input(e: InputEvent) -> void:
-	var pos := Vector2(-1, -1)
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: pos = e.position
-	elif e is InputEventScreenTouch and e.pressed: pos = e.position
-	if pos.x < 0: return
+	if not (e is InputEventMouseButton or e is InputEventMouseMotion): return
 	accept_event()
-	if not _paw.is_empty() and _paw_rect().grow(16).has_point(pos):
-		_enxota(); return
-	for i in sk.size():
-		if _slot(i).grow(10).has_point(pos):
-			_toque(i); return
+	if e is InputEventMouseMotion:
+		if _arr_i >= 0: _arr_ate = e.position
+		return
+	if e.button_index != MOUSE_BUTTON_LEFT: return
+	var pos: Vector2 = e.position
+	if e.pressed:
+		if not _paw.is_empty() and _paw_rect().grow(16).has_point(pos):
+			_enxota(); return
+		for i in sk.size():
+			if _slot(i).grow(14).has_point(pos):
+				_arr_i = i; _arr_de = pos; _arr_ate = pos
+				_hand_goal = (i + 0.5) / 4.0
+				return
+	elif _arr_i >= 0:
+		var i := _arr_i; _arr_i = -1
+		_gesto(i, pos - _arr_de)
+
+## Lê o deslize no espetinho i.
+func _gesto(i: int, d: Vector2) -> void:
+	if _done: return
+	if d.length() < 22.0:
+		msg = "Desliza o dedo! Pra CIMA vira, pro LADO serve, pra BAIXO joga fora."; msg_col = UiTheme.CREAM
+		return
+	var s: Dictionary = sk[i]
+	var queimado: bool = s["a"] > BURNT or s["b"] > BURNT
+	if absf(d.y) > absf(d.x) and d.y < 0.0:
+		if queimado:
+			msg = "Esse aí já era! Desliza pra BAIXO pro lixo."; msg_col = UiTheme.RED
+			return
+		_hand_goal = (i + 0.5) / 4.0; _grab = 1.0
+		s["up"] = 1 - s["up"]; s["pop"] = 1.0
+		Sfx.play("carta", -14)
+	elif absf(d.y) > absf(d.x):
+		_hand_goal = (i + 0.5) / 4.0; _grab = 1.0
+		burnt += 1
+		Sfx.play("fracasso", -10)
+		msg = "Pro lixo! " + ("Carvão não se vende." if queimado else "Jogou fora espetinho bom, Seu Cícero chorou."); msg_col = UiTheme.RED
+		sev_line = "Óia o desperdício, papai! Isso aí era meu lucro!" if not queimado else "Isso, cabra! Tição vai pro lixo mesmo."
+		sk[i] = _novo()
+	else:
+		if queimado or _pronto(s):
+			_toque(i)
+		else:
+			msg = "Tá cru ainda! Espera dourar os dois lados."; msg_col = UiTheme.YELLOW
+			sev_line = "Cru? Quer matar o freguês, visse?"
 
 func _unhandled_input(e: InputEvent) -> void:
 	for i in 4:
@@ -221,12 +263,16 @@ func _draw() -> void:
 		var p := _img(Vector2(110 + fposmod(i * 61.3, 480.0), 215 + 40 * fposmod(i * 0.618, 1.0)))
 		var fl := 0.5 + 0.5 * sin(_t * 5.0 + i * 1.7)
 		draw_circle(p, (4 + 4 * fl) * kk * 0.6, Color(1.0, 0.45 + 0.3 * fl, 0.1, 0.25 * fl))
+	# rastro do dedo no deslize
+	if _arr_i >= 0 and _arr_de.distance_to(_arr_ate) > 6.0:
+		draw_line(_arr_de, _arr_ate, Color(1, 1, 1, 0.45), 6.0, true)
+		draw_circle(_arr_ate, 12, Color(1, 1, 1, 0.25))
 	# espetinhos
 	for i in sk.size():
 		var s: Dictionary = sk[i]
 		var r := _slot(i)
 		var cx := r.position.x + r.size.x / 2
-		var lift: float = -10.0 * float(s["pop"])
+		var lift: float = -40.0 * sin(float(s["pop"]) * PI)   # vira no ar quando desliza pra cima
 		draw_line(Vector2(cx, r.position.y + lift), Vector2(cx, r.end.y + lift), Color("e8d2a6"), 4)   # palito
 		var top: float = s["a"] if s["up"] == 0 else s["b"]
 		var bot: float = s["b"] if s["up"] == 0 else s["a"]
@@ -254,9 +300,9 @@ func _draw() -> void:
 			draw_rect(Rect2(bx, by, bw, 8), UiTheme.CREAM, false, 1.0)
 		var pronto: bool = s["a"] >= DONE_MIN and s["b"] >= DONE_MIN and s["a"] <= BURNT and s["b"] <= BURNT
 		if pronto:
-			_text("SERVIR!", Vector2(cx, r.position.y - 6 + lift), 13, UiTheme.YELLOW)
+			_text("SERVE: pro lado", Vector2(cx, r.position.y - 6 + lift), 13, UiTheme.YELLOW)
 		elif s["a"] > BURNT or s["b"] > BURNT:
-			_text("JOGAR FORA", Vector2(cx, r.position.y - 6), 11, UiTheme.RED)
+			_text("LIXO: pra baixo", Vector2(cx, r.position.y - 6), 11, UiTheme.RED)
 	for m in _smoke:
 		var r2 := _slot(m["i"])
 		var p2 := Vector2(r2.position.x + r2.size.x / 2 + m["dx"], r2.position.y - 40 * (1.0 - m["life"]))
@@ -272,7 +318,7 @@ func _draw() -> void:
 			MgUi.glow_rect(self, r4.grow(6), UiTheme.RED, _t)
 		elif cooking >= DONE_MIN:
 			MgUi.glow_rect(self, r4.grow(6), Color("7fd0ff"), _t)
-			_text("VIRA!", Vector2(r4.position.x + r4.size.x / 2, r4.position.y - 6), 13, Color("7fd0ff"))
+			_text("VIRA: pra cima", Vector2(r4.position.x + r4.size.x / 2, r4.position.y - 6), 13, Color("7fd0ff"))
 	# a mão do churrasqueiro com o pegador (primeira pessoa)
 	if _mao:
 		var r0 := _slot(0); var r3 := _slot(3)

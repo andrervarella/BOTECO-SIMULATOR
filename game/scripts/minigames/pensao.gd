@@ -39,7 +39,7 @@ var zona_c := 0.0
 var zona_w := 90.0
 var apertou := false
 var msg := "ESCONDE O ADILSON!"
-var sub := "O sargento da pensão entrou no bar. Aperte o botão QUANDO ELE PISAR NA ZONA AMARELA do chão."
+var sub := "O sargento da pensão entrou no bar. SEGURA o dedo e SOLTA quando ele pisar na ZONA AMARELA do chão."
 var fala := ""
 var fala_t := 0.0
 var done := false
@@ -102,7 +102,7 @@ func _nova() -> void:
 	var f := 0.5 + 0.06 * rnd
 	zona_c = lerpf(sx0, ax, f)
 	msg = "RODADA %d DE %d" % [rnd, RODADAS.size()]
-	sub = "Espere o sargento pisar na zona amarela e aperte: %s" % String(R["b"])
+	sub = "Segura o dedo e SOLTA quando ele pisar na zona amarela: %s" % String(R["b"])
 	_diz(FALAS[rnd % FALAS.size()])
 
 func _dur() -> float: return float(RODADAS[rnd - 1]["dur"])
@@ -181,12 +181,20 @@ func _fim(win: bool) -> void:
 	done = true; phase = "fim"
 	finished.emit({"win": win, "rounds": rnd, "suspeitas": suspeitas})
 
+## (21/12, gesto) SEGURA o dedo pra armar a bagunça e SOLTA quando o sargento pisar na zona.
+var segurando := false
+var _sub_antes := ""
 func _gui_input(e: InputEvent) -> void:
-	var ok := false
-	if e is InputEventScreenTouch and e.pressed: ok = true
-	elif e is InputEventMouseButton and e.pressed: ok = true
-	if ok:
-		_aperta(); accept_event()
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		if e.pressed and phase == "anda" and not apertou and not done:
+			segurando = true; _sub_antes = sub
+			sub = "Segurando... SOLTA quando ele pisar na zona!"
+			Sfx.play("clique", -12)
+		elif not e.pressed and segurando:
+			segurando = false
+			if sub == "Segurando... SOLTA quando ele pisar na zona!": sub = _sub_antes
+			_aperta()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_SPACE or e.keycode == KEY_ENTER): _aperta()
@@ -262,4 +270,4 @@ func _draw() -> void:
 		var bw := _font.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		if bw > br.size.x - 16: fs = 16; bw = _font.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(_font, Vector2(br.position.x + (br.size.x - bw) / 2, br.position.y + br.size.y / 2 + fs * 0.35), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.CREAM)
-		draw_string(ThemeDB.fallback_font, Vector2(16, H - 14), "toque na hora certa (qualquer lugar da tela)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiTheme.CREAM, 0.85))
+		draw_string(ThemeDB.fallback_font, Vector2(16, H - 14), "segura o dedo e solta na hora certa (qualquer lugar)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiTheme.CREAM, 0.85))

@@ -347,7 +347,7 @@ func _nelsinho() -> void:
 		await M.say("nelsinho", "Ó, sangue bom, tenho essa magrela aqui. É da minha sogra, a Dona Jurema.")
 		await M.say("nelsinho", "Semana passada uns moleque levaram a Dona Jurema, de bolsa e tudo. Duas hora depois devolveram, rapá. E ainda me deram cinquenta conto pra eu não mandar ela de volta pra eles.")
 		await M.say("nelsinho", "Papo reto, Adilson: a Dona Jurema é tão braba que o cachorro dela pediu pra dormir na rua.")
-		await M.say("adilson", "E ela deixa tu pegar a bicicleta dela?")
+		await M.say("adilson", "Ara, e ela deixa você pegar a bicicleta dela?")
 		await M.say("nelsinho", "Deixa nada, mermão! Eu pego quando ela tá vendo novela. Ela vê novela de sogra pra estudar, papo reto.")
 		await M.say("nelsinho", "Te alugo a magrela. A bicicleta, não a sogra. Dez conto o dia, pagamento adiantado, que eu conheço a peça.")
 		var c: int = await M.choose("adilson", "Dez reais por uma bicicleta de sogra. O que você faz?", [
@@ -372,7 +372,7 @@ func _nelsinho() -> void:
 				GS.achieve("Ganhou do carioca no caô")
 				await M.desfecho("Pneu murcho, ego cheio", "Você ganhou a discussão e perdeu a calibragem. A bike agora anda igual fila de banco em dia de pagamento.", {"coragem": 15, "malandragem": 10, "moral": -5})
 			2:
-				await M.say("adilson", "Engraçado... a Dona Jurema tava agora na praça perguntando quem foi que pegou a bicicleta dela.")
+				await M.say("adilson", "Ara, que engraçado... a Dona Jurema tava agora mesmo na praça perguntando quem foi que pegou a bicicleta dela.")
 				var ok := randf() < 0.55 + 0.06 * GS.attr("adilson", "malandragem")
 				if ok:
 					Sfx.play("meme_scratch", -6)

@@ -68,6 +68,19 @@ func _ready() -> void:
 	pn._le_deslize()
 	ok(pn.fase == "voo" and pn.mx > 0.55 and pn.my < 0.3, "deslize devagar pra direita = rasteira no canto direito")
 	pn.queue_free()
+	# 3d) brasa: deslizar pra cima vira; pro lado com espeto cru não serve
+	var BrG = load("res://scripts/minigames/brasa.gd")
+	var bg = BrG.new(8, 3)
+	add_child(bg)
+	var up0: int = bg.sk[0]["up"]
+	bg._gesto(0, Vector2(0, -80))
+	ok(bg.sk[0]["up"] != up0, "brasa: deslizar pra cima vira o espetinho")
+	bg._gesto(1, Vector2(90, 0))
+	ok(bg.served == 0, "brasa: deslizar pro lado com espeto cru não serve")
+	bg.sk[2]["a"] = 1.0; bg.sk[2]["b"] = 1.0
+	bg._gesto(2, Vector2(-90, 5))
+	ok(bg.served == 1, "brasa: deslizar pro lado com espeto no ponto serve")
+	bg.queue_free()
 	# 4) cada personagem respira no seu tempo
 	var A = load("res://scripts/actor.gd")
 	var a1 = A.new(); var a2 = A.new()

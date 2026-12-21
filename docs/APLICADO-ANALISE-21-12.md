@@ -49,3 +49,6 @@ O André aprovou toda a `ANALISE-PROFUNDA-21-12.md` e pediu também o balcão co
 - Pênalti: chute de dedo. Desliza da bola pro gol; direção = canto, velocidade = altura (rápido demais vai no telhado), curva = efeito (goleiro alcança menos).
 - Conserto do Tonhão: gira o dedo em volta do parafuso no sentido do relógio; 2 voltas por parafuso; rápido demais espana a rosca (vira erro). Gambiarra deixa girar mais rápido.
 - Testes novos na regressão para os três gestos. Teclado continua funcionando (E/Enter).
+- Brasa do Cícero: desliza no espetinho — pra cima vira (o espeto pula no ar), pro lado serve, pra baixo joga fora. Toque parado só mostra a dica.
+- Fuga: arrasta o Adilson de um esconderijo pro outro (tocar no esconderijo continua valendo).
+- Pensão (sargento): segura o dedo pra armar a bagunça e solta quando o sargento pisar na zona.
