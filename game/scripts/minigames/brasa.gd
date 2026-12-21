@@ -9,6 +9,7 @@ const DONE_MIN := 0.75
 const PERF_MIN := 0.85
 const PERF_MAX := 1.15
 const BURNT := 1.45
+const GUARDA := 0.12   # toque guardado: tocar até 0,12 s antes do ponto já serve (não vira à toa)
 
 var meta := 8
 var tempo := 42.0
@@ -146,7 +147,7 @@ func _toque(i: int) -> void:
 		sev_line = ["Óia! Queimou meu lucro, papai!", "Espetinho tostado é estilo... mas esse aí é crime, visse!", "Virou tição! Vai vender pra quem, pro capeta?"][randi() % 3]
 		sk[i] = _novo()
 		return
-	if s["a"] >= DONE_MIN and s["b"] >= DONE_MIN:
+	if _pronto(s):
 		served += 1
 		var pf: bool = s["a"] >= PERF_MIN and s["a"] <= PERF_MAX and s["b"] >= PERF_MIN and s["b"] <= PERF_MAX
 		if pf: perfect += 1
@@ -159,6 +160,12 @@ func _toque(i: int) -> void:
 	s["up"] = 1 - s["up"]
 	s["pop"] = 1.0
 	Sfx.play("carta", -14)
+
+## Pronto pra servir: os dois lados no ponto, ou o lado de baixo chega lá em até GUARDA segundos.
+func _pronto(s: Dictionary) -> bool:
+	var baixo := "b" if s["up"] == 0 else "a"
+	var cima := "a" if baixo == "b" else "b"
+	return s[cima] >= DONE_MIN and s[baixo] >= DONE_MIN - float(s["rate"]) * GUARDA
 
 func _finish() -> void:
 	_done = true

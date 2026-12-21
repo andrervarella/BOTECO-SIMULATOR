@@ -21,6 +21,9 @@ signal ficha_pressed
 var _ficha_tab: Control
 var _pulse := 0.0
 var _xp_tw: Tween
+var money_shown := -1.0   # valor que o HUD mostra agora (sobe contando até o real)
+var _money_tw: Tween
+var _money_pid := ""
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -162,7 +165,7 @@ func refresh() -> void:
 		xp_bar.max_value = pr[1]; xp_bar.value = 0
 	if _xp_tw and _xp_tw.is_valid(): _xp_tw.kill()
 	_xp_tw = create_tween(); _xp_tw.tween_property(xp_bar, "value", float(pr[0]), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	money_l.text = GS.brl(ch["money"])
+	_mostra_dinheiro(float(ch["money"]), pid)
 	clock_l.text = GS.clock()
 	if lata_box:
 		var meta: float = load("res://scripts/semana/despejo.gd").META
@@ -245,3 +248,25 @@ func _process(d: float) -> void:
 	if _ficha_tab:
 		_pulse += d * 3.0
 		_ficha_tab.scale = Vector2.ONE * (1.0 + 0.06 * maxf(0.0, sin(_pulse)))
+
+
+## Dinheiro nunca troca de uma vez (aprendizados 1.2 e 8.1): sobe/desce contando e, quando entra grana, o valor dá um pulinho verde.
+func _mostra_dinheiro(alvo: float, pid: String) -> void:
+	if money_shown < 0.0 or pid != _money_pid:   # primeira vez ou trocou de protagonista: mostra direto
+		_money_pid = pid; _set_money(alvo); return
+	if is_equal_approx(alvo, money_shown) and not (_money_tw and _money_tw.is_valid()): return
+	if _money_tw and _money_tw.is_valid(): _money_tw.kill()
+	var ganhou := alvo > money_shown
+	_money_tw = create_tween()
+	_money_tw.tween_method(_set_money, money_shown, alvo, clampf(absf(alvo - money_shown) / 40.0, 0.35, 0.9)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if ganhou:
+		money_l.pivot_offset = money_l.size / 2
+		var pop := create_tween()
+		pop.tween_property(money_l, "scale", Vector2(1.35, 1.35), 0.1).set_trans(Tween.TRANS_BACK)
+		pop.parallel().tween_property(money_l, "modulate", Color(1.6, 1.6, 1.0), 0.1)
+		pop.tween_property(money_l, "scale", Vector2.ONE, 0.25)
+		pop.parallel().tween_property(money_l, "modulate", Color.WHITE, 0.25)
+
+func _set_money(v: float) -> void:
+	money_shown = v
+	money_l.text = GS.brl(v)

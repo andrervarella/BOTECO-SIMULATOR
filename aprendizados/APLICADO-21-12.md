@@ -25,3 +25,28 @@ Atalho de teste visual novo: `index.html?cena=nivel` (onomatopeia + subir de ní
 - **Luz 2D viva à noite** (poste, letreiro, TV): pede arte/ajuste de cena; fica para a próxima entrega.
 - **Tutorial sem texto na primeira rua** e **escada com respiro entre missões:** são mudanças de roteiro; precisam da aprovação do André.
 - **Camadas nos outros minigames** (espetinho, sinuca, tijolo, brasa): aplicar uma por entrega, a partir do padrão do conserto.
+
+---
+
+# Segunda rodada — 21/12/2026 (manhã)
+
+Testes que rodaram de verdade: `tests/regressao.tscn` (**26 verificações, 0 falhas**), jogada automática completa (sementes 1, 3 e 7: semana inteira até o fim, 0 erros de script), robô das cenas (`tools/testa_cenas.sh`, 0 erros) e capturas da versão web (cena `?cena=nivel` gravada quadro a quadro, `?cena=brasa`). **Não testado em Android.**
+
+## Aplicado (uma por vez, cada uma com teste)
+| Recomendação | O que mudou | Onde | Teste |
+|---|---|---|---|
+| Impacto (1.3 / 8.2) | Toda pancada com onomatopeia congela o jogo por poucos milissegundos (TUM!/PLOFT!/BONK! 45 ms, CATAPLOFT! 72 ms, KABUM! 90 ms) e treme a tela proporcional; latido não treme. O tempo sempre volta a 1, mesmo com dois impactos juntos | `scripts/impacto.gd` (novo), `scripts/main.gd` `_onomato` | itens 5 do `regressao.gd` |
+| Recompensa com momento (1.2 / 8.1) | O dinheiro do HUD nunca troca de uma vez: sobe/desce contando; quando entra grana, o valor dá um pulinho verde e volta ao normal | `scripts/ui/hud.gd` `_mostra_dinheiro` | item 6 |
+| Toque guardado (1.1) na brasa do Cícero | Tocar até 0,12 s antes do espetinho ficar no ponto já serve (antes virava e o jogador perdia o ponto). Espetinho cru continua virando | `scripts/minigames/brasa.gd` `_pronto`, `GUARDA` | item 7 |
+
+Cena de teste `?cena=nivel` agora mostra também o dinheiro subindo e o KABUM!.
+
+## Conferido e já estava certo
+- Onomatopeia, som com tom variado, personagem vivo parado, barras de dinheiro/moral/XP: feitos na primeira rodada e continuam passando.
+- Lata do bar: só recebe valores positivos e a barra do HUD já é limitada à meta.
+
+## Pendências (não aplicado, e por quê)
+- Escala inteira dos pixels, tutorial sem texto, escada de dificuldade com respiro: continuam esperando o André (mexem em escala/roteiro).
+- Toque guardado nos outros minigames: **pênalti e sinuca** usam ponteiro em movimento; guardar o toque ali mudaria a mira e pede teste no celular. **Espetinho e tijolo** ficam para a próxima entrega.
+- Impacto dentro dos minigames: a tremida mexe só a câmera do mundo (o minigame fica por cima). Tremer o painel do minigame fica para quando cada um ganhar suas camadas.
+- Recompensa "voando até onde fica guardada" (moeda voando até o caixa): pede arte de moeda própria do jogo; anotado.

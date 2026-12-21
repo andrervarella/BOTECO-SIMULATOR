@@ -160,6 +160,10 @@ func _debug_scene(c: String) -> void:
 			Sfx.play("soco_mesa")
 			await get_tree().create_timer(1.0).timeout
 			GS.add_xp(GS.LEVELS[mini(GS.chars["adilson"]["level"], GS.LEVELS.size() - 1)] + 10, "teste")
+			await get_tree().create_timer(4.0).timeout
+			GS.add_money(80.0, "adilson", "teste")   # dinheiro subindo contando
+			await get_tree().create_timer(1.5).timeout
+			Sfx.play("meme_boom")                    # KABUM!: a pancada maior congela e treme mais
 			return
 		if c == "latas": player.global_position = Vector2(1250, 672); camera.reset_smoothing()
 		if c == "cotinha":
@@ -1086,6 +1090,11 @@ func _onomato(texto: String) -> void:
 	var agora := Time.get_ticks_msec()
 	if agora - _onomato_t < 350: return
 	_onomato_t = agora
+	# impacto: pausa curtinha + tremida proporcional à pancada (latido não treme)
+	var forca: float = Impacto.FORCA.get(texto, 1.0)
+	if forca > 0.0:
+		Impacto.hit_stop(get_tree(), Impacto.pausa_de(texto))
+		if state == "play": shake(1.5 + 1.5 * forca, 0.16 + 0.04 * forca)
 	var l := UiTheme.label(texto, 20, UiTheme.YELLOW, 4)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.z_index = 30
