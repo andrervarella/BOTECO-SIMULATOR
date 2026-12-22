@@ -190,5 +190,21 @@ func _ready() -> void:
 	var tem_cor := false
 	for it in load("res://scripts/semana/tiozada.gd").TICO_ITENS: tem_cor = tem_cor or it["id"] == "correntao"
 	ok(tem_cor, "Tico vende o correntão do Rubão")
+	# 17. Casa do Adilson (22/12): 6 níveis com arte, limiares subindo, material trava a obra, causos com 2 desfechos
+	var CAx = load("res://scripts/semana/casa.gd")
+	var arte_ok := true
+	for nv in CAx.NIVEIS.size(): arte_ok = arte_ok and ResourceLoader.exists("res://assets/props/casa_adilson_%d.png" % nv)
+	ok(arte_ok, "Casa: arte dos 6 níveis existe")
+	var lim_ok := true
+	for nv in range(2, CAx.NIVEIS.size()): lim_ok = lim_ok and int(CAx.NIVEIS[nv]["limiar"]) > int(CAx.NIVEIS[nv - 1]["limiar"])
+	ok(lim_ok and int(CAx.NIVEIS[CAx.NIVEIS.size() - 1]["limiar"]) == 100, "Casa: cada nível pede mais obra, o último pede 100%")
+	GS.setf("casa_nivel", 0); GS.setf("casa_kit_1", false)
+	ok(CAx.teto_obra() == int(CAx.NIVEIS[1]["limiar"]), "Casa: sem material, a obra para no ponto do próximo nível")
+	GS.setf("casa_kit_1", true)
+	ok(CAx.teto_obra() == 100, "Casa: com material, a obra anda")
+	GS.setf("casa_kit_1", false)
+	var causo_ok := true
+	for k in CAx.CAUSOS: causo_ok = causo_ok and k["a"].size() == 6 and k["b"].size() == 6 and String(k["a"][1]) != String(k["b"][1])
+	ok(causo_ok, "Casa: todo causo da obra tem as duas escolhas com desfecho próprio")
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)

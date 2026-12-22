@@ -24,3 +24,34 @@ música, chegada na quarta, Tico vende o correntão), cenas `rubao`, `rubaomenu`
 Pendências:
 - A voz do Rubão não está salva na biblioteca do ElevenLabs (conta cheia). Falas novas dele pedem abrir uma vaga.
 - A dança dele mexe pouco o braço (animação do PixelLab). Dá pra refazer com mais exagero se ficar sem graça no celular.
+
+---
+
+# A Casa do Adilson (22/12, tarde) — objetivo grande do Adilson, com upgrade visível
+
+Pedido do André: o objetivo de fundo do Adilson é terminar a casa (a ex mandou ele embora). Ele dorme lá desde o começo,
+do jeito que estiver; a casa vai melhorando em níveis que se veem no mapa; material comprado na vendinha do Zizico;
+Vardeci enrolando; rolo com o Prefeito; tudo no humor bagaceira. Base teórica: post de economia de jogo
+(torneira = bicos/missões/rolos, ralo = material/fiado/pensão; 1 a 2 dias por nível, sem grind e sem inflação).
+Decisão do Claude (André perguntou): só o dinheiro do Adilson compra material; Tonhão e Osvaldo ajudam trabalhando na obra.
+
+| O que | Onde |
+|---|---|
+| 6 níveis com arte própria, a mesma casa evoluindo: barraco de lona → paredes de bloco → telhado → porta, janela e caixa d'água → reboco verde-esperança → caprichada (muro, portão, samambaia, churrasqueira, luzinha, antena torta) | `assets/props/casa_adilson_0..5.png` (PixelLab, cada nível editado do anterior) |
+| A casa fica no terreno do lado do bar (onde era a "casa de vizinho"); tocar nela abre a obra | `maps.gd`, `story.gd`, `semana.gd` |
+| Upgrade simples: material do nível no Zizico (R$ 15/25/25/30/40) + obra do Vardeci no ponto (45/60/75/90/100%). Sem material, a obra para | `scripts/semana/casa.gd`, `semana.gd` `_obra_add`, `_obra` |
+| Telhado de graça num rolo com o Prefeito ("Minha Telha, Minha Vida"), em troca de uma placa dele na sua casa | `casa.gd` `rolo_telha`, `semana.gd` `_prefeito` |
+| O Adilson acorda na casa, com a frase mudando por nível; painel de missão mostra "Casa do Adilson: nível X/5" e o que falta | `semana.gd` (manhã e painel) |
+| A cada nível: festa, toast e áudio escrito da ex no zap (ela nunca aparece) | `casa.gd` `tenta_subir` |
+| 7 causos da obra, adaptados de histórias que viralizaram, cada um com 2 escolhas e 2 desfechos: escada que termina no teto, goiabeira dentro do quarto, parede no terreno do vizinho, casa-corredor de 1,80 m, placa "não piche" pichada, música com a marretada (com o Rubão), pedreiro que pintou a casa da Dona Cotinha | `casa.gd` `CAUSOS` |
+
+Testes: regressão (arte dos 6 níveis, limiares subindo, material trava a obra, causos com 2 desfechos diferentes),
+cena `casa` com todas as escolhas (5 níveis, 7 causos, Prefeito), semanas completas no automático, capturas no mapa
+dos níveis 0, 3 e 5.
+
+Pendências:
+- Falas novas do Vardeci nos causos estão só escritas: o ElevenLabs recusou gerar voz nesta tarde (erro do serviço,
+  "Query rejected"). Gravar com a voz 1iqz4vx5bbhE216RFB4P (chaves vox/vardeci/c_escada, c_arvore, c_terreno,
+  c_corredor, c_pintou, c_placa, c_som) quando voltar.
+- A placa do Prefeito na casa (quando o rolo dá certo) ainda é só texto, não aparece no desenho.
+- Interior da casa (dormir, guardar coisas) ainda não existe: por enquanto ele "acorda" na casa pelo texto da manhã.

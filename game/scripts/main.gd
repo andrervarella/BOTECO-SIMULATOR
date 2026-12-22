@@ -143,7 +143,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -207,7 +207,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -284,6 +284,36 @@ func _debug_scene(c: String) -> void:
 					await RBt.passa(self)
 					print("RUBAO PASSOU ok, npc depois: ", npc("rubao"))
 					await get_tree().create_timer(5.0).timeout
+				"casav0", "casav1", "casav2", "casav3", "casav4", "casav5":
+					# a casa do Adilson no mapa, em cada nível (captura de tela)
+					GS.setf("casa_nivel", int(c.right(1))); state = "play"
+					await go_map("rua", "", false); state = "play"
+					player.global_position = Vector2(60, 470); camera.reset_smoothing()
+					hud.visible = false; GS.setf("rubao_zap", 99)   # só pra foto: sem painel por cima da casa
+					print("CASA NIVEL ", int(c.right(1)))
+				"casa":
+					# percorre a casa inteira: compra material, obra anda, sobe de nível, causos (todas as escolhas pelo --picks)
+					var CAt = preload("res://scripts/semana/casa.gd")
+					GS.current = "adilson"; GS.setf("dia", 3); GS.setf("obra_pct", 35); GS.setf("casa_nivel", 0)
+					await go_map("rua", "", false); state = "play"
+					for nv in 5:
+						GS.c("adilson")["money"] = 200.0
+						await CAt.compra_kit(story.semana, self)
+						story.semana._obra_add(100)
+						var subiu: bool = await CAt.tenta_subir(story.semana, self)
+						print("CASA nivel ", CAt.nivel(), " subiu=", subiu, " obra=", GS.f("obra_pct"), " | ", CAt.linha_hud())
+					for k in CAt.CAUSOS.size():
+						GS.setf("casa_causo_dia", 0); GS.setf("dia", 3 + k)
+						seed(k)
+						var ok_c := false
+						for tentativa in 20:
+							ok_c = await CAt.causo(story.semana, self)
+							if ok_c: break
+						print("CAUSO ", k, " ", ok_c)
+					GS.setf("casa_nivel", 1); GS.setf("casa_kit_2", false); GS.setf("casa_pref_tentou", false)
+					print("PREFEITO opcao: ", CAt.opcao_prefeito().get("t", "-"))
+					await CAt.rolo_telha(story.semana, self)
+					print("CASA OK dorme: ", CAt.onde_dorme())
 				"rubaodanca":
 					var mgr = load("res://scripts/minigames/danca.gd").new("tonhao", 3, "rubao", "rubao90"); mgr.autoplay = true
 					print("RUBAO DANCA ", await run_minigame(mgr))

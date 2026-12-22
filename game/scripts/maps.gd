@@ -88,13 +88,18 @@ static func _rua() -> Dictionary:
 		ground.add_child(cr)
 	var ys := Node2D.new(); ys.y_sort_enabled = true; ys.name = "ysort"; root.add_child(ys)
 	# fachadas (pé em y=390)
-	prop(ys, "casa", Vector2(200, 390))
+	# terreno da casa do Adilson (22/12): o desenho muda conforme o nível da casa (semana/casa.gd)
+	var CAm = load("res://scripts/semana/casa.gd")
+	var ca := Sprite2D.new(); ca.name = "casa_adilson"; ca.centered = false; ca.scale = Vector2(K, K)
+	ca.texture = load(CAm.textura()) if ResourceLoader.exists(CAm.textura()) else _tex("props/casa.png")
+	ca.offset = Vector2(-ca.texture.get_width() / 2.0, -ca.texture.get_height()); ca.position = Vector2(200, 390)
+	ys.add_child(ca)
 	prop(ys, "fachada_bar", Vector2(570, 390))
 	prop(ys, "fachada_oficina", Vector2(1010, 390))
 	prop(ys, "fachada_mercearia", Vector2(1420, 390))
 	# Fachadas ficam SEMPRE atrás de quem anda na calçada (a calçada desenhada nelas vai até y=390,
 	# mas dá para andar a partir de y=352: sem isso o corpo do personagem "some" atrás da fachada).
-	for fn in ["casa", "fachada_bar", "fachada_oficina", "fachada_mercearia"]:
+	for fn in ["casa_adilson", "fachada_bar", "fachada_oficina", "fachada_mercearia"]:
 		var fs: Node2D = ys.get_node_or_null(fn)
 		if fs: fs.z_index = -1
 	prop(ys, "poste", Vector2(795, 392), 1.3)
@@ -151,7 +156,7 @@ static func _rua() -> Dictionary:
 		],
 		"spots": [
 			{"id": "mercearia", "pos": Vector2(1420, 372), "label": "Olhar"},
-			{"id": "casa", "pos": Vector2(220, 372), "label": "Olhar"},
+			{"id": "casa", "pos": Vector2(220, 372), "label": "Casa do Adilson"},
 			{"id": "ponto", "pos": Vector2(150, 612), "label": "Olhar"},
 			{"id": "pastel", "pos": Vector2(1930, 632), "label": "Pastel"},
 			{"id": "coreto", "pos": Vector2(2130, 670), "label": "Coreto"},

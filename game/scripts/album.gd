@@ -20,6 +20,8 @@ const TITULOS := [
 	"Guinchado de novo",
 	"O cara do Nelsinho",
 	"Ninguém conhece ninguém",
+	"Minha Telha, Minha Vida",
+	"Telha prometida",
 	"Coxinha de velório",
 	"Não ficou um olho seco",
 	"Nome errado do defunto",

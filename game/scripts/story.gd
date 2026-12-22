@@ -192,7 +192,7 @@ func label_for(id: String) -> String:
 			if me == "tonhao" and s == "t3_conserto": return "Consertar"
 			return "Del Rey"
 		"mercearia": return "Mercearia"
-		"casa": return "Olhar"
+		"casa": return "Casa do Adilson"
 		"ponto": return "Ponto"
 		"pastel": return "Pastel"
 		"cotinha": return "Dona Cotinha"
@@ -276,7 +276,7 @@ func interact(id: String) -> void:
 		"bancada", "caixa", "pneus", "mesa", "estante": await _search(id)
 		"delrey": await _delrey()
 		"mercearia": await M.say(me, "A vendinha. O Seu Geraldo saiu pro almoço em oitenta e sete e nunca voltou. Quem toca é o cunhado, o Zizico. Hoje tá fechada: o Zizico foi procurar troco.")
-		"casa": await M.say(me, "Casa de vizinho. Portão fechado, cachorro dentro. Melhor não.")
+		"casa": await M.say(me, "Minha casa. Por enquanto é lona e esperança. Quando a semana começar, o Vardeci começa a obra. Ele jurou." if me == "adilson" else "A casa do Adilson. Ou o projeto dela. Tem mais lona que parede.")
 		"cotinha": await M.say("cotinha", "Psiu! Depois eu te conto uma coisa... agora tô de olho na rua.", "x03")
 		"pastel": await M.say(me, "Pastel de carne, queijo e vento. O de vento é o mais vendido: é o mais barato.")
 		"coreto": await M.say(me, "O coreto onde o Prefeito Zé Promessa discursa de quatro em quatro anos. Os pombos já decoraram o discurso.")

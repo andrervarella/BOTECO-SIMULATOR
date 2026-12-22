@@ -57,6 +57,7 @@ const DOM := preload("res://scripts/semana/domino.gd")
 const NL := preload("res://scripts/semana/noite_lata.gd")
 const GAG := preload("res://scripts/semana/gags.gd")
 const RB := preload("res://scripts/semana/rubao.gd")
+const CA := preload("res://scripts/semana/casa.gd")
 const Desculpa := preload("res://scripts/minigames/desculpa.gd")
 const Balcao := preload("res://scripts/minigames/balcao.gd")
 const Apartar := preload("res://scripts/minigames/apartar.gd")
@@ -351,7 +352,7 @@ func _ponte(t: int) -> String:
 	var ult: String = _f("ponte", "")
 	match t:
 		0:
-			var l := "%s de manhã. Adilson acorda no sofá da pensão com %s no bolso." % [dia, GS.brl(GS.c("adilson")["money"])]
+			var l := "%s de manhã. Adilson acorda %s, com %s no bolso." % [dia, CA.onde_dorme(), GS.brl(GS.c("adilson")["money"])]
 			if _f("dr_pendente"): l += " O Del Rey amanheceu %s." % _f("dr_defeito")
 			return l
 		1:
@@ -489,6 +490,7 @@ func objective() -> String:
 			var cap := ARCO.meta_hud(d)
 			if cap != "": dica = cap + " "
 			dica += "Cobre o Del Rey na oficina, pendure no bar, aposte, fofoque." if _f("dr_pendente") else "Aposte, fofoque, dê uma volta de Del Rey."
+			dica += " " + CA.linha_hud()
 		"tonhao":
 			dica = ("O cliente do dia e o Adilson estão na oficina. Enrolar ou consertar?" if _f("dr_pendente") else "O cliente do dia está na oficina. Enrolar ou consertar?")
 		"osvaldo":
@@ -563,6 +565,7 @@ func label_for(id: String) -> String:
 		"zemaria": return "Zé Maria (cilada!)"
 		"primas": return "Casa das Primas"
 		"obra": return "Obra do Vardeci"
+		"casa": return "Casa do Adilson (obra)"
 		"expedito": return "Expedito (Plantão)"
 		"jurandir": return "Jurandir Latinha"
 		"dico", "mercearia": return "Vendinha do Zizico"
@@ -614,7 +617,7 @@ func _interact(id: String) -> bool:
 		"cotinha": await _cotinha(); return true
 		"zemaria": await _zemaria(); return true
 		"primas": await _primas(); return true
-		"obra": await _obra(); return true
+		"obra", "casa": await _obra(); return true
 		"expedito": await _expedito(); return true
 		"jurandir": await _jurandir(); return true
 		"dico", "mercearia":
@@ -1093,7 +1096,7 @@ const VD := preload("res://scripts/semana/vardeci.gd")
 const Tijolo := preload("res://scripts/minigames/tijolo.gd")
 func _obra_add(n: int) -> void:
 	var antes := VD.pct()
-	_sf("obra_pct", clampi(antes + n, 0, 100))
+	_sf("obra_pct", clampi(antes + n, 0, maxi(antes, CA.teto_obra())))   # sem o material do próximo nível, a obra para no ponto dele
 	if n != 0: GS.toast.emit("Obra da casa do Adilson: %d%%" % VD.pct(), "xp" if n > 0 else "loss")
 
 func _obra() -> void:
@@ -1101,7 +1104,7 @@ func _obra() -> void:
 	M.state = "busy"
 	Sfx.theme("obra")
 	_fundo_cena("res://assets/ui/cenas/obra_casa.png")
-	if VD.pronta():
+	if VD.pronta() and CA.nivel() >= CA.max_nivel():
 		Sfx.say("vardeci", "pronta")
 		await M.say("vardeci", "A obra tá entregue, patrão. Agora é só manutenção. Já começô a caí o reboco, mas é normar, é a casa respirano.")
 		_fundo_fora(); Sfx.theme(""); M.state = "play"
@@ -1115,6 +1118,12 @@ func _obra() -> void:
 		return
 	Sfx.say("vardeci", "oi_" + me)
 	await M.say("vardeci", VD.OI.get(me, VD.OI["adilson"]))
+	await CA.tenta_subir(self, M)   # casa do Adilson: sobe de nível se tiver material e a obra chegou no ponto
+	if await CA.causo(self, M):     # causo da obra (histórias virais adaptadas), um por dia no máximo
+		_sf("obra_turno", chave)
+		_fundo_fora(); Sfx.theme("")
+		await _acao("viveu um causo na obra")
+		return
 	var pagou: String = str(_f("obra_material_quem", ""))
 	if _f("obra_material", false) and (me == pagou or me == "adilson"):
 		_sf("obra_material", false)
@@ -1134,7 +1143,7 @@ func _obra() -> void:
 		{"t": "Cobrar: quando é que essa obra termina?", "id": "cobrar", "tag": "PRESSÃO"},
 		{"t": "Dar adiantamento pro material (%s)" % GS.brl(VD.ADIANTAMENTO), "id": "adiant", "disabled": GS.c(me)["money"] < VD.ADIANTAMENTO and me != "osvaldo"},
 		{"t": "Deixar o homem descansar na rede", "id": "nada"}]
-	var id := await _menu_l("vardeci", "vardeci", "A obra tá em %d%%. E aí, vai ajudá ou vai fiscalizá?" % VD.pct(), opts, "__louco")
+	var id := await _menu_l("vardeci", "vardeci", ("A obra tá em %d%%. %s E aí, vai ajudá ou vai fiscalizá?" % [VD.pct(), CA.linha_hud()]), opts, "__louco")
 	match id:
 		"nada":
 			await M.say(me, ["Vou deixar. Se eu acordar ele, ele cobra hora extra.", "Bom descanso, Vardeci. Tu merece. De algum jeito."][randi() % 2])
@@ -1196,7 +1205,8 @@ func _obra() -> void:
 			Sfx.say("vardeci", "loja")
 			await M.say("vardeci", "Valeu, patrão! Vô na loja agora. Pode deixá que eu sei exatamente o que comprá. Mais ou menos.")
 			await M.desfecho("Adiantamento", "O Vardeci saiu de bicicleta com o teu dinheiro e uma lista escrita no papel do pão. Volta 'já já'. Ninguém sabe quando é já já.", {"moral": 1})
-	if VD.pronta() and not _f("obra_entregue", false):
+	await CA.tenta_subir(self, M)
+	if VD.pronta() and CA.nivel() >= CA.max_nivel() and not _f("obra_entregue", false):
 		_sf("obra_entregue", true)
 		Sfx.say("vardeci", "entrega")
 		await M.say("vardeci", VD.ENTREGA)
@@ -2452,6 +2462,8 @@ func _vendinha() -> void:
 	if ResourceLoader.exists(VN.BG): _fundo_cena(VN.BG)
 	await M.say("dico", VN.OI_DICO.get(me, VN.OI_DICO["adilson"]), "oi_" + (me if VN.OI_DICO.has(me) else "adilson"))
 	var opts := [{"t": "Pão com mortadela (R$ 4)", "id": "pao"}]
+	var ck: Dictionary = CA.opcao_vendinha()
+	if not ck.is_empty(): opts.append(ck)
 	if VN.balas() >= 6: opts.append({"t": "Trocar 6 balas por uma fofoca do caderno do fiado", "id": "balas", "tag": "BOMBA"})
 	var p := VN.passo()
 	var hoje: bool = int(_f("vend_dia", 0)) == int(_f("dia"))
@@ -2466,6 +2478,8 @@ func _vendinha() -> void:
 				_comer(me)
 				_inc("balas", 2)
 				await M.say("dico", "Troco eu não tenho, macho. Leva duas balas. Bala é dinheiro que adoça. (Balas: %d)" % VN.balas())
+		"casa_kit":
+			await CA.compra_kit(self, M)
 		"balas":
 			_inc("balas", -6)
 			await M.say("dico", "Égua! Seis balas! Isso aqui é moeda forte. Chega aqui, que quem compra fiado conta a vida toda...")
@@ -2584,12 +2598,17 @@ func _prefeito() -> void:
 		opts.append({"t": "Bico: distribuir santinho do Prefeito (R$ 15)", "id": "santinho", "tag": "VENDIDO"})
 	if known().has("prefeito_ponte") and not _f("ponte_usada", false):
 		opts.append({"t": "Prefeito, e aquela ponte que o senhor inaugurou três vezes?", "id": "ponte", "tag": "LENDÁRIA"})
+	var ct: Dictionary = CA.opcao_prefeito()
+	if not ct.is_empty(): opts.insert(0, ct)
 	if GS.f("dirceu_conhece", false) and not GS.f("pref_emenda", false):
 		opts.append({"t": "Pedir pro Prefeito dar uma emenda no óculos quebrado do Seu Dirceu", "id": "emenda"})
 	opts.append({"t": "Só apertar a mão e conferir se o relógio continua no pulso", "id": "nada"})
 	Sfx.say("prefeito", "menu")
 	var id := await _menu_l("prefeito", "prefeito", "E tu, maninho? Veio pedir, cobrar ou votar? Pedido eu anoto, cobrança eu prometo, voto eu agradeço adiantado!", opts)
 	match id:
+		"casa_telha":
+			await CA.rolo_telha(self, M)
+			await _acao("pediu telha pro Prefeito")
 		"emenda":
 			_sf("pref_emenda", true)
 			await M.say("prefeito", "EMENDA?! Falou a palavra mágica, maninho! Emenda eu sei fazer! Chama o rapaz da câmera! A gente não veio pra ajudar, a gente veio pra filmar!")
