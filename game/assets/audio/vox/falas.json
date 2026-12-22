@@ -78,5 +78,16 @@
   "E isso funciona, Seu Gumercindo?": "n23_02",
   "Ara, que engraçado... a Dona Jurema tava agora mesmo na praça perguntando quem foi que pegou a bicicleta dela.": "n22_01",
   "Ara, e ela deixa você pegar a bicicleta dela?": "n23_01"
+ },
+ "narrador": {
+  "Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",
+  "Sexta de manhã. Morreu o Seu Juvêncio Pindura, o homem que devia pra todo mundo. O bairro inteiro foi no velório. De luto? Não. De caderneta na mão.": "velorio",
+  "Zero a zero aos 44 do segundo tempo. O jogo só tem um tempo, mas o juiz deu 44. PÊNALTIS!": "penaltis",
+  "Terça. A ex ficou com a casa, a geladeira e o cachorro. O Adilson ficou com uma mala, um sofá emprestado na pensão e uma bicicleta que nem é dele.": "cap_terca",
+  "Quarta. Currículo do Adilson: dirige Del Rey, carrega tijolo, sabe abrir cerveja com isqueiro. Hora de usar tudo.": "cap_quarta",
+  "Quinta. Chegou o aviso: o Sargento Moreira vem hoje à noite cobrar três meses de pensão atrasada.": "cap_quinta",
+  "Sexta. O Adilson acorda, escova os dentes e olha pela janela. O Del Rey está indo embora pendurado num guincho.": "cap_sexta",
+  "Sábado. Seis meses sem ninguém. Aí a Sandra Furacão passou na calçada e o coração do Adilson pegou no tranco.": "cap_sabado",
+  "Domingo. Uma semana atrás o Adilson desceu do ônibus sem nada. Hoje ele pelo menos tem dívida no bairro inteiro. Isso é raiz.": "cap_domingo"
  }
 }

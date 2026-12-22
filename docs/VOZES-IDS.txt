@@ -39,7 +39,7 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # nelsinho   uqLs7S4WtAu3zArvY4sy  carioca da Baixada — APROVADA FINAL 18/12 20h40: gravação kdInCJxv9a0hwY1W3Fi6, texto escrito do jeito que se fala ("rapá", "sacanage"), sem marcação, só pausas encurtadas. Falas em vox/nelsinho saíram dessa gravação. (antes: EsSF6WCJYrsQVVsupthc, HecqWkxehDO5NhJcDQm3)
 # firmino    nA12JKfGv5iSxffdRBCg  goiano
 # gumercindo HGG3sVdDtwAQy5tLwrP0  gaúcho
-# bira       myr2KtLM8aMa1qDlH4ji  locutor de rádio de madrugada
+# bira       myr2KtLM8aMa1qDlH4ji  locutor de rádio de madrugada — também NARRADOR OFICIAL do jogo (22/12, vox/narrador)
 # cotinha    P6rdNjFE1BzJf1bnIhec  fofoqueira
 # severino   RGbeQtiShYRDVCrd9b9w  (voz da biblioteca "Sergio Funny") pernambucano
 # Áudios prontos ficam em game/assets/audio/vox/<personagem>/ e vox_extra/. Antes de apagar qualquer voz do ElevenLabs, gerar e guardar todas as falas dela.

@@ -65,6 +65,15 @@ static func atualiza_mapa(M) -> void:
 	if s and ResourceLoader.exists(textura()):
 		s.texture = load(textura())
 		s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height())
+	if s: poe_placa(s)
+
+## Placa do rolo da telha com o Prefeito ("ZÉ PROMESSA") fincada na frente da casa.
+static func poe_placa(s: Node) -> void:
+	if not GS.f("casa_placa_prefeito", false) or s.get_node_or_null("placa_prefeito") != null: return
+	var pl := Sprite2D.new(); pl.name = "placa_prefeito"
+	pl.texture = load("res://assets/props/placa_prefeito.png")
+	pl.centered = false; pl.offset = Vector2(-32, -62); pl.position = Vector2(84, 4); pl.scale = Vector2(0.75, 0.75)
+	s.add_child(pl)
 
 # ------------------------------------------------------------------ VENDINHA DO ZIZICO
 static func opcao_vendinha() -> Dictionary:

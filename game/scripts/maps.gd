@@ -10,6 +10,7 @@ static func build(id: String) -> Dictionary:
 		"rua": return _rua()
 		"bar": return _room("bar")
 		"oficina": return _room("oficina")
+		"casa": return _room("casa")
 	return {}
 
 static func _tex(path: String) -> Texture2D:
@@ -94,6 +95,7 @@ static func _rua() -> Dictionary:
 	ca.texture = load(CAm.textura()) if ResourceLoader.exists(CAm.textura()) else _tex("props/casa.png")
 	ca.offset = Vector2(-ca.texture.get_width() / 2.0, -ca.texture.get_height()); ca.position = Vector2(200, 390)
 	ys.add_child(ca)
+	CAm.poe_placa(ca)
 	prop(ys, "fachada_bar", Vector2(570, 390))
 	prop(ys, "fachada_oficina", Vector2(1010, 390))
 	prop(ys, "fachada_mercearia", Vector2(1420, 390))
@@ -148,15 +150,16 @@ static func _rua() -> Dictionary:
 	wall(root, Rect2(722, 636, 76, 16)); wall(root, Rect2(972, 636, 76, 16))
 	return {
 		"node": root, "ysort": ys, "bounds": Rect2(0, 0, W, 780),
-		"spawns": {"inicio": Vector2(170, 618), "bar": Vector2(642, 372), "oficina": Vector2(1012, 372),
+		"spawns": {"inicio": Vector2(170, 618), "bar": Vector2(642, 372), "oficina": Vector2(1012, 372), "casa": Vector2(234, 376),
 			"praca": Vector2(880, 660), "picape": Vector2(420, 470)},
 		"exits": [
 			{"rect": Rect2(618, 352, 48, 14), "to": "bar", "spawn": "porta", "label": "Bar do Osvaldo"},
 			{"rect": Rect2(970, 352, 84, 14), "to": "oficina", "spawn": "porta", "label": "Oficina"},
+			{"rect": Rect2(216, 352, 36, 14), "to": "casa", "spawn": "porta", "label": "Casa do Adilson"},
 		],
 		"spots": [
 			{"id": "mercearia", "pos": Vector2(1420, 372), "label": "Olhar"},
-			{"id": "casa", "pos": Vector2(220, 372), "label": "Casa do Adilson"},
+			{"id": "casa", "pos": Vector2(140, 380), "label": "Casa do Adilson"},
 			{"id": "ponto", "pos": Vector2(150, 612), "label": "Olhar"},
 			{"id": "pastel", "pos": Vector2(1930, 632), "label": "Pastel"},
 			{"id": "coreto", "pos": Vector2(2130, 670), "label": "Coreto"},
@@ -168,7 +171,11 @@ static func _rua() -> Dictionary:
 static func _room(id: String) -> Dictionary:
 	var root := Node2D.new(); root.name = id
 	var bg := Sprite2D.new()
-	bg.texture = _tex("maps/%s.png" % id)
+	if id == "casa":   # interior muda com o nível da casa: barraco (0-1), obra (2-3), pronta (4-5)
+		var nv: int = int(GS.f("casa_nivel", 0))
+		bg.texture = _tex("maps/casa_%d.png" % (0 if nv <= 1 else (1 if nv <= 3 else 2)))
+	else:
+		bg.texture = _tex("maps/%s.png" % id)
 	bg.centered = false
 	bg.scale = Vector2(K, K)
 	root.add_child(bg)
@@ -181,7 +188,34 @@ static func _room(id: String) -> Dictionary:
 	wall(root, S.call(100, 262, 156, 272))
 	var spots := []
 	var spawns := {"porta": Vector2(128 * K, 222 * K)}
-	if id == "bar":
+	if id == "casa":
+		var nv2: int = int(GS.f("casa_nivel", 0))
+		if nv2 <= 1:
+			wall(root, S.call(20, 40, 146, 92)); wall(root, S.call(206, 38, 240, 70))
+			wall(root, S.call(18, 124, 54, 176)); wall(root, S.call(206, 110, 240, 160)); wall(root, S.call(20, 198, 74, 236))
+			spots = [
+				{"id": "cama", "pos": Vector2(64 * K, 100 * K), "label": "Colchão"},
+				{"id": "goteira", "pos": Vector2(222 * K, 80 * K), "label": "Goteira"},
+				{"id": "fogao", "pos": Vector2(196 * K, 136 * K), "label": "Fogareiro"},
+			]
+		elif nv2 <= 3:
+			wall(root, S.call(18, 40, 96, 84)); wall(root, S.call(166, 36, 200, 62)); wall(root, S.call(204, 86, 240, 152))
+			wall(root, S.call(80, 112, 184, 162)); wall(root, S.call(18, 188, 126, 238))
+			spots = [
+				{"id": "cama", "pos": Vector2(56 * K, 94 * K), "label": "Cama"},
+				{"id": "tv_casa", "pos": Vector2(194 * K, 120 * K), "label": "TV"},
+				{"id": "fogao", "pos": Vector2(184 * K, 72 * K), "label": "Fogão"},
+			]
+		else:
+			wall(root, S.call(16, 40, 78, 108)); wall(root, S.call(82, 30, 116, 74)); wall(root, S.call(208, 34, 240, 86))
+			wall(root, S.call(16, 116, 58, 190)); wall(root, S.call(16, 206, 58, 236)); wall(root, S.call(158, 116, 226, 186))
+			wall(root, S.call(204, 200, 240, 238))
+			spots = [
+				{"id": "cama", "pos": Vector2(50 * K, 118 * K), "label": "Cama"},
+				{"id": "tv_casa", "pos": Vector2(100 * K, 84 * K), "label": "TV"},
+				{"id": "fogao", "pos": Vector2(222 * K, 96 * K), "label": "Geladeira"},
+			]
+	elif id == "bar":
 		wall(root, S.call(16, 44, 152, 80))      # balcão (tampo + frente de azulejo)
 		wall(root, S.call(188, 50, 240, 94))     # estufa
 		wall(root, S.call(16, 82, 50, 126))      # freezer

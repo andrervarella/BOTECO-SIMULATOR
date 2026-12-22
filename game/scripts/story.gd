@@ -193,6 +193,10 @@ func label_for(id: String) -> String:
 			return "Del Rey"
 		"mercearia": return "Mercearia"
 		"casa": return "Casa do Adilson"
+		"cama": return "Deitar"
+		"goteira": return "Goteira"
+		"fogao": return "Fogão" if int(GS.f("casa_nivel", 0)) <= 3 else "Geladeira"
+		"tv_casa": return "TV"
 		"ponto": return "Ponto"
 		"pastel": return "Pastel"
 		"cotinha": return "Dona Cotinha"
@@ -277,6 +281,7 @@ func interact(id: String) -> void:
 		"delrey": await _delrey()
 		"mercearia": await M.say(me, "A vendinha. O Seu Geraldo saiu pro almoço em oitenta e sete e nunca voltou. Quem toca é o cunhado, o Zizico. Hoje tá fechada: o Zizico foi procurar troco.")
 		"casa": await M.say(me, "Minha casa. Por enquanto é lona e esperança. Quando a semana começar, o Vardeci começa a obra. Ele jurou." if me == "adilson" else "A casa do Adilson. Ou o projeto dela. Tem mais lona que parede.")
+		"cama", "goteira", "fogao", "tv_casa": await _casa_dentro(id)
 		"cotinha": await M.say("cotinha", "Psiu! Depois eu te conto uma coisa... agora tô de olho na rua.", "x03")
 		"pastel": await M.say(me, "Pastel de carne, queijo e vento. O de vento é o mais vendido: é o mais barato.")
 		"coreto": await M.say(me, "O coreto onde o Prefeito Zé Promessa discursa de quatro em quatro anos. Os pombos já decoraram o discurso.")
@@ -1305,3 +1310,23 @@ func _check_labia() -> bool:
 	var ok := randf() < chance
 	GS.toast.emit("DUVIDO! (Lábia %d → %d%%): %s" % [GS.attr("adilson", "labia"), int(chance * 100), "convenceu!" if ok else "não colou"], "xp" if ok else "loss")
 	return ok
+
+
+# --------------------------------------------------------------- CASA DO ADILSON POR DENTRO (22/12)
+const CASA_DENTRO := {
+	"cama": ["Colchão de doação da igreja. Tem uma mola que espeta e um cheiro que reza.",
+		"Cama de verdade! Tem pé, tem estrado e tem um cupim chamado Raimundo. Já é melhor que o colchão.",
+		"Colcha de florzinha e nenhuma goteira. Na primeira noite eu estranhei o silêncio e acordei duas vezes."],
+	"goteira": ["A goteira pinga no balde no ritmo do brega. O Naldo já pediu pra gravar.", "", ""],
+	"fogao": ["Fogareiro de dois tijolos. Faz miojo, esquenta marmita e, se bobear, a lona.",
+		"Fogão de duas bocas. Uma funciona. A outra é decorativa, segundo o Vardeci.",
+		"Geladeira cheia de ímã: pizzaria, gás, borracharia e o número do Vardeci com NÃO LIGAR escrito em cima."],
+	"tv_casa": ["", "TV de tubo que o Tico vendeu com garantia de vizinho. Só pega a missa e o leilão de boi.",
+		"Agora pega todos os canais. A antena torta lá em cima é uma obra de engenharia que ninguém entende."],
+}
+func _casa_dentro(id: String) -> void:
+	var nv: int = int(GS.f("casa_nivel", 0))
+	var t: String = String(CASA_DENTRO[id][0 if nv <= 1 else (1 if nv <= 3 else 2)])
+	if t == "": return
+	if GS.current == "adilson": await M.say("adilson", t)
+	else: await M.narrate("A casa do Adilson. " + t.replace(" eu ", " ele ").replace("Na primeira noite eu", "Na primeira noite ele"))

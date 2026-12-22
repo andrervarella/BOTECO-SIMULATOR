@@ -1379,7 +1379,7 @@ func _pensao() -> void:
 			return
 	var cfg := {
 		"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!", "cor": Color("2b3d6b"),
-		"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira.png", "chao": 370.0,
+		"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira_v2.png", "chao": 370.0,
 		"spot_rects": [Rect2(78, 214, 142, 126), Rect2(238, 196, 178, 136), Rect2(424, 206, 132, 126), Rect2(586, 140, 80, 166)],
 		"intro": "O sargento da pensão entrou no bar. Toque num esconderijo para trocar o Adilson de lugar antes que ele chegue. O bar ajuda uma vez: DISTRAIR.",
 		"distrai": "O Firmino gritou TRUCO! na cara do sargento. Ele foi conferir as cartas.",

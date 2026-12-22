@@ -8,7 +8,7 @@ extends Control
 signal finished(result: Dictionary)
 
 const BG := "res://assets/ui/minigames/fuga_bg2.png"
-const SARG := "res://assets/ui/minigames/fuga_moreira.png"
+const SARG := "res://assets/ui/minigames/fuga_moreira_v2.png"
 const ADI := "res://assets/chars/adilson.png"
 const CHAO := 352.0
 ## x de cada esconderijo no cenário 688x384
@@ -237,10 +237,12 @@ func _draw() -> void:
 	if _adir == 1: arow = 1; acol = int(_anim) % 5
 	elif _adir == -1: arow = 3; acol = int(_anim) % 5
 	var treme := sin(tt * 22.0) * 1.5 * _k if (phase == "anda" and absf(sx - ax) < 110.0) else 0.0
-	# a folha do sargento só tem corpo inteiro de frente e de costas: ele anda gingando (as de lado cortam as pernas)
-	var scol := 1 if (phase != "anda" and apertou and _flash > 0.0) else 0
-	_ginga = sin(_anim * 0.9) * 3.0 * _k if phase == "anda" else 0.0
-	var sr := _boneco(_sg, sx, 0, scol, esc * 1.06, "SARGENTO MOREIRA", UiTheme.RED, _ginga)
+	# 22/12: folha nova com caminhada de lado e pernas (PixelLab); parado, de frente
+	var srow := 0; var scol := 1 if (phase != "anda" and apertou and _flash > 0.0) else 0
+	if phase == "anda":
+		srow = 1 if _sdir == 1 else 2; scol = int(_anim) % 6
+	_ginga = 0.0
+	var sr := _boneco(_sg, sx, srow, scol, esc * 1.06, "SARGENTO MOREIRA", UiTheme.RED, _ginga)
 	var ar := _boneco(_ad, ax + treme / _k, arow, acol, esc, "VOCÊ", UiTheme.YELLOW)
 	if fala_t > 0.0 and fala != "":
 		MgUi.balao(self, Vector2(sr.get_center().x, sr.position.y + 6), fala, 250.0, 13)

@@ -59,3 +59,13 @@ O André aprovou toda a `ANALISE-PROFUNDA-21-12.md` e pediu também o balcão co
 - Naldo n21_03: a voz dizia "doce" no lugar de "doa-se"; regravada com a mesma voz.
 - Regravadas antes (fora do tom das aprovadas): Zé Maria (cobra, piranha, linguiça), Tico (desc4, n21_01, enc_tico_expedito_3), Prefeito (tico_asp1), Genivaldo (enc_dirceu_genivaldo_2), Expedito (enc_tico_expedito_2).
 - "Mas bah" aparece como "mas bate" na transcrição: é o sotaque, não erro.
+
+## 22/12 (noite) — pendências da outra conversa, agora tocadas aqui
+- Boteco passa a ser tocado só nesta conversa; o Fiado Só Amanhã fica na outra.
+- **Vardeci nos 7 causos da obra:** falas gravadas com a voz aprovada (vox/vardeci/c_*.ogg).
+- **Placa do Prefeito "ZÉ PROMESSA":** aparece na frente da casa no mapa quando o rolo da telha dá certo (assets/props/placa_prefeito.png, PixelLab + letra pixel).
+- **Progressão gradual:** na primeira vez de cada minigame aparece um cartão "PRIMEIRA VEZ" com o gesto, o minigame vem mais fácil (handicap -0,6) e sem surpresa no meio (main.gd MG_PRIMEIRA).
+- **Sargento Moreira andando de lado com pernas:** folha nova fuga_moreira_v2.png (PixelLab, a partir do sprite de frente); usada na pensão e na fuga.
+- **Narrador com voz só nos momentos importantes** (decisão do André): locutor velho de rádio de madrugada (bira, myr2KtLM8aMa1qDlH4ji). Gravados: abertura, as 6 aberturas de capítulo, velório e pênaltis (vox/narrador). O resto da narração continua só em texto.
+- **Casa do Adilson por dentro:** entra pela porta da casa no mapa. Três interiores do PixelLab conforme o nível: barraco (0-1), obra (2-3), pronta (4-5), com colchão/cama, goteira, fogão/geladeira e TV. Cenas de teste ?cena=casad0, casad2, casad4.
+- Pendente: foto do time (ChatGPT, lote 04).

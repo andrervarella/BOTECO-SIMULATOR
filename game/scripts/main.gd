@@ -143,7 +143,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -207,7 +207,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -284,9 +284,15 @@ func _debug_scene(c: String) -> void:
 					await RBt.passa(self)
 					print("RUBAO PASSOU ok, npc depois: ", npc("rubao"))
 					await get_tree().create_timer(5.0).timeout
+				"casad0", "casad2", "casad4":
+					# a casa do Adilson por dentro, em cada fase (captura de tela)
+					GS.setf("casa_nivel", int(c.right(1))); state = "play"
+					await go_map("casa", "porta", false, false); state = "play"
+					refresh_objective()
 				"casav0", "casav1", "casav2", "casav3", "casav4", "casav5":
 					# a casa do Adilson no mapa, em cada nível (captura de tela)
 					GS.setf("casa_nivel", int(c.right(1))); state = "play"
+					if c == "casav3": GS.setf("casa_placa_prefeito", true)   # foto da placa do Prefeito
 					await go_map("rua", "", false); state = "play"
 					player.global_position = Vector2(60, 470); camera.reset_smoothing()
 					hud.visible = false; GS.setf("rubao_zap", 99)   # só pra foto: sem painel por cima da casa
@@ -448,7 +454,7 @@ func _debug_scene(c: String) -> void:
 			await run_minigame(pmg)
 		"fugasarg": await run_minigame(load("res://scripts/minigames/fuga.gd").new({"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!",
 			"spots": ["Balcão", "Roda de truco", "Mesa do Genivaldo", "Banheiro"], "piadas": {"Balcão": "a", "Roda de truco": "b", "Mesa do Genivaldo": "c", "Banheiro": "d"},
-			"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira.png", "chao": 370.0,
+			"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira_v2.png", "chao": 370.0,
 			"spot_rects": [Rect2(78, 214, 142, 126), Rect2(238, 196, 178, 136), Rect2(424, 206, 132, 126), Rect2(586, 140, 80, 166)]}))
 		"espetinho": await run_minigame(load("res://scripts/minigames/espetinho.gd").new())
 		"truco12": await run_minigame(load("res://scripts/minigames/truco.gd").new(12, false, "R$ 20,00"))
@@ -544,6 +550,7 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 		"rua": Sfx.music("praca" if player and player.global_position.x > 1820 else "rua"); Sfx.amb("")
 		"bar": Sfx.music(bar_music()); Sfx.amb("amb_bar")
 		"oficina": Sfx.music("oficina"); Sfx.amb("")
+		"casa": Sfx.amb("")
 	if on_bike and id != "rua":
 		set_bike(false)
 	_exit_cool = 0.6
@@ -1185,6 +1192,9 @@ func chapter_card(n: int, titulo: String, intro: String, meta: String, art: Stri
 	root.modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(root, "modulate:a", 1.0, 0.4)
 	Sfx.play("tumtss", -6)
+	# narrador (locutor velho de rádio de madrugada) lê a abertura do capítulo
+	var nv: String = Sfx.vox_do_texto("narrador", intro)
+	if nv != "": Sfx.say("narrador", nv)
 	await get_tree().create_timer(0.6).timeout
 	if demo:
 		await get_tree().create_timer(4.0).timeout
@@ -1326,9 +1336,14 @@ func run_minigame(mg: Control) -> Dictionary:
 	# curva de dificuldade: cada vez que joga o mesmo minigame fica um pouco mais difícil (até 4 vezes)
 	var mk: String = str(mg.get_script().resource_path).get_file().get_basename()
 	var vezes: int = int(GS.f("mgv_" + mk, 0))
-	GS.setf("mg_handicap", float(GS.f("mg_handicap", 0.0)) + 0.12 * mini(vezes, 4))
+	# progressão gradual: na 1ª vez o minigame vem explicado, mais fácil e sem surpresa no meio
+	var hc: float = float(GS.f("mg_handicap", 0.0)) + 0.12 * mini(vezes, 4)
+	if vezes == 0: hc -= 0.6
+	GS.setf("mg_handicap", hc)
+	if vezes == 0 and not auto and not demo and MG_PRIMEIRA.has(mk):
+		await _mg_primeira(mk)
 	overlay.add_child(mg)
-	if not auto: _mg_surpresa(mg, mk)
+	if not auto and vezes > 0: _mg_surpresa(mg, mk)
 	var r: Dictionary = await mg.finished
 	mg.queue_free()
 	touch.show()
@@ -1336,6 +1351,56 @@ func run_minigame(mg: Control) -> Dictionary:
 	if not auto: _mg_recorde(mk, r)
 	MO.dopamina(self, mk, r)
 	return r
+
+## Primeira vez de cada minigame: nome, como se joga (o gesto) e o aviso de que hoje está mais fácil.
+const MG_PRIMEIRA := {
+	"sinuca": ["SINUCA", "Puxe o dedo pra TRÁS, como estilingue, e SOLTE. A direção do puxão é a mira; a força certa é a faixa verde. Puxou demais, a bola pula da mesa."],
+	"penalti": ["PÊNALTI", "DESLIZE o dedo da bola pro canto do gol. Deslize rápido, a bola sobe; faça uma curva, ela sai com efeito."],
+	"conserto": ["CONSERTO", "GIRE o dedo em círculo em cima do parafuso pra apertar. Devagar e sempre: girou rápido demais, a rosca espana."],
+	"brasa": ["CHURRASQUINHO", "Deslize PRA CIMA pra virar o espeto, PRO LADO pra servir quando estiver no ponto e PRA BAIXO pra jogar fora o queimado."],
+	"fuga": ["FUGA", "ARRASTE o Adilson de um esconderijo pro outro antes de ser visto."],
+	"pensao": ["SE ESCONDE DO SARGENTO", "SEGURE o dedo e SOLTE quando o sargento pisar na faixa amarela: aí o bar apronta e distrai ele."],
+	"apartar": ["APARTAR BRIGA", "Deslize pro lado de quem avança. Se os dois vierem juntos, SEGURE no meio."],
+	"balcao": ["BALCÃO", "Toque no item, faça o gesto (virar a garrafa, pegar com a pinça) e arraste até o freguês."],
+	"atendimento": ["ATENDIMENTO", "Cada freguês pede na gíria. Toque no item certo antes da paciência dele acabar."],
+	"bingo": ["BINGO DO PADRE", "O Padre canta a pedra. Se ela estiver na sua cartela, toque nela."],
+	"buzios": ["BÚZIOS", "A Dona Zuleide joga as conchas e elas acendem numa ordem. Repita a ordem tocando nelas."],
+	"caminho_casa": ["CAMINHO DE CASA", "Leve o Genivaldo pela sarjeta. Toque nos botões pra escorar ele quando pender."],
+	"danca": ["BAILE", "Toque ESQUERDA ou DIREITA quando o passo chegar na linha."],
+	"desculpa": ["DESCULPA DO TONHÃO", "Monte a desculpa com 3 cartas: CULPADO, MOTIVO e PRAZO. De olho no desconfiômetro do cliente, e não demore."],
+	"espetinho": ["ESPETINHO", "Segure pra andar. Pegue do prato quando o Cícero virar pra brasa."],
+	"goleiro": ["GOLEIRO", "ARRASTE o dedo e bote a cara do Genivaldo na frente da bola."],
+	"tijolo": ["OBRA", "Toque na tela pra soltar o tijolo bem em cima da fiada de baixo."],
+	"truco": ["TRUCO", "Toque na carta pra jogar. Com mão boa, peça TRUCO; se o outro pedir e sua mão for fraca, corra."],
+}
+func _mg_primeira(mk: String) -> void:
+	var info: Array = MG_PRIMEIRA[mk]
+	state = "busy"
+	touch.release_all()
+	var root := Control.new(); root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(root)
+	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.78); bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.add_child(bg)
+	var v := VBoxContainer.new(); v.anchor_left = 0.1; v.anchor_right = 0.9; v.anchor_top = 0.22; v.anchor_bottom = 0.9
+	v.add_theme_constant_override("separation", 8); root.add_child(v)
+	var a := UiTheme.label("PRIMEIRA VEZ", 11, UiTheme.YELLOW, 3)
+	var b := UiTheme.label(String(info[0]), 22, UiTheme.CREAM, 4)
+	var c := UiTheme.label(String(info[1]), 13, UiTheme.CREAM, 2); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var d := UiTheme.label("Hoje tá mais fácil, pra pegar o jeito. Toque pra começar.", 11, UiTheme.GREEN, 2); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for x in [a, b, c, d]: v.add_child(x)
+	root.modulate.a = 0.0
+	var tw := create_tween(); tw.tween_property(root, "modulate:a", 1.0, 0.3)
+	Sfx.play("tumtss", -8)
+	await get_tree().create_timer(0.5).timeout
+	var done := [false]
+	root.gui_input.connect(func(e: InputEvent):
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed: done[0] = true)
+	while not done[0]:
+		if Input.is_action_just_pressed("ui_interact") or Input.is_action_just_pressed("ui_accept"): break
+		await get_tree().process_frame
+	var tw2 := create_tween(); tw2.tween_property(root, "modulate:a", 0.0, 0.2)
+	await tw2.finished
+	root.queue_free()
 
 ## Surpresa no meio do minigame: alguém do bairro atrapalha (só piada, não trava o jogo).
 const MG_SURPRESAS := {
