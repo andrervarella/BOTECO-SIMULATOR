@@ -52,3 +52,10 @@ O André aprovou toda a `ANALISE-PROFUNDA-21-12.md` e pediu também o balcão co
 - Brasa do Cícero: desliza no espetinho — pra cima vira (o espeto pula no ar), pro lado serve, pra baixo joga fora. Toque parado só mostra a dica.
 - Fuga: arrasta o Adilson de um esconderijo pro outro (tocar no esconderijo continua valendo).
 - Pensão (sargento): segura o dedo pra armar a bagunça e solta quando o sargento pisar na zona.
+
+## 22/12 — Conferência das vozes por transcrição
+- Juntei as 148 falas novas (Boteco e Fiado) num áudio só e transcrevi no ElevenLabs. 146 bateram com o texto do balão.
+- Beto: a voz fala "porra" no lugar de "ôrra"; o balão passou a escrever "porra" (texto = fala).
+- Naldo n21_03: a voz dizia "doce" no lugar de "doa-se"; regravada com a mesma voz.
+- Regravadas antes (fora do tom das aprovadas): Zé Maria (cobra, piranha, linguiça), Tico (desc4, n21_01, enc_tico_expedito_3), Prefeito (tico_asp1), Genivaldo (enc_dirceu_genivaldo_2), Expedito (enc_tico_expedito_2).
+- "Mas bah" aparece como "mas bate" na transcrição: é o sotaque, não erro.

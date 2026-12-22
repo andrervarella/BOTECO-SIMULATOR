@@ -113,9 +113,9 @@ static func noite(S, M) -> bool:
 	Sfx.play("porta", -4)
 	await _anda(M, "beto", _R(128, 236), _R(128, 150), 60.0)
 	await M.narrate("Domingo, oito da noite. O Beto do Rolo entra no bar com uma calculadora de feira e o letreiro 'BETO CELULARES & CAPINHAS' debaixo do braço. O bairro inteiro tá de plateia.")
-	await M.say("beto", "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito, ôrra.")
+	await M.say("beto", "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito, porra!")
 	if salvo:
-		await M.say("beto", "Duzentos e... duzentos e quarenta... duzentos e cinquenta... Deu. DEU, desgraça. Tinha até figurinha da Copa aqui dentro, ôrra meu.")
+		await M.say("beto", "Duzentos e... duzentos e quarenta... duzentos e cinquenta... Deu. DEU, desgraça. Tinha até figurinha da Copa aqui dentro, porra, meu!")
 	else:
 		GS.toast.emit("Na lata: %s. Faltou %s." % [GS.brl(DP.lata()), GS.brl(DP.falta())], "loss")
 		await M.say("beto", "Faltou dinheiro nessa lata, Osvaldo. Tem mais figurinha que nota, véio. O bar é meu. A não ser que...")
