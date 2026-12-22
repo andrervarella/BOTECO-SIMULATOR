@@ -110,3 +110,5 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # dele com a MESMA voz: abrir uma vaga (apagar uma voz sem uso, ex.: EsSF6WCJYrsQVVsupthc) e salvar esse preview.
 # Beto: bordão novo "bem legal, fii" (vox/beto/bemlegal, bemlegal2, bemlegal3, zap_rubao) na voz fixa Ew4mvm4bDZF5HPD2Jfme, eleven_v4.
 # Tico: pitch_correntao, pede_correntao, desc6, rubao_medo na voz aprovada 5PXHLW1TGDvRYlF18S4Y, eleven_v4.
+# 22/12 12h45: Kátia apagada pelo André (as 5 falas dela já estão no jogo). Voz 3 do Rubão SALVA na biblioteca:
+# WIcdnGxjISDCyKp1OfUF = "BOTECO - Rubão do Passinho (voz 3, aprovada)". Falas novas dele: eleven_v4 com esse ID.
