@@ -68,4 +68,4 @@ O André aprovou toda a `ANALISE-PROFUNDA-21-12.md` e pediu também o balcão co
 - **Sargento Moreira andando de lado com pernas:** folha nova fuga_moreira_v2.png (PixelLab, a partir do sprite de frente); usada na pensão e na fuga.
 - **Narrador com voz só nos momentos importantes** (decisão do André): locutor velho de rádio de madrugada (bira, myr2KtLM8aMa1qDlH4ji). Gravados: abertura, as 6 aberturas de capítulo, velório e pênaltis (vox/narrador). O resto da narração continua só em texto.
 - **Casa do Adilson por dentro:** entra pela porta da casa no mapa. Três interiores do PixelLab conforme o nível: barraco (0-1), obra (2-3), pronta (4-5), com colchão/cama, goteira, fogão/geladeira e TV. Cenas de teste ?cena=casad0, casad2, casad4.
-- Pendente: foto do time (ChatGPT, lote 04).
+- Foto do time (ChatGPT, lote 04) conferida com os retratos e colocada na abertura da semifinal (ui/cenas/time_unidos.png).

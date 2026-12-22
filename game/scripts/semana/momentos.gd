@@ -13,6 +13,7 @@ const ART_HEROI := "res://assets/endings/desfecho_genivaldo_heroi.jpg"
 
 const POS := {"padre": Vector2(2320, 396), "zuleide": Vector2(420, 396), "lourival": Vector2(1960, 724), "uelinton": Vector2(1110, 664)}
 const ART_IGREJA := "res://assets/ui/cenas/igreja_quermesse.png"
+const ART_TIME := "res://assets/ui/cenas/time_unidos.png"
 const ART_CAMPO := "res://assets/ui/cenas/campo_varzea.png"
 const ART_VELORIO := "res://assets/ui/cenas/velorio.png"
 const CARRO_OVO := "res://assets/props/carro_ovo.png"
@@ -507,9 +508,16 @@ static func jogo(S, M) -> void:
 	GS.setf("var_jogado", true)
 	var pap: String = S._asp_papo(me)
 	var bonus := 0
-	if ResourceLoader.exists(ART_CAMPO): S._fundo_cena(ART_CAMPO)
+	# foto posada do Unidos do Fiado (lote 04, ChatGPT): aparece limpa um instante, depois o narrador apresenta
+	S._fundo_cena(ART_TIME)
 	Sfx.music("varzea")
-	await M.narrate("DOMINGO, CAMPO DO BURACÃO. SEMIFINAL da Copa do Buracão: Unidos do Fiado x Real Matismo. Quem passar pega o Atlético Pindura na final. Tem %s na torcida, um cachorro em campo e uma trave mais torta que a outra." % ("o bairro inteiro" if torcida() >= 3 else "meia dúzia de gato pingado"))
+	if not M.auto:
+		M.state = "busy"; M.touch.release_all(); M.touch.hide()
+		await M.wait(2.2)
+		M.touch.show()
+	await M.narrate("DOMINGO, CAMPO DO BURACÃO. SEMIFINAL da Copa do Buracão: Unidos do Fiado x Real Matismo. Quem passar pega o Atlético Pindura na final.")
+	await M.narrate("Tem %s na torcida, um cachorro em campo e uma trave mais torta que a outra." % ("o bairro inteiro" if torcida() >= 3 else "meia dúzia de gato pingado"))
+	if ResourceLoader.exists(ART_CAMPO): S._fundo_cena(ART_CAMPO)
 	# 1. preleção
 	await M.say("lourival", "Escuta aqui, bando de perna de pau! Hoje é guerra! Quem não correr, eu boto o Fiado no lugar. E ele corre mais que vocês tudo.", "prelecao")
 	var p: String = await S._menu(me, "A preleção do Lourival pede uma resposta:", [{"t": "Pode deixar, professor. A gente vai honrar a camisa.", "id": "ok"},

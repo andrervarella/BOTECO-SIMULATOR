@@ -17,7 +17,7 @@ Esta pasta é a ponte de imagens do BOTECO SIMULATOR.
 
 | Lote | Arquivo | Itens | Status |
 |---|---|---|---|
-| 04 | README.md (abaixo) | foto do time Unidos do Fiado (1 imagem) | entregue no Drive em 22/12/2026 |
+| 04 | README.md (abaixo) | foto do time Unidos do Fiado (1 imagem) | entregue no Drive em 22/12/2026; no jogo desde 22/12 |
 | 03 | PEDIDOS-LOTE-03.md | retratos + cenas + 2 finais | resolvido pelo Claude no PixelLab em 20/12 (finais e pagode novos; Primas e obra já tinham arte; vaneirão guardado em marketing/artes-extras). Não precisa gerar no ChatGPT. |
 | 02 | PEDIDOS-LOTE-02.md | 12 ilustrações de desfecho e finais da semana | concluído em 18/12 (2 pelo ChatGPT, 10 pelo Claude no PixelLab); já no jogo |
 | 01 | PEDIDOS-LOTE-01.md | 11 retratos + 9 ilustrações de desfecho + 2 cartões | entregue 22/22; integrado no jogo em 18/12 pelo Claude (marcas removidas: louros da camisa do Beto e emblema do Del Rey; boneco do Beto recolorido para polo verde e boné bege, conforme a ficha) |
