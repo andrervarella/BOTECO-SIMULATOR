@@ -5,14 +5,14 @@ extends RefCounted
 
 ## pid -> dia em que aparece (2 = terça ... 7 = domingo). Quem não está aqui aparece desde terça.
 const LIBERA := {
-	"expedito": 3, "padre": 3, "zuleide": 3, "lourival": 3,
+	"expedito": 3, "padre": 3, "zuleide": 3, "lourival": 3, "rubao": 3,
 	"uelinton": 4, "dico": 4, "dirceu": 4,
 	"prefeito": 5, "cicero": 5, "tico": 5,
 }
 
 ## dia -> anúncio curto (uma linha) de quem chegou.
 const CHEGOU := {
-	3: "CHEGOU NO BAIRRO: Expedito do Plantão, Padre Quirino, Dona Zuleide e Seu Lourival",
+	3: "CHEGOU NO BAIRRO: Expedito do Plantão, Padre Quirino, Dona Zuleide, Seu Lourival e o Rubão do Passinho (de bicicleta)",
 	4: "CHEGOU NO BAIRRO: Uélinton das entregas, Seu Zizico da vendinha e Seu Dirceu",
 	5: "CHEGOU NO BAIRRO: Prefeito Zé Promessa (em campanha), Cícero do espetinho e Tico Desapego",
 }

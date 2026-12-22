@@ -658,6 +658,7 @@ func _beto_chega() -> void:
 			return
 		if c == 3:
 			await M.say("beto", "Cinquenta por cento? ...Fechado! Ô, beleza!", "x24")
+			await M.say("beto", "Bem legal, fii.", "bemlegal")
 			await M.say("tonhao", "(Ele levou. Afogando. Mas levou.)")
 			GS.setf("beto_levou")
 			GS.achieve("Garantia até a esquina")
@@ -700,6 +701,7 @@ func _beto_honesto() -> void:
 	var r: Dictionary = await M.run_minigame(Conserto.new("Regular o carburador do Beto", 3, GS.attr("tonhao", "gambiarra")))
 	if r["score"] >= 3:
 		await M.say("beto", "Olha isso! Tá ronronando! Faz uma proposta... não, deixa, tá pago. Sessenta.", "f_proposta")
+		await M.say("beto", "Ôrra, bem legal, fii.", "bemlegal2")
 		GS.add_money(60, "tonhao", "serviço do Beto")
 		GS.add_xp(30, "conserto honesto")
 		await M.desfecho("Honestidade dá lucro (às vezes)", "O Beto saiu buzinando de alegria e prometeu indicar a oficina pros primos. São onze primos.", {"honestidade": 25, "gambiarra": 15, "moral": 15})

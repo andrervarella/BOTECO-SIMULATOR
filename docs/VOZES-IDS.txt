@@ -102,3 +102,11 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # naldo n21_02,n21_03 ("uai","sô"); padre n21_01,n21_02 ("uai","sô"); tonhao n21_01 ("Oxe","meu rei"); uelinton n21_01. Osvaldo n21_* já estavam certas.
 # Falas com tom mais alto de propósito: cotinha n21_02 (grito "Eu exijo justiça!"), naldo n21_02 (anúncio "volume máximo").
 # Pendência: falas de hoje sem uso no mapa falas.json (dirceu fof*, tico desc*/pede_*, zemaria pescaria *_p/*_s, prefeito tico_asp*) — conferir de ouvido; algumas variam de propósito (pergunta/resposta).
+
+# 22/12 00h40: RUBÃO DO PASSINHO (personagem novo) — voz "3" da criação, APROVADA PELO ANDRÉ ("a voz 3 ficou ótima").
+# Preview de criação WIcdnGxjISDCyKp1OfUF (eleven_ttv_v4). NÃO está salva na biblioteca: a conta estava cheia (30/30).
+# Todas as 11 falas dele foram gravadas de uma vez nessa amostra e recortadas (vox/rubao/*.ogg; textos em
+# docs/pesquisa-humor/vozes-rubao-22-12.json). Toda fala termina em "tchau brigadu" rápido, cantado. Para falas novas
+# dele com a MESMA voz: abrir uma vaga (apagar uma voz sem uso, ex.: EsSF6WCJYrsQVVsupthc) e salvar esse preview.
+# Beto: bordão novo "bem legal, fii" (vox/beto/bemlegal, bemlegal2, bemlegal3, zap_rubao) na voz fixa Ew4mvm4bDZF5HPD2Jfme, eleven_v4.
+# Tico: pitch_correntao, pede_correntao, desc6, rubao_medo na voz aprovada 5PXHLW1TGDvRYlF18S4Y, eleven_v4.

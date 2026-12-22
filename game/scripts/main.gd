@@ -143,7 +143,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -207,7 +207,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -274,6 +274,30 @@ func _debug_scene(c: String) -> void:
 					for b in menus.find_children("*", "Button", true, false):
 						if (b as Button).text == "Álbum de Causos": (b as Button).pressed.emit()
 					await get_tree().create_timer(30.0).timeout
+				"rubao":
+					# o Rubão passa de bicicleta com a caixinha, desce, dança e vai embora (cena de rua)
+					GS.setf("dia", 4); GS.setf("turno", 0); state = "play"
+					await go_map("rua", "", false); state = "play"
+					player.global_position = Vector2(1200, 700); camera.reset_smoothing()
+					var RBt = preload("res://scripts/semana/rubao.gd")
+					RBt.zap_bom_dia(self)
+					await RBt.passa(self)
+					print("RUBAO PASSOU ok, npc depois: ", npc("rubao"))
+					await get_tree().create_timer(5.0).timeout
+				"rubaodanca":
+					var mgr = load("res://scripts/minigames/danca.gd").new("tonhao", 3, "rubao", "rubao90"); mgr.autoplay = true
+					print("RUBAO DANCA ", await run_minigame(mgr))
+				"rubaomenu":
+					var RBm = preload("res://scripts/semana/rubao.gd")
+					Sfx.music_on = false   # sem placa de som no teste: o relógio do minigame corre pelo tempo
+					GS.setf("dia", 4)
+					for rodada in 3:
+						GS.current = ["adilson", "tonhao", "osvaldo"][rodada]
+						GS.setf("rubao_conhece", false)
+						await RBm.rubao(story.semana, self)
+						GS.setf("rubao_sem_correntao", false); GS.setf("rubao_correntao_ok", false)
+						await RBm.fim_correntao(story.semana, self)
+					print("RUBAO MENU OK amigo=", GS.f("rubao_amigo", false))
 				"seta":
 					GS.step = "a1_intro"; state = "play"; refresh_objective(); player.global_position = Vector2(380, 690); camera.reset_smoothing()
 					await get_tree().create_timer(1.0).timeout

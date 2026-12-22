@@ -169,5 +169,26 @@ func _ready() -> void:
 	ok(not Album.marca("título que não existe"), "título inventado não entra no álbum")
 	ok(Album.vistos().size() == 1, "álbum com 1 figurinha depois do teste")
 	Album.zera()
+	# 16. Rubão do Passinho (22/12): sprites, retrato, as 3 músicas, todas as falas com voz, dança no minigame, chegada
+	var RBx = load("res://scripts/semana/rubao.gd")
+	var falta_rb := []
+	for arq in ["chars/rubao.png", "chars/rubao_danca.png", "chars/rubao_bike.png", "portraits/rubao.png", "audio/music/rubao80.ogg", "audio/music/rubao90.ogg", "audio/music/rubao2000.ogg"]:
+		if not ResourceLoader.exists("res://assets/" + arq): falta_rb.append(arq)
+	for k in RBx.FALA.keys():
+		if not ResourceLoader.exists("res://assets/audio/vox/rubao/%s.ogg" % k): falta_rb.append("rubao/" + k)
+	for k in ["beto/bemlegal", "beto/bemlegal2", "beto/bemlegal3", "beto/zap_rubao", "tico/pitch_correntao", "tico/pede_correntao", "tico/desc6", "tico/rubao_medo"]:
+		if not ResourceLoader.exists("res://assets/audio/vox/%s.ogg" % k): falta_rb.append(k)
+	ok(falta_rb.is_empty(), "Rubão: arte, músicas e falas (dele, do Beto e do Tico) existem %s" % [falta_rb])
+	var fim_tchau := true
+	for k in RBx.FALA.keys(): fim_tchau = fim_tchau and String(RBx.FALA[k]).ends_with("Tchau brigadu.")
+	ok(fim_tchau, "Rubão: toda fala termina em \"tchau brigadu\"")
+	var DZ = load("res://scripts/minigames/danca.gd")
+	var est_ok := true
+	for m in RBx.MUSICAS: est_ok = est_ok and DZ.ESTILOS.has(String(RBx.ESTILO[m]))
+	ok(est_ok, "Rubão: cada música dele tem estilo no minigame de dança")
+	ok(load("res://scripts/semana/abertura.gd").LIBERA.get("rubao", 0) == 3, "Rubão chega na quarta (abertura gradual)")
+	var tem_cor := false
+	for it in load("res://scripts/semana/tiozada.gd").TICO_ITENS: tem_cor = tem_cor or it["id"] == "correntao"
+	ok(tem_cor, "Tico vende o correntão do Rubão")
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)

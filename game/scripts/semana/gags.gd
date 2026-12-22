@@ -4,6 +4,8 @@ extends RefCounted
 ## Piada que volta: o Fiado rouba uma coisa diferente por dia; no domingo acham a casinha dele.
 
 const Actor := preload("res://scripts/actor.gd")
+const RB := preload("res://scripts/semana/rubao.gd")
+const AB := preload("res://scripts/semana/abertura.gd")
 
 ## dia -> o que o Fiado roubou (e de quem)
 const FIADO_ROUBA := {
@@ -15,6 +17,7 @@ static var _espera := 12.0
 static var _rodando := false
 
 static func tick(M, delta: float) -> void:
+	if not _rodando and not M.auto and M.state == "play" and GS.step == "semana": RB.zap_bom_dia(M)
 	if _rodando or M.auto or M.map_id != "rua" or M.state != "play" or GS.step != "semana": return
 	_espera -= delta
 	if _espera > 0.0: return
@@ -23,7 +26,12 @@ static func tick(M, delta: float) -> void:
 	var qual: int = randi() % 3
 	if int(GS.f("gag_fiado_dia", 0)) != int(GS.f("dia", 2)): qual = 0   # o roubo do dia sempre aparece
 	if qual == 2 and GS.current == "osvaldo": qual = 1
+	# o Rubão passa de bicicleta uma vez por manhã e uma por tarde (de quarta em diante)
+	var tn: int = int(GS.f("turno", 0))
+	if tn < 2 and AB.aparece("rubao") and not GS.f("rubao_passou_%d_%d" % [int(GS.f("dia", 2)), tn], false) and int(GS.f("gag_fiado_dia", 0)) == int(GS.f("dia", 2)):
+		qual = 3
 	match qual:
+		3: await RB.passa(M)
 		0: await _fiado(M)
 		1: await _genivaldo(M)
 		_: await _cobranca(M)

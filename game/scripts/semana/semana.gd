@@ -56,6 +56,7 @@ const FAM := preload("res://scripts/semana/familia_tonhao.gd")
 const DOM := preload("res://scripts/semana/domino.gd")
 const NL := preload("res://scripts/semana/noite_lata.gd")
 const GAG := preload("res://scripts/semana/gags.gd")
+const RB := preload("res://scripts/semana/rubao.gd")
 const Desculpa := preload("res://scripts/minigames/desculpa.gd")
 const Balcao := preload("res://scripts/minigames/balcao.gd")
 const Apartar := preload("res://scripts/minigames/apartar.gd")
@@ -573,6 +574,7 @@ func label_for(id: String) -> String:
 		"dirceu": return "Seu Dirceu (ex-sogro do Adilson)"
 		"cicero": return "Cícero (espetinho diferenciado)"
 		"tico": return "Tico Desapego (achados)"
+		"rubao": return "Rubão do Passinho (dançando)"
 		"ferrovelho": return "Ferro-velho" if me == "adilson" else ""
 	if id.begins_with("lata_"): return "Catar latinha"
 	return "?"   # usa o rótulo padrão da história
@@ -632,6 +634,7 @@ func _interact(id: String) -> bool:
 		"dirceu": await TZ.dirceu(self, M); return true
 		"cicero": await TZ.cicero(self, M); return true
 		"tico": await TZ.tico(self, M); return true
+		"rubao": await RB.rubao(self, M); return true
 		"fiado":
 			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
 			return true
@@ -675,8 +678,11 @@ func _npc_bar(pid: String) -> void:
 	if not pst.is_empty(): opts.insert(0, pst)
 	opts.append({"t": "Só passar e cumprimentar", "id": "nada"})
 	var vk: String = {"firmino": "senta", "gumercindo": "tche", "genivaldo": "sentimental", "naldo": "arranhado", "nelsinho": "rolo", "beto": "qualquer"}.get(pid, "")
+	var saud := _saudacao(pid)
+	if pid == "beto" and randi() % 2 == 0:   # bordão do Beto (22/12): "bem legal, fii"
+		vk = "bemlegal3"; saud = "Bem legal, fii. Faz uma proposta aí."
 	if vk != "": Sfx.say(pid, vk)
-	var id := await _menu(pid, _saudacao(pid), opts)
+	var id := await _menu(pid, saud, opts)
 	if id == "pista_beto":
 		await NL.pista(self, M, pid)
 		return

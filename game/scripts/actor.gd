@@ -81,6 +81,14 @@ static func _frames(p: String) -> SpriteFrames:
 			sf.add_frame("walk_" + d, a2)
 		if cols <= 1:
 			sf.add_frame("walk_" + d, at)
+	# animação de dança própria (ex.: Rubão do Passinho): assets/chars/<pid>_danca.png, uma linha de quadros 64x64
+	var dp := "res://assets/chars/%s_danca.png" % p
+	if ResourceLoader.exists(dp):
+		var dt: Texture2D = load(dp)
+		sf.add_animation("danca"); sf.set_animation_speed("danca", 7.0); sf.set_animation_loop("danca", true)
+		for k in int(dt.get_width() / cell):
+			var a3 := AtlasTexture.new(); a3.atlas = dt; a3.region = Rect2(k * cell, 0, cell, cell)
+			sf.add_frame("danca", a3)
 	_frame_cache[p] = sf
 	return sf
 

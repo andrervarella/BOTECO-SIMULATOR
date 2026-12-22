@@ -13,7 +13,10 @@ var TITULO := "BAILE FLASHBACK"
 var MODO := "MODO FLASHBACK"
 const ESTILOS := {"forro": [133.25, 0.145, "forro", "FORRÓ DO BIRA", "MODO XOTE"], "pagode": [96.75, 0.511, "pagode", "PAGODE DO BIRA", "MODO PAGODEIRO"],
 	"campeonato": [121.75, 0.255, "flashback2", "CAMPEONATO DE DANÇA DO BIRA", "MODO FLASHBACK"],
-	"vaneirao": [75.5, 0.23, "vaneirao", "VANEIRÃO DAS TIAS", "MODO BAGUAL"]}
+	"vaneirao": [75.5, 0.23, "vaneirao", "VANEIRÃO DAS TIAS", "MODO BAGUAL"],
+	"rubao80": [107.47, 0.259, "rubao80", "PASSINHO DO RUBÃO", "MODO OITENTINHA"],
+	"rubao90": [135.59, 0.231, "rubao90", "PASSINHO DO RUBÃO", "MODO EURODANCE"],
+	"rubao2000": [146.68, 0.112, "rubao2000", "PASSINHO DO RUBÃO", "MODO MÃO PRO ALTO"]}
 const LEAD := 1.6               # quantos segundos o passo leva descendo
 const WIN_OK := 0.15
 const WIN_PERF := 0.07
@@ -68,6 +71,7 @@ func _ready() -> void:
 	var fundo := "res://assets/ui/minigames/baile_bg.png"
 	if estilo in ["forro", "pagode", "vaneirao"]: fundo = "res://assets/ui/minigames/baile_festa_bg.png"
 	elif estilo == "campeonato": fundo = "res://assets/ui/minigames/baile_camp_bg.png"
+	elif estilo.begins_with("rubao"): fundo = "res://assets/ui/minigames/rubao_rua_bg.png"   # o passinho do Rubão é na calçada
 	_bg = load(fundo)
 	for c in ["genivaldo", "gumercindo", "firmino", "bira", "beto"]:
 		if c != pid and c != partner and ResourceLoader.exists("res://assets/chars/%s.png" % c):

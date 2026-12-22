@@ -16,6 +16,7 @@ const DP := preload("res://scripts/semana/despejo.gd")
 const CT := preload("res://scripts/semana/catacao.gd")
 const POS_DIRCEU := Vector2(1800, 396)
 const POS_CICERO := Vector2(1868, 650)   # do lado da barraca (antiga brasa do Severino)
+const RB := preload("res://scripts/semana/rubao.gd")
 const CORAGEM := {"adilson": "coragem", "tonhao": "marra", "osvaldo": "pulso"}
 const MAO := {"adilson": "coragem", "tonhao": "gambiarra", "osvaldo": "paciencia"}
 
@@ -304,7 +305,7 @@ static func DP_lata(me: String, v: float) -> void:
 ## caderneta (o rolo maior) e depois som, pizza e cão de guarda pra quem rejogar ou tiver turno sobrando.
 const POS_TICO := Vector2(1280, 652)
 const POS_TICO_TARDE := Vector2(560, 650)   # de tarde ele muda de esquina
-const EXTENSO := {120: "cento e vinte", 150: "cento e cinquenta", 60: "sessenta", 200: "duzentos", 90: "noventa", 80: "oitenta"}
+const EXTENSO := {100: "cem", 120: "cento e vinte", 150: "cento e cinquenta", 60: "sessenta", 200: "duzentos", 90: "noventa", 80: "oitenta"}
 const TICO_ITENS := [
 	{"id": "aspirador", "nome": "aspirador de pó", "preco": 120,
 		"pitch": "Ó o bagulho, cachorro: aspirador turbo, sete velocidade. A sétima puxa até o sinal do wi-fi do vizinho. E liga sozinho de madrugada pra limpar, é inteligente. Na loja tá mais de mil conto."},
@@ -312,6 +313,8 @@ const TICO_ITENS := [
 		"pitch": "Colchão ortopédico magnético, cachorro! Tem memória: lembra até de quem dormiu nele antes. Uma noite nele e tu acorda com a coluna de atleta. Eu dormi e acordei sabendo inglês."},
 	{"id": "caderneta", "nome": "caderneta do fiado", "preco": 80, "obrigado": true,
 		"pitch": "Ó, cachorro... achei isso aqui. Caderneta do fiado do bar do Osvaldo. Trinta ano de dívida do bairro inteiro. O Beto do Rolo já me ofereceu cem conto nela. Mas pra tu eu faço oitenta, porque eu sou do bairro."},
+	{"id": "correntao", "nome": "correntão de ferradura", "preco": 100,
+		"pitch": "Ó o brilho, cachorro: correntão de ouro maciço, com ferradura da sorte. Ouro de verdade, eu mordi e quase quebrei o dente. Dá sorte até no jogo do bicho."},
 	{"id": "som", "nome": "som de porta-malas", "preco": 150,
 		"pitch": "Ó isso aqui: som de porta-malas, dois mil watts, grave que mexe até a dentadura do Firmino. Tu liga e a rua inteira vira baile. Coisa de playboy."},
 	{"id": "pizza", "nome": "pizza", "preco": 60,
@@ -327,6 +330,7 @@ const DESCULPAS := [
 	"Achei. Tava perdido. Perdido dentro de uma casa, com o portão fechado, mas perdido.",
 	"Troquei, mano! Troquei por um favor. O favor foi eu sair correndo antes do dono chegar.",
 	"Sobra de campanha do Prefeito, cachorro. Ele que distribuiu. Pra mim. Às três da manhã. Pela janela.",
+	"Roubado nada, cachorro. O tiozão do passinho tava dançando tanto que o correntão voou longe. Eu só peguei no ar. Foi um passe.",
 ]
 const PERGUNTA_ROUBO := {"adilson": "Isso aí não é roubado não, né, Tico?", "tonhao": "Ô Tico, isso aí não é roubado não, né, véi?", "osvaldo": "Tico, isso aí não é roubado não, né?"}
 
@@ -371,6 +375,8 @@ static func pechincha(S, M, it: Dictionary) -> void:
 			{"t": "Tá caro, hein! Tá caro, nossa!", "id": "caro", "tag": "DUVIDO!"},
 			{"t": "Oferecer meio pastel mordido", "id": "pastel", "tag": "METE O LOUCO"}]
 		if not perguntou: opts.append({"t": "Isso aí não é roubado não, né?", "id": "roubo"})
+		if GS.f("rubao_amigo", false) and String(it["id"]) != "correntao" and not GS.f("tico_encarado_" + String(it["id"]), false):
+			opts.append({"t": "Chamar o Rubão pra dar a encarada", "id": "encarada", "tag": "PARÇA"})
 		if obrigado: opts.append({"t": "Pagar o que ele pediu (%s) e acabar logo com isso" % GS.brl(preco), "id": "cheio"})
 		else: opts.append({"t": "Não quero, Tico.", "id": "nao"})
 		var r: String = await S._menu(me, "O Tico olha pros dois lados e morde a unha. Ele quer %s pelo %s." % [GS.brl(preco), String(it["nome"])], opts)
@@ -385,6 +391,12 @@ static func pechincha(S, M, it: Dictionary) -> void:
 				GS.setf("tico_desc", k + 1)
 				await M.say("tico", DESCULPAS[k % DESCULPAS.size()], "desc%d" % (k % DESCULPAS.size()))
 				continue
+			"encarada":
+				GS.setf("tico_encarado_" + String(it["id"]), true)
+				await M.narrate("Você dá um assobio. Do nada, uma caixinha de som chega pedalando. O Rubão desce, para do seu lado com a mão no bolso e encara o Tico sem piscar.")
+				await RB.diz(M, "encarada")
+				await M.say("tico", "Ô, ô, ô... calma, tiozão. Não precisa encarar assim não. Cinco conto, tá bom? Cinco. É nós.", "rubao_medo")
+				fechou = 5.0
 			"cheio":
 				fechou = preco
 			"dez":
@@ -435,6 +447,7 @@ static func pechincha(S, M, it: Dictionary) -> void:
 		"cachorro": await _fim_cachorro(S, M)
 		"colchao": await _fim_colchao(S, M)
 		"caderneta": await _fim_caderneta(S, M)
+		"correntao": await RB.fim_correntao(S, M)
 	await S._acao("comprou %s do Tico Desapego" % String(it["nome"]))
 
 static func _fim_aspirador(S, M) -> void:
