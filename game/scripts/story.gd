@@ -298,6 +298,9 @@ func interact(id: String) -> void:
 # --------------------------------------------------------------- ATO 1: ADILSON
 func _nelsinho() -> void:
 	var s := GS.step
+	if s == "a1_mala":
+		await M.say("nelsinho", "Ô, mermão! Tua mala tá aberta ali, rapá. O cachorro já tá voltando.")
+		return
 	if GS.current == "osvaldo" and s == "o3_cobrar" and not GS.f("cobrou_nel"):
 		await M.say("osvaldo", "Nelsinho. Sessenta e dois reais. Tá na caderneta desde a Copa.", "v19_08")
 		await M.say("nelsinho", "Qual foi, Osvaldo, meu camarada? Tô com um rolo bom aqui, ó...", "x04")
