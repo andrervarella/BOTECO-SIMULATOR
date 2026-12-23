@@ -32,7 +32,7 @@ const K_ZOA := ["Ó o bêbo! Ó o bêbo!", "cg2"]
 const K_OLE := ["Olé, tio! Quase!", "cg3"]
 const K_ACERTOU := ["Bolada no tio! Valeu dois!", "cg4"]
 const CARRO_MEIO := 15.5     # metade do comprimento do carro, em metros do jogo
-const CARRO_BATE := 1.5      # daqui pra direita o carro encosta nele (antes disso só buzina)
+const CARRO_BATE := 1.7      # daqui pra direita o carro encosta nele (antes disso só buzina)
 
 var helper := "osvaldo"
 var lives := 3
@@ -259,7 +259,7 @@ func _move_cars(delta: float) -> void:
 	_next_car -= delta
 	if _next_car <= 0.0 and cars.any(func(c: Dictionary) -> bool: return float(c["y"]) > -14.0): _next_car = 0.2      # um carro de cada vez: não passa por dentro do outro
 	if _next_car <= 0.0:
-		_next_car = randf_range(1.8, 3.4) / (0.7 + 0.4 * clampf(dist / DIST, 0, 1))
+		_next_car = randf_range(3.2, 5.2) / (0.7 + 0.4 * clampf(dist / DIST, 0, 1))
 		var tx: Texture2D = _car_tex[randi() % _car_tex.size()] if _car_tex.size() > 0 else null
 		cars.append({"y": 46.0, "vy": -randf_range(22.0, 27.0), "tex": tx, "lane": FAIXA_CARRO + randf_range(-0.08, 0.08), "hit": false})
 	for c in cars:
