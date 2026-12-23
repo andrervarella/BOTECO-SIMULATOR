@@ -129,7 +129,8 @@ static func jurema_corre(M) -> void:
 	if not P.liga(M) or n == null: return
 	var pn: Vector2 = n.global_position
 	var j = await P.entra(M, "jurema", pn + Vector2(-330, 14), pn + Vector2(-90, 8), 170.0)
-	P.grita(M, j, "NELSIIINHO!", 1.2, Color("ff9d6b"))
+	Sfx.grito("jurema", "grito", 1.0)
+	P.grita(M, j, "NELSIIINHO! CABRA SAFADO!", 1.9, Color("ff9d6b"))
 	M.shake(4, 0.3)
 	await M.wait(0.5)
 	P.grita(M, n, "Ih, rapá.", 0.8)

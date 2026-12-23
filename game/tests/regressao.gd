@@ -255,5 +255,12 @@ func _ready() -> void:
 	await get_tree().process_frame; await get_tree().process_frame
 	ok(dl.panel.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Diálogo: tocar em cima da caixa avança a fala")
 	dl.queue_free()
+	var sv := []
+	for a in ["jurema/vl_jurema", "jurema/grito", "jurema/radio"]:
+		if not ResourceLoader.exists("res://assets/audio/vox/%s.ogg" % a): sv.append(a)
+	for a in ["tio", "toca", "minha", "gol", "mao"]:
+		for n in [1, 2, 3]:
+			if not ResourceLoader.exists("res://assets/audio/vox/trigemeos/%s%d.ogg" % [a, n]): sv.append(a + str(n))
+	ok(sv.is_empty() and Sfx.vox_do_texto("jurema", VOx.L["jurema"]["fala"]) == "vl_jurema", "Dona Jurema e trigêmeos têm voz %s" % [sv])
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)

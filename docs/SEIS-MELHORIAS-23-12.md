@@ -17,6 +17,6 @@ Pedido do André ("Faça 1, 2, 3, 4, 5 e 6") a partir da análise de 22/12. Valo
 ## Pendências
 - Não testado em Android de verdade; fluidez das luzes e das cenas precisa ser sentida lá.
 - 8 falas novas conferidas só por timbre, não ouvidas nem transcritas.
-- Dona Jurema e trigêmeos sem voz. Quem volta com "*" (cliente, chato) fala só por texto.
+- (Feito em 22/12 à noite: Dona Jurema e trigêmeos com voz derivada, ver VOZES-IDS.txt.) Quem volta com "*" (cliente, chato) fala só por texto.
 - Desfechos antigos fora desta lista ainda são só cartão.
 - Exportar o preset "Web"/"Android" continua com tudo num pacote só.

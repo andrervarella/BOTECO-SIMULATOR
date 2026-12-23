@@ -100,7 +100,8 @@ static func _jurema(M) -> void:
 	var x0: float = M.player.global_position.x - 300.0
 	var n := _temp(M, "nelsinho", Vector2(x0 + 70.0, y))
 	var j := _temp(M, "jurema", Vector2(x0, y))
-	Palco.grita(M, j, "CADÊ MEU RÁDIO?", 1.6, Color("ff9d6b"))
+	Sfx.grito("jurema", "radio")
+	Palco.grita(M, j, "CADÊ MEU RÁDIO, INFELIZ DAS COSTA OCA?!", 2.2, Color("ff9d6b"))
 	_corre(j, Vector2(x0 + 560.0, y), 125.0)
 	await M.wait(0.6)
 	Palco.grita(M, n, "É empréstimo!", 1.3)

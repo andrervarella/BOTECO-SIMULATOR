@@ -71,6 +71,7 @@ func _bola(d: float, pl: Vector2) -> void:
 			Sfx.play("meme_bonk", -4)
 			P.pula(M.player.sprite, 1, 6.0)
 			P.grita(M, kids[(com + 2) % 3], "Foi mal, tio!", 1.4)
+			Sfx.grito("trigemeos", "tio%d" % ((com + 2) % 3 + 1), 1.0)
 			b0 = bola.global_position; bt = 0.0; b1 = kids[(com + 1) % 3].global_position + Vector2(10, -2)
 		if k >= 1.0:
 			voando = false; com = (com + 1) % 3; espera = randf_range(0.35, 1.1)
@@ -85,7 +86,11 @@ func _bola(d: float, pl: Vector2) -> void:
 		else: b1 = para.global_position + Vector2(10, -2)
 		de.face_to(b1); b0 = bola.global_position; bt = 0.0; voando = true
 		if de.global_position.distance_to(pl) < 260.0: Sfx.play("chute_gol", -20)
-		if randf() < 0.12: P.grita(M, de, ["TOCA!", "É MINHA!", "GOOOL!", "Foi mão!"][randi() % 4], 1.0)
+		if randf() < 0.12:
+			var q: int = randi() % 4
+			P.grita(M, de, ["TOCA!", "É MINHA!", "GOOOL!", "Foi mão!"][q], 1.0)
+			var longe: float = de.global_position.distance_to(pl)   # de longe some: criança gritando sem parar cansa
+			if longe < 300.0 and M.state == "play": Sfx.grito("trigemeos", ["toca", "minha", "gol", "mao"][q] + str(com + 1), -3.0 - longe / 25.0)
 
 func _pombos(d: float, pl: Vector2) -> void:
 	for b in pombos:

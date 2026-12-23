@@ -24,7 +24,7 @@ const L := {
 		"res": [["Primo é primo", "Carro pronto, vinte e cinco no bolso. Os outros dez ficaram pra ver. Aplaudiram a troca de óleo.", {"honestidade": 10, "gambiarra": 8}, 25.0, 0.0],
 			["Consulta coletiva", "Onze consultas a três reais. Você botou o ouvido em dez barrigas e disse que era a correia. Todos concordaram.", {"labia": 12, "honestidade": -6}, 33.0, 0.0]]},
 	"jurema": {"espera": 0, "dia": 4, "turno": 0, "pid": "jurema", "lembra": "Na segunda você pegou a bicicleta da sogra do Nelsinho.",
-		"fala": "É TU que tá com a minha bicicleta? Eu nem SEI andar de bicicleta, rapaz! Aquele genro meu é um sem-vergonha!",
+		"fala": "Oxe! É TU que tá com a minha bicicreta? Vôte! Eu nem SEI andar de bicicreta, hômi! Aquele meu genro é um cabra safado, um sem-vergonha da molesta!",
 		"cena": "Se a magrela não é da Dona Jurema, de quem é? O Nelsinho tá atravessando a rua agachado.",
 		"ops": [["Mostrar pra ela onde o Nelsinho tá escondido", "BOTA PILHA"], ["Jurar que o Nelsinho é um bom rapaz", ""]],
 		"res": [["Entregue pela sogra", "A Dona Jurema acertou o chinelo de longe, sem olhar. Olimpíada perdeu um talento. Ela te deu dez reais pela informação.", {"malandragem": 10, "moral": 3}, 10.0, 0.0],
