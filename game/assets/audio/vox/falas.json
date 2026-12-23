@@ -76,7 +76,19 @@
   "Segura eu, senão eu caio!": "br1",
   "Daí, Osvaldo... uma gelada, piá. Que a quente eu já tomei em casa.": "bc_cerveja",
   "Uma cerveja e uma pinga, daí. Uma é pra mim. A outra também.": "bc_dupla",
-  "Tá ruim, hein, piá... e ó que eu gosto de coisa ruim.": "bc_ruim"
+  "Tá ruim, hein, piá... e ó que eu gosto de coisa ruim.": "bc_ruim",
+  "Quedêle minha casa, piá? Tava aqui ontem...": "cm00",
+  "Escora eu, piá!": "cm01",
+  "Eta, piá véio, essa rua tá torta!": "cm02",
+  "Tô de boa, daí... só tô meio cozido.": "cm03",
+  "Me dá dois pila que eu pego o ligeirinho!": "cm04",
+  "Se eu chegar assim em casa, a patroa me mata, piá.": "cm05",
+  "Tô bem! Foi o chão que me empurrou!": "cm06",
+  "Levantei! Ninguém viu. Viu?": "cm07",
+  "Calma, que eu tô só descansando a vista.": "cm08",
+  "Ô, piazada do capeta! Eu conheço o pai de vocês!": "cm09",
+  "Errou! Eu desviei sem querer, daí.": "cm10",
+  "Brigado, piá... amanhã eu pago tudo.": "cm11"
  },
  "uelinton": {
   "ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na segunda e te alugou. Tô fazendo entrega A PÉ desde segunda! Perdi quatro quilos e dois clientes!": "n21_01",
@@ -316,7 +328,9 @@
   "Corri. Dívida eu já tenho demais.": "tc1",
   "Ara! Essa foi minha!": "tg1",
   "Pode descer, uai! Eu pago pra ver!": "td1",
-  "Olha o zap! Chora, véio!": "tz"
+  "Olha o zap! Chora, véio!": "tz",
+  "Sou um engradado. Sou um engradado.": "pe00",
+  "Ara, essa foi por pouco.": "pe01"
  },
  "narrador": {
   "Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",
@@ -394,6 +408,28 @@
   "Uma coxinha, meu filho. Sem olho gordo, que gordura já tem.": "bc_coxinha",
   "Uma pinga e uma coxinha, meu filho. Já vi nas conchas que tu vai demorar.": "bc_dupla",
   "Axé, meu filho! Essa mão é abençoada!": "bc_bom",
-  "Ih, meu filho... isso aqui tá carregado. Precisa de sal grosso.": "bc_ruim"
+  "Ih, meu filho... isso aqui tá carregado. Precisa de sal grosso.": "bc_ruim",
+  "Olha as conchas falando, meu filho. Guarda a ordem.": "bz_olha",
+  "Agora é tu. Repete o que elas disseram.": "bz_vez",
+  "Isso, meu filho. Elas gostaram de tu.": "bz_bom",
+  "Ih... tu escutou errado. Vou jogar de novo.": "bz_erro",
+  "Abriu! Caminho limpo, meu filho. Só não passa pelo Del Rey.": "bz_fim",
+  "Viraram de costas. Cinquenta anos e eu nunca vi isso.": "bz_ruim"
+ },
+ "moreira": {
+  "Boa noite. Cadê o Adilson? Tá devendo a pensão.": "sg0",
+  "Tô sentindo cheiro de pensão atrasada.": "sg1",
+  "Hã? Que gritaria é essa aí?": "sg2",
+  "Opa. Quem foi que quebrou isso?": "sg3",
+  "Magrinho, bigode e devendo. Ninguém viu, né?": "sg4",
+  "Hum... esse engradado tá me olhando.": "sg5",
+  "Achei! O mandado é da pensão, meu filho. Não é do fiado.": "sg6",
+  "No banheiro desse bar eu não entro. Nem com reforço.": "sg7"
+ },
+ "trigemeos": {
+  "Ô tio! Pega essa!": "cg1",
+  "Ó o bêbo! Ó o bêbo!": "cg2",
+  "Olé, tio! Quase!": "cg3",
+  "Bolada no tio! Valeu dois!": "cg4"
  }
 }

@@ -54,3 +54,17 @@ Tudo com sprite de corpo inteiro (PixelLab), pé no chão e dois polegares quand
 - Pinga: a mão começa na mira do copinho (x0 0.44). Pinça não fecha só de encostar (0,7 s).
 - Vozes do balcão: ordem fiado > pedido > comentário, sem cortar ninguém; pedido já servido não é falado. No robô, 9% dos fregueses ficavam sem falar; agora 3,7% (o robô serve antes da fala).
 - Balão estreito quando tem vizinho. Pênalti: soltar o dedo dentro do gol manda a bola ali; a isolada some no alto. Goleiro: dedo certo durante o zoom, nariz no ponto da defesa.
+
+# Quarta leva (23/12, 20h)
+## Caminho de casa
+- Carros que passam refeitos no mesmo ângulo e tamanho do carro parado (100x160 px do cenário): Gol bege, Kombi, Fusca. Um por vez, sem atravessar o outro. Só bate quando encosta.
+- Os trigêmeos do Tonhão em 3 pontos da calçada: zoam, chutam a bola (círculo vermelho mostra onde cai), comemoram. Bolada empurra o Genivaldo; desvio dá OLÉ. Falas gravadas (cg1-4, cm00-11).
+## Esconde do sargento (pensao.gd refeito)
+- Bar sem estranhos pintados; Osvaldo, Firmino, Gumercindo e Genivaldo animados fazem a distração com a própria voz. Sargento novo (andar, virar de costas, revistar, apontar) com voz.
+- Adilson fica escondido de verdade: embaixo da mesa, atrás do balcão, atrás dos engradados, no banheiro. Corre pelas costas do sargento. Um toque só (antes segurar e soltar).
+- Errou a hora: ele revista, desconfia e volta a tentar; 3 desconfianças perde.
+## Búzios (buzios.gd refeito)
+- Visão do Adilson sentado: sala da Dona Zuleide, ela animada do outro lado (joga, fala, comemora, lamenta), peneira, conchas com cor e nota própria, mãos do Adilson.
+## Correções da revisão independente (23/12, 20h45)
+- Caminho: o toque valia em dobro no celular (corrigido, força 1.7 por toque); o carro para no para-choque e o Genivaldo cai pro lado da sarjeta; fim limpo.
+- Sargento: estouros acima dos balões, botão nunca cobre a zona, Adilson mais escondido nos engradados. Búzios: balão sai da boca dela.
