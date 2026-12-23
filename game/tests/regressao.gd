@@ -262,5 +262,10 @@ func _ready() -> void:
 		for n in [1, 2, 3]:
 			if not ResourceLoader.exists("res://assets/audio/vox/trigemeos/%s%d.ogg" % [a, n]): sv.append(a + str(n))
 	ok(sv.is_empty() and Sfx.vox_do_texto("jurema", VOx.L["jurema"]["fala"]) == "vl_jurema", "Dona Jurema e trigêmeos têm voz %s" % [sv])
+	var rd := []; var ids := []
+	for it in Sfx.RADIO:
+		ids.append(it[0])
+		if it[0] != "" and not ResourceLoader.exists("res://assets/audio/music/%s.ogg" % it[0]): rd.append(it[0])
+	ok(rd.is_empty() and ids.has("rubao80") and ids.has("rubao90") and ids.has("rubao2000"), "Rádio: toda música da lista existe e as 3 do Rubão estão nela %s" % [rd])
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)

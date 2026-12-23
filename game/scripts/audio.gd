@@ -13,6 +13,7 @@ var _cache := {}
 ## Rádio do Boteco: o jogador escolhe a música no menu. "" = automático (cada lugar tem a sua).
 const RADIO := [
 	["", "Automático (cada lugar a sua)"],
+	["rubao80", "Rubão do Passinho: Oitentinha"], ["rubao90", "Rubão do Passinho: Eurodance"], ["rubao2000", "Rubão do Passinho: Mão pro Alto"],
 	["bar", "Brega do balcão"], ["rua", "Rua do bairro"], ["oficina", "Oficina Deus Dará"],
 	["praca", "Praça do coreto"], ["noite", "Noite no bar"], ["sofrencia", "Sofrência de corno"],
 	["flashback", "Flashback anos 80"], ["flashback2", "Flashback: disco europeia 80"],
@@ -126,7 +127,9 @@ func _process(d: float) -> void:
 	if ProjectSettings.load_resource_pack(EXTRA, false):
 		print("SONS OK")
 		var w := _wanted
-		if w != "" and (music_a.stream == null or not music_a.playing): current_music = "__"; music(w)
+		# a música pedida (lugar ou rádio) ainda não tinha chegado: toca agora
+		var q: String = radio_pick if radio_pick != "" else w
+		if w != "" and not _cache.has("res://assets/audio/music/%s.ogg" % q): current_music = "__"; music(w)
 
 func set_radio(pick: String) -> void:
 	radio_pick = pick
