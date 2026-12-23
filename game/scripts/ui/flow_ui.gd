@@ -95,7 +95,7 @@ static func _papel(M, pid: String, refaz: Callable) -> Control:
 	hv.add_child(tit(MT.HORA[pid], 12, Color("a82c1a"), 0))
 	var ic := img(icone(String(b.get("ic", ""))), 48); ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(ic)
 	if st == "perdido": ic.modulate = Color(1, 1, 1, 0.4)
-	v.add_child(txt(String(b.get("t", "Folga")), 13, UiTheme.TINTA, 158))
+	v.add_child(txt(String(b.get("t", "Folga")), 15, UiTheme.TINTA, 158))
 	match st:
 		"feito": v.add_child(tit("FEITO!", 18, Color("2f7a22"), 0))
 		"perdido": v.add_child(tit("FICOU PRA TRÁS", 13, Color("7a2a1c"), 0))
@@ -130,13 +130,13 @@ static func _cartao(M, faixa: String, cor: Color, titulo: String, figura: Contro
 	var raios := _Raios.new(); root.add_child(raios); root.move_child(raios, 1)
 	var pc := PanelContainer.new(); pc.add_theme_stylebox_override("panel", UiTheme.tex("panel_gold", 12, 18, 12, 18, 14)); cc.add_child(pc)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 6); pc.add_child(v)
-	v.add_child(tit(faixa, 14, cor))
+	v.add_child(tit(faixa, 16, cor))
 	v.add_child(tit(titulo, 26, UiTheme.YELLOW, 6))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); h.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(h)
 	h.add_child(figura)
 	var cv := VBoxContainer.new(); cv.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_child(cv)
 	for c in corpo: cv.add_child(c)
-	if pe != "": v.add_child(txt(pe, 12, Color(UiTheme.CREAM, 0.75), 380))
+	if pe != "": v.add_child(txt(pe, 15, UiTheme.CREAM, 420))
 	var b := Button.new(); b.text = "BORA!"; b.custom_minimum_size = Vector2(150, 38); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	UiTheme.relevo(b, UiTheme.B_OK); v.add_child(b)
 	_entra(M, pc)
@@ -152,7 +152,7 @@ static func nivel(M, pid: String, lv: int) -> void:
 	var a := VT.do_nivel(pid, lv); var nx := VT.do_nivel(pid, lv + 1)
 	var corpo := []
 	if not a.is_empty():
-		corpo = [tit("LIBEROU", 13, Color("8ee07f")), tit(String(a[0]), 20, UiTheme.CREAM, 5), txt(String(a[1]).substr(0, 1).to_upper() + String(a[1]).substr(1), 15, UiTheme.CREAM, 270)]
+		corpo = [tit("LIBEROU", 15, Color("8ee07f")), tit(String(a[0]), 20, UiTheme.CREAM, 5), txt(String(a[1]).substr(0, 1).to_upper() + String(a[1]).substr(1), 17, UiTheme.CREAM, 300)]
 	var pe := "" if nx.is_empty() else "Próximo, nível %d: %s (%s)" % [lv + 1, nx[0], nx[1]]
 	await _cartao(M, "%s • NÍVEL %d" % [String(GS.NAMES[pid]).to_upper(), lv], UiTheme.CREAM, String(GS.TITLES[pid][clampi(lv - 1, 0, 9)]), rosto(pid, 104), corpo, pe)
 
@@ -160,7 +160,7 @@ static func melhoria(M, m: Array) -> void:
 	var q := String(m[2])
 	var t: Texture2D = load("res://assets/props/bar_%s.png" % m[0])
 	await _cartao(M, "OS TRÊS CUMPRIRAM! O BAR GANHOU:", Color("8ee07f"), String(m[1]), img(t, 128),
-		[rosto(q, 48), txt(String(m[3]), 14, UiTheme.CREAM, 290)], "Cada melhoria traz +R$ 3 de freguês novo por noite. Agora são %d de %d." % [MT.n_melhorias(), MT.MELHORIAS.size()])
+		[rosto(q, 48), txt(String(m[3]), 17, UiTheme.CREAM, 310)], "Cada melhoria traz +R$ 3 de freguês novo por noite. Agora são %d de %d." % [MT.n_melhorias(), MT.MELHORIAS.size()])
 
 ## Raios de luz girando atrás do cartão.
 class _Raios extends Control:

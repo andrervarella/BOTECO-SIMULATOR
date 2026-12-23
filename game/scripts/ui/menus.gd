@@ -52,7 +52,7 @@ func open_title(start := false) -> void:
 	bg.stretch_mode = TextureRect.STRETCH_SCALE
 	L.add_child(bg)
 	_fit_title_bg(bg)
-	get_viewport().size_changed.connect(_fit_title_bg.bind(bg))
+	if not get_viewport().size_changed.is_connected(_fit_title_bg.bind(bg)): get_viewport().size_changed.connect(_fit_title_bg.bind(bg))
 	# escurece só a lateral direita, onde ficam os botões
 	var grad := Gradient.new()
 	grad.set_color(0, Color(0.08, 0.05, 0.06, 0.0)); grad.set_color(1, Color(0.08, 0.05, 0.06, 0.78))
@@ -66,17 +66,18 @@ func open_title(start := false) -> void:
 	t3.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t3.anchor_left = 1.0; t3.anchor_right = 1.0; t3.anchor_top = 1.0; t3.anchor_bottom = 1.0
-	t3.offset_left = -172; t3.offset_right = -6; t3.offset_top = -266; t3.offset_bottom = -230
+	t3.offset_left = -172; t3.offset_right = -6; t3.offset_top = -302; t3.offset_bottom = -268
 	L.add_child(t3)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
 	v.anchor_left = 1.0; v.anchor_right = 1.0; v.anchor_top = 1.0; v.anchor_bottom = 1.0
-	v.offset_left = -164; v.offset_right = -14; v.offset_top = -224; v.offset_bottom = -10
+	v.offset_left = -164; v.offset_right = -14; v.offset_top = -264; v.offset_bottom = -8
 	L.add_child(v)
 	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 150, not GS.has_save())
 	var novo := _btn(v, "Novo jogo", _new_game_pressed, 150)
 	_btn(v, "Opções (som)", open_options_title, 150)
 	_btn(v, "Rádio do Boteco", open_radio, 150)
+	_btn(v, "Minigames (teste)", open_minis, 150)
 	_btn(v, "Créditos", open_credits, 150)
 	var tag := UiTheme.label("VERSÃO DE TESTE • protótipo", 9, Color(UiTheme.CREAM, 0.75), 3)
 	L.add_child(tag)
@@ -150,6 +151,55 @@ func open_credits() -> void:
 		var l := UiTheme.label(line[0], line[1], line[2]); v.add_child(l)
 	_btn(v, "Voltar", open_title, 160)
 
+# ------------------------------------------------------------ MINIGAMES SOLTOS (só na versão de teste)
+## Joga qualquer minigame direto do menu. Não mexe no jogo salvo: nada aqui grava.
+const MG := "res://scripts/minigames/%s.gd"
+func _minis() -> Array:
+	return [
+		["Espetinho: rouba com o Fiado", func(): return load(MG % "espetinho").new()],
+		["Espetinho: bico na brasa", func(): return load(MG % "brasa").new(8, 3)],
+		["Cerveja na cabeça", func(): return load(MG % "equilibra").new()],
+		["Balcão do Osvaldo", func(): return load(MG % "balcao").new(3, 6)],
+		["Truco", func(): return load(MG % "truco").new(6, false, "a saideira")],
+		["Sinuca", func(): return load(MG % "sinuca").new("Nelsinho Caô", 0.45, 3, "a saideira")],
+		["Conserto do Del Rey", func(): return load(MG % "conserto").new("Abrir o distribuidor do Del Rey", 3, 3)],
+		["Pênalti", func(): return load(MG % "penalti").new(3)],
+		["Goleiro Genivaldo", func(): return load(MG % "goleiro").new()],
+		["Baile", func(): return load(MG % "danca").new("adilson", 3, "naldo")],
+		["Fuga do Brutão", func(): return load(MG % "fuga").new()],
+		["Esconde do sargento", func(): return load(MG % "pensao").new()],
+		["Apartar briga", func(): return load(MG % "apartar").new("genivaldo", "nelsinho", 3)],
+		["Caminho de casa", func(): return load(MG % "caminho_casa").new("osvaldo")],
+		["Desculpa do Tonhão", func(): return load(MG % "desculpa").new("beto", 3)],
+		["Assentar tijolo", func(): return load(MG % "tijolo").new("Assentar tijolo no prumo", 1)],
+		["Bingo do Padre", func(): return load(MG % "bingo").new()],
+		["Búzios", func(): return load(MG % "buzios").new()],
+	]
+
+func open_minis() -> void:
+	var L := _dim(0.92)
+	var r := _scroll(); var sc: ScrollContainer = r[0]; var v: VBoxContainer = r[1]
+	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sc.offset_left = 24; sc.offset_top = 12; sc.offset_right = -24; sc.offset_bottom = -12
+	L.add_child(sc)
+	_wl(v, "MINIGAMES", 20, UiTheme.YELLOW)
+	_wl(v, "Escolha um e jogue direto. Seu jogo salvo não muda.", 14)
+	var g := GridContainer.new(); g.columns = 2
+	g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8)
+	v.add_child(g)
+	for m in _minis():
+		var cria: Callable = m[1]
+		_btn(g, m[0], func(): _joga_mini(cria), 280)
+	_btn(v, "Voltar", open_title, 160)
+
+func _joga_mini(cria: Callable) -> void:
+	_clear()
+	GS.new_game()   # só na memória: o jogo salvo continua no aparelho
+	await main.run_minigame(cria.call())
+	main.touch.hide(); main.hud.hide(); main.state = "title"
+	Sfx.music("bar")
+	open_minis()
+
 # ------------------------------------------------------------ PAUSA
 func open_pause(page := "missao") -> void:
 	if main.state != "play":
@@ -198,6 +248,7 @@ func _scroll() -> Array:
 	return [sc, v]
 
 func _wl(v: Node, text: String, size := 12, col := UiTheme.CREAM) -> void:
+	if size < 17: size += 2   # menus com letra maior (23/12)
 	var l := UiTheme.label(text, size, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(350, 0)

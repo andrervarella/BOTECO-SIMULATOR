@@ -317,6 +317,7 @@ func _draw() -> void:
 	MgUi.cap(self, Vector2(W - 62, H - 80), 36, Color("2f78a8"), _flash[1], pulse, "right", "ESCORA")
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.85))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

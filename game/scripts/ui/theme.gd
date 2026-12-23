@@ -117,7 +117,7 @@ static func liga_fonte() -> void:
 
 static func make() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 13
+	t.default_font_size = 14
 	t.set_color("font_color", "Label", CREAM)
 	t.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.8))
 	t.set_constant("outline_size", "Label", 0)
@@ -149,7 +149,7 @@ static func make() -> Theme:
 	return t
 
 static func label(text: String, size := 13, color := CREAM, outline := 0) -> Label:
-	size = maxi(size, 11)   # nada menor que 11: no celular 9 e 10 não se lê
+	size = maxi(size, 13)   # nada menor que 13: no celular não se lê (pedido do André, 23/12)
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
@@ -160,6 +160,18 @@ static func label(text: String, size := 13, color := CREAM, outline := 0) -> Lab
 		l.add_theme_constant_override("outline_size", outline)
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	return l
+
+## Separa a tirada final da piada: ["o que aconteceu", "a frase que arremata"]. Sem corte seguro devolve ["texto", ""].
+static func arremate(text: String) -> Array:
+	var melhor := -1
+	for i in range(text.length() - 2, 18, -1):
+		if text[i] in [".", "!", "?"] and text[i + 1] == " " and text.length() - i > 12 and text.length() - i < 112:
+			var fim := text.substr(i + 2)
+			var pre := text.left(i + 1)
+			if fim.count("'") % 2 == 0 and fim.count("\"") % 2 == 0 and fim.count("(") == fim.count(")") and not pre.ends_with("..."):
+				melhor = i; break
+	if melhor < 0: return [text, ""]
+	return [text.left(melhor + 1), text.substr(melhor + 2)]
 
 static func tag_color(tag: String) -> Color:
 	match tag:

@@ -113,7 +113,7 @@ static func grita(M, a, texto: String, t := 1.3, cor := UiTheme.CREAM) -> void:
 	var st := UiTheme.box(cor, Color("3a2012"), 2, 7, 1.0)
 	st.content_margin_top = 1; st.content_margin_bottom = 1; st.content_margin_left = 6; st.content_margin_right = 6
 	p.add_theme_stylebox_override("panel", st)
-	var l := UiTheme.label(texto, 13, Color("3a2012"), 0)
+	var l := UiTheme.label(texto, 15, Color("3a2012"), 0)
 	l.add_theme_color_override("font_color", Color("3a2012"))
 	p.add_child(l); p.z_index = 40; p.z_as_relative = false
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.mouse_filter = Control.MOUSE_FILTER_IGNORE

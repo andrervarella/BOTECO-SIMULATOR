@@ -121,3 +121,5 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 
 # 22/12 (23h50): 47 falas novas nas vozes aprovadas (eleven_v4, várias falas por gravação separadas por linha em branco, corte pelos tempos de palavra): bt_* (Beto ronda o bar), fl_* (fila da lata), vd_* (variações), narrador/cap_terca2, adilson/v19_07b, uelinton/n21_01 (regravada: "segunda").
 #   Custo real: cerca de metade de 1 crédito por letra. Cota renova em 11/01/2027.
+
+# 23/12: 16 falas novas nas vozes aprovadas (cu_*, en_*, bum_1, cap_*). nelsinho/cu_1 e genivaldo/en_2 regravadas mais calmas (a 1ª saiu +50% aguda). adilson/cu_1 (grito) ficou +31%.

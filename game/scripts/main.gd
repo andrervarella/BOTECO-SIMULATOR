@@ -63,7 +63,7 @@ func _ready() -> void:
 	dlg = preload("res://scripts/ui/dialogue.gd").new(); root_ui.add_child(dlg)
 	overlay = Control.new(); overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_ui.add_child(overlay)
-	prompt = UiTheme.label("", 11, UiTheme.YELLOW, 4)
+	prompt = UiTheme.label("", 14, UiTheme.YELLOW, 4)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.custom_minimum_size = Vector2(120, 0)
 	world.add_child(prompt)
@@ -73,7 +73,9 @@ func _ready() -> void:
 	menus = Menus.new(); menus.main = self; root_ui.add_child(menus)
 	GS.level_up.connect(_level_banner)
 	Sfx.onomato.connect(_onomato)
-	GS.fama_up.connect(func(t): _banner("FAMA DE MALANDRO SUBIU!", t))
+	GS.fama_up.connect(func(t):
+		if hud.mudo: _fama_espera = t   # a faixa espera o cartão sair da tela
+		else: _banner("FAMA DE MALANDRO SUBIU!", t))
 	touch.action_pressed.connect(_on_action)
 	touch.aux_pressed.connect(_on_aux)
 	hud.pause_pressed.connect(func(): if state == "play": menus.open_pause())
@@ -123,6 +125,7 @@ func _ready() -> void:
 
 ## Volta pra tela de início sem recarregar a cena.
 func volta_titulo() -> void:
+	sessao += 1
 	state = "title"
 	touch.release_all()
 	hud.hide(); touch.hide()
@@ -147,7 +150,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -211,7 +214,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "radio", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo", "chegada", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "radio", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -356,6 +359,28 @@ func _debug_scene(c: String) -> void:
 					menus.open_radio(); await get_tree().create_timer(6.0).timeout
 					for q in ["rubao80", "rubao90", "rubao2000"]: Sfx.set_radio(q); await get_tree().create_timer(1.6).timeout; print("RADIO OK ", q, " tocando=", Sfx.music_a.playing, " ", Sfx.music_a.stream.resource_path)
 				"chegada": await story.start()
+				"cueca", "cuecaauto":
+					persegue = c == "cuecaauto"
+					GS.step = "a1_cueca"; await story.resume()
+				"cerveja", "cerveja3":
+					GS.step = "a1_crates"; GS.setf("tres_de_uma", c == "cerveja3"); await story._carrega(); state = "play"
+				"bum":
+					GS.step = "a1_cobrar"; await go_map("oficina", "porta", false); fader.color.a = 0; player.global_position = Vector2(230, 200); state = "busy"
+					await Abre.bum(self); await say("tonhao", "Tá vendo, meu rei? Pegou fogo. Quer dizer que a faísca tá boa."); state = "play"
+				"betodesc", "revira":
+					GS.current = "tonhao"; _make_player("tonhao"); GS.step = "t1_beto"; await go_map("oficina", "porta", false); fader.color.a = 0
+					player.global_position = Vector2(279, 195); state = "busy"
+					if c == "betodesc": await story._beto_chega()
+					else:
+						GS.step = "t2_chave"
+						for b2 in ["bancada", "pneus", "mesa"]: await story._search(b2)
+				"epilogo":
+					GS.current = "adilson"; GS.step = "f1_truco"; GS.give("Cueca da sorte", "adilson"); await story._epilogo()
+				"cards":
+					await desfecho("Dedicatória no ar", "Às sete da noite o bairro inteiro vai saber. Inclusive o atual namorado da Sandra, que é segurança.", {"paquera": 20, "coragem": 10})
+					await desfecho("Bagual de coleira", "O Gumercindo saiu ligeirinho, segurando o chapéu. Você aprendeu os mandamentos do macho bagual e viu, ao vivo, que a coleira dele toca no celular com o nome PATROA.", {"labia": 10, "moral": 5, "coragem": -4, "paquera": 8})
+					await desfecho("BUM!", "Metade do bairro achou que era fogos. A outra metade se abaixou. E o Fiado fugiu com a chave 13 na boca.", {"coragem": 30, "malandragem": 5, "moral": -10})
+					await switch_to("tonhao", "oficina", "porta", "Adilson saiu bufando. Agora o problema é seu, e tem cliente chegando.")
 				"ronda3", "ronda4", "ronda5", "ronda6", "ronda7":
 					GS.setf("dia", int(c.right(1))); await go_map("rua", "", false); state = "busy"; await BetoRondas.cena(self, int(c.right(1))); state = "play"; print("RONDA OK")
 				"fila":
@@ -557,7 +582,9 @@ func continue_game() -> void:
 	await _begin()
 	await story.resume()
 
+var sessao := 0   # muda a cada jogo novo/continuado: cena velha que acorda não mexe no jogo novo
 func _begin() -> void:
+	sessao += 1
 	state = "busy"
 	hud.show(); touch.show()
 	_make_player(GS.current)
@@ -692,6 +719,7 @@ func npc(pid: String):
 var _seta: Node2D
 var cam_alvo := Vector2.INF   # cena olhando pra outro lugar (semana/palco.gd)
 var missao := {}
+var persegue := false   # só teste: o jogador corre sozinho atrás do Fiado
 func _atualiza_seta() -> void:
 	var p := _ponto_missao() if state == "play" and not auto and player and player.is_inside_tree() else Vector2.INF
 	if p == Vector2.INF:
@@ -701,6 +729,8 @@ func _atualiza_seta() -> void:
 		_seta = FlowUi.Balao.new(); _seta.z_index = 50; world.add_child(_seta)
 	if _seta.get_parent() != world: _seta.get_parent().remove_child(_seta); world.add_child(_seta)
 	_seta.visible = true
+	if GS.step == "a1_cueca" and Rect2(camera.get_screen_center_position() - get_viewport().get_visible_rect().size / camera.zoom / 2, get_viewport().get_visible_rect().size / camera.zoom).grow(-30).has_point(p):
+		_seta.visible = false; return   # o cachorro já está na tela provocando
 	_seta.tex = FlowUi.icone(String(missao.get("ic", "")))
 	var pos := p + Vector2(0, -92 - 6.0 * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0)))
 	# fora da tela: encosta na beirada (longe do HUD e dos botões) e aponta o caminho
@@ -781,7 +811,7 @@ func _physics_process(delta: float) -> void:
 	if player == null or not player.is_inside_tree():
 		return
 	# trilha da praça: troca suave ao cruzar para a Praça do Coreto (só andando livre)
-	if map_id == "rua" and state == "play" and Engine.get_physics_frames() % 20 == 0:
+	if map_id == "rua" and state == "play" and GS.step != "a1_cueca" and Engine.get_physics_frames() % 20 == 0:
 		Sfx.music("praca" if player.global_position.x > 1820 else "rua")
 	camera.global_position = (cam_alvo if cam_alvo != Vector2.INF else player.global_position) + Vector2(0, -20)
 	if story and story.semana: story.semana.GAG.tick(self, delta)   # bairro vivo: cenas curtas na rua
@@ -798,6 +828,7 @@ func _physics_process(delta: float) -> void:
 		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	if kv != Vector2.ZERO:
 		v = kv.normalized()
+	if persegue and npc("fiado"): v = (npc("fiado").global_position - player.global_position).normalized()
 	if demo and demo_walk != Vector2.ZERO: v = demo_walk.normalized()
 	if demo and demo_goto.size() > 0:
 		var gid: String = demo_goto[0]
@@ -816,6 +847,7 @@ func _physics_process(delta: float) -> void:
 	if on_bike: spd = 195.0 if not GS.f("pneu_murcho") else 140.0
 	if in_car: spd = 210.0
 	if carrying != "": spd = 58.0
+	if GS.step == "a1_cueca": spd = 118.0   # cueca da sorte não se busca andando
 	player.move_dir(v, spd)
 	if in_car:
 		var car = player.get_node_or_null("car")
@@ -906,7 +938,9 @@ func _on_action() -> void:
 	if npcs.has(id):
 		npcs[id].face_to(player.global_position)
 		player.face_to(npcs[id].global_position)
+	var sess := sessao
 	await story.interact(id)
+	if sess != sessao: return
 	if state == "busy":
 		state = "play"
 	refresh_objective()
@@ -962,6 +996,8 @@ func set_carry(item: String) -> void:
 func open_map() -> void:
 	if state != "play":
 		return
+	if GS.step == "a1_cueca":   # atalho do mapa recriava a rua e o cachorro sumia
+		GS.toast.emit("Sem a cueca da sorte? Nem pensar.", "loss"); return
 	state = "busy"
 	var m = load("res://scripts/ui/mapa.gd").new()
 	m.mission = story.objective_place()
@@ -1051,7 +1087,7 @@ func espera_toque(t_auto := 2.0) -> void:
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.add_child(c)
-	var l := UiTheme.label("toque pra continuar  »", 13, UiTheme.YELLOW)
+	var l := UiTheme.label("toque pra continuar  »", 14, UiTheme.YELLOW, 4)
 	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); l.position.y -= 34
 	c.add_child(l)
 	var ok := [false]
@@ -1142,11 +1178,11 @@ func switch_to(pid: String, map: String, spawn: String, line: String) -> void:
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	h.add_child(tr)
 	var v := VBoxContainer.new(); h.add_child(v)
-	v.add_child(UiTheme.label("Agora:", 13))
+	v.add_child(UiTheme.label("Agora:", 15))
 	v.add_child(UiTheme.label(GS.NAMES[pid], 26, UiTheme.YELLOW, 3))
-	var l := UiTheme.label(line, 12); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(240, 0); v.add_child(l)
-	v.add_child(UiTheme.label("%s  •  Nível %d" % [GS.clock(), GS.c()["level"]], 11, UiTheme.BLUE))
+	var l := UiTheme.label(line, 17, UiTheme.CREAM, 3); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(330, 0); v.add_child(l)
+	v.add_child(UiTheme.label("%s  •  Nível %d" % [GS.clock(), GS.c()["level"]], 14, UiTheme.BLUE, 3))
 	await get_tree().process_frame
 	card.position = (overlay.size - card.size) / 2
 	card.pivot_offset = card.size / 2
@@ -1191,7 +1227,9 @@ const DESFECHO_ART := {
 ## Economiza sprites: o resultado das escolhas é narrado aqui, não encenado.
 func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid := "") -> void:
 	text = Variado.cartao(title, text)
+	hud.mudo = not auto
 	var lines: Array = GS.mexe(deltas, reason if reason != "" else title, pid)
+	hud.mudo = false
 	# o bairro lembra: a maior burrada do dia vira manchete do Expedito na manhã seguinte
 	var mo: int = int(deltas.get("moral", 0))
 	TR.nota(mo)
@@ -1212,9 +1250,11 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	var nv: String = Sfx.vox_do_texto("narrador", text)   # os finais da semana têm o narrador lendo o cartão
 	if nv != "": Sfx.say("narrador", nv)
 	if novo_album:
-		GS.toast.emit("Figurinha nova no Álbum de Causos! (%d de %d)" % [Album.vistos().size(), Album.total()], "xp")
+		GS.toast.emit("Figurinha nova! %d de %d" % [Album.vistos().size(), Album.total()], "xp")
 	state = "busy"
 	touch.release_all()
+	if _faixa and is_instance_valid(_faixa): _faixa.queue_free()   # nada cobre o cartão
+	var fama_nova := _fama_espera; _fama_espera = ""
 	var dim := ColorRect.new(); dim.color = Color(0, 0, 0, 0.55)
 	overlay.add_child(dim); dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var cc := CenterContainer.new(); overlay.add_child(cc); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1233,7 +1273,7 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		art.custom_minimum_size = Vector2(300, 169)
+		art.custom_minimum_size = Vector2(284, 160)
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		frame.clip_contents = true
 		frame.add_child(art); row.add_child(frame)
@@ -1245,19 +1285,47 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 		kb.tween_property(art, "scale", Vector2.ONE, 3.5).set_trans(Tween.TRANS_SINE)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); row.add_child(v)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(UiTheme.label("DESFECHO", 10, Color(UiTheme.CREAM, 0.6)))
-	var t := UiTheme.label(title, 18, UiTheme.YELLOW, 3); v.add_child(t)
-	var body := UiTheme.label(text, 13); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.custom_minimum_size = Vector2(250 if art_path != "" else 360, 0); v.add_child(body)
+	# letra grande e grossa; a tirada final vem maior ainda e em amarelo, porque é nela que está a graça
+	var com_arte: bool = row.get_child_count() > 1
+	var larg: float = clampf(overlay.size.x - (400.0 if com_arte else 90.0), 270.0, 400.0 if com_arte else 520.0)
+	var textos := []   # [label, tamanho ideal, tamanho mínimo]
+	var t := UiTheme.label(title, 22, UiTheme.YELLOW, 5); v.add_child(t); textos.append([t, 22, 18])
+	var partes: Array = UiTheme.arremate(text)
+	var body := UiTheme.label(partes[0], 17, UiTheme.CREAM, 3); v.add_child(body); textos.append([body, 17, 14])
+	if partes[1] != "":
+		var fim := UiTheme.label(partes[1], 19, Color("ffd86b"), 4)
+		fim.add_theme_font_override("font", UiTheme.body_font() if UiTheme.body_font() != null else ThemeDB.fallback_font)
+		v.add_child(fim); textos.append([fim, 19, 15])
 	var barras := []
+	var pontos := GridContainer.new(); pontos.columns = 2 if lines.size() > 1 else 1
+	pontos.add_theme_constant_override("h_separation", 14); pontos.add_theme_constant_override("v_separation", 4)
+	pontos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(pontos)
 	for l in lines:
-		var col := UiTheme.GREEN if int(l[1]) > 0 else UiTheme.RED
-		v.add_child(UiTheme.label(("+ " if int(l[1]) > 0 else "- ") + l[0], 12, col))
-		if l.size() >= 5: barras.append(_barra_xp(v, int(l[3]), int(l[4]), col))
-	v.add_child(UiTheme.label("%s — Nível %d: %s" % [GS.NAMES[pid if pid != "" else GS.current], GS.c(pid)["level"], GS.title(pid)], 11, UiTheme.BLUE))
-	var hint := UiTheme.label("toque para continuar", 10, Color(UiTheme.CREAM, 0.6))
+		var col := UiTheme.GREEN if int(l[1]) > 0 else UiTheme.RED.lightened(0.15)
+		var cel := VBoxContainer.new(); cel.add_theme_constant_override("separation", 2); cel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var pl := UiTheme.label(("+ " if int(l[1]) > 0 else "- ") + l[0], 15, col, 4)
+		pl.custom_minimum_size.x = (larg - 14.0) / 2.0 if pontos.columns == 2 else larg
+		pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cel.add_child(pl); textos.append([pl, 15, 13]); pontos.add_child(cel)
+		if l.size() >= 5: barras.append(_barra_xp(cel, int(l[3]), int(l[4]), col))
+	var niv := UiTheme.label("%s, nível %d: %s" % [GS.NAMES[pid if pid != "" else GS.current], GS.c(pid)["level"], GS.title(pid)], 14, UiTheme.BLUE, 3)
+	v.add_child(niv); textos.append([niv, 14, 13])
+	var hint := UiTheme.label("toque pra continuar  »", 13, Color(UiTheme.YELLOW, 0.8), 3)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(hint)
-	card.pivot_offset = Vector2(290 if art_path != "" else 180, 90); card.scale = Vector2(0.85, 0.85)
+	for tx in textos:
+		tx[0].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if tx[0].custom_minimum_size.x == 0.0: tx[0].custom_minimum_size.x = larg
+	# texto comprido aperta aos poucos até caber na tela (nunca abaixo do mínimo de cada linha)
+	card.modulate.a = 0.0
+	for passo in 5:
+		await get_tree().process_frame
+		if not is_instance_valid(card): return
+		if card.get_combined_minimum_size().y <= overlay.size.y - 8.0: break
+		for tx in textos: tx[0].add_theme_font_size_override("font_size", maxi(int(tx[1]) - passo - 1, int(tx[2])))
+	card.reset_size()
+	card.modulate.a = 1.0
+	card.pivot_offset = card.get_combined_minimum_size() / 2.0; card.scale = Vector2(0.85, 0.85)
 	create_tween().tween_property(card, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)
 	var net := 0
 	for l in lines: net += int(l[1])
@@ -1278,6 +1346,7 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	await get_tree().create_timer(0.4).timeout
 	await _tap_on(dim, cc, card)
 	dim.queue_free(); cc.queue_free()
+	if fama_nova != "": _banner("FAMA DE MALANDRO SUBIU!", fama_nova)
 	if mo != 0: Reage.depois(self, mo, pid if pid != "" else GS.current)   # sem esperar: o jogo segue
 
 ## Barrinha de XP do aspecto: mostra o pedaço do nível atual enchendo (ou esvaziando) no desfecho.
@@ -1288,7 +1357,7 @@ func _barra_xp(box: Control, de: int, para: int, col: Color) -> Array:
 	var topo: int = int(L[lv_para]) if lv_para < L.size() else base + 100
 	var pb := ProgressBar.new()
 	pb.show_percentage = false
-	pb.custom_minimum_size = Vector2(170, 7)
+	pb.custom_minimum_size = Vector2(120, 9)
 	pb.min_value = base; pb.max_value = maxi(topo, base + 1)
 	pb.value = clampf(de if lv_de == lv_para else (base if para > de else topo), base, topo)
 	var fundo := StyleBoxFlat.new(); fundo.bg_color = Color(0, 0, 0, 0.45); fundo.set_corner_radius_all(3)
@@ -1331,14 +1400,14 @@ func chapter_card(n: int, titulo: String, intro: String, meta: String, art: Stri
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		root.add_child(tr)
 	var band := ColorRect.new(); band.color = Color(0.05, 0.03, 0.02, 0.82)
-	band.anchor_left = 0; band.anchor_right = 1; band.anchor_top = 0.62; band.anchor_bottom = 1
+	band.anchor_left = 0; band.anchor_right = 1; band.anchor_top = 0.55; band.anchor_bottom = 1
 	root.add_child(band)
-	var v := VBoxContainer.new(); v.anchor_left = 0.04; v.anchor_right = 0.96; v.anchor_top = 0.64; v.anchor_bottom = 0.98
+	var v := VBoxContainer.new(); v.anchor_left = 0.04; v.anchor_right = 0.96; v.anchor_top = 0.57; v.anchor_bottom = 0.98
 	v.add_theme_constant_override("separation", 2); root.add_child(v)
-	var a := UiTheme.label("CAPÍTULO %d DO ADILSON" % n, 11, UiTheme.YELLOW, 3)
+	var a := UiTheme.label("CAPÍTULO %d DO ADILSON" % n, 14, UiTheme.YELLOW, 4)
 	var b := UiTheme.label(titulo.to_upper(), 22, UiTheme.CREAM, 4)
-	var c := UiTheme.label(intro, 11, UiTheme.CREAM, 2); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var d := UiTheme.label("META: " + meta, 11, UiTheme.GREEN, 2); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var c := UiTheme.label(intro, 16, UiTheme.CREAM, 4); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var d := UiTheme.label("META: " + meta, 16, UiTheme.GREEN, 4); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for x in [a, b, c, d]: v.add_child(x)
 	root.modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(root, "modulate:a", 1.0, 0.4)
@@ -1363,6 +1432,7 @@ func chapter_card(n: int, titulo: String, intro: String, meta: String, art: Stri
 ## Faixa de subida de nível geral, com o título novo (não trava o jogo).
 func _level_banner(pid: String, lv: int, title: String) -> void:
 	_niveis.append([pid, lv])
+	var no_cartao: bool = hud.mudo   # o cartão de desfecho está na tela: a faixa cobriria o título (o cartão de nível vem logo depois)
 	if auto: print("  VANTAGEM: %s nível %d: %s" % [pid, lv, Vantagens.do_nivel(pid, lv)])
 	# momento de recompensa: segura um instante, clarão, onda no chão, confete, banner que salta
 	if not auto and player and player.is_inside_tree():
@@ -1377,7 +1447,7 @@ func _level_banner(pid: String, lv: int, title: String) -> void:
 		overlay.add_child(flash)
 		var tf := create_tween(); tf.tween_property(flash, "color:a", 0.0, 0.45); tf.tween_callback(flash.queue_free)
 		await get_tree().create_timer(0.35).timeout
-	_banner("%s SUBIU PARA O NÍVEL %d!" % [GS.NAMES[pid].to_upper(), lv], title, true)
+	if not no_cartao: _banner("%s SUBIU PARA O NÍVEL %d!" % [GS.NAMES[pid].to_upper(), lv], title, true)
 
 ## Onda de luz no chão + confete em volta de quem subiu de nível (some sozinho em ~1,4 s).
 class _FxNivel extends Node2D:
@@ -1435,20 +1505,24 @@ func _onomato(texto: String) -> void:
 	tw.tween_property(l, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(l.queue_free)
 
+var _faixa: Control
+var _fama_espera := ""
 func _banner(top: String, title: String, salta := false) -> void:
 	if auto:
 		print("  BANNER: %s %s" % [top, title])
 		return
-	var p := PanelContainer.new()
+	if _faixa and is_instance_valid(_faixa): _faixa.queue_free()
+	var p := PanelContainer.new(); _faixa = p
 	p.add_theme_stylebox_override("panel", UiTheme.tex("panel_red", 10, 14, 10, 14, 10))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(p)
 	var v := VBoxContainer.new(); p.add_child(v)
-	var a := UiTheme.label(top, 13, UiTheme.CREAM, 3)
+	var a := UiTheme.label(top, 16, UiTheme.CREAM, 4)
 	var b := UiTheme.label(title, 22, UiTheme.YELLOW, 4)
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(a); v.add_child(b)
 	await get_tree().process_frame
+	if not is_instance_valid(p): return
 	p.position = Vector2((overlay.size.x - p.size.x) / 2, -p.size.y)
 	p.z_index = 20
 	var tw := create_tween()
@@ -1523,6 +1597,7 @@ const MG_PRIMEIRA := {
 	"desculpa": ["DESCULPA DO TONHÃO", "Monte a desculpa com 3 cartas: CULPADO, MOTIVO e PRAZO. De olho no desconfiômetro do cliente, e não demore."],
 	"espetinho": ["ESPETINHO", "Segure pra andar. Pegue do prato quando o Cícero virar pra brasa."],
 	"goleiro": ["GOLEIRO", "ARRASTE o dedo e bote a cara do Genivaldo na frente da bola."],
+	"equilibra": ["CERVEJA NA CABEÇA", "ARRASTE o dedo pra deixar o Adilson bem embaixo da pilha. Torceu demais, cai garrafa. E garrafa quebrada sai do seu bolso."],
 	"tijolo": ["OBRA", "Toque na tela pra soltar o tijolo bem em cima da fiada de baixo."],
 	"truco": ["TRUCO", "Toque na carta pra jogar. Com mão boa, peça TRUCO; se o outro pedir e sua mão for fraca, corra."],
 }
@@ -1536,10 +1611,10 @@ func _mg_primeira(mk: String) -> void:
 	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.78); bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.add_child(bg)
 	var v := VBoxContainer.new(); v.anchor_left = 0.1; v.anchor_right = 0.9; v.anchor_top = 0.22; v.anchor_bottom = 0.9
 	v.add_theme_constant_override("separation", 8); root.add_child(v)
-	var a := UiTheme.label("PRIMEIRA VEZ", 11, UiTheme.YELLOW, 3)
+	var a := UiTheme.label("PRIMEIRA VEZ", 15, UiTheme.YELLOW, 3)
 	var b := UiTheme.label(String(info[0]), 22, UiTheme.CREAM, 4)
-	var c := UiTheme.label(String(info[1]), 13, UiTheme.CREAM, 2); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var d := UiTheme.label("Hoje tá mais fácil, pra pegar o jeito. Toque pra começar.", 11, UiTheme.GREEN, 2); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var c := UiTheme.label(String(info[1]), 17, UiTheme.CREAM, 4); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var d := UiTheme.label("Hoje tá mais fácil, pra pegar o jeito. Toque pra começar.", 15, UiTheme.GREEN, 4); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for x in [a, b, c, d]: v.add_child(x)
 	root.modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(root, "modulate:a", 1.0, 0.3)

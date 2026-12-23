@@ -69,7 +69,7 @@ static func mostra(M, d: int, final := false) -> void:
 	M.overlay.add_child(dim); dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var cc := CenterContainer.new(); M.overlay.add_child(cc); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var card := PanelContainer.new()
-	var st := UiTheme.box(Color("efe4c8"), Color("6a5638"), 2, 2, 1.0); st.set_content_margin_all(10)
+	var st := UiTheme.box(Color("efe4c8"), Color("6a5638"), 2, 2, 1.0); st.set_content_margin_all(8)
 	st.shadow_color = Color(0, 0, 0, 0.5); st.shadow_size = 8; st.shadow_offset = Vector2(3, 5)
 	card.add_theme_stylebox_override("panel", st); cc.add_child(card)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 3); card.add_child(v)
@@ -82,11 +82,11 @@ static func mostra(M, d: int, final := false) -> void:
 	var a := VBoxContainer.new(); a.add_theme_constant_override("separation", 4); a.custom_minimum_size = Vector2(322, 0); row.add_child(a)
 	var man := _l(String(E["m"]).to_upper(), 21 if String(E["m"]).length() < 22 else 17, TINTA, true); man.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; man.custom_minimum_size = Vector2(322, 0); a.add_child(man)
 	a.add_child(_foto(art, String(E["quem"]), final))
-	var sub := _l(String(E["s"]), 13, TINTA); sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; sub.custom_minimum_size = Vector2(322, 0); a.add_child(sub)
+	var sub := _l(String(E["s"]), 17, TINTA); sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; sub.custom_minimum_size = Vector2(322, 0); a.add_child(sub)
 	# coluna do lado
-	var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 3); c.custom_minimum_size = Vector2(198, 0); row.add_child(c)
+	var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 3); c.custom_minimum_size = Vector2(232, 0); row.add_child(c)
 	_bloco(c, "SALVE O BAR", "", Color("7a1e1e"))
-	var pb := ProgressBar.new(); pb.show_percentage = false; pb.custom_minimum_size = Vector2(198, 12); pb.max_value = DP.META; pb.value = 0
+	var pb := ProgressBar.new(); pb.show_percentage = false; pb.custom_minimum_size = Vector2(232, 12); pb.max_value = DP.META; pb.value = 0
 	var fu := StyleBoxFlat.new(); fu.bg_color = Color("cbbb95"); fu.set_corner_radius_all(3); var ch := StyleBoxFlat.new(); ch.bg_color = Color("3f8f4f") if DP.salvo() else Color("c8762a"); ch.set_corner_radius_all(3)
 	pb.add_theme_stylebox_override("background", fu); pb.add_theme_stylebox_override("fill", ch); c.add_child(pb)
 	var falta_d := maxi(0, 7 - d)
@@ -108,11 +108,12 @@ static func mostra(M, d: int, final := false) -> void:
 	await M.get_tree().process_frame
 	await M.get_tree().process_frame
 	card.pivot_offset = card.size / 2.0
+	var cabe: float = minf(1.0, (M.overlay.size.y - 14.0) / maxf(card.size.y, 1.0))   # edição cheia encolhe até caber
 	card.scale = Vector2(0.15, 0.15); card.rotation = -TAU; card.modulate.a = 1.0
 	Sfx.play("carta", -2)
 	var tw: Tween = M.create_tween().set_parallel(true)
 	tw.tween_property(card, "rotation", deg_to_rad(-1.2), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(card, "scale", Vector2.ONE, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(card, "scale", Vector2(cabe, cabe), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	await tw.finished
 	Sfx.play("tumtss", -6)
 	M.create_tween().tween_property(pb, "value", minf(DP.lata(), DP.META), 0.8).set_ease(Tween.EASE_OUT)
@@ -129,20 +130,20 @@ static func _l(t: String, s: int, cor: Color, titulo := false) -> Label:
 static func _fio(alt: int) -> ColorRect:
 	var r := ColorRect.new(); r.color = Color("6a5638"); r.custom_minimum_size = Vector2(0, alt); return r
 static func _txt(c: VBoxContainer, t: String) -> void:
-	var l := _l(t, 12, TINTA); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(198, 0); c.add_child(l)
+	var l := _l(t, 15, TINTA); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(232, 0); c.add_child(l)
 static func _bloco(c: VBoxContainer, tit: String, t: String, cor: Color) -> void:
-	c.add_child(_l(tit, 13, cor, true))
+	c.add_child(_l(tit, 15, cor, true))
 	if t != "": _txt(c, t)
 static func _foto(art: String, pid: String, _final: bool) -> Control:
 	var f := PanelContainer.new(); var s := UiTheme.box(Color("b9a988"), TINTA, 2, 0, 1.0); s.set_content_margin_all(2)
 	f.add_theme_stylebox_override("panel", s); f.clip_contents = true
 	var t := TextureRect.new(); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	if art != "" and ResourceLoader.exists(art):
-		t.texture = load(art); t.custom_minimum_size = Vector2(318, 150); t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		t.texture = load(art); t.custom_minimum_size = Vector2(318, 128); t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	else:   # sem cena própria: retrato de documento, como todo jornal faz
 		var p := "res://assets/portraits/%s.png" % pid
 		if ResourceLoader.exists(p): t.texture = load(p)
-		t.custom_minimum_size = Vector2(318, 128); t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(318, 112); t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.modulate = Color(0.95, 0.88, 0.74)
 	f.add_child(t); return f
 static func _solta(n: Node) -> void:

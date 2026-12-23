@@ -54,7 +54,7 @@ func _ready() -> void:
 	text_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	text_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(text_l)
-	hint_l = UiTheme.label("toque pra continuar  »", 11, UiTheme.YELLOW, 3)
+	hint_l = UiTheme.label("toque pra continuar  »", 13, UiTheme.YELLOW, 3)
 	hint_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(hint_l)
 	# Retrato em moldura, saltando para fora da caixa (como foto de parede de bar).

@@ -53,7 +53,6 @@ func _run() -> void:
 				await _go("bar", "porta"); await _ia("osvaldo")
 			"a1_crates":
 				await _go("rua", "bar"); await _ia("picape")
-				await _go("bar", "porta"); await _ia("deposito")
 			"a1_cobrar":
 				await _go("rua", "bar"); await _go("oficina", "porta"); await _ia("tonhao")
 			"t2_chave":

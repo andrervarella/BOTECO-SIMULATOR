@@ -266,4 +266,4 @@ func _draw() -> void:
 		var on := _na_zona()
 		var br := _btn.grow(4.0 * sin(tt * 10.0)) if on else _btn
 		UiTheme.desenha_botao(self, br, String(RODADAS[rnd - 1]["b"]), UiTheme.B_OK if on else UiTheme.B_PERIGO, 21)
-		draw_string(ThemeDB.fallback_font, Vector2(16, H - 14), "segura o dedo e solta na hora certa (qualquer lugar)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiTheme.CREAM, 0.85))
+		draw_string(ThemeDB.fallback_font, Vector2(16, H - 14), "segura o dedo e solta na hora certa (qualquer lugar)", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(UiTheme.CREAM, 0.85))

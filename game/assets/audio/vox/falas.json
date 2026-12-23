@@ -15,7 +15,9 @@
   "Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.": "n21_01",
   "O Firmino nem lembra, coitado, daí. Ele lembra de mil novecentos e sessenta e dois inteirinho, mas de anteontem não. Hic! Não conta pra ninguém, piá. Conta pra todo mundo.": "n21_02",
   "Hic! Ó ele aí! Ou é dois de você, daí?": "vd_1",
-  "Eu parei de beber, piá. Parei agorinha. Já voltei.": "vd_2"
+  "Eu parei de beber, piá. Parei agorinha. Já voltei.": "vd_2",
+  "Deixa que eu alivio esse peso, piá! Uma só!": "en_1",
+  "É só pra conferir a validade, daí... confia, piá.": "en_2"
  },
  "uelinton": {
   "ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na segunda e te alugou. Tô fazendo entrega A PÉ desde segunda! Perdi quatro quilos e dois clientes!": "n21_01",
@@ -37,7 +39,9 @@
   "Boa noite, povo. Não... Boa NOITE, povo! Vim buscar o que é meu!": "bt_5",
   "Tá olhando o quê, vira-lata? Isso é ENSAIO, porra!": "bt_6",
   "Pra fazer a barba, véio.": "bt_7",
-  "Quem falou que é a minha?": "bt_8"
+  "Quem falou que é a minha?": "bt_8",
+  "Ah! E aquele bar do Osvaldo, hein? Bonito ponto, véio. Dava uma bela loja de capinha.": "cap_1",
+  "Isso. De chuva.": "cap_2"
  },
  "osvaldo": {
   "Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?": "n21_01",
@@ -45,13 +49,19 @@
   "Bigode não se aposta duas vezes, Beto. Isso aqui é patrimônio do bairro.": "n21_03",
   "Apitou o intervalo! Lá vem a manada...": "n21_04",
   "Nove centímetro de QUÊ, Beto?!": "bt_1",
-  "Eu não tô chorando. É a fumaça da estufa. A estufa tá desligada, mas é a fumaça.": "fl_1"
+  "Eu não tô chorando. É a fumaça da estufa. A estufa tá desligada, mas é a fumaça.": "fl_1",
+  "Olha o da cueca! A Cotinha já me contou. Se veio pedir fiado, já aviso: fiado só amanhã.": "cu_1",
+  "Chegou tudo inteiro? Vou contar de novo. Eu não confio em milagre.": "en_1",
+  "Isso aqui era cerveja. Agora é caco molhado. Vou descontar até o cheiro.": "en_2",
+  "E essa cueca na antena? É do carro ou é tua?": "cu_2"
  },
  "tonhao": {
   "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01",
   "TRIIIIM! É a Nalva de novo. Até o toque do telefone tá bravo, meu rei.": "vd_1",
   "TRIIIIM! Três toques já é advertência. Quatro é o chinelo.": "vd_2",
-  "Oxe, tá pronto já! Só falta começar.": "vd_3"
+  "Oxe, tá pronto já! Só falta começar.": "vd_3",
+  "Tá vendo, meu rei? Pegou fogo. Quer dizer que a faísca tá boa.": "bum_1",
+  "Capinha? De chuva?": "cap_1"
  },
  "nelsinho": {
   "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04",
@@ -71,7 +81,9 @@
   "RODADA PRA GERAL, OSVALDO! POR CONTA DO AVESTRUZ, RAPÁ! (ele entrou de Biz pela porta do bar)": "n21_03",
   "Tu devolveu meu avestruz, mermão. Toma cinco conto. Não acostuma.": "fl_1",
   "Eu ia ajudar, rapá. Mas alguém sumiu com meu avestruz. Né, Adilson?": "fl_2",
-  "Se perguntarem, tu não me viu, rapá. Se pagarem, tu viu.": "vd_1"
+  "Se perguntarem, tu não me viu, rapá. Se pagarem, tu viu.": "vd_1",
+  "Adilson?! Voltou pro bairro, mermão? Tá com cara de quem perdeu o divórcio, o ônibus e a cueca.": "cu_2",
+  "Ih, rapá... que isso no meu chapéu? Cueca. De coraçãozinho, ainda.": "cu_1"
  },
  "naldo": {
   "Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
@@ -114,7 +126,11 @@
   "Ara, que engraçado... a Dona Jurema tava agora mesmo na praça perguntando quem foi que pegou a bicicleta dela.": "n22_01",
   "Sandra, vou ser sincero: tô quebrado, durmo numa obra e meu carro foi guinchado ontem. Mas dois pra lá, dois pra cá eu ainda sei.": "v19_07b",
   "Navalha nova, Beto? Pra quê?": "bt_1",
-  "Mas tu não tem barba, Beto.": "bt_2"
+  "Mas tu não tem barba, Beto.": "bt_2",
+  "Minha cueca da sorte! Volta aqui, caramelo!": "cu_1",
+  "Ara, é minha sim... é a da sorte.": "cu_2",
+  "Calma, calma, calma... ai, minha coluna!": "en_1",
+  "É a da sorte, Seu Osvaldo. Funcionou!": "cu_3"
  },
  "narrador": {
   "Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",

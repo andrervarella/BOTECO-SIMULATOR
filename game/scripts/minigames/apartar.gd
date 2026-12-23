@@ -260,7 +260,7 @@ func _draw() -> void:
 	draw_rect(Rect2(bx, 26, bw, 9), Color("3a302a"))
 	draw_rect(Rect2(bx, 26, bw * brigometro, 9), UiTheme.GREEN.lerp(UiTheme.RED, brigometro))
 	draw_rect(Rect2(bx, 26, bw, 9), UiTheme.CREAM, false, 1.0)
-	_text("BRIGÔMETRO", Vector2(bx - 44, 35), 10, UiTheme.CREAM)
+	_text("BRIGÔMETRO", Vector2(bx - 54, 35), 10, UiTheme.CREAM)
 	_text("%d/%d" % [feitas, rodadas], Vector2(bx + bw + 26, 35), 10, UiTheme.CREAM)
 	if msg_t > 0.0:
 		var mw := _font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 24
@@ -275,13 +275,14 @@ func _estrela(c: Vector2, r: float, col: Color) -> void:
 	draw_colored_polygon(pts, col)
 
 func _balao(ponta: Vector2, t: String) -> void:
-	var w := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 16
+	var w := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 16
 	var r := Rect2(ponta.x - w / 2, ponta.y - 32, w, 22)
 	draw_rect(r, Color("fff2e0"))
 	draw_rect(r, Color("b02a1a"), false, 2.0)
-	draw_string(_font, r.position + Vector2(8, 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("8a1a10"))
+	draw_string(_font, r.position + Vector2(8, 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("8a1a10"))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.85))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

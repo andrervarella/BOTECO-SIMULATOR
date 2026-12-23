@@ -155,7 +155,7 @@ const META := {   # o capítulo do Adilson, na frase mais curta possível: [text
 ## {cab, t, premio, ic, map, alvo}
 static func missao(M) -> Dictionary:
 	if GS.step != "semana":
-		return {"cab": "MISSÃO", "t": M.story.objective(), "premio": "", "ic": "", "map": "", "alvo": M.story.marker_target()}
+		return {"cab": "MISSÃO", "t": M.story.objective(), "premio": "", "ic": "", "map": M.story.marker_map(), "alvo": M.story.marker_target()}
 	var pid: String = GS.current
 	var ac := maxi(0, int(GS.f("acoes", 0)))
 	var o := {"cab": "%s, %s" % [DIAS.get(dia(), ""), HORA[pid]], "acoes": ac, "premio": "", "ic": "", "map": "", "alvo": "", "t": ""}

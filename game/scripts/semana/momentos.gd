@@ -115,14 +115,14 @@ static func zap_tela(M) -> void:
 	mc.add_child(body); mc.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(mc)
 	var hora := 18 + randi() % 3
 	var mi := randi() % 40
-	for m in msgs.slice(maxi(0, msgs.size() - 5)):
+	for m in msgs.slice(maxi(0, msgs.size() - 4)):
 		var b := PanelContainer.new()
 		var bs := UiTheme.box(Color("ffffff"), Color("c8bfb0"), 1, 8, 1.0); bs.set_content_margin_all(6)
 		b.add_theme_stylebox_override("panel", bs); b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var bv := VBoxContainer.new(); bv.add_theme_constant_override("separation", 1); b.add_child(bv)
-		bv.add_child(UiTheme.label(String(m["q"]), 11, (ZAP_COR.get(String(m["q"]), Color("808080")) as Color).darkened(0.25)))
-		var t := UiTheme.label(String(m["t"]), 12, Color("2a2018"))
-		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size = Vector2(430, 0); bv.add_child(t)
+		bv.add_child(UiTheme.label(String(m["q"]), 13, (ZAP_COR.get(String(m["q"]), Color("808080")) as Color).darkened(0.25)))
+		var t := UiTheme.label(String(m["t"]), 16, Color("2a2018"))
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size = Vector2(520, 0); bv.add_child(t)
 		mi += 1 + randi() % 6
 		var h := UiTheme.label("%02d:%02d" % [hora, mi % 60], 9, Color("8a8078")); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; bv.add_child(h)
 		body.add_child(b)
@@ -167,13 +167,13 @@ static func caderneta_tela(M) -> void:
 	for it in L.slice(0, 7):
 		k += 1; total += float(it[1])
 		var row := HBoxContainer.new(); row.custom_minimum_size = Vector2(400, 0)
-		var a := UiTheme.label("%d. %s" % [k, String(it[0])], 14, Color("2a2a6a")); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(a); row.add_child(UiTheme.label(GS.brl(float(it[1])), 14, Color("a01818")))
+		var a := UiTheme.label("%d. %s" % [k, String(it[0])], 16, Color("2a2a6a")); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(a); row.add_child(UiTheme.label(GS.brl(float(it[1])), 16, Color("a01818")))
 		v.add_child(row)
 	if L.is_empty(): v.add_child(UiTheme.label("Ninguém deve nada. O Osvaldo tá desconfiado.", 13, Color("2a2a6a")))
-	v.add_child(UiTheme.label("TOTAL PENDURADO: %s" % GS.brl(total), 15, Color("7a1e1e")))
+	v.add_child(UiTheme.label("TOTAL PENDURADO: %s" % GS.brl(total), 17, Color("7a1e1e")))
 	for pid in ["adilson", "tonhao", "osvaldo"]:
-		if apelido(pid) != "": v.add_child(UiTheme.label("Obs.: %s agora atende por \"%s\"." % [String(GS.NAMES[pid]).split(" ")[0], apelido(pid)], 11, Color("3a3a3a")))
+		if apelido(pid) != "": v.add_child(UiTheme.label("Obs.: %s agora atende por \"%s\"." % [String(GS.NAMES[pid]).split(" ")[0], apelido(pid)], 14, Color("3a3a3a")))
 	var hint := UiTheme.label("toque para continuar", 10, Color("6a6058")); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(hint)
 	Sfx.play("carta", -4)

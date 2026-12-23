@@ -291,6 +291,7 @@ func _draw() -> void:
 	MgUi.combo(self, Vector2(size.x / 2, size.y * 0.30), cseq, cseq_t)
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.8))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

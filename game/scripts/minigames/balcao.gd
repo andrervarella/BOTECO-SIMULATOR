@@ -507,7 +507,7 @@ func _draw() -> void:
 		var x := _slot_x(i)
 		var sc := clampf(H / 150.0, 2.0, 3.2)
 		var topo := by - 52 * sc
-		var bw := minf(150.0, W * 0.24); var bh := 54.0
+		var bw := minf(206.0, W * 0.27); var bh := 68.0
 		var br := Rect2(x - bw / 2, topo - bh - 6, bw, bh)
 		var urg: float = 1.0 - clampf(float(s["pat"]) / float(s["pat_max"]), 0, 1)
 		var trem := Vector2(sin(_t * 40) * 2.0 * urg * urg, 0)
@@ -519,7 +519,7 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([br.position + Vector2(bw / 2 - 6, bh), br.position + Vector2(bw / 2 + 6, bh), br.position + Vector2(bw / 2, bh + 8)]), cor_b)
 		var ic: Texture2D = _ic.get(s["item"])
 		if ic: draw_texture_rect(ic, Rect2(br.position + Vector2(3, 4), Vector2(30, 30)), false)
-		_wrap(String(s["fala"]), Rect2(br.position + Vector2(34, 2), Vector2(bw - 37, bh - 12)), 10, Color("2a1a10"), false)
+		_wrap(String(s["fala"]), Rect2(br.position + Vector2(34, 2), Vector2(bw - 37, bh - 12)), 13, Color("2a1a10"), false)
 		var pb := Rect2(br.position.x + 4, br.end.y - 8, bw - 8, 5)
 		draw_rect(pb, Color(0, 0, 0, 0.5))
 		draw_rect(Rect2(pb.position, Vector2(pb.size.x * (1.0 - urg), 5)), UiTheme.GREEN.lerp(UiTheme.RED, urg))
@@ -717,6 +717,7 @@ func _cor_carne(v: float) -> Color:
 	return Color("7a3e1c").lerp(Color("1e1410"), clampf((v - 0.85) / 0.3, 0, 1))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.85))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

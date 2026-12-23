@@ -152,7 +152,7 @@ func _ready() -> void:
 	if UiTheme.title_font() != null: obj_head.add_theme_font_override("font", UiTheme.title_font())
 	obj_top.add_child(obj_head)
 	obj_pts = _Bolinhas.new(); obj_top.add_child(obj_pts)
-	obj_l = UiTheme.label("", 13, UiTheme.TINTA)
+	obj_l = UiTheme.label("", 14, UiTheme.TINTA)
 	obj_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	obj_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	obj_l.custom_minimum_size = Vector2(158, 0)
@@ -164,7 +164,7 @@ func _ready() -> void:
 	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(toasts)
 	toasts.anchor_left = 0.5; toasts.anchor_right = 0.5
-	toasts.offset_left = -140; toasts.offset_right = 140; toasts.offset_top = 44
+	toasts.offset_left = -160; toasts.offset_right = 185; toasts.offset_top = 44
 	GS.changed.connect(refresh)
 	GS.toast.connect(_toast)
 	refresh()
@@ -255,7 +255,9 @@ func voa_moedas() -> void:
 	pp.tween_property(lata_box, "modulate", Color(1.8, 1.7, 0.9), 0.12); pp.tween_property(lata_box, "modulate", Color.WHITE, 0.4)
 
 var _recent := {}
+var mudo := false   # enquanto o cartão de desfecho já mostra os pontos, o aviso não repete
 func _toast(text: String, kind: String) -> void:
+	if mudo and kind != "money" and kind != "achv": return
 	var now := Time.get_ticks_msec()
 	if _recent.get(text, 0) > now - 800:
 		return
@@ -271,12 +273,12 @@ func _toast(text: String, kind: String) -> void:
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", UiTheme.tex("panel", 12, 10, 6, 12, 8))
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := UiTheme.label(text, 13, col)
+	var l := UiTheme.label(text, 16, col, 4)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pc.add_child(l)
 	toasts.add_child(pc)
-	if toasts.get_child_count() > 4:
+	if toasts.get_child_count() > 3:
 		toasts.get_child(0).queue_free()
 	pc.modulate.a = 0.0
 	var tw := create_tween()

@@ -65,6 +65,11 @@ static func cover(ci: CanvasItem, tex: Texture2D, W: float, H: float, mod := Col
 	ci.draw_texture_rect(tex, Rect2(off, Vector2(tex.get_width(), tex.get_height()) * k), false, mod)
 	return [k, off]
 
+## Maior letra que ainda cabe na largura (nunca abaixo de 12).
+static func cabe(txt: String, larg: float, fs: int) -> int:
+	while fs > 12 and ThemeDB.fallback_font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > larg: fs -= 1
+	return fs
+
 ## Faixa escura translúcida para o texto do HUD do minigame ficar legível sobre o cenário.
 static func faixa(ci: CanvasItem, y: float, h: float, W: float, a := 0.55) -> void:
 	ci.draw_rect(Rect2(0, y, W, h), Color(0.05, 0.03, 0.02, a))

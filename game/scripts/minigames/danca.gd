@@ -282,6 +282,7 @@ func _sprite(tx: Texture2D, feet: Vector2, row: int, col: int, sc: float, mod: C
 	draw_texture_rect_region(tx, r, Rect2(col * cell, row * cell, cell, cell), mod)
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.85))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

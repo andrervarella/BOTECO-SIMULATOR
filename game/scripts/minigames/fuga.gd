@@ -286,7 +286,7 @@ func _draw() -> void:
 		MgUi.faixa(self, H - 30, 30, W, 0.5)
 		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5, 10), Color("120f0d"))
 		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5 * (1.0 - k), 10), UiTheme.ORANGE)
-		draw_string(ThemeDB.fallback_font, Vector2(0, H - 22), "arrasta o Adilson (ou toca) pra outro esconderijo", HORIZONTAL_ALIGNMENT_CENTER, W, 11, Color(UiTheme.CREAM, 0.8))
+		draw_string(ThemeDB.fallback_font, Vector2(0, H - 22), "arrasta o Adilson (ou toca) pra outro esconderijo", HORIZONTAL_ALIGNMENT_CENTER, W, 14, Color(UiTheme.CREAM, 0.8))
 	# bolinhas das rodadas
 	for i in rounds:
 		var c := Vector2(W / 2 - (rounds - 1) * 9 + i * 18, 84)

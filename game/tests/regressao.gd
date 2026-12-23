@@ -313,6 +313,37 @@ func _ready() -> void:
 			for t3 in todas_falas[p3]:
 				if not fonte.contains(String(t3).replace("\"", "\\\"")) and not fonte.contains(String(t3)): orfas.append(p3 + ": " + String(t3).left(50))
 	ok(orfas.is_empty(), "toda gravação do manifesto ainda tem um balão com o mesmo texto " + str(orfas))
+	# primeiros 10 minutos (23/12)
+	var ar: Array = UiTheme.arremate("Às sete da noite o bairro inteiro vai saber. Inclusive o atual namorado da Sandra, que é segurança.")
+	ok(ar[1] == "Inclusive o atual namorado da Sandra, que é segurança.", "a tirada final do cartão ganha destaque")
+	ok(UiTheme.arremate("Um bilhete da ex: 'É o que você vale. Traz o troco.'")[1] == "", "o destaque não corta frase entre aspas")
+	for x in ["fumaca_preta", "fumaca_cinza", "fumaca_leve", "explode", "garrafa", "engradado", "chave13", "fenda", "barata", "pao", "boleto", "pneu", "terco", "radinho", "buraco"]:
+		ok(ResourceLoader.exists("res://assets/props/cena/fx_%s.png" % x), "arte dos primeiros minutos: " + x)
+	GS.new_game()
+	for pl in [[1, 2, 3], [3]]:   # sem tocar em nada perde garrafa; quem acompanha a pilha entrega quase tudo
+		for joga in [false, true]:
+			var eq = load("res://scripts/minigames/equilibra.gd").new(pl)
+			eq.size = Vector2(780, 360); eq.autoplay = joga
+			add_child(eq); eq.size = Vector2(780, 360)
+			var guarda := 0
+			while not eq._done and guarda < 6000: eq._passo(1.0 / 60.0); guarda += 1
+			print("  equilibra ", pl, " joga=", joga, " garrafas ", eq.garrafas, "/", eq.total, " em ", guarda / 60.0, " s")
+			ok(eq._done, "equilibra sempre termina")
+			if joga: ok(float(eq.garrafas) / eq.total >= 0.7, "equilibra: quem acompanha a pilha se dá bem")
+			else: ok(float(eq.garrafas) / eq.total < 0.6, "equilibra: largar o dedo custa garrafa")
+			eq.queue_free()
+	# dedo que nunca sai da tela continua mandando nas viagens 2 e 3 (achado do revisor)
+	var eqd = load("res://scripts/minigames/equilibra.gd").new([1, 2, 3])
+	add_child(eqd); eqd.size = Vector2(780, 360)
+	var td := InputEventScreenTouch.new(); td.pressed = true; td.position = Vector2(300, 200); eqd._gui_input(td)
+	var dx := 300.0; var g2 := 0
+	while not eqd._done and g2 < 6000:
+		dx += clampf((eqd.topo + eqd.vt * 0.75 - eqd.foot) / 1.25, -7.0, 7.0)
+		var dr := InputEventScreenDrag.new(); dr.position = Vector2(dx, 200); eqd._gui_input(dr)
+		eqd._passo(1.0 / 60.0); g2 += 1
+	print("  dedo segurado: ", eqd.garrafas, "/", eqd.total)
+	ok(eqd.garrafas >= 25, "equilibra: dedo sempre na tela não perde o controle")
+	eqd.queue_free()
 	GS.new_game()
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)

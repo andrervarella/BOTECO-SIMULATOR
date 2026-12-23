@@ -68,7 +68,7 @@ func _ready() -> void:
 	_prev_music = Sfx.current_music
 	Sfx.music("forro")
 	msg = "O FIADO ATACA!"
-	sub = "Segure pra andar. Roube do prato quando o Cícero virar pra brasa, ou faça carinha de coitado na mesa dos clientes."
+	sub = "Segure pra andar. Roube do prato quando o Cícero virar, ou faça carinha de coitado na mesa."
 	_plan("costas")
 
 func _exit_tree() -> void:
@@ -327,22 +327,22 @@ func _draw() -> void:
 		if sitting:
 			draw_rect(Rect2(dx - 40, top - 14, 80, 8), Color("120f0d"))
 			draw_rect(Rect2(dx - 40, top - 14, 80 * coitado, 8), UiTheme.BLUE)
-			draw_string(_font, Vector2(dx - 80, top - 20), "carinha de coitado...", HORIZONTAL_ALIGNMENT_CENTER, 160, 11, UiTheme.BLUE)
+			draw_string(_font, Vector2(dx - 80, top - 20), "carinha de coitado...", HORIZONTAL_ALIGNMENT_CENTER, 160, 14, UiTheme.BLUE)
 		if _hidden() and sev != "costas":
-			draw_string(_font, Vector2(dx - 60, top - 6), "escondido", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, UiTheme.GREEN)
+			draw_string(_font, Vector2(dx - 60, top - 6), "escondido", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, UiTheme.GREEN)
 	if sev == "perseguindo":
 		draw_rect(Rect2(W * 0.3, 100, W * 0.4, 12), Color("120f0d"))
 		draw_rect(Rect2(W * 0.3, 100, W * 0.4 * chase, 12), UiTheme.RED)
 		draw_string(_font, Vector2(0, 132), "TOQUE RÁPIDO! TOQUE RÁPIDO!", HORIZONTAL_ALIGNMENT_CENTER, W, 18, UiTheme.YELLOW)
 	draw_string(_font, Vector2(0, 30), msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, UiTheme.YELLOW)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 54), sub, HORIZONTAL_ALIGNMENT_CENTER, W - 40, 12, UiTheme.CREAM)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 54), sub, HORIZONTAL_ALIGNMENT_CENTER, W - 40, MgUi.cabe(sub, W - 44, 14), UiTheme.CREAM)
 	draw_string(_font, Vector2(16, 84), "Espetinhos: %d/%d" % [got, need], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiTheme.GREEN)
 	draw_string(_font, Vector2(W - 120, 84), "Chances: %d" % lives, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiTheme.RED)
 	if _pop > 0:
 		draw_string(_font, Vector2(_px(x) - 100, ground - 150 - (1.0 - _pop) * 30), _pop_txt, HORIZONTAL_ALIGNMENT_CENTER, 200, 26, UiTheme.YELLOW)
 	if _flash > 0:
 		draw_rect(Rect2(0, 0, W, H), Color(1, 0.2, 0.1, _flash * 0.3))
-	draw_string(ThemeDB.fallback_font, Vector2(0, H - 8), "SEGURE pra andar  •  pare na mesa pra fazer carinha de coitado  •  atrás do isopor ninguém te vê", HORIZONTAL_ALIGNMENT_CENTER, W, 11, Color(UiTheme.CREAM, 0.85))
+	draw_string(ThemeDB.fallback_font, Vector2(0, H - 8), "SEGURE pra andar  •  na mesa: carinha de coitado  •  no isopor ninguém te vê", HORIZONTAL_ALIGNMENT_CENTER, W, 14, Color(UiTheme.CREAM, 0.85))
 	MgUi.combo(self, Vector2(size.x / 2, size.y * 0.30), cseq, cseq_t)
 
 func _prop(key: String, cx: float, ground: float, h: float, pad_bottom: int) -> void:
