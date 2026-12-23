@@ -123,3 +123,7 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 #   Custo real: cerca de metade de 1 crédito por letra. Cota renova em 11/01/2027.
 
 # 23/12: 16 falas novas nas vozes aprovadas (cu_*, en_*, bum_1, cap_*). nelsinho/cu_1 e genivaldo/en_2 regravadas mais calmas (a 1ª saiu +50% aguda). adilson/cu_1 (grito) ficou +31%.
+
+# 23/12 (17h): 40 falas novas da Vassourada (vs_*) nas vozes aprovadas, eleven_v4, texto puro. Textos em game/scripts/minigames/vassourada.gd (FALAS).
+#   Medição contra as aprovadas: timbre dentro da faixa em todos. Tom: Naldo cantando +1%, gemidos/gritos do Naldo +29% (de propósito, está apanhando),
+#   Osvaldo +17% (gritando), Firmino +16%, Genivaldo +5%, Gumercindo +10%, Zé Maria -1%. Naldo (canto) e Genivaldo foram regravados mais calmos.
