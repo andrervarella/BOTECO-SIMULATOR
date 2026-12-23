@@ -332,19 +332,17 @@ func _ready() -> void:
 			if joga: ok(float(eq.garrafas) / eq.total >= 0.7, "equilibra: quem acompanha a pilha se dá bem")
 			else: ok(float(eq.garrafas) / eq.total < 0.6, "equilibra: largar o dedo custa garrafa")
 			eq.queue_free()
-	# vassourada no Naldo (23/12): sem tocar perde, tocando na hora ganha, tocar à toa não ganha
-	for modo in ["parado", "joga", "martela"]:
+	# vassourada no Naldo (23/12, 2ª versão): largar o dedo perde; quem se posiciona expulsa as 3 vezes
+	for modo in ["parado", "joga", "joga", "joga", "joga"]:
 		var vs = load("res://scripts/minigames/vassourada.gd").new()
 		vs.autoplay = modo == "joga"
-		add_child(vs); vs.size = Vector2(780, 360); vs._encaixa()
+		add_child(vs)
 		var gv := 0
-		while not vs._fim and gv < 9000:
-			vs._passo(1.0 / 60.0); gv += 1
-			if modo == "martela" and gv % 12 == 0 and not vs._alvos.is_empty(): vs._toque(vs._pt(vs._alvos[0]["p"]))
-		print("  vassourada ", modo, ": ", vs.acertos, " acertos, ", vs.erros, " erros em ", gv / 60.0, " s")
+		while not vs._fim and gv < 9000: vs._passo(1.0 / 60.0); gv += 1
+		print("  vassourada ", modo, ": ", vs.rodada, " expulsões, ", vs.golpes, " golpes, música ", snappedf(vs.cantou, 0.1), " em ", gv / 60.0, " s")
 		ok(vs._fim, "vassourada sempre termina")
-		if modo == "joga": ok(vs.acertos >= vs.META, "vassourada: no ritmo expulsa o Naldo")
-		else: ok(vs.acertos < vs.META, "vassourada: " + modo + " não ganha")
+		if modo == "joga": ok(vs.rodada >= 3, "vassourada: quem se posiciona expulsa o Naldo")
+		else: ok(vs.rodada == 0, "vassourada: parado perde")
 		vs.queue_free()
 	# dedo que nunca sai da tela continua mandando nas viagens 2 e 3 (achado do revisor)
 	var eqd = load("res://scripts/minigames/equilibra.gd").new([1, 2, 3])

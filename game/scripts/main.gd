@@ -1598,7 +1598,7 @@ const MG_PRIMEIRA := {
 	"espetinho": ["ESPETINHO", "Segure pra andar. Pegue do prato quando o Cícero virar pra brasa."],
 	"goleiro": ["GOLEIRO", "ARRASTE o dedo e bote a cara do Genivaldo na frente da bola."],
 	"equilibra": ["CERVEJA NA CABEÇA", "ARRASTE o dedo pra deixar o Adilson bem embaixo da pilha. Torceu demais, cai garrafa. E garrafa quebrada sai do seu bolso."],
-	"vassourada": ["VASSOURADA", "TOQUE na tampinha quando o anel encostar nela. Vermelho com X: não bata. Quatro erros e o Naldo canta até o fim."],
+	"vassourada": ["VASSOURADA", "ARRASTE o dedo pra correr com o Osvaldo. Perto do Naldo ele bate sozinho, e o Naldo voa pro lado contrário: mande ele pela PORTA antes da música acabar."],
 	"tijolo": ["OBRA", "Toque na tela pra soltar o tijolo bem em cima da fiada de baixo."],
 	"truco": ["TRUCO", "Toque na carta pra jogar. Com mão boa, peça TRUCO; se o outro pedir e sua mão for fraca, corra."],
 }
