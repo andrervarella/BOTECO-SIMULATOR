@@ -184,6 +184,11 @@ func open_minis() -> void:
 	L.add_child(sc)
 	_wl(v, "MINIGAMES", 20, UiTheme.YELLOW)
 	_wl(v, "Escolha um e jogue direto. Seu jogo salvo não muda.", 14)
+	if not Sfx._extra_ok:   # no celular as músicas e vozes chegam depois do jogo abrir
+		var av := UiTheme.label("Baixando músicas e vozes... espere um pouquinho pra jogar com som completo.", 15, UiTheme.ORANGE, 3)
+		av.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(av)
+		var tm := Timer.new(); tm.wait_time = 0.5; tm.autostart = true; av.add_child(tm)
+		tm.timeout.connect(func(): if Sfx._extra_ok: av.text = "Som completo. Pode jogar!"; av.add_theme_color_override("font_color", UiTheme.GREEN); tm.stop())
 	var g := GridContainer.new(); g.columns = 2
 	g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8)
 	v.add_child(g)
