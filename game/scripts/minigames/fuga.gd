@@ -1,327 +1,462 @@
 extends Control
-## FUJA DO BRUTÃO: o namorado da Sandra Furacão (segurança, 1,98 m) ouviu a dedicatória na Bira FM
-## e veio atrás do Adilson no bar. Quatro esconderijos; a cada rodada o Brutão fareja um deles e vai até lá.
-## Toque num esconderijo para mudar de lugar antes que ele chegue. Nas últimas rodadas ele muda de ideia no meio.
-## Pego = desfecho de vergonha (sem violência). Sobreviveu às rodadas = fuga do século.
-## Cenário e caçador em pixel art do PixelLab; os esconderijos são as coisas de verdade do cenário.
+## FUJA DO BRUTÃO (refeito em 23/12/2026 a pedido do André): esconde-esconde de lado, com todo mundo de corpo inteiro e animado.
+## O Adilson corre pro seu dedo; solte (ou toque) em cima de um esconderijo e ele se esconde DE VERDADE:
+## agachado atrás do freezer, deitado embaixo da mesa de sinuca, atrás dos engradados, dentro do banheiro.
+## Pegue mala, chapéu e chinelo espalhados pelo bar e saia pela porta da esquerda.
+## O Brutão anda com a lanterna: dentro da luz ele te vê (medidor "!"), corre atrás e, de vez em quando, avisa e revista um esconderijo.
+## Esconderijo não é eterno: ficou parado demais, ele fareja. Três pegadas e acabou.
 
 signal finished(result: Dictionary)
 
-var SPOTS := ["Freezer", "Mesa de sinuca", "Engradados", "Banheiro"]
-var hunter := "BRUTÃO"
-var titulo := "FUJA DO BRUTÃO!"
-var intro := "O namorado da Sandra é segurança e ouviu a rádio. Toque num esconderijo para trocar de lugar antes que ele chegue."
-var hunter_cor := Color("15151a")
-# cenário (PixelLab) e onde fica cada esconderijo na imagem 688x384
-var bg_path := "res://assets/ui/minigames/fuga_bg1.png"
-var sprite_path := "res://assets/ui/minigames/fuga_brutao.png"
-var spot_rects: Array = [Rect2(36, 222, 146, 104), Rect2(206, 228, 196, 84), Rect2(422, 104, 122, 206), Rect2(576, 124, 82, 184)]
-var chao := 352.0
-var _bg: Texture2D
-var _spr: Texture2D
+const BG := "res://assets/ui/minigames/fuga_bg1.png"
+const CH := 176.0
+const CA := 144.0
+const CHAO := 356.0             # linha do pé na imagem 688x384
+## esconderijo: x onde ele se enfia, nome, modo (atras/baixo/lado/dentro), pedaço do cenário que tampa ele, piada
+const SPOTS := [
+	{"x": 104.0, "n": "FREEZER", "m": "atras", "tampa": Rect2(34, 224, 148, 100), "topo": Vector2(118, 232), "p": "Tá gelado aqui... igual o coração da Sandra."},
+	{"x": 302.0, "n": "MESA DE SINUCA", "m": "baixo", "tampa": Rect2(204, 226, 198, 48), "topo": Vector2(300, 311), "p": "Debaixo da mesa. Cheiro de giz e de chulé."},
+	{"x": 540.0, "n": "ENGRADADOS", "m": "lado", "tampa": Rect2(424, 100, 116, 214), "topo": Vector2(534, 312), "p": "Atrás dos engradados. Vazio, que nem o seu bolso."},
+	{"x": 616.0, "n": "BANHEIRO", "m": "dentro", "tampa": Rect2(584, 128, 62, 182), "topo": Vector2(614, 190), "p": "No banheiro do bar. Pior que apanhar."},
+]
+const COISAS := [["mala", "MALA"], ["chapeu", "CHAPÉU"], ["chinelo", "CHINELO"]]
+const SAIDA := 14.0
+const FALAS := ["CADÊ O MAGRELO DA DEDICATÓRIA?!", "Sinto cheiro de perfume barato...", "SAI DAÍ, ADILSON!", "Eu sou segurança, eu acho qualquer um!"]
+const FAREJA := {"FREEZER": "Tem coisa nesse freezer...", "MESA DE SINUCA": "Deixa eu ver embaixo dessa mesa...", "ENGRADADOS": "Esse engradado tá respirando?", "BANHEIRO": "Ocupado, é? Vamo ver quem tá aí."}
+
+var autoplay := false
+var done := false
+var vidas := 3
+var pegos := 0
+var itens := []               # {x, i, pego}
+# Adilson
+var ax := 302.0
+var a_dir := 1.0
+var a_corre := false
+var escondido := 1            # índice do esconderijo ou -1
+var _esc_t := 0.0             # tempo parado no mesmo esconderijo
+var destino := -1.0
+var quer_spot := -1
+var _dedo := -99
+var _so_toque := false
+var _pego_t := 0.0
+# Brutão
+var bx := 660.0
+var b_dir := -1.0
+var b_est := "anda"           # anda | olha | fareja | corre | achou
+var b_alvo := 500.0
+var b_para := 500.0
+var b_t := 0.0
+var b_spot := -1
+var susp := 0.0
+var b_fala := ""
+var b_fala_t := 99.0
+var distrai_usado := false
+var _btn := Rect2()
+var _t := 0.0
+var _intro := 1.8
+var _msg := ""
+var _msg_t := 99.0
+var _msg_cor := UiTheme.CREAM
+var _est := []
+var _po := []
+var _shake := 0.0
+var _passo_t := 0.0
 var _k := 1.0
 var _off := Vector2.ZERO
-var _dir := 0             # 0 parado (de frente), 1 direita, -1 esquerda
-var _anim := 0.0
-var PIADAS := {
-	"Freezer": "Tá gelado aqui... igual o coração da Sandra.",
-	"Mesa de sinuca": "Debaixo da mesa. Cheiro de giz e de chulé.",
-	"Engradados": "Atrás dos engradados. Vazio, que nem o seu bolso.",
-	"Banheiro": "No banheiro do bar. Pior que apanhar.",
-}
-var FALAS := ["CADÊ O MAGRELO DA DEDICATÓRIA?!", "Sinto cheiro de perfume barato...", "SAI DAÍ, ADILSON!", "Eu sou segurança, eu acho qualquer um!"]
-
-var rounds := 5
-var rnd := 0
-var me := 0                 # esconderijo do Adilson
-var target := 0             # onde o Brutão vai olhar
-var fake_to := -1           # mudança de ideia no meio do caminho
-var brutao_x := 0.0
-var from_x := 0.0
-var t := 0.0
-var dur := 2.4
-var phase := "intro"        # intro, walk, check, end
-var msg := ""
-var sub := ""
-var done := false
-var autoplay := false
-var _auto_t := 0.0
+var _tex := {}
 var _font: Font
-var _boxes: Array = []
-var _shake := 0.0
-var _por: Texture2D
-# uma ajuda do bar por partida: alguém distrai o caçador e ele vai pro lugar errado
-var distrai_usado := false
-var distrai_txt := "O Firmino gritou TRUCO! e o caçador olhou pro lado errado."
-var _btn := Rect2()
-var _pulo := 0.0           # o Adilson dá um pulinho quando troca de lugar
-var _perto := 0.0          # 0..1: o quanto o caçador está chegando em você
 
-## Mesma brincadeira com outro caçador (ex.: o sargento da pensão). cfg: hunter, titulo, intro, spots, piadas, falas, cor.
-func _init(cfg := {}) -> void:
-	if cfg.is_empty(): return
-	hunter = cfg.get("hunter", hunter); titulo = cfg.get("titulo", titulo); intro = cfg.get("intro", intro)
-	SPOTS = cfg.get("spots", SPOTS); PIADAS = cfg.get("piadas", PIADAS); FALAS = cfg.get("falas", FALAS)
-	hunter_cor = cfg.get("cor", hunter_cor)
-	bg_path = cfg.get("bg", bg_path); sprite_path = cfg.get("sprite", sprite_path)
-	spot_rects = cfg.get("spot_rects", spot_rects); chao = cfg.get("chao", chao)
-	distrai_txt = cfg.get("distrai", distrai_txt)
+func _init(_cfg := {}) -> void: pass
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
-	if ResourceLoader.exists("res://assets/chars/adilson.png"):
-		var at := AtlasTexture.new(); at.atlas = load("res://assets/chars/adilson.png"); at.region = Rect2(0, 0, 64, 64)
-		_por = at
-	if ResourceLoader.exists(bg_path): _bg = load(bg_path)
-	if ResourceLoader.exists(sprite_path): _spr = load(sprite_path)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	await get_tree().process_frame
-	_layout()
-	resized.connect(_relayout)
-	me = randi() % SPOTS.size()
-	brutao_x = size.x + 40
-	msg = titulo
-	sub = intro
+	_font = ThemeDB.fallback_font
+	for q in [["bg", BG], ["a", "res://assets/ui/minigames/fuga_adilson_v2.png"], ["b", "res://assets/ui/minigames/fuga_brutao_v3.png"],
+			["deitado", "res://assets/ui/minigames/fuga_deitado.png"], ["espia", "res://assets/ui/minigames/fuga_espia.png"],
+			["mala", "res://assets/props/cena/mala.png"], ["chapeu", "res://assets/props/cena/chapeu.png"], ["chinelo", "res://assets/props/cena/chinelo.png"]]:
+		if ResourceLoader.exists(q[1]): _tex[q[0]] = load(q[1])
+	var xs := [205.0, 412.0, 566.0]
+	xs.shuffle()
+	for i in 3: itens.append({"x": xs[i], "i": i, "pego": false})
+	_avisa("Pegue suas 3 coisas e saia pela porta da ESQUERDA!", UiTheme.YELLOW, 4.0)
 	Sfx.play("porta", -4)
-	await get_tree().create_timer(2.6).timeout
-	_new_round()
+	_bfala(FALAS[0])
 
-func _layout() -> void:
-	_boxes = []
-	var W := size.x; var H := size.y
-	_lay_w = W
-	_btn = Rect2(W - 150, 86, 138, 36)
-	if _bg:
-		_k = maxf(W / _bg.get_width(), H / _bg.get_height())
-		# preso embaixo: corta o teto (a faixa de texto fica lá) e mostra o chão onde o caçador anda
-		_off = Vector2((W - _bg.get_width() * _k) / 2.0, H - _bg.get_height() * _k)
-	for r in spot_rects:
-		var rr: Rect2 = r
-		_boxes.append(Rect2(_off + rr.position * _k, rr.size * _k))
-
-## A tela mudou de tamanho (tela cheia, virar o celular): refaz as áreas de toque no lugar certo.
-func _relayout() -> void:
-	var rel := brutao_x
-	var w0 := _lay_w
-	_layout()
-	if w0 > 1.0: brutao_x = rel * size.x / w0; from_x = from_x * size.x / w0
-	queue_redraw()
-
-var _lay_w := 0.0
-func _cx(i: int) -> float:
-	return _boxes[i].get_center().x
-
-func _new_round() -> void:
-	rnd += 1
-	if rnd > rounds:
-		_end(true); return
-	phase = "walk"; t = 0.0; _dir = 0
-	dur = maxf(1.25, 2.4 - 0.3 * (rnd - 1))
-	# ele quase sempre fareja onde você está: tem que trocar de lugar
-	target = me if randf() < 0.75 else (me + 1 + randi() % (SPOTS.size() - 1)) % SPOTS.size()
-	fake_to = -1
-	if rnd >= 3 and randf() < 0.6:
-		fake_to = (target + 1 + randi() % (SPOTS.size() - 1)) % SPOTS.size()
-	from_x = brutao_x
-	msg = "Rodada %d de %d" % [rnd, rounds]
-	sub = FALAS[randi() % FALAS.size()]
-	Sfx.play("tombo", -10)
-
-func _cur_target() -> int:
-	if fake_to >= 0 and t > dur * 0.5:
-		return fake_to
-	return target
+func _hand() -> float: return float(GS.f("mg_handicap", 0.0))
+func _avisa(t: String, c: Color, d := 2.2) -> void: _msg = t; _msg_cor = c; _msg_t = -d
+func _bfala(t: String) -> void: b_fala = t; b_fala_t = 0.0
+func _estoura(txt: String, x: float, y: float, fs: int, cor: Color, dur := 0.9) -> void:
+	_est.append({"txt": txt, "p": Vector2(x, y), "fs": fs, "cor": cor, "t": 0.0, "dur": dur})
+func onde_onomato() -> Vector2: return Vector2(-1, -1)
 
 func _process(delta: float) -> void:
-	_shake = maxf(0.0, _shake - delta * 3)
-	_pulo = maxf(0.0, _pulo - delta * 4)
-	if absf(size.x - _lay_w) > 1.0: _relayout()
-	if phase == "walk":
-		t += delta
-		var tg := _cur_target()
-		var k := clampf(t / dur, 0.0, 1.0)
-		if fake_to >= 0 and t > dur * 0.5:
-			if sub != "Não... ali! ALI!":
-				sub = "Não... ali! ALI!"; from_x = brutao_x; Sfx.play("ooh", -8)
-			k = clampf((t - dur * 0.5) / (dur * 0.5), 0.0, 1.0)
-		var nx := lerpf(from_x, _cx(tg), k * k * (3 - 2 * k))
-		_dir = 0 if absf(nx - brutao_x) < 0.15 else (1 if nx > brutao_x else -1)
-		_anim += delta * (9.0 if _dir != 0 else 0.0)
-		brutao_x = nx
-		_perto = (clampf(t / dur, 0.0, 1.0) if tg == me else 0.0)
-		if autoplay:
-			_auto_t += delta
-			if _auto_t > 0.4 and me == tg:
-				_auto_t = 0.0
-				_go((tg + 1 + randi() % (SPOTS.size() - 1)) % SPOTS.size())
-		if t >= dur:
-			_check()
+	var resto := minf(delta, 1.0)
+	while resto > 0.0:
+		var d := minf(resto, 1.0 / 60.0); _passo(d); resto -= d
 	queue_redraw()
 
-func _check() -> void:
-	phase = "check"; _dir = 2
-	var tg := _cur_target()
-	_shake = 1.0
-	if tg == me:
-		Sfx.play("fracasso", -2)
-		msg = "ACHEI!"
-		sub = "%s foi direto em: %s. Te achou!" % [hunter.capitalize(), SPOTS[me]]
-		await get_tree().create_timer(1.6).timeout
-		_end(false)
-	else:
-		Sfx.play("risada", -6)
-		msg = "Ufa!"
-		sub = "%s ...e ele olhou no lugar errado." % PIADAS[SPOTS[me]]
-		await get_tree().create_timer(1.5).timeout
-		_new_round()
-
-func _go(i: int) -> void:
-	if phase != "walk" or i == me:
+func _passo(d: float) -> void:
+	_t += d; _msg_t += d; b_fala_t += d; _intro = maxf(0.0, _intro - d)
+	_shake = maxf(0.0, _shake - d * 3.0)
+	for e in _est: e["t"] = float(e["t"]) + d
+	_est = _est.filter(func(e): return float(e["t"]) <= float(e["dur"]))
+	for p in _po: p["t"] = float(p["t"]) + d
+	_po = _po.filter(func(p): return float(p["t"]) < 0.5)
+	if done: return
+	if autoplay: _robo()
+	if _pego_t > 0.0:
+		_pego_t -= d
+		if _pego_t <= 0.0: _solta()
 		return
-	me = i
-	_pulo = 1.0
-	Sfx.play("tombo", -12)
+	if _intro > 0.0: return            # os dois largam juntos
+	_adilson(d)
+	if done: return
+	_brutao(d)
 
-## (21/12, gesto) ARRASTA o Adilson de um esconderijo pro outro (tocar no esconderijo também vale).
-var _arrasta := false
-var _dedo := Vector2.ZERO
-func _spot_em(pos: Vector2) -> int:
-	for i in _boxes.size():
-		if (_boxes[i] as Rect2).grow(6).has_point(pos): return i
-	return -1
+# ------------------------------------------------------------ ADILSON
+func _adilson(d: float) -> void:
+	a_corre = false
+	if escondido >= 0: _esc_t += d
+	if destino < 0.0: return
+	if escondido >= 0:
+		if quer_spot == escondido or absf(destino - ax) < 18.0: destino = -1.0; quer_spot = -1; return
+		escondido = -1; Sfx.play("tombo", -18)
+	var vel := 205.0
+	if absf(destino - ax) > 3.0:
+		a_dir = signf(destino - ax); a_corre = true
+		ax = move_toward(ax, destino, vel * d)
+		_passo_t += d
+		if _passo_t > 0.17: _passo_t = 0.0; _po.append({"p": Vector2(ax - a_dir * 10.0, CHAO), "t": 0.0})
+	for it in itens:
+		if not it["pego"] and absf(float(it["x"]) - ax) < 20.0:
+			it["pego"] = true; pegos += 1
+			Sfx.play("moedas", -8)
+			_estoura("%s!" % COISAS[it["i"]][1], ax, CHAO - 150.0, 26, Color("2fb457"))
+			if pegos == 3: _avisa("PEGOU TUDO! Corre pra PORTA, na esquerda!", UiTheme.GREEN, 3.0)
+			else: _avisa("Falta %d." % (3 - pegos), UiTheme.CREAM)
+	if pegos >= 3 and ax <= SAIDA + 14.0: _fim(true); return
+	if absf(destino - ax) <= 3.0:
+		if quer_spot >= 0:
+			escondido = quer_spot; _esc_t = 0.0; a_corre = false
+			Sfx.play("tombo", -14); _avisa(SPOTS[escondido]["p"], UiTheme.CREAM)
+			# se enfiou na cara dele: não adianta
+			if b_est == "corre" and absf(bx - ax) < 95.0: _pegou()
+		if _dedo == -99 or quer_spot >= 0: destino = -1.0
+		quer_spot = -1
 
-func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseMotion and _arrasta:
-		_dedo = e.position; accept_event(); return
-	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
-	var pos: Vector2 = e.position
-	accept_event()
-	if e.pressed:
-		if _btn.grow(6).has_point(pos):
-			_distrai(); return
-		var i := _spot_em(pos)
-		if i == me and phase == "walk":
-			_arrasta = true; _dedo = pos     # pegou o Adilson: arrasta
-		elif i >= 0:
-			_go(i)
-	elif _arrasta:
-		_arrasta = false
-		var j := _spot_em(pos)
-		if j >= 0: _go(j)
+func _visivel() -> bool: return escondido < 0
 
-func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo:
-		var k: int = e.keycode
-		if k >= KEY_1 and k <= KEY_4: _go(k - KEY_1)
-		elif k == KEY_SPACE: _distrai()
-		elif k == KEY_LEFT or k == KEY_A: _go(maxi(0, me - 1))
-		elif k == KEY_RIGHT or k == KEY_D: _go(mini(SPOTS.size() - 1, me + 1))
+# ------------------------------------------------------------ BRUTÃO
+func _nivel() -> float: return float(pegos) + _hand()
+func _alcance() -> float: return 205.0
 
-## Ajuda do bar (uma vez): o caçador vai pra um lugar onde você NÃO está.
-func _distrai() -> void:
-	if distrai_usado or phase != "walk": return
-	distrai_usado = true
-	fake_to = -1
-	target = (me + 1 + randi() % (SPOTS.size() - 1)) % SPOTS.size()
-	from_x = brutao_x; t = minf(t, dur * 0.35)
-	sub = distrai_txt
-	Sfx.play("ooh", -4); Sfx.play("risada", -8)
+func _na_luz() -> bool:
+	if not _visivel(): return false
+	var dx := (ax - bx) * b_dir
+	return dx > -14.0 and dx < _alcance()
 
-func _end(win: bool) -> void:
+func _brutao(d: float) -> void:
+	b_t += d
+	if b_est != "corre":
+		if _na_luz():
+			var perto := absf(ax - bx) < 90.0
+			susp += d * (3.0 if perto else 1.45 + 0.15 * _nivel())
+			if susp >= 1.0: _viu(); return
+		else: susp = maxf(0.0, susp - d * 0.8)
+	match b_est:
+		"anda":
+			_anda_ate(b_alvo, 62.0 + 9.0 * _nivel(), d)
+			if absf(bx - b_alvo) < 2.0: b_est = "olha"; b_t = 0.0
+		"olha":
+			if b_t > 1.15:
+				_decide()
+		"fareja":
+			_anda_ate(b_para, 84.0 + 9.0 * _nivel(), d)
+			if absf(bx - b_para) < 3.0 or b_t > 7.0: b_est = "revista"; b_t = 0.0; b_dir = signf(float(SPOTS[b_spot]["x"]) - bx + 0.01)
+		"revista":
+			if b_t > 0.62 and b_t - d <= 0.62:
+				if escondido == b_spot: _pegou(); return
+				Sfx.play("meme_grilo", -10); _bfala("Ué. Ninguém.")
+			if b_t > 1.15: b_est = "anda"; _novo_rumo()
+		"corre":
+			if _visivel():
+				_anda_ate(ax, 176.0 + 7.0 * _nivel(), d)
+				if absf(ax - bx) < 26.0: _pegou(); return
+				if absf(ax - bx) > 330.0: _perdeu()
+			else:
+				_anda_ate(ax, 130.0, d)
+				if absf(ax - bx) < 80.0: _perdeu()
+
+func _anda_ate(x: float, v: float, d: float) -> void:
+	if absf(x - bx) > 1.0: b_dir = signf(x - bx)
+	bx = move_toward(bx, x, v * d)
+
+func _novo_rumo() -> void:
+	# vai e volta pelo salão; nunca para em cima do Adilson
+	b_alvo = randf_range(70.0, 250.0) if bx > 340.0 else randf_range(430.0, 640.0)
+
+func _decide() -> void:
+	b_t = 0.0
+	var chance := 0.30 + 0.06 * _nivel() + (0.35 if _esc_t > 4.5 and escondido >= 0 else 0.0)
+	if randf() < chance:
+		b_spot = escondido if (escondido >= 0 and _esc_t > 3.0 and randf() < 0.65) else randi() % SPOTS.size()
+		b_est = "fareja"; b_dir = signf(float(SPOTS[b_spot]["x"]) - bx) if absf(float(SPOTS[b_spot]["x"]) - bx) > 2.0 else b_dir
+		b_para = clampf(float(SPOTS[b_spot]["x"]) + (34.0 if bx > float(SPOTS[b_spot]["x"]) else -34.0), 20.0, 668.0)      # onde ele para pra revistar, decidido uma vez só
+		_bfala(FAREJA[SPOTS[b_spot]["n"]])
+		if b_spot == escondido: _avisa("ELE VEM AÍ! Troca de esconderijo!", UiTheme.RED)
+		return
+	b_est = "anda"; _novo_rumo()
+	if randf() < 0.45: _bfala(FALAS[randi() % FALAS.size()])
+
+func _viu() -> void:
+	b_est = "corre"; b_t = 0.0; susp = 1.0
+	_estoura("TE ACHEI!", bx, CHAO - 178.0, 30, Color("ff5a3c"), 1.0)
+	_avisa("CORRE! Se esconde LONGE dele!", UiTheme.RED)
+	Sfx.play("meme_scratch", -6)
+
+func _perdeu() -> void:
+	b_est = "olha"; b_t = 0.0; susp = 0.0
+	_bfala("Ué... cadê?"); Sfx.play("meme_grilo", -8)
+
+func _pegou() -> void:
+	vidas -= 1; _pego_t = 1.9; _shake = 1.0; b_est = "achou"; b_t = 0.0; susp = 0.0
+	if escondido >= 0: ax = float(SPOTS[escondido]["x"]); escondido = -1
+	b_dir = signf(ax - bx) if absf(ax - bx) > 1.0 else b_dir
+	bx = clampf(ax - b_dir * 46.0, 20.0, 668.0); b_dir = signf(ax - bx); a_dir = -b_dir
+	destino = -1.0; quer_spot = -1
+	Sfx.play("soco_mesa", -3); Input.vibrate_handheld(80)
+	_estoura("PEGUEI!", (ax + bx) / 2.0, CHAO - 176.0, 40, Color("ff5a3c"), 1.3)
+	_bfala(["Vem cá, dedicatória!", "Achei o poeta!", "Agora tu canta no meu ouvido!"][clampi(2 - vidas, 0, 2)])
+
+func _solta() -> void:
+	if vidas <= 0: _fim(false); return
+	# escapuliu: vai parar no esconderijo mais longe
+	var melhor := 0
+	for i in SPOTS.size():
+		if absf(float(SPOTS[i]["x"]) - bx) > absf(float(SPOTS[melhor]["x"]) - bx): melhor = i
+	escondido = melhor; ax = float(SPOTS[melhor]["x"]); _esc_t = 0.0
+	b_est = "olha"; b_t = 0.0
+	_avisa("Escorregou na cachaça e escapuliu! Restam %d." % vidas, UiTheme.YELLOW, 2.6)
+	Sfx.play("meme_boing", -4)
+
+func _fim(win: bool) -> void:
 	if done: return
 	done = true
-	phase = "end"
-	finished.emit({"win": win, "rounds": rnd})
+	Sfx.play("vitoria" if win else "meme_trombone", -4)
+	_estoura("FUGIU!" if win else "JÁ ERA!", 344.0, 200.0, 54, Color("2fb457") if win else Color("8a4ce0"), 2.2)
+	await get_tree().create_timer(2.0).timeout
+	if is_inside_tree(): finished.emit({"win": win, "rounds": pegos})
 
-# ------------------------------------------------------------------ DESENHO
+func _distrai() -> void:
+	if distrai_usado or done or _pego_t > 0.0 or _intro > 0.0: return
+	distrai_usado = true; b_est = "anda"; susp = 0.0
+	b_alvo = 640.0 if ax < 340.0 else 60.0
+	b_dir = signf(b_alvo - bx)
+	_bfala("QUEM GRITOU TRUCO?!"); _avisa("O Firmino gritou TRUCO! e ele olhou pro lado errado.", UiTheme.GREEN)
+	Sfx.say("firmino", "t3b")
+
+func _robo() -> void:
+	if destino >= 0.0 or _pego_t > 0.0 or _intro > 0.0: return
+	var alvo := SAIDA
+	if pegos < 3:
+		alvo = 9999.0
+		for it in itens:
+			if not it["pego"] and absf(float(it["x"]) - ax) < absf(alvo - ax): alvo = it["x"]
+	var seguro: bool = (alvo - bx) * b_dir < -40.0 and (ax - bx) * b_dir < -20.0
+	if escondido >= 0:
+		if seguro or (b_est == "fareja" and b_spot == escondido) or _esc_t > 9.0: destino = alvo
+	else:
+		if seguro and b_est != "corre": destino = alvo; return
+		var m := 0; var nota := -9999.0
+		for i in SPOTS.size():
+			var n := absf(float(SPOTS[i]["x"]) - bx) - 1.2 * absf(float(SPOTS[i]["x"]) - ax)
+			if n > nota: nota = n; m = i
+		quer_spot = m; destino = SPOTS[m]["x"]
+
+# ------------------------------------------------------------ TOQUE
+func _spot_perto(p: Vector2) -> int:
+	var x := (p.x - _off.x) / _k
+	for i in SPOTS.size():
+		var r: Rect2 = SPOTS[i]["tampa"]
+		if x >= r.position.x - 8.0 and x <= r.end.x + 14.0 and p.y < _off.y + 338.0 * _k: return i
+	return -1
+
+func _mira(p: Vector2) -> void:
+	quer_spot = _spot_perto(p)
+	destino = float(SPOTS[quer_spot]["x"]) if quer_spot >= 0 else clampf((p.x - _off.x) / _k, SAIDA, 670.0)
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch or e is InputEventScreenDrag: _so_toque = true
+	elif _so_toque: return
+	if e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
+		var id: int = e.index if e is InputEventScreenTouch else 0
+		accept_event()
+		if e.pressed:
+			if _btn.grow(8).has_point(e.position): _distrai(); return
+			_dedo = id; _mira(e.position)       # sempre vale o último dedo que encostou
+		elif id == _dedo:
+			_dedo = -99
+	elif e is InputEventScreenDrag or e is InputEventMouseMotion:
+		var id2: int = e.index if e is InputEventScreenDrag else 0
+		if id2 == _dedo: _mira(e.position); accept_event()
+
+# ------------------------------------------------------------ DESENHO
+func _p(v: Vector2) -> Vector2: return _off + v * _k
+
 func _draw() -> void:
 	var W := size.x; var H := size.y
-	var sh := Vector2(randf_range(-3, 3), randf_range(-2, 2)) * _shake
-	draw_rect(Rect2(0, 0, W, H), Color("14100e"))
-	if _bg:
-		draw_texture_rect(_bg, Rect2(_off + sh, Vector2(_bg.get_width(), _bg.get_height()) * _k), false, Color(0.82, 0.8, 0.78))
-	else:
-		draw_rect(Rect2(0, 0, W, H), Color("1c1512"))
-	var tt := Time.get_ticks_msec() / 1000.0
-	# esconderijos: contorno discreto; o que o caçador farejou pisca vermelho
-	for i in _boxes.size():
-		var r: Rect2 = (_boxes[i] as Rect2)
-		r.position += sh
-		var hot: bool = phase == "walk" and i == _cur_target()
-		if hot:
-			MgUi.glow_rect(self, r, UiTheme.RED, tt)
-		else:
-			draw_rect(r, Color(UiTheme.CREAM, 0.18 + (0.12 if i == me else 0.0)), false, 2.0)
-	# o caçador andando pelo bar (sprite PixelLab), pé no chão do cenário
-	_cacador(Vector2(brutao_x, minf(_off.y + chao * _k, H - 34)) + sh)
-	# nomes dos esconderijos por cima de tudo (o caçador não tampa)
-	for i in _boxes.size():
-		var rl: Rect2 = _boxes[i]
-		_etiqueta(Vector2(rl.get_center().x, minf(rl.end.y - 26, H - 62)) + sh, "%d  %s" % [i + 1, SPOTS[i]], UiTheme.YELLOW if i == me else UiTheme.CREAM)
-	# arrastando: o Adilson agachado vai junto com o dedo
-	if _arrasta and _por:
-		var ps2 := 110.0
-		draw_texture_rect_region(_por, Rect2(_dedo - Vector2(ps2 / 2, ps2 * 0.5), Vector2(ps2, ps2 * 0.62)), Rect2(0, 0, 64, 40))
-		var alvo := _spot_em(_dedo)
-		if alvo >= 0: draw_rect((_boxes[alvo] as Rect2), UiTheme.YELLOW, false, 4.0)
-	# o Adilson espiando de dentro do esconderijo escolhido
-	elif me < _boxes.size() and _por:
-		var r2: Rect2 = _boxes[me]
-		var bob := sin(tt * (5.0 + 9.0 * _perto)) * (3.0 + 3.0 * _perto) - _pulo * 14.0
-		var ps := clampf(r2.size.x * 0.95, 96.0, 136.0)
-		var pp := Vector2(r2.get_center().x - ps * 0.5, maxf(r2.position.y - ps * 0.12, 96.0) + bob) + sh
-		# só a metade de cima do boneco aparece: ele está agachado atrás do esconderijo
-		draw_texture_rect_region(_por, Rect2(pp, Vector2(ps, ps * 0.62)), Rect2(0, 0, 64, 40))
-		draw_line(pp + Vector2(ps * 0.25, ps * 0.62), pp + Vector2(ps * 0.75, ps * 0.62), Color(0, 0, 0, 0.55), 3.0)
-		_etiqueta(pp + Vector2(ps / 2, -6), "VOCÊ" if _perto < 0.55 else "SAI DAÍ!", UiTheme.YELLOW if _perto < 0.55 else UiTheme.RED)
-	# textos em faixas
-	MgUi.faixa(self, 0, 76, W)
-	draw_string_outline(_font, Vector2(0, 28) + sh, msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, 4, Color(0, 0, 0, 0.8))
-	draw_string(_font, Vector2(0, 28) + sh, msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, UiTheme.YELLOW)
-	draw_multiline_string(ThemeDB.fallback_font, Vector2(20, 50), sub, HORIZONTAL_ALIGNMENT_CENTER, W - 40, 13, 2, UiTheme.CREAM)
-	if phase == "walk":
-		var k := clampf(t / dur, 0.0, 1.0)
-		MgUi.faixa(self, H - 30, 30, W, 0.5)
-		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5, 10), Color("120f0d"))
-		draw_rect(Rect2(W * 0.25, H - 20, W * 0.5 * (1.0 - k), 10), UiTheme.ORANGE)
-		draw_string(ThemeDB.fallback_font, Vector2(0, H - 22), "arrasta o Adilson (ou toca) pra outro esconderijo", HORIZONTAL_ALIGNMENT_CENTER, W, 14, Color(UiTheme.CREAM, 0.8))
-	# bolinhas das rodadas
-	for i in rounds:
-		var c := Vector2(W / 2 - (rounds - 1) * 9 + i * 18, 84)
-		draw_circle(c, 5, Color(0, 0, 0, 0.6))
-		draw_circle(c, 4, UiTheme.GREEN if i < rnd - 1 else (UiTheme.YELLOW if i == rnd - 1 else Color(UiTheme.CREAM, 0.25)))
-	# botão da ajuda do bar (uma vez)
-	if phase != "end":
-		UiTheme.desenha_botao(self, _btn, "DISTRAIR (1x)" if not distrai_usado else "já usou", UiTheme.B_PERIGO, 16, distrai_usado)
-
-func _cacador(pe: Vector2) -> void:
-	var esc := 2.1 * _k
-	if _spr == null:
-		draw_rect(Rect2(pe.x - 22, pe.y - 70, 44, 70), hunter_cor); return
-	var row := 0; var col := 0
-	if _dir == 1: row = 1; col = int(_anim) % 6
-	elif _dir == -1: row = 2; col = int(_anim) % 6
-	elif _dir == 2: row = 0; col = 1        # de costas, olhando o esconderijo
-	var src := Rect2(col * 64, row * 64, 64, 64)
-	var sz := Vector2(64, 64) * esc
-	var dst := Rect2(pe.x - sz.x / 2, pe.y - 62 * esc, sz.x, sz.y)
-	draw_set_transform(Vector2(pe.x, pe.y), 0, Vector2(1, 0.3))
-	draw_circle(Vector2.ZERO, 22 * esc, Color(0, 0, 0, 0.35))
+	_k = maxf(W / 688.0, H / 384.0)
+	_off = Vector2((W - 688.0 * _k) / 2.0, H - 384.0 * _k)
+	_btn = Rect2(12, 54, 140, 40)
+	var sh := Vector2(randf_range(-5, 5), randf_range(-3, 3)) * _shake
+	draw_set_transform(sh)
+	if _tex.has("bg"): draw_texture_rect(_tex["bg"], Rect2(_off, Vector2(688, 384) * _k), false, Color(1.12, 1.08, 1.04))
+	# porta da rua (saída): acende quando pegou tudo
+	var pr := Rect2(_p(Vector2(0, 150)), Vector2(20, 206) * _k)
+	if pegos >= 3: draw_rect(pr, Color(1.0, 0.85, 0.4, 0.35 + 0.25 * sin(_t * 7.0)))
+	# esconderijos que o dedo pode usar
+	for i in SPOTS.size():
+		if quer_spot == i and escondido < 0: MgUi.glow_rect(self, _r(SPOTS[i]["tampa"]), UiTheme.YELLOW, _t)
+		elif b_est in ["fareja", "revista"] and b_spot == i: MgUi.glow_rect(self, _r(SPOTS[i]["tampa"]), UiTheme.RED, _t)
+	if escondido >= 0: _escondido()
+	for it in itens:
+		if not it["pego"]: _coisa(it)
+	_lanterna()
+	for p in _po: draw_circle(_p(p["p"]) + Vector2(0, -4), (4.0 + 12.0 * float(p["t"])) * _k, Color(0.8, 0.72, 0.6, 0.4 * (1.0 - float(p["t"]) * 2.0)))
+	if escondido < 0 and not (done and pegos >= 3 and vidas > 0): _corpo_adilson()
+	_corpo_brutao()
 	draw_set_transform(Vector2.ZERO)
-	draw_texture_rect_region(_spr, dst, src)
-	var f := _font
-	var w := f.get_string_size(hunter, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	var tp := Vector2(pe.x - w / 2, dst.position.y + 4 * esc)
-	draw_string_outline(f, tp, hunter, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.9))
-	draw_string(f, tp, hunter, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UiTheme.RED)
+	# falas e avisos
+	if b_fala_t < 2.8: MgUi.balao(self, _p(Vector2(clampf(bx + b_dir * 8.0, 70, 620), CHAO - 168.0)), b_fala, 210.0, 15, 0, clampf(b_fala_t / 0.16, 0, 1), Color("a8322a"))
+	if susp > 0.02 and b_est != "corre" and b_est != "achou":
+		var c := _p(Vector2(bx, CHAO - 182.0)) if b_fala_t >= 2.8 else _p(Vector2(bx - b_dir * 60.0, CHAO - 130.0))
+		draw_circle(c, 17, Color("2a130a")); draw_arc(c, 13, -PI / 2, -PI / 2 + TAU * susp, 30, Color("ffcf3a").lerp(Color("ff3a1f"), susp), 6.0, true)
+		_text("!", c + Vector2(0, 7), 20, Color.WHITE)
+	_hud(W, H)
+	for e in _est: MgUi.estouro(self, _p(e["p"]), e["txt"], e["fs"], e["cor"], e["t"], e["dur"])
 
-func _etiqueta(centro_topo: Vector2, txt: String, cor: Color) -> void:
-	var f := ThemeDB.fallback_font
-	var fs := 12
-	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var r := Rect2(centro_topo.x - w / 2 - 6, centro_topo.y, w + 12, fs + 8)
-	draw_rect(r, Color(0.05, 0.03, 0.02, 0.75))
-	draw_rect(r, Color(cor, 0.5), false, 1.0)
-	draw_string(f, Vector2(r.position.x + 6, r.position.y + fs + 2), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, cor)
+func _r(r: Rect2) -> Rect2: return Rect2(_p(r.position), r.size * _k)
+
+## Escondido de verdade: desenha o Adilson e, por cima, o pedaço do cenário que fica na frente dele.
+func _escondido() -> void:
+	var s: Dictionary = SPOTS[escondido]
+	var topo: Vector2 = s["topo"]
+	var medo := 1.0 if (b_est in ["fareja", "revista"] and b_spot == escondido) or absf(bx - ax) < 70.0 else 0.0
+	var tr := Vector2(sin(_t * 46.0) * 0.8 * medo, 0)
+	match s["m"]:
+		"atras":   # só a cabeça e os dedos por cima do freezer; com ele perto, abaixa
+			var sobe := lerpf(58.0, 34.0, medo) + 2.0 * sin(_t * 3.0)
+			if _tex.has("espia"): draw_texture_rect_region(_tex["espia"], Rect2(_p(topo + tr + Vector2(-56, -sobe)), Vector2(112, sobe + 10.0) * _k), Rect2(8, 0, 112, sobe + 10.0))
+			_tampa(Rect2(36, 232, 146, 60))
+		"baixo":   # deitado no chão, embaixo do tampo e atrás das pernas da mesa
+			if _tex.has("deitado"): draw_texture_rect(_tex["deitado"], Rect2(_p(topo + tr + Vector2(-66, -41)), Vector2(132, 53) * _k), false, Color(0.72, 0.70, 0.74))
+			_tampa(Rect2(204, 224, 198, 51)); _tampa(Rect2(219, 262, 21, 55)); _tampa(Rect2(367, 262, 21, 55))
+		"lado":    # de pé atrás da pilha, espiando pela beirada
+			var esp := 24.0 if medo < 0.5 else 12.0
+			var q := 1 + int(_t * 4.0) % 5
+			draw_texture_rect_region(_tex["a"], Rect2(_p(topo + tr + Vector2(-CH * 0.55 + esp - 12.0, -CA * 1.05)), Vector2(CH, CA) * 1.05 * _k), Rect2(q * CH, CA, CH, CA), Color(0.85, 0.82, 0.8))
+			_tampa(Rect2(424, 100, 115, 210))
+		"dentro":  # porta encostada: fresta escura e dois olhos
+			var f := _r(Rect2(588, 134, 15, 176))
+			draw_rect(f, Color("0c0806")); draw_rect(f, Color("2a1a10"), false, 2.0)
+			if fmod(_t, 2.6) > 0.16:
+				for i in 2:
+					var o := _p(Vector2(592.0 + i * 7.0, 184.0)) + tr
+					draw_circle(o, 3.4 * _k, Color.WHITE); draw_circle(o + Vector2(signf(bx - 595.0) * 1.2, 0) * _k, 1.6 * _k, Color.BLACK)
+	_etiqueta(_p(Vector2(clampf(topo.x, 60, 628), (topo.y - 74.0) if s["m"] == "atras" else (150.0 if s["m"] == "lado" else (216.0 if s["m"] == "baixo" else 120.0)))), "ELE VEM AÍ!" if medo > 0.5 and b_est in ["fareja", "revista"] else "VOCÊ", UiTheme.RED if medo > 0.5 else UiTheme.YELLOW)
+
+func _tampa(r: Rect2) -> void:
+	if _tex.has("bg"): draw_texture_rect_region(_tex["bg"], _r(r), r, Color(1.12, 1.08, 1.04))
+
+func _coisa(it: Dictionary) -> void:
+	var k: String = COISAS[it["i"]][0]
+	if not _tex.has(k): return
+	var t: Texture2D = _tex[k]
+	var s := 40.0 / float(maxi(t.get_width(), t.get_height()))
+	var sz := t.get_size() * s * _k
+	var c := _p(Vector2(it["x"], CHAO + 4.0))
+	draw_set_transform(c, 0, Vector2(1, 0.3)); draw_circle(Vector2.ZERO, 20 * _k, Color(0, 0, 0, 0.35)); draw_set_transform(Vector2.ZERO)
+	var pul := 1.0 + 0.06 * sin(_t * 5.0)
+	draw_arc(c + Vector2(0, -sz.y * 0.5), 27.0 * _k * pul, 0, TAU, 30, Color(UiTheme.YELLOW, 0.75), 2.5, true)
+	draw_texture_rect(t, Rect2(c - Vector2(sz.x / 2, sz.y), sz), false)
+
+func _lanterna() -> void:
+	if _pego_t > 0.0 or done: return
+	var o := _p(Vector2(bx + b_dir * 48.0, CHAO - 62.0 if b_est != "revista" else CHAO - 40.0))
+	var al := (_alcance() - 48.0) * _k
+	var cor := Color(1.0, 0.92, 0.55).lerp(Color(1.0, 0.35, 0.2), susp if b_est != "corre" else 1.0)
+	for i in 3:
+		var ab := (26.0 + 24.0 * i) * _k
+		draw_colored_polygon(PackedVector2Array([o + Vector2(0, -3), o + Vector2(b_dir * al, -ab), o + Vector2(b_dir * al, minf(ab, 70.0 * _k)), o + Vector2(0, 3)]), Color(cor, 0.12))
+
+func _corpo_adilson() -> void:
+	var esc := 1.08 * _k
+	var pe := _p(Vector2(ax, CHAO))
+	var ln := 0; var q := 0
+	if _pego_t > 0.0: ln = 2; q = mini(int((1.9 - _pego_t) * 11.0), 8) if _pego_t > 1.2 else 4 + int(_t * 14.0) % 3
+	elif a_corre: q = 1 + int(_t * 15.0) % 8
+	else: ln = 1; q = [0, 1, 0, 6][int(_t * 3.0) % 4]
+	_sombra(pe, 24.0)
+	draw_set_transform(pe, 0.07 * a_dir if a_corre else 0.0, Vector2(a_dir, 1))
+	draw_texture_rect_region(_tex["a"], Rect2(-CH * esc / 2, -(CA - 3.0) * esc, CH * esc, CA * esc), Rect2(q * CH, ln * CA, CH, CA))
+	draw_set_transform(Vector2.ZERO)
+
+func _corpo_brutao() -> void:
+	var esc := 1.32 * _k
+	var pe := _p(Vector2(bx, CHAO + 6.0))
+	var ln := 0; var q := 0
+	var anda := b_est in ["anda", "fareja", "corre"] and _intro <= 0.0
+	if anda: q = 1 + int(_t * (15.0 if b_est == "corre" else 8.0)) % 8
+	elif b_est == "revista": ln = 1; q = clampi(int(b_t / 1.15 * 9.0), 0, 8)
+	elif b_est == "olha": ln = 1; q = [0, 1, 2, 2, 1, 0, 8, 8][clampi(int(b_t / 1.15 * 8.0), 0, 7)]
+	elif b_est == "achou": ln = 1; q = 8
+	_sombra(pe, 36.0)
+	draw_set_transform(pe, 0.08 * b_dir if b_est == "corre" else 0.0, Vector2(b_dir, 1))
+	draw_texture_rect_region(_tex["b"], Rect2(-CH * esc / 2, -(CA - 3.0) * esc, CH * esc, CA * esc), Rect2(q * CH, ln * CA, CH, CA))
+	draw_set_transform(Vector2.ZERO)
+
+func _sombra(pe: Vector2, r: float) -> void:
+	draw_set_transform(pe, 0, Vector2(1, 0.26)); draw_circle(Vector2.ZERO, r * _k, Color(0, 0, 0, 0.42)); draw_set_transform(Vector2.ZERO)
+
+func _hud(W: float, H: float) -> void:
+	MgUi.faixa(self, 0, 46, W, 0.72)
+	_text("FUJA DO BRUTÃO!", Vector2(W * 0.5, 21), 19, UiTheme.YELLOW)
+	_text("ele corre pro seu dedo  •  solte no esconderijo", Vector2(W * 0.5, 40), 14, UiTheme.CREAM)
+	for i in 3:
+		var c := Vector2(30 + i * 40, 24)
+		var k: String = COISAS[i][0]
+		var tem := false
+		for it in itens:
+			if it["i"] == i: tem = it["pego"]
+		draw_circle(c, 17, Color("2a130a")); draw_circle(c, 15, Color("2f8f46") if tem else Color("5a4a3a"))
+		if _tex.has(k):
+			var t: Texture2D = _tex[k]; var s := 22.0 / float(maxi(t.get_width(), t.get_height()))
+			draw_texture_rect(t, Rect2(c - t.get_size() * s / 2.0, t.get_size() * s), false, Color.WHITE if tem else Color(0.35, 0.3, 0.28))
+	for i in 3:
+		var c2 := Vector2(W - 26 - i * 28, 24)
+		draw_circle(c2, 11, Color("2a130a")); draw_circle(c2, 9, Color("e0483a") if i < vidas else Color("4a3a30"))
+	UiTheme.desenha_botao(self, _btn, "DISTRAIR (1x)" if not distrai_usado else "já usou", UiTheme.B_PERIGO, 16, distrai_usado)
+	if _msg_t < 0.0:
+		var fs := MgUi.cabe(_msg, W - 60, 17)
+		var w := _font.get_string_size(_msg, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var st := StyleBoxFlat.new(); st.bg_color = Color(0.12, 0.07, 0.04, 0.86); st.set_corner_radius_all(12); st.border_color = _msg_cor; st.set_border_width_all(2)
+		draw_style_box(st, Rect2(W / 2 - w / 2 - 14, H - 34, w + 28, 28))
+		draw_string(_font, Vector2(W / 2 - w / 2, H - 14), _msg, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _msg_cor.lightened(0.25))
+	if pegos >= 3 and not done:
+		var sx := 34.0 + 8.0 * sin(_t * 7.0); var sy := H * 0.62
+		draw_colored_polygon(PackedVector2Array([Vector2(sx - 24, sy), Vector2(sx + 6, sy - 22), Vector2(sx + 6, sy + 22)]), Color("2fb457"))
+		_text("SAÍDA", Vector2(46, sy + 44), 17, UiTheme.GREEN.lightened(0.3))
+
+func _etiqueta(c: Vector2, t: String, cor: Color) -> void:
+	var w := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	draw_rect(Rect2(c.x - w / 2 - 7, c.y - 11, w + 14, 21), Color(0.05, 0.03, 0.02, 0.8)); draw_rect(Rect2(c.x - w / 2 - 7, c.y - 11, w + 14, 21), Color(cor, 0.8), false, 1.5)
+	draw_string(_font, Vector2(c.x - w / 2, c.y + 5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cor)
+
+func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	fs = maxi(fs, 13)
+	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))
+	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

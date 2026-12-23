@@ -56,18 +56,33 @@ func _ready() -> void:
 	GS.chars["adilson"]["level"] = 5
 	ok(is_equal_approx(Vantagens.soma("adilson", "desconto"), 0.10) and Vantagens.soma("adilson", "acao") == 1.0 and Vantagens.tem("adilson", "aposta"), "nível 5 do Adilson: desconto, aposta e +1 ação")
 	GS.new_game()
-	# 3) conserto: girar o dedo em volta do parafuso (no ritmo aperta; rápido demais espana)
+	# 3) conserto: segura com a esquerda, puxa com a direita (agulha no verde aperta; fora dele esquenta)
 	var C = load("res://scripts/minigames/conserto.gd")
 	var mg = C.new("teste", 3, 3)
-	add_child(mg)
-	for i in 63: mg._girar(TAU / 30.0, 1.0 / 30.0)   # 1 volta por segundo, pouco mais de 2 voltas
-	ok(mg.hits == 1 and mg.tries == 1, "girar no ritmo aperta o parafuso")
-	for i in 8: mg._girar(TAU * 6.0 / 30.0 * 0.95, 1.0 / 30.0)   # quase 6 voltas por segundo
-	ok(mg.hits == 1 and mg.tries == 2, "girar rápido demais espana a rosca")
-	var g0: float = mg.giro
-	mg._girar(-0.5, 0.1)
-	ok(mg.giro <= g0, "girar ao contrário não aperta")
+	add_child(mg); mg.set_process(false)
+	for i in 8:
+		mg.agulha = mg.verde; mg._puxa_t = 1.0; mg._puxa()
+	ok(mg.hits == 1 and mg.tries == 1, "conserto: puxar com a agulha no verde aperta a porca")
+	var q0: float = mg.calor
+	mg.agulha = 1.0; mg._puxa_t = 1.0; mg._puxa()
+	ok(mg.calor > q0 and mg.hits == 1, "conserto: puxar forçando demais esquenta o motor")
+	mg.calor = 0.95; mg.agulha = 1.0; mg._puxa_t = 1.0; mg._puxa(); mg._passo(1.0 / 60.0)
+	ok(mg.fase == "boom" and mg.tries == 2, "conserto: ferveu, estourou")
+	for i in 90: mg._passo(1.0 / 60.0)
+	ok(mg.fase == "furos", "conserto: depois do estouro aparecem os dois furos")
+	mg.seg_e = true
+	for i in 120: mg._passo(1.0 / 60.0)
+	ok(mg.fase == "furos", "conserto: um polegar só não tapa os dois furos")
+	mg.seg_d = true
+	for i in 100: mg._passo(1.0 / 60.0)
+	ok(mg.fase == "porca" and mg.calor < 0.5, "conserto: os dois polegares juntos remendam")
 	mg.queue_free()
+	for cfg in [["Regular o carburador", 3], ["Abrir o distribuidor do Del Rey", 3]]:
+		var mr = C.new(cfg[0], cfg[1], 3); add_child(mr); mr.set_process(false); mr.autoplay = true
+		var qr := 0
+		while not mr.done and qr < 60 * 120: mr._passo(1.0 / 60.0); qr += 1
+		print("  conserto robô: ", cfg[0], " ", mr.hits, "/3 em ", qr / 60.0, " s, estouros ", mr.booms)
+		ok(mr.done and mr.hits == 3, "conserto: o robô termina (%s)" % cfg[0]); mr.queue_free()
 	# 3b) sinuca: o estilingue — puxão pra trás no rumo certo e força média encaçapa
 	var S = load("res://scripts/minigames/sinuca.gd")
 	var sn = S.new("Teste", 0.0, 3, "R$ 1")
@@ -94,18 +109,24 @@ func _ready() -> void:
 	pn._le_deslize()
 	ok(pn.fase == "voo" and pn.mx > 0.55 and pn.my < 0.3, "deslize devagar pra direita = rasteira no canto direito")
 	pn.queue_free()
-	# 3d) brasa: deslizar pra cima vira; pro lado com espeto cru não serve
+	# 3d) brasa: um dedo segura, o outro vira; no prato só entra espeto no ponto; queimado vai pro Fiado
 	var BrG = load("res://scripts/minigames/brasa.gd")
 	var bg = BrG.new(8, 3)
-	add_child(bg)
+	add_child(bg); bg.size = Vector2(854, 394); bg.set_process(false)
 	var up0: int = bg.sk[0]["up"]
-	bg._gesto(0, Vector2(0, -80))
-	ok(bg.sk[0]["up"] != up0, "brasa: deslizar pra cima vira o espetinho")
-	bg._gesto(1, Vector2(90, 0))
-	ok(bg.served == 0, "brasa: deslizar pro lado com espeto cru não serve")
+	var cabo = func(i): return bg._slot(i).get_center() + Vector2(0, 40)
+	bg._dedo(7, Vector2(800, 250), true)
+	ok(bg.sk[0]["up"] == up0, "brasa: segundo dedo sem segurar nada não vira")
+	bg._dedo(0, cabo.call(0), true); bg._dedo(1, Vector2(800, 250), true); bg._dedo(1, Vector2(800, 250), false)
+	ok(bg.sk[0]["up"] != up0 and bg.seg_i == 0, "brasa: segurar com um dedo e tocar com o outro vira")
+	bg._arrasta(0, bg._img(Vector2(150, 334))); bg._dedo(0, Vector2.ZERO, false)
+	ok(bg.served == 0 and bg.seg_i == -1, "brasa: espeto cru não entra no prato e volta pra grelha")
 	bg.sk[2]["a"] = 1.0; bg.sk[2]["b"] = 1.0
-	bg._gesto(2, Vector2(-90, 5))
-	ok(bg.served == 1, "brasa: deslizar pro lado com espeto no ponto serve")
+	bg._dedo(0, cabo.call(2), true); bg._arrasta(0, bg._img(Vector2(150, 334))); bg._dedo(0, Vector2.ZERO, false)
+	ok(bg.served == 1, "brasa: arrastar o espeto no ponto pro prato serve")
+	bg.sk[1]["a"] = 2.0; bg.cao = {"est": "quer", "t": 0.0, "dur": 3.0, "x": bg._cx(1), "vis": 1.0, "i": 3, "carvao": false}
+	bg._dedo(0, cabo.call(1), true); bg._arrasta(0, bg._cao_rect().get_center()); bg._dedo(0, Vector2.ZERO, false)
+	ok(bg.cao["est"] == "come" and bg._fiado_tome == 0 and bg.burnt == 1, "brasa: queimado vai pro Fiado e ele sossega")
 	bg.queue_free()
 	# 4) cada personagem respira no seu tempo
 	var A = load("res://scripts/actor.gd")
@@ -164,7 +185,7 @@ func _ready() -> void:
 		if not ResourceLoader.exists("res://assets/audio/vox/%s/%s.ogg" % [m.get_string(1), m.get_string(2)]): faltando.append(m.get_string(1) + "/" + m.get_string(2))
 	for prota in ["adilson", "tonhao", "osvaldo"]:
 		if not ResourceLoader.exists("res://assets/audio/vox/%s/pg_roubo.ogg" % prota): faltando.append(prota + "/pg_roubo")
-	for i in 6:
+	for i in load("res://scripts/semana/tiozada.gd").DESCULPAS.size():      # uma gravação por desculpa que existe
 		if not ResourceLoader.exists("res://assets/audio/vox/tico/desc%d.ogg" % i): faltando.append("tico/desc%d" % i)
 	ok(faltando.is_empty(), "todas as falas novas têm voz gravada %s" % str(faltando))
 	# 10) o Tico tem uma desculpa diferente pra cada venda e a última compra é obrigatória

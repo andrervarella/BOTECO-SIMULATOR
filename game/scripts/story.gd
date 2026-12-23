@@ -907,7 +907,7 @@ func _to_osvaldo() -> void:
 	M.refresh_objective()
 
 func _atender() -> void:
-	await M.narrate("Hora do balcão: toque na garrafa, SEGURE pra virar e solte quando o copo chegar na linha verde. Depois ARRASTE o copo pro freguês que pediu.")
+	await M.narrate("Hora do balcão: toque no isopor ou na pinga, ARRASTE o dedo pra baixo pra virar a garrafa e solte na linha verde. Depois arraste o copo até o freguês que pediu.")
 	var r: Dictionary = await M.run_minigame(Balcao.new(GS.attr("osvaldo", "paciencia"), 4, false, "", ["cerveja", "pinga"]))
 	GS.add_money(r["money"], "osvaldo", "no caixa")
 	GS.add_xp(8 * r["ok"], "atendimento %d/%d" % [r["ok"], r["total"]], "osvaldo")
@@ -1165,7 +1165,7 @@ func _bira() -> void:
 
 func _naldo() -> void:
 	var inl := randi() % 3
-	await M.say("naldo", ["Ai, ai, ai... coração!", "Não tô sofrendo, não. Tô investindo no próximo disco.", "Essa aqui é pra quem ama escondido!"][inl], ["coracao", "disco", "escondido"][inl])
+	await M.say("naldo", ["Ai, ai, ai... coração!", "Não tô sofrendo, não. Tô investindo no próximo disco.", "Essa aqui é pra quem ama escondido! E bebe fiado!"][inl], ["coracao", "disco", "escondido"][inl])
 
 func _radio() -> void:
 	Sfx.play("clique")

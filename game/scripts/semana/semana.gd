@@ -1034,7 +1034,8 @@ func _pagode_feijoada() -> void:
 	if ResourceLoader.exists("res://assets/ui/cenas/pagode_feijoada.png"): _fundo_cena("res://assets/ui/cenas/pagode_feijoada.png")
 	await M.say("naldo", "Boa noite, minha gente! Hoje o pagode é beneficente: cada garfada salva um copo americano!")
 	_fundo_fora()
-	var res: Dictionary = await M.run_minigame(Balcao.new(GS.attr("osvaldo", "paciencia"), 7, true))
+	var bp := Balcao.new(GS.attr("osvaldo", "paciencia"), 7, true); bp.titulo = "PAGODE BENEFICENTE"
+	var res: Dictionary = await M.run_minigame(bp)
 	var v: float = snappedf(float(res["money"]) * 2.5 + 15.0, 0.5)
 	_sf("lata_bar", DP.lata() + v)
 	Sfx.play("moedas", -2)

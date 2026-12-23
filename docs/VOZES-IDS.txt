@@ -127,3 +127,6 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # 23/12 truco: falas de mesa nas vozes aprovadas, texto do balão = texto falado (tabela FALAS em scripts/minigames/truco.gd).
 # firmino t3a..tf (23) + ts1, ts2 (convite); nelsinho 7; gumercindo 7; adilson 11; tonhao 4; osvaldo 4.
 # As antigas adilson/truco ("TRUCO, porra! Ganhei! Ganhei do Seu Firmino!") só no FIM da partida; antes tocava quando o jogador pedia truco.
+
+# 23/12 noite: 73 falas nas vozes aprovadas. tonhao ct00-ct08 (conserto), dc00-dc09/dm00-dm10/dp00-dp07/dg00-dg01 (desculpa); genivaldo gl00-gl10 (goleiro);
+# dr0-dr3 = cliente na desculpa (beto, gumercindo, nelsinho, genivaldo, firmino); br0-br1 = brigão (gumercindo, genivaldo, firmino); osvaldo ap0-ap5 (apartar).

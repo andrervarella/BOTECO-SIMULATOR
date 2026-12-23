@@ -16,3 +16,28 @@
 
 ## Geral
 - MgUi.balao (balão redondo) e MgUi.estouro / Estouro (onomatopeia colorida) valem pro jogo todo.
+
+# Segunda leva (23/12, noite)
+Tudo com sprite de corpo inteiro (PixelLab), pé no chão e dois polegares quando faz sentido.
+
+## Conserto do Del Rey
+- Motor grande, Tonhão de costas mexendo nele. Polegar esquerdo segura (ponteiro no verde), direito puxa a chave. Fora do verde esquenta, estoura (KABUM) e abre dois furos: tampar com os dois dedos conserta. No fim, dar a partida. Motor animado e com barulho.
+
+## Goleiro
+- Bola pequena girando em sprite, luvas de goleiro, 11 falas de bêbado do Genivaldo (gl00 a gl10).
+
+## Fuga do Brutão
+- Adilson corre de verdade pro dedo; pega mala, chapéu e chinelo e sai pela esquerda. Esconderijos: atrás do freezer, DEITADO embaixo da mesa de sinuca, atrás dos engradados, dentro do banheiro. O Brutão anda com lanterna, desconfia ("!"), corre atrás e revista esconderijo avisando antes.
+
+## Apartar
+- Salão com os três no chão. Segurar acalma e cansa o braço; tocar quando o anel fecha derruba o brigão sentado; cadeira voando se pega com um toque. A raiva dos dois tem que zerar.
+- Simulação: quem não faz nada perde; quem só segura quase sempre perde; quem acerta o tempo ganha em ~18 s.
+
+## Desculpa do Tonhão
+- Na oficina, com cliente em cena (Beto, Gumercindo, Nelsinho, Genivaldo, Firmino). Tocou na opção, o Tonhão FALA (balão + voz). Olho da desconfiança se aperta; gotas de suor pra enxugar. As opções não mostram mais "absurda" nem "já usou".
+
+## Churrasquinho
+- Um dedo segura o espeto, o outro vira; no ponto, arrasta pro prato. Fiado de frente, com as patas na beirada da churrasqueira; espeto queimado vira lanche dele.
+
+## Bico no bar
+- Dinâmica do Fiado Só Amanhã, deitada e sem upgrades. Preços menores porque agora há pedido duplo e caixinha (hipótese, medir jogando). O fiado anotado no turno ainda não entra na caderneta da história (pendência).
