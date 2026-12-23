@@ -100,7 +100,7 @@ func _ready() -> void:
 		f.get_parent().queue_free()
 	# 7) falas com voz: o arquivo existe
 	var faltam: Array = []
-	for T: Dictionary in [Balcao.V_FORA, Balcao.V_BEM, Balcao.V_FIADO, Balcao.V_CHA]:
+	for T: Dictionary in [Balcao.V_FORA, Balcao.V_BEM, Balcao.V_RUIM, Balcao.V_FIADO, Balcao.V_CHA]:
 		for pid: String in T: _ve_voz(pid, T[pid], faltam)
 	for pid: String in Balcao.V_PEDE:
 		for it: String in Balcao.V_PEDE[pid]: for x: Array in Balcao.V_PEDE[pid][it]: _ve_voz(pid, x, faltam)

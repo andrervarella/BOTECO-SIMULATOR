@@ -41,3 +41,16 @@ Tudo com sprite de corpo inteiro (PixelLab), pé no chão e dois polegares quand
 
 ## Bico no bar
 - Dinâmica do Fiado Só Amanhã, deitada e sem upgrades. Preços menores porque agora há pedido duplo e caixinha (hipótese, medir jogando). O fiado anotado no turno ainda não entra na caderneta da história (pendência).
+
+# Terceira leva (23/12, 19h)
+## Bico no bar
+- Braço de verdade do Osvaldo (desenho do Fiado 0.18: 3 poses, gira com a garrafa; pinça; bandeja pra levar o pedido; mão apontando). Acabou o braço "articulado".
+- Todo balão de freguês é falado: 14 pessoas, 70 falas novas (bc_*), piada e sotaque de cada um. Uma voz por vez, em fila. Sem gravação, não tem balão. Cada um só pede o que sabe falar (V_PEDE / DUPLA).
+## Goleiro e pênalti
+- Mesmo cenário vivo (scripts/minigames/campo.gd): fundo sem gente parada, 6 torcedores do bairro animados (torcem, ficam tensos, comemoram, mão na cabeça), 6 em cima do muro, bandeiras, papel picado e o Fiado correndo.
+- Goleiros com ~3/4 da altura do gol; na pancada a câmera chega perto da cara do Genivaldo.
+- Pênalti: Tonelada provoca, voa no canto, pula, desaba ou tira onda. Bola de verdade girando, com rastro, sombra e rede estufando.
+## Correções da revisão independente (23/12, 20h)
+- Pinga: a mão começa na mira do copinho (x0 0.44). Pinça não fecha só de encostar (0,7 s).
+- Vozes do balcão: ordem fiado > pedido > comentário, sem cortar ninguém; pedido já servido não é falado. No robô, 9% dos fregueses ficavam sem falar; agora 3,7% (o robô serve antes da fala).
+- Balão estreito quando tem vizinho. Pênalti: soltar o dedo dentro do gol manda a bola ali; a isolada some no alto. Goleiro: dedo certo durante o zoom, nariz no ponto da defesa.

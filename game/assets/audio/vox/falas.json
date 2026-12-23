@@ -40,7 +40,15 @@
   "No meu tempo era igualzinho. Tá certo.": "dr2",
   "Mentiroso! No truco eu já tinha te pego!": "dr3",
   "Repete isso na minha cara, moleque velho!": "br0",
-  "Segura meu dente que eu vou nele!": "br1"
+  "Segura meu dente que eu vou nele!": "br1",
+  "Uma cerveja, sô. Gelada, que quente já basta o meu joelho.": "bc_cerveja",
+  "Uma coxinha molinha, uai. Que os dente ficou em casa, no copo.": "bc_coxinha",
+  "Uma pinguinha, sô. É remédio. A receita eu perdi em mil novecentos e oitenta.": "bc_pinga",
+  "Uma cerveja e uma coxinha, sô. E anda logo, que na minha idade eu não compro nem banana verde.": "bc_dupla",
+  "Trem bão demais da conta, sô! Já posso morrer. Mas só amanhã.": "bc_bom",
+  "Uai, em setenta e dois ano eu nunca vi trem tão ruim, sô!": "bc_ruim",
+  "Vou beber onde me respeitam, sô! Se eu lembrar onde é.": "bc_fora",
+  "Anota aí no caderninho, sô. Se eu morrer, tá perdoado.": "bc_fiado"
  },
  "genivaldo": {
   "Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.": "n21_01",
@@ -65,12 +73,20 @@
   "Rapaz... comigo aconteceu igualzinho.": "dr2",
   "Mentira! Essa desculpa é minha!": "dr3",
   "Eu vou bater nos dois! Cadê o outro?": "br0",
-  "Segura eu, senão eu caio!": "br1"
+  "Segura eu, senão eu caio!": "br1",
+  "Daí, Osvaldo... uma gelada, piá. Que a quente eu já tomei em casa.": "bc_cerveja",
+  "Uma cerveja e uma pinga, daí. Uma é pra mim. A outra também.": "bc_dupla",
+  "Tá ruim, hein, piá... e ó que eu gosto de coisa ruim.": "bc_ruim"
  },
  "uelinton": {
   "ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na segunda e te alugou. Tô fazendo entrega A PÉ desde segunda! Perdi quatro quilos e dois clientes!": "n21_01",
   "Primeira semana da firma, tio! Lucro: sete reais. E um processo.": "fl_1",
-  "Achei cinco conto dentro do pneu da minha bike. Deve ser teu, tio. Põe aí.": "fl_2"
+  "Achei cinco conto dentro do pneu da minha bike. Deve ser teu, tio. Põe aí.": "fl_2",
+  "Uma cerveja, tio! Relaxa, que a bike eu tô empurrando.": "bc_cerveja",
+  "Uma coxinha pra viagem, tio! A viagem é daqui até a minha boca.": "bc_coxinha",
+  "Uma cerveja e uma coxinha, tio! Rápido, que o cliente tá esperando desde ontem!": "bc_dupla",
+  "Cinco estrelas, tio! Vou até avaliar no aplicativo!": "bc_bom",
+  "Uma estrela, tio! E olha que eu fui bonzinho!": "bc_ruim"
  },
  "beto": {
   "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito, porra!": "n21_01",
@@ -93,7 +109,13 @@
   "Tonhão, cadê o meu carro?": "dr0",
   "Hum. Tá me achando com cara de otário?": "dr1",
   "Tá bom. Ninguém inventa um negócio desse.": "dr2",
-  "Nem minha filha de seis anos cai nessa!": "dr3"
+  "Nem minha filha de seis anos cai nessa!": "dr3",
+  "Ôrra, véio, me vê uma gelada. Troco por um radinho que quase funciona.": "bc_cerveja",
+  "Um espetinho, véio. Se for de gato, nem me conta, que eu como feliz.": "bc_espeto",
+  "Uma cerveja e um espeto, ôrra! Faz os dois pelo preço de um, que eu te arrumo um rolo.": "bc_dupla",
+  "Ôrra, meu! Isso aqui eu revendia pelo triplo!": "bc_bom",
+  "Cê tá doido, véio? Isso aqui nem eu consigo passar pra frente!": "bc_ruim",
+  "Pendura essa, véio, que sexta eu recebo. De quem, eu inda não sei.": "bc_fiado"
  },
  "osvaldo": {
   "Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?": "n21_01",
@@ -167,7 +189,11 @@
   "Fica pronto hoje à noite, eu juro.": "dp06",
   "Fica pronto na lua cheia.": "dp07",
   "Ô, então... sobre o seu carro...": "dg00",
-  "É... é... veja bem...": "dg01"
+  "É... é... veja bem...": "dg01",
+  "Um espetinho, meu rei. Se tiver prego, deixa, que eu sou mecânico.": "bc_espeto",
+  "Uma cerveja e um espeto, painho. O conserto do estômago é pra ontem.": "bc_dupla",
+  "Oxe, ficou nos trinque! Melhor que serviço meu, meu rei!": "bc_bom",
+  "Oxente, véi! Tá pior que freio do Del Rey, isso aqui!": "bc_ruim"
  },
  "nelsinho": {
   "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04",
@@ -200,7 +226,12 @@
   "Coé, Tonhão! E o carango, meu cumpadi?": "dr0",
   "Ih, rapá... tô sentindo cheiro de caô.": "dr1",
   "Pô, aí tu me convenceu, sangue bom.": "dr2",
-  "Caô brabo, mermão! Tu tá de sacanagem!": "dr3"
+  "Caô brabo, mermão! Tu tá de sacanagem!": "dr3",
+  "Coé, Osvaldo! Desce uma gelada aí, meu cumpadi. Na conta do Genivaldo.": "bc_cerveja",
+  "Uma cerva e uma coxinha, sangue bom. Hoje eu pago. Mentira.": "bc_dupla",
+  "Marca aí, Osvaldo. Amanhã eu acerto, rapá. Amanhã de qual ano eu não falei.": "bc_fiado",
+  "Aí sim, mermão. Tu é brabo no balcão, rapá.": "bc_bom",
+  "Ih, rapá... esse caô aqui eu não engulo não, mermão.": "bc_ruim"
  },
  "naldo": {
   "Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
@@ -208,7 +239,11 @@
   "Osvaldo... paguei oitenta numa caixa que tava escrito DOA-SE, sô. Quero saber quem começou essa cadeia de maldade.": "n21_03",
   "Tu me deu aquela caixa de som de graça, irmão. Hoje a serenata é pra lata, sô.": "fl_1",
   "Eu paguei oitenta numa caixa que era de graça. Minha parte já foi, sô.": "fl_2",
-  "Compus uma nova, sô. Chama 'Ela Levou Até o Chuveiro'.": "vd_1"
+  "Compus uma nova, sô. Chama 'Ela Levou Até o Chuveiro'.": "vd_1",
+  "Uma pinga, uai. Pra limpar a garganta e sujar o juízo.": "bc_pinga",
+  "Uma cerveja chorando, sô. Que nem eu, toda segunda-feira.": "bc_cerveja",
+  "Uma cerveja e uma pinga, uai. Uma pra cada ex. E ainda ficou faltando.": "bc_dupla",
+  "Nó, Osvaldo! Isso aqui me traiu mais que a Creusa, sô!": "bc_ruim"
  },
  "tico": {
   "Tonhão, dá uma revisada nessa caixa? Vou vender pro Naldo por oitenta. Procedência? Caiu do caminhão. O caminhão era o Adilson.": "n21_01"
@@ -216,7 +251,12 @@
  "padre": {
   "Tonhão, meu filho: o liquidificador da paróquia tá possuído, uai. Gira sozinho, de madrugada, e só pra trás.": "n21_01",
   "Boa noite, Osvaldo. Vim abençoar o pagode. E me vê uma água, sô. Aquela água. A da garrafinha de rótulo de cana.": "n21_02",
-  "Da coleta de hoje, meu filho. Deus sabe. O bispo não.": "fl_1"
+  "Da coleta de hoje, meu filho. Deus sabe. O bispo não.": "fl_1",
+  "Uma coxinha, meu filho. A gula é pecado, mas a fome também não é virtude, uai.": "bc_coxinha",
+  "Me vê uma água benta, sô. Daquela de quarenta graus.": "bc_pinga",
+  "Uma coxinha e uma pinguinha, meu filho. Uma pro corpo, outra pro sermão.": "bc_dupla",
+  "Milagre, meu filho! O Osvaldo acertou o pedido!": "bc_bom",
+  "Meu filho, isso aqui é penitência. E olha que hoje eu nem pequei.": "bc_ruim"
  },
  "cotinha": {
   "Tonhão, você que é mecânico entende de remendo. Isso aqui no meu bolo foi remendado? Credo, tem pão de forma no recheio!": "n21_01",
@@ -249,7 +289,12 @@
   "Barbaridade! Então tá explicado, vivente.": "dr2",
   "Mas tu tá me tirando pra guri, tchê?": "dr3",
   "Eu te corto o bigode, vivente!": "br0",
-  "Me larga que hoje eu apeio nesse aí!": "br1"
+  "Me larga que hoje eu apeio nesse aí!": "br1",
+  "Me vê um espetinho, tchê. Lá em casa, churrasco desse tamanho é aperitivo de nenê.": "bc_espeto",
+  "Uma loira gelada e um espetinho, vivente! Que homem vazio não para em pé, bah!": "bc_dupla",
+  "Barbaridade, vivente! Meu cavalo recusava isso aqui!": "bc_ruim",
+  "Que demora, tchê! Meu cavalo já foi embora sozinho!": "bc_fora",
+  "Bah, mas tá macanudo, tchê. Nem parece que foi tu.": "bc_bom"
  },
  "adilson": {
   "E isso funciona, Seu Gumercindo?": "n23_02",
@@ -296,10 +341,21 @@
   "Égua, Osvaldo! Tu tá me devendo um pão com mortadela, macho. Vim cobrar.": "vl_zizico"
  },
  "expedito": {
-  "Secretário! O povo quer saber: cadê o metrô? A Dona Cotinha já comprou o bilhete!": "vl_metro"
+  "Secretário! O povo quer saber: cadê o metrô? A Dona Cotinha já comprou o bilhete!": "vl_metro",
+  "Urgente! Repórter é encontrado com sede no balcão. Uma pinga, Osvaldo!": "bc_pinga",
+  "Plantão da fome: uma coxinha, meu rapaz! E o recheio eu não revelo a fonte.": "bc_coxinha",
+  "Notícia em dobro: uma pinga e uma coxinha pro Expedito! Voltamos já.": "bc_dupla",
+  "Exclusivo! Osvaldo serve direito, e o bairro entra em choque!": "bc_bom",
+  "Denúncia! Isso aqui vai virar manchete, Osvaldo!": "bc_ruim"
  },
  "lourival": {
-  "Bah, eu procurei a noite inteira quem fez aquele golaço. Tu tava lá, tchê. Me diz o nome do guri!": "vl_craque"
+  "Bah, eu procurei a noite inteira quem fez aquele golaço. Tu tava lá, tchê. Me diz o nome do guri!": "vl_craque",
+  "Uma cerveja, pé de rato! E traz no toque, sem firula!": "bc_cerveja",
+  "Me vê um espeto, tchê! Que esse time só me dá azia.": "bc_espeto",
+  "Uma cerveja e um espeto, tchê! Esquema com dois atacante!": "bc_dupla",
+  "Golaço, tchê! Contigo no meio de campo, nós era campeão!": "bc_bom",
+  "Cartão vermelho! Isso aí é jogada de várzea, guri!": "bc_ruim",
+  "Perna de pau até no balcão! Tô fora, tchê!": "bc_fora"
  },
  "prefeito": {
   "Meu povo! Eu soube que a prefeitura tem conta neste bar. Vim usar!": "vl_contapref"
@@ -309,7 +365,12 @@
  },
  "bira": {
   "Voltamos com a Bira FM, a rádio que pega até no liquidificador! Fala, ouvinte!": "vd_1",
-  "Tá começando o Fala Que Eu Espalho! Já tá ao vivo, hein! Quem fala?": "vd_2"
+  "Tá começando o Fala Que Eu Espalho! Já tá ao vivo, hein! Quem fala?": "vd_2",
+  "Alô, alô, Osvaldo! Uma cerveja gelada pro ouvinte número um: eu!": "bc_cerveja",
+  "E atenção pra hora certa: hora da pinga! Uma dose, meu amigo.": "bc_pinga",
+  "Uma cerveja e uma pinga, num oferecimento do meu fígado!": "bc_dupla",
+  "Sucesso absoluto! Essa vai pro topo da parada, Osvaldo!": "bc_bom",
+  "Caiu o sinal, Osvaldo! Isso aqui saiu do ar faz tempo!": "bc_ruim"
  },
  "vardeci": {
   "Patrão! Chegô cedo. Eu também cheguei. Na rede.": "vd_1",
@@ -321,5 +382,18 @@
  },
  "rubao": {
   "É nóis. Toma pra lata. Tchau brigadu.": "fl_1"
+ },
+ "jurandir": {
+  "Uma pinguinha, patrão. E guarda a garrafa pra mim, que vale dez centavo.": "bc_pinga",
+  "Uma coxinha e uma pinga, patrão. Almoço completo, com sobremesa.": "bc_dupla",
+  "Ô coisa boa, patrão! Dá até dó de engolir!": "bc_bom",
+  "Vixe, patrão... coisa melhor que essa eu acho na rua.": "bc_ruim"
+ },
+ "zuleide": {
+  "Uma dose pro santo, meu filho. O santo hoje sou eu.": "bc_pinga",
+  "Uma coxinha, meu filho. Sem olho gordo, que gordura já tem.": "bc_coxinha",
+  "Uma pinga e uma coxinha, meu filho. Já vi nas conchas que tu vai demorar.": "bc_dupla",
+  "Axé, meu filho! Essa mão é abençoada!": "bc_bom",
+  "Ih, meu filho... isso aqui tá carregado. Precisa de sal grosso.": "bc_ruim"
  }
 }

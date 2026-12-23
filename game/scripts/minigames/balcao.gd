@@ -16,12 +16,6 @@ const ITENS := {"cerveja": ["Cerveja", 7.0], "pinga": ["Pinga", 4.0], "coxinha":
 const ORDEM_EST := ["cerveja", "pinga", "coxinha", "espeto"]
 const NOME_ART := {"cerveja": "uma cerveja", "pinga": "uma pinga", "coxinha": "uma coxinha", "espeto": "um espetinho"}
 const ONDE_TEM := {"cerveja": "no ISOPOR", "pinga": "na PRATELEIRA de pinga", "coxinha": "na ESTUFA", "espeto": "na CHURRASQUEIRA"}
-const GIRIA := {
-	"cerveja": ["Desce uma loira suada!", "Uma gelada, que eu tô derretendo!", "Me vê uma estupidamente!", "A breja, Osvaldo. A semana foi braba."],
-	"pinga": ["Uma branquinha pra alma!", "Me vê a marvada.", "Uma purinha. Sem frescura.", "Uma daquela que matou o guarda!"],
-	"coxinha": ["Uma bomba de frango!", "Me vê aquela em formato de gota.", "Uma coxinha. A de HOJE, hein!"],
-	"espeto": ["Um espetinho bem passado!", "Um churrasquinho, que eu tô sem almoço.", "Um espeto que não seja do Cícero."],
-}
 ## o que cada um costuma pedir e quanto espera (1 = normal), como no Fiado Só Amanhã
 const GENTE := {
 	"genivaldo": [["pinga", "cerveja"], 1.3], "gumercindo": [["cerveja", "espeto"], 1.1], "firmino": [["cerveja", "coxinha", "pinga"], 0.9],
@@ -33,31 +27,69 @@ const GENTE := {
 ## falas com gravação de texto idêntico: [texto, chave]. Chave com "_" no começo = cópia do Fiado Só Amanhã em DIR/vox.
 var titulo := "INTERVALO DO JOGO"
 const V_PEDE := {
-	"genivaldo": {"pinga": [["Me vê uma branquinha... pra alma.", "pede"], ["Osvaldo, meu amigo... hoje eu vim só pra conversar, daí. Bota uma pra eu conversar melhor.", "_e1"]]},
-	"gumercindo": {"cerveja": [["Bah, tchê! Uma loira bem gelada!", "pede"], ["Buenas, Osvaldo! Me vê uma gelada, tchê, que hoje o calor tá de rachar até a cuia, bah!", "_e1"]]},
-	"tonhao": {"cerveja": [["Uma gelada, Osvaldo. Pelo amor de Deus.", "pede"], ["Painho, boa noite! Oxe, hoje eu consertei três carro. Um ficou bom. Bota uma pra comemorar, meu rei.", "_e1"]]},
-	"nelsinho": {"coxinha": [["Uma de frango com catupiry... e anota aí.", "pede"]]},
-	"firmino": {"cerveja": [["Boa noite, sô. Cerveja gelada, que da última vez veio quente e eu tô lembrando até hoje.", "_e1"]]},
-	"naldo": {"pinga": [["Boa noite, Osvaldo! Hoje eu vim cantar pra quem me abandonou, sô. Me dá uma dose pra afinar.", "_e1"]]},
-	"jurandir": {"coxinha": [["Uma coxinha, patrão. Pago em latinha.", "_n01"]]},
+	"genivaldo": {"cerveja": [["Daí, Osvaldo... uma gelada, piá. Que a quente eu já tomei em casa.", "bc_cerveja"]], "pinga": [["Me vê uma branquinha... pra alma.", "pede"], ["Osvaldo, meu amigo... hoje eu vim só pra conversar, daí. Bota uma pra eu conversar melhor.", "_e1"]], "dupla": [["Uma cerveja e uma pinga, daí. Uma é pra mim. A outra também.", "bc_dupla"]]},
+	"gumercindo": {"cerveja": [["Bah, tchê! Uma loira bem gelada!", "pede"], ["Buenas, Osvaldo! Me vê uma gelada, tchê, que hoje o calor tá de rachar até a cuia, bah!", "_e1"]], "espeto": [["Me vê um espetinho, tchê. Lá em casa, churrasco desse tamanho é aperitivo de nenê.", "bc_espeto"]], "dupla": [["Uma loira gelada e um espetinho, vivente! Que homem vazio não para em pé, bah!", "bc_dupla"]]},
+	"firmino": {"cerveja": [["Boa noite, sô. Cerveja gelada, que da última vez veio quente e eu tô lembrando até hoje.", "_e1"], ["Uma cerveja, sô. Gelada, que quente já basta o meu joelho.", "bc_cerveja"]], "pinga": [["Uma pinguinha, sô. É remédio. A receita eu perdi em mil novecentos e oitenta.", "bc_pinga"]], "coxinha": [["Uma coxinha molinha, uai. Que os dente ficou em casa, no copo.", "bc_coxinha"]], "dupla": [["Uma cerveja e uma coxinha, sô. E anda logo, que na minha idade eu não compro nem banana verde.", "bc_dupla"]]},
+	"naldo": {"cerveja": [["Uma cerveja chorando, sô. Que nem eu, toda segunda-feira.", "bc_cerveja"]], "pinga": [["Boa noite, Osvaldo! Hoje eu vim cantar pra quem me abandonou, sô. Me dá uma dose pra afinar.", "_e1"], ["Uma pinga, uai. Pra limpar a garganta e sujar o juízo.", "bc_pinga"]], "dupla": [["Uma cerveja e uma pinga, uai. Uma pra cada ex. E ainda ficou faltando.", "bc_dupla"]]},
+	"nelsinho": {"cerveja": [["Coé, Osvaldo! Desce uma gelada aí, meu cumpadi. Na conta do Genivaldo.", "bc_cerveja"]], "coxinha": [["Uma de frango com catupiry... e anota aí.", "pede"]], "dupla": [["Uma cerva e uma coxinha, sangue bom. Hoje eu pago. Mentira.", "bc_dupla"]]},
+	"tonhao": {"cerveja": [["Uma gelada, Osvaldo. Pelo amor de Deus.", "pede"], ["Painho, boa noite! Oxe, hoje eu consertei três carro. Um ficou bom. Bota uma pra comemorar, meu rei.", "_e1"]], "espeto": [["Um espetinho, meu rei. Se tiver prego, deixa, que eu sou mecânico.", "bc_espeto"]], "dupla": [["Uma cerveja e um espeto, painho. O conserto do estômago é pra ontem.", "bc_dupla"]]},
+	"beto": {"cerveja": [["Ôrra, véio, me vê uma gelada. Troco por um radinho que quase funciona.", "bc_cerveja"]], "espeto": [["Um espetinho, véio. Se for de gato, nem me conta, que eu como feliz.", "bc_espeto"]], "dupla": [["Uma cerveja e um espeto, ôrra! Faz os dois pelo preço de um, que eu te arrumo um rolo.", "bc_dupla"]]},
+	"jurandir": {"pinga": [["Uma pinguinha, patrão. E guarda a garrafa pra mim, que vale dez centavo.", "bc_pinga"]], "coxinha": [["Uma coxinha, patrão. Pago em latinha.", "_n01"]], "dupla": [["Uma coxinha e uma pinga, patrão. Almoço completo, com sobremesa.", "bc_dupla"]]},
+	"padre": {"pinga": [["Me vê uma água benta, sô. Daquela de quarenta graus.", "bc_pinga"]], "coxinha": [["Uma coxinha, meu filho. A gula é pecado, mas a fome também não é virtude, uai.", "bc_coxinha"]], "dupla": [["Uma coxinha e uma pinguinha, meu filho. Uma pro corpo, outra pro sermão.", "bc_dupla"]]},
+	"bira": {"cerveja": [["Alô, alô, Osvaldo! Uma cerveja gelada pro ouvinte número um: eu!", "bc_cerveja"]], "pinga": [["E atenção pra hora certa: hora da pinga! Uma dose, meu amigo.", "bc_pinga"]], "dupla": [["Uma cerveja e uma pinga, num oferecimento do meu fígado!", "bc_dupla"]]},
+	"zuleide": {"pinga": [["Uma dose pro santo, meu filho. O santo hoje sou eu.", "bc_pinga"]], "coxinha": [["Uma coxinha, meu filho. Sem olho gordo, que gordura já tem.", "bc_coxinha"]], "dupla": [["Uma pinga e uma coxinha, meu filho. Já vi nas conchas que tu vai demorar.", "bc_dupla"]]},
+	"uelinton": {"cerveja": [["Uma cerveja, tio! Relaxa, que a bike eu tô empurrando.", "bc_cerveja"]], "coxinha": [["Uma coxinha pra viagem, tio! A viagem é daqui até a minha boca.", "bc_coxinha"]], "dupla": [["Uma cerveja e uma coxinha, tio! Rápido, que o cliente tá esperando desde ontem!", "bc_dupla"]]},
+	"expedito": {"pinga": [["Urgente! Repórter é encontrado com sede no balcão. Uma pinga, Osvaldo!", "bc_pinga"]], "coxinha": [["Plantão da fome: uma coxinha, meu rapaz! E o recheio eu não revelo a fonte.", "bc_coxinha"]], "dupla": [["Notícia em dobro: uma pinga e uma coxinha pro Expedito! Voltamos já.", "bc_dupla"]]},
+	"lourival": {"cerveja": [["Uma cerveja, pé de rato! E traz no toque, sem firula!", "bc_cerveja"]], "espeto": [["Me vê um espeto, tchê! Que esse time só me dá azia.", "bc_espeto"]], "dupla": [["Uma cerveja e um espeto, tchê! Esquema com dois atacante!", "bc_dupla"]]},
 }
 const V_FORA := {
 	"genivaldo": ["Vou ali no Severino e já volto.", "_n01"], "tonhao": ["Vou ali ver um cliente e volto.", "_n01"],
 	"nelsinho": ["Deixa de caô, vou ali.", "_n02"], "naldo": ["Vou cantar na porta de outro.", "_n02"], "beto": ["Vou levar no Juvenal.", "_n02"],
 	"jurandir": ["A rua me chama.", "_n03"], "padre": ["Vou rezar por esse atendimento.", "_n02"], "bira": ["Pausa artística.", "_n02"],
 	"zuleide": ["Devagar eu vim, devagar eu vou.", "_n02"], "uelinton": ["Tô atrasado, tio!", "_n02"], "expedito": ["Vou cobrir outro plantão.", "_n02"],
-	"firmino": ["Vou beber onde me respeitam, sô!", ""], "gumercindo": ["Barbaridade, que demora.", ""], "lourival": ["Perna de pau até no balcão.", ""],
+	"firmino": ["Vou beber onde me respeitam, sô! Se eu lembrar onde é.", "bc_fora"], "gumercindo": ["Que demora, tchê! Meu cavalo já foi embora sozinho!", "bc_fora"], "lourival": ["Perna de pau até no balcão! Tô fora, tchê!", "bc_fora"],
 }
-const V_BEM := {"genivaldo": ["Mais uma e eu vou embora!", "maisuma"], "naldo": ["Ai, ai, ai... coração!", "coracao"]}
+const V_BEM := {
+	"genivaldo": ["Mais uma e eu vou embora!", "maisuma"], "naldo": ["Ai, ai, ai... coração!", "coracao"],
+	"gumercindo": ["Bah, mas tá macanudo, tchê. Nem parece que foi tu.", "bc_bom"],
+	"firmino": ["Trem bão demais da conta, sô! Já posso morrer. Mas só amanhã.", "bc_bom"],
+	"nelsinho": ["Aí sim, mermão. Tu é brabo no balcão, rapá.", "bc_bom"],
+	"tonhao": ["Oxe, ficou nos trinque! Melhor que serviço meu, meu rei!", "bc_bom"],
+	"beto": ["Ôrra, meu! Isso aqui eu revendia pelo triplo!", "bc_bom"],
+	"jurandir": ["Ô coisa boa, patrão! Dá até dó de engolir!", "bc_bom"],
+	"padre": ["Milagre, meu filho! O Osvaldo acertou o pedido!", "bc_bom"],
+	"bira": ["Sucesso absoluto! Essa vai pro topo da parada, Osvaldo!", "bc_bom"],
+	"zuleide": ["Axé, meu filho! Essa mão é abençoada!", "bc_bom"],
+	"uelinton": ["Cinco estrelas, tio! Vou até avaliar no aplicativo!", "bc_bom"],
+	"expedito": ["Exclusivo! Osvaldo serve direito, e o bairro entra em choque!", "bc_bom"],
+	"lourival": ["Golaço, tchê! Contigo no meio de campo, nós era campeão!", "bc_bom"],
+}
+## veio errado, malfeito ou tarde demais
+const V_RUIM := {
+	"genivaldo": ["Tá ruim, hein, piá... e ó que eu gosto de coisa ruim.", "bc_ruim"],
+	"gumercindo": ["Barbaridade, vivente! Meu cavalo recusava isso aqui!", "bc_ruim"],
+	"firmino": ["Uai, em setenta e dois ano eu nunca vi trem tão ruim, sô!", "bc_ruim"],
+	"naldo": ["Nó, Osvaldo! Isso aqui me traiu mais que a Creusa, sô!", "bc_ruim"],
+	"nelsinho": ["Ih, rapá... esse caô aqui eu não engulo não, mermão.", "bc_ruim"],
+	"tonhao": ["Oxente, véi! Tá pior que freio do Del Rey, isso aqui!", "bc_ruim"],
+	"beto": ["Cê tá doido, véio? Isso aqui nem eu consigo passar pra frente!", "bc_ruim"],
+	"jurandir": ["Vixe, patrão... coisa melhor que essa eu acho na rua.", "bc_ruim"],
+	"padre": ["Meu filho, isso aqui é penitência. E olha que hoje eu nem pequei.", "bc_ruim"],
+	"bira": ["Caiu o sinal, Osvaldo! Isso aqui saiu do ar faz tempo!", "bc_ruim"],
+	"zuleide": ["Ih, meu filho... isso aqui tá carregado. Precisa de sal grosso.", "bc_ruim"],
+	"uelinton": ["Uma estrela, tio! E olha que eu fui bonzinho!", "bc_ruim"],
+	"expedito": ["Denúncia! Isso aqui vai virar manchete, Osvaldo!", "bc_ruim"],
+	"lourival": ["Cartão vermelho! Isso aí é jogada de várzea, guri!", "bc_ruim"],
+}
+## pedido duplo que cada um sabe falar
+const DUPLA := {"genivaldo": ["cerveja", "pinga"], "gumercindo": ["cerveja", "espeto"], "firmino": ["cerveja", "coxinha"], "naldo": ["cerveja", "pinga"], "nelsinho": ["cerveja", "coxinha"], "tonhao": ["cerveja", "espeto"], "beto": ["cerveja", "espeto"],
+	"jurandir": ["coxinha", "pinga"], "padre": ["coxinha", "pinga"], "bira": ["cerveja", "pinga"], "zuleide": ["pinga", "coxinha"], "uelinton": ["cerveja", "coxinha"], "expedito": ["pinga", "coxinha"], "lourival": ["cerveja", "espeto"]}
 const V_FIADO := {
 	"genivaldo": ["Eu não tô bêbado... tô reflexivo. E reflexivo não tem dinheiro.", "f_reflexivo"], "tonhao": ["Semana que vem. Sem falta, meu rei.", "semana"],
 	"naldo": ["Essa aqui é pra quem ama escondido! E bebe fiado!", "escondido"],
-	"nelsinho": ["Marca aí, Osvaldo. Amanhã eu acerto, rapá.", ""], "beto": ["Pendura essa, véio, que sexta eu recebo.", ""], "firmino": ["Anota aí no caderninho, sô.", ""],
+	"nelsinho": ["Marca aí, Osvaldo. Amanhã eu acerto, rapá. Amanhã de qual ano eu não falei.", "bc_fiado"], "beto": ["Pendura essa, véio, que sexta eu recebo. De quem, eu inda não sei.", "bc_fiado"], "firmino": ["Anota aí no caderninho, sô. Se eu morrer, tá perdoado.", "bc_fiado"],
 }
 const V_CHA := {"tonhao": ["Meu rei, isso aqui é chá?", "_n02"], "naldo": ["Essa cerveja tá sofrendo mais que eu.", "_n01"], "bira": ["Deu pane na cerveja? Não deu, não!", "_n01"]}
-const BEM := ["Isso que é serviço!", "Ô Osvaldo, tu é o cara!", "No capricho!", "Assim eu volto amanhã!", "Até parece bar de shopping!"]
-const ERRADO := ["Eu pedi isso? Eu tenho cara de quem pede isso?", "Errou, Osvaldo! Tá ficando velho!", "Leva de volta, isso aí é pro vizinho."]
-const CHATO_MUDA := ["Mudei de ideia! Agora quero %s.", "Pensando bem... me vê %s.", "Não, não! Troca por %s!"]
 const RES_TXT := {
 	"colarinho": ["COLARINHO PERFEITO!", 1], "careca": ["Sem colarinho: cerveja careca", 0], "espuma": ["SÓ ESPUMA!", -1], "meia": ["Copo pela metade...", 0], "transbordou": ["MOLHOU O BALCÃO!", -1],
 	"certa": ["DOSE CERTA!", 1], "curta": ["Dose de criança...", 0], "longa": ["Dose de patrão!", 1],
@@ -140,7 +172,8 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	_tit = UiTheme.title_font() if UiTheme.title_font() != null else _font
 	_hc = float(GS.f("mg_handicap", 0.0))
-	for n in ["salao", "frente", "mesas", "cachaca", "cachaca_garrafa", "copo_cerveja", "coxinha", "espeto_cru", "espeto_pronto", "espeto_queimado", "garrafa_gelada", "caderneta", "dinheiro"]:
+	for n in ["salao", "frente", "mesas", "cachaca", "cachaca_garrafa", "copo_cerveja", "coxinha", "espeto_cru", "espeto_pronto", "espeto_queimado", "garrafa_gelada", "caderneta", "dinheiro",
+			"mao_cerveja_0", "mao_cerveja_1", "mao_cerveja_2", "mao_pinga_0", "mao_pinga_1", "mao_pinga_2", "mao_pinca_0", "mao_pinca_1", "mao_copo", "mao_estufa", "mao_fundo", "mao_bandeja", "mao_aponta"]:
 		_tex[n] = load(DIR + String(n) + ".png")
 	_tex["fiado"] = load("res://assets/chars/fiado.png")
 	_monta_plano()
@@ -170,24 +203,30 @@ func _monta_plano() -> void:
 	var licoes := mini(liberados.size(), maxi(1, total - 2)) if not rush else 0
 	for i in total:
 		var item: String = liberados[i] if i < licoes else liberados[randi() % liberados.size()]
-		var itens: Array = [item]
-		if i >= maxi(licoes, 2) and liberados.size() > 1 and (i == total - 1 or i % 2 == 0):
-			var outro: Array = liberados.duplicate(); outro.erase(item)
-			itens.append(outro[randi() % outro.size()])
+		var duplo: bool = i >= maxi(licoes, 2) and liberados.size() > 1 and (i == total - 1 or i % 2 == 0)
 		var pid := ""
-		if chato != "" and i == mini(2, total - 1) and ResourceLoader.exists("res://assets/chars/%s.png" % chato): pid = chato
+		if chato != "" and i == mini(2, total - 1) and V_PEDE.has(chato): pid = chato
 		else:
-			var L: Array = []; var resto: Array = []
-			for g: String in GENTE:
-				if usados.has(g) or g == chato or g == "zemaria": continue
+			var L: Array = []; var resto: Array = []; var D: Array = []
+			for g: String in V_PEDE:
+				if usados.has(g) or g == chato: continue
 				if g == "tonhao" and total <= 4: continue      # na história o Tonhão tá sentado esperando
+				if _sabe(g).is_empty(): continue
 				resto.append(g)
-				if (GENTE[g][0] as Array).has(item): L.append(g)
+				if _sabe(g).has(item): L.append(g)
+				if _sabe_dupla(g): D.append(g)
+			if duplo and not D.is_empty(): L = D
 			if L.is_empty(): L = resto
-			if L.is_empty(): L = GENTE.keys()
+			if L.is_empty(): L = V_PEDE.keys().filter(func(g: String) -> bool: return not _sabe(g).is_empty())
 			pid = L[randi() % L.size()]
 		usados.append(pid)
-		plano.append([pid, itens])
+		var sei := _sabe(pid)
+		if not sei.has(item) and not sei.is_empty(): item = sei[randi() % sei.size()]
+		plano.append([pid, (DUPLA[pid] as Array).duplicate() if duplo and _sabe_dupla(pid) else [item]])
+
+## o que a pessoa sabe pedir (tem fala gravada) entre os itens do turno
+func _sabe(g: String) -> Array: return liberados.filter(func(it: String) -> bool: return (V_PEDE[g] as Dictionary).has(it))
+func _sabe_dupla(g: String) -> bool: return (DUPLA[g] as Array).all(func(it: String) -> bool: return liberados.has(it))
 
 func _novo(pid: String, itens: Array) -> Dictionary:
 	if not _tex.has(pid): _tex[pid] = load("res://assets/chars/%s.png" % pid)
@@ -259,56 +298,74 @@ func _chegadas(d: float) -> void:
 func _nome(c: Dictionary) -> String: return String(GS.NAMES.get(c["pid"], c["pid"]))
 
 # ------------------------------------------------------------------ falas
-func _fala(c: Dictionary, txt: String, chave := "", dur := 0.0) -> void:
-	c["fala"] = txt; c["fala_0"] = _t
-	c["fala_t"] = dur if dur > 0.0 else 1.6 + txt.length() * 0.04
-	if chave != "" and _t >= _voz_ate: _voz(String(c["pid"]), chave)
+## Balão de freguês é sempre falado: sem gravação não tem balão. Uma voz por vez; quem chega junto espera a vez.
+var _fila_voz: Array = []      # {c, txt, chave, ate, vez, quer}
+## Fila de vozes: uma por vez, sem cortar ninguém. Vez: fiado (0) e resposta do Osvaldo, depois pedido (1), depois elogio e bronca (2).
+func _fala(c: Dictionary, txt: String, chave := "", espera := 2.0, vez := 2) -> void:
+	if chave == "": return
+	if vez == 2 and not _fila_voz.is_empty(): return      # tem gente esperando pra pedir: comentário não fura
+	_tira_fila(c)
+	_fila_voz.append({"c": c, "txt": txt, "chave": chave, "ate": _t + espera, "vez": vez, "quer": (c["pedido"] as Array).duplicate()})
+	_tick_vozes()
 
-## Só toca gravação cujo texto é o do balão. Uma voz por vez.
-func _voz(pid: String, chave: String) -> void:
-	if autoplay and not GS.demo: return
-	if not chave.begins_with("_"):
-		Sfx.say(pid, chave); _voz_ate = _t + 2.5; return
-	var cam := "%svox/%s%s.ogg" % [DIR, pid, chave]
-	if not Sfx.voices_on or not ResourceLoader.exists(cam): return
+func _tira_fila(c: Dictionary) -> void:
+	_fila_voz = _fila_voz.filter(func(f: Dictionary) -> bool: return not is_same(f["c"], c))
+
+func _solta_fala(c: Dictionary, txt: String, chave: String) -> void:
+	for o: Dictionary in clientes: o["fala_t"] = 0.0
+	var dur := _voz(String(c["pid"]), chave)
+	c["fala"] = txt; c["fala_0"] = _t; c["fala_t"] = maxf(dur + 0.35, 1.2 + txt.length() * 0.03)
+	_voz_ate = _t + maxf(dur + 0.15, 0.9)
+
+func _tick_vozes() -> void:
+	if _t < _voz_ate: return
+	while not _fila_voz.is_empty():
+		var k := 0
+		for n in _fila_voz.size(): if int(_fila_voz[n]["vez"]) < int(_fila_voz[k]["vez"]): k = n
+		var f: Dictionary = _fila_voz.pop_at(k); var c: Dictionary = f["c"]
+		if c.is_empty():      # o Osvaldo respondendo
+			_diz_msg(f["txt"], 4.0, "osvaldo"); _voz_ate = _t + _voz("osvaldo", f["chave"]) + 0.2; return
+		if _t > float(f["ate"]) or not clientes.any(func(o: Dictionary) -> bool: return is_same(o, c)): continue
+		if int(f["vez"]) == 1 and (c["est"] != "espera" or c["pedido"] != f["quer"]): continue      # já foi servido: não pede de novo
+		_solta_fala(c, f["txt"], f["chave"])
+		if int(f["vez"]) == 0: c["fala_t"] = 0.0; c["fia_ok"] = true; _diz_msg("%s: \"%s\"" % [_nome(c), f["txt"]], 6.0, String(c["pid"]))      # a fala fica na barra de cima, os botões no lugar do balão
+		return
+
+## Toca a gravação do texto do balão e devolve quanto dura.
+func _voz(pid: String, chave: String) -> float:
+	var cam := "%svox/%s%s.ogg" % [DIR, pid, chave] if chave.begins_with("_") else "res://assets/audio/vox/%s/%s.ogg" % [pid, chave]
+	if not ResourceLoader.exists(cam): return 0.0
 	var s: AudioStream = load(cam)
-	Sfx.voice.stream = s
-	Sfx.voice.volume_db = -2.0 + Sfx.g("Vozes")
-	Sfx.voice.play()
-	_voz_ate = _t + s.get_length()
+	if (autoplay and not GS.demo) or not Sfx.voices_on: return s.get_length()
+	if chave.begins_with("_"):
+		Sfx.voice.stream = s; Sfx.voice.volume_db = -2.0 + Sfx.g("Vozes"); Sfx.voice.play()
+	else: Sfx.say(pid, chave)
+	return s.get_length()
 
 func _diz_msg(t: String, dur := 2.4, quem := "") -> void: msg = t; msg_t = dur; msg_quem = quem
 
 func _pede(c: Dictionary) -> void:
 	var itens: Array = c["pedido"]
-	if itens.is_empty(): return
-	if itens.size() > 1:
-		_fala(c, _maiusc("%s e %s, no capricho!" % [NOME_ART[itens[0]], NOME_ART[itens[1]]]))
-		return
-	var it: String = itens[0]
-	var V: Dictionary = V_PEDE.get(c["pid"], {})
-	# fala comprida só quando não tem vizinho pra tapar
-	var viz := false
-	for o: Dictionary in clientes:
-		if o != c and int(o["lug"]) >= 0 and absi(int(o["lug"]) - int(c["lug"])) == 1: viz = true
-	var ops: Array = (V.get(it, []) as Array).filter(func(x: Array) -> bool: return not viz or String(x[0]).length() < 52)
-	if not ops.is_empty() and _t >= _voz_ate:
-		var f: Array = ops[randi() % ops.size()]
-		if String(f[0]).to_lower().contains("boa noite") and (total <= 4 or int(GS.f("turno", 0)) != 2): _fala(c, (GIRIA[it] as Array)[randi() % GIRIA[it].size()]); return   # cinco da tarde não é "boa noite"
-		if String(f[0]).contains("fiado") or String(f[0]).contains("anota"): c["pendura"] = true
-		_fala(c, f[0], f[1], 2.0 + String(f[0]).length() * 0.055)
-	else:
-		var G: Array = (GIRIA[it] as Array).filter(func(x: String) -> bool:
-			for o: Dictionary in clientes: if o["fala"] == x: return false
-			return true)
-		if G.is_empty(): G = GIRIA[it]
-		_fala(c, G[randi() % G.size()])
+	if itens.is_empty() or not V_PEDE.has(c["pid"]): return
+	var V: Dictionary = V_PEDE[c["pid"]]
+	var ops: Array = V.get("dupla" if itens.size() > 1 else itens[0], [])
+	if total <= 4 or int(GS.f("turno", 0)) != 2: ops = ops.filter(func(x: Array) -> bool: return not String(x[0]).to_lower().contains("boa noite"))      # cinco da tarde não é "boa noite"
+	if ops.is_empty(): return
+	var f: Array = ops[randi() % ops.size()]
+	if String(f[0]).contains("anota"): c["pendura"] = true
+	_fala(c, f[0], f[1], 14.0, 1)
+
+## Reclama uma vez só por visita (depois disso é só careta e barulho).
+func _reclama(c: Dictionary) -> void:
+	if c.get("reclamou", false) or not V_RUIM.has(c["pid"]): return
+	c["reclamou"] = true; _fala(c, V_RUIM[c["pid"]][0], V_RUIM[c["pid"]][1], 2.5)
 
 func _maiusc(s: String) -> String: return s.substr(0, 1).to_upper() + s.substr(1)
 
 # ------------------------------------------------------------------ ritmo
 func _process(d: float) -> void:
 	_t += d; msg_t -= d; embalo_t += d
+	_tick_vozes()
 	_shake = maxf(0.0, _shake - d * 3.0)
 	for f: Dictionary in pops: f["t"] += d
 	pops = pops.filter(func(f: Dictionary) -> bool: return float(f["t"]) < 1.5)
@@ -369,7 +426,7 @@ func _esperam(d: float) -> void:
 				if (c["come"] as Array).is_empty() and (c["pedido"] as Array).is_empty(): _conta(c)
 			continue
 		if c["est"] == "fiado":
-			if gesto.is_empty(): c["fia_t"] = float(c["fia_t"]) - d      # não corre enquanto a mão tá ocupada
+			if gesto.is_empty() and c.get("fia_ok", false): c["fia_t"] = float(c["fia_t"]) - d      # não corre enquanto a mão tá ocupada
 			if float(c["fia_t"]) <= 0.0: _fiado(c, true, true)
 			continue
 		if c["est"] != "espera": continue
@@ -383,10 +440,12 @@ func _esperam(d: float) -> void:
 			c["mudou"] = true
 			var L: Array = liberados.duplicate()
 			for x: String in c["pedido"]: L.erase(x)
+			L = L.filter(func(x: String) -> bool: return (V_PEDE[chato] as Dictionary).has(x)) if V_PEDE.has(chato) else []
 			if not L.is_empty():
 				c["pedido"][0] = L[randi() % L.size()]
 				c["hop"] = 0.6
-				_fala(c, CHATO_MUDA[randi() % CHATO_MUDA.size()] % NOME_ART[c["pedido"][0]])
+				_diz_msg("%s MUDOU DE IDEIA! Agora quer %s." % [_nome(c), NOME_ART[c["pedido"][0]]], 3.0)
+				if (c["pedido"] as Array).size() == 1: _pede(c)
 				_marca(c); Sfx.play("meme_boing", -8)
 		if f < 0.3:
 			c["toc"] = float(c["toc"]) - d
@@ -406,12 +465,12 @@ func _vai(c: Dictionary, bravo: bool, espera := 0.0) -> void:
 	servidos += 1
 
 func _desiste(c: Dictionary) -> void:
-	var V: Array = V_FORA.get(c["pid"], ["Cansei! Vou no bar do Juvenal!", ""])
+	var V: Array = V_FORA.get(c["pid"], ["", ""])
 	_marca(c); Sfx.play("soco_mesa", -4); _shake = 0.8
 	_pop("DESISTIU!", Vector2(c["p"]) + Vector2(0, -62), Color("ff8a6a"), 20)
 	embalo = 0
 	_vai(c, true, 0.7)
-	_fala(c, V[0], V[1], 2.6)
+	_fala(c, V[0], V[1], 2.5)
 
 func _termina() -> void:
 	if _fim: return
@@ -450,12 +509,12 @@ func _serve(c: Dictionary, q: Dictionary) -> void:
 	var pos: Vector2 = c["p"]
 	if not (c["pedido"] as Array).has(it):
 		c["hop"] = 0.5; embalo = 0; c["pat"] = float(c["pat"]) - 2.0
-		_fala(c, ERRADO[randi() % ERRADO.size()]); _marca(c); Sfx.play("meme_boing", -8)
+		_pop("NÃO PEDI ISSO!", pos + Vector2(0, -62), Color("ff8a6a"), 18); _reclama(c); _marca(c); Sfx.play("meme_boing", -8)
 		return
 	prontos.erase(q)
 	if res == "ontem":
 		c["pat"] = float(c["pat"]) - float(c["max"]) * 0.22; embalo = 0; c["hop"] = 0.5
-		_fala(c, ["Essa coxinha tem idade pra votar!", "Tem uma mosca me olhando daqui de dentro.", "Coxinha de ontem, Osvaldo? Tá de sacanagem."][randi() % 3])
+		_reclama(c)
 		_pop("DE ONTEM!", pos + Vector2(0, -62), Color("ff8a6a"), 20); _marca(c); Sfx.play("meme_boing", -6)
 		_pro_cachorro("coxinha", pos + Vector2(0, -60))
 		return
@@ -466,17 +525,15 @@ func _serve(c: Dictionary, q: Dictionary) -> void:
 	var preco: float = ITENS[it][1]
 	match res:
 		"colarinho", "certa", "longa", "ok", "ponto": c["cap"] = int(c["cap"]) + 1
-		"espuma": c["pat"] = float(c["pat"]) - float(c["max"]) * 0.12; _fala(c, ["Isso é cerveja ou sabão em pó?", "Pedi cerveja, veio um travesseiro."][randi() % 2])
-		"transbordou": preco *= 0.7; _fala(c, "Veio com o balcão molhado de brinde.")
-		"meia": preco *= 0.7; _fala(c, "Copo pela metade? A outra metade é fiado?")
-		"curta": preco *= 0.6; _fala(c, ["Dose de criança, Osvaldo?", "Isso é dose ou é amostra grátis?"][randi() % 2])
+		"espuma": c["pat"] = float(c["pat"]) - float(c["max"]) * 0.12; _reclama(c)
+		"transbordou": preco *= 0.7; _reclama(c)
+		"meia": preco *= 0.7; _reclama(c)
+		"curta": preco *= 0.6; _reclama(c)
 		"careca":
-			var V: Array = V_CHA.get(c["pid"], ["Sem colarinho? Cerveja careca!", ""])
+			var V: Array = V_CHA.get(c["pid"], ["", ""])
 			_fala(c, V[0], V[1])
-		"amassada": _fala(c, "Essa coxinha levou uma surra, foi?")
-	if res == "colarinho" and randf() < 0.4: _fala(c, "Olha esse copo! Dá até pena de beber.")
 	if it == "pinga" and res in ["certa", "longa"] and randf() < 0.35:
-		_fala(c, "Primeiro pro santo... Agora sim!")
+		_pop("PRO SANTO!", pos + Vector2(26, -40), Color("f0e2aa"), 15)
 		for n in 9: _gota(pos + Vector2(22, -66), Vector2(randf_range(4, 22), randf_range(-20, 10)), Color("f0e2aa"), 0.9)
 	c["pago"] = float(c["pago"]) + snappedf(preco, 0.5)
 	c["pat"] = minf(float(c["max"]), float(c["pat"]) + float(c["max"]) * 0.25)
@@ -491,9 +548,7 @@ func _conta(c: Dictionary) -> void:
 		fiados += 1
 		c["est"] = "fiado"; c["fia_t"] = 8.0
 		var V: Array = V_FIADO[c["pid"]]
-		_diz_msg("%s: \"%s\"" % [_nome(c), V[0]], 4.0, String(c["pid"]))
-		if String(V[1]) != "" and _t >= _voz_ate: _voz(String(c["pid"]), V[1])
-		c["fala_t"] = 0.0
+		_fala(c, V[0], V[1], 60.0, 0)
 		Sfx.play("carta", -6)
 		return
 	_paga(c, float(c["pago"]), nota)
@@ -508,31 +563,27 @@ func _paga(c: Dictionary, v: float, nota: int) -> void:
 	Sfx.play("moedas", -6)
 	if embalo >= 2: Sfx.play("combo", -8)
 	_vai(c, false, 1.0)
-	if nota == 3:
-		var V: Array = V_BEM.get(c["pid"], [BEM[randi() % BEM.size()], ""])
-		if randf() < 0.5: V = [BEM[randi() % BEM.size()], ""]
-		if c["pid"] == chato: V = ["Hum. Tá bom. Mas eu queria com gelo.", ""]
-		_fala(c, V[0], V[1], 2.2)
-	elif nota == 1: _fala(c, ["Demorou, hein, Osvaldo.", "Atendimento de repartição.", "Da próxima eu trago um livro."][randi() % 3], "", 2.2)
-	elif float(c["fala_t"]) <= 0.0: _fala(c, "Valeu, Osvaldo!", "", 1.6)
+	if c.has("fia_t"): return
+	if nota >= 2 and V_BEM.has(c["pid"]): _fala(c, V_BEM[c["pid"]][0], V_BEM[c["pid"]][1], 1.5)
+	elif nota == 1: _reclama(c)
 
 ## Fiado: ANOTA = deixa metade e pendura o resto; NEGA = paga tudo ou sai sem pagar.
 func _fiado(c: Dictionary, anota: bool, sozinho := false) -> void:
 	if c["est"] != "fiado": return
 	var v: float = c["pago"]
+	_tira_fila(c)
 	if anota:
 		var m := ceilf(v / 2.0)
 		fiado_total += v - m
 		_paga(c, m, 1)
-		_fala(c, "Pendurei sozinho, viu?" if sozinho else "Deus te pague! Porque eu, só sexta.", "", 2.2)
+		_pop("PENDUROU SOZINHO!" if sozinho else "PENDURADO!", Vector2(c["p"]) + Vector2(0, -92), Color("ffe07a"), 18)
 		if not sozinho:
-			_diz_msg("Osvaldo: \"Anotei. Tua conta tá ficando mais comprida que a novela das oito.\"", 4.0, "osvaldo")
-			_voz_ate = 0.0; _voz("osvaldo", "v19_04")
+			_fila_voz.append({"c": {}, "txt": "Osvaldo: \"Anotei. Tua conta tá ficando mais comprida que a novela das oito.\"", "chave": "v19_04", "ate": 0.0, "vez": 0, "quer": []})
 	elif randf() < 0.65:
-		_paga(c, v, 1); _fala(c, "Tá, tá... toma. Mão de vaca!", "", 2.2)
+		_paga(c, v, 1); _pop("PAGOU BUFANDO!", Vector2(c["p"]) + Vector2(0, -92), Color("ffb09a"), 18)
 	else:
 		_pop("SAIU SEM PAGAR", Vector2(c["p"]) + Vector2(0, -62), Color("ff8a6a"), 20)
-		Sfx.play("fracasso", -10); _vai(c, true, 0.6); _fala(c, "Então risca, que eu não volto! ...Até amanhã.", "", 2.4)
+		Sfx.play("fracasso", -10); _vai(c, true, 0.6); if V_FORA.has(c["pid"]): _fala(c, V_FORA[c["pid"]][0], V_FORA[c["pid"]][1])
 
 func _pro_cachorro(it: String, de: Vector2) -> void:
 	gotas.append({"p": de, "v": Vector2(randf_range(-30, 30), -150), "g": 420.0, "t": 0.0, "dur": 0.95, "c": Color.WHITE, "r": 0.0, "ic": it})
@@ -703,8 +754,8 @@ func _painel() -> Rect2:
 func _abre_gesto(it: String) -> void:
 	var r := _painel(); var W := r.size.x; var H := r.size.y
 	gesto = {"modo": it, "t": 0.0, "seg": false, "ang": 0.0, "liq": 0.0, "esp": 0.0, "der": 0.0, "fim": -1.0, "res": "", "fluxo": 0.0, "som": false, "gotas": []}
-	var x0 := (0.42 if it == "cerveja" else 0.455) - 0.04 * clampf(_hc, 0.0, 2.0)
-	var m := Vector2(W * x0, H * 0.3)
+	var x0 := (0.44 if it == "pinga" else 0.40) - 0.04 * clampf(_hc, 0.0, 2.0)
+	var m := Vector2(W * x0, W * 0.52 - _sobe_painel(W, H))
 	if it == "coxinha":
 		var cx: Array = []
 		for i in 5: cx.append(randf() < 0.3 + 0.06 * maxf(0.0, _hc))
@@ -715,7 +766,7 @@ func _abre_gesto(it: String) -> void:
 
 func _gesto_desce(p: Vector2) -> void:
 	if float(gesto["fim"]) >= 0.0: return
-	gesto["seg"] = true; gesto["p0"] = p; gesto["m0"] = gesto["mao"]; gesto["ult"] = p; gesto["ult_t"] = _t
+	gesto["seg"] = true; gesto["p0"] = p; gesto["m0"] = gesto["mao"]; gesto["ult"] = p; gesto["ult_t"] = _t; gesto["d_t"] = _t; gesto["mexeu"] = false
 
 func _gesto_move(p: Vector2) -> void:
 	if not gesto["seg"] or float(gesto["fim"]) >= 0.0: return
@@ -723,9 +774,10 @@ func _gesto_move(p: Vector2) -> void:
 	var p0: Vector2 = gesto["p0"]; var m0: Vector2 = gesto["m0"]; var al: Vector2 = gesto["alvo"]
 	if gesto["modo"] == "coxinha":
 		al.x = clampf(m0.x + p.x - p0.x, W * 0.12, W * 0.88)
+		if absf(p.x - p0.x) > 6.0: gesto["mexeu"] = true
 		gesto["vx"] = absf(p.x - Vector2(gesto["ult"]).x) / maxf(0.008, _t - float(gesto["ult_t"]))
 	else:
-		al.x = clampf(m0.x + p.x - p0.x, W * 0.12, W * 0.78)
+		al.x = clampf(m0.x + p.x - p0.x, W * 0.14, W * 0.66)
 		gesto["ang"] = clampf((p.y - p0.y) / (H * 0.42), 0.0, 1.0)
 	gesto["alvo"] = al; gesto["ult"] = p; gesto["ult_t"] = _t
 
@@ -738,15 +790,19 @@ func _gesto_sobe() -> void:
 	if float(gesto["fim"]) < 0.0 and (float(gesto["liq"]) + float(gesto["esp"]) > 0.05 or float(gesto["der"]) > 0.05): gesto["fim"] = 0.0
 
 ## geometria do copo e da garrafa: a mesma pro desenho e pra física
+## três desenhos do braço: ângulo da garrafa, ponto da mão e boca da garrafa (px da imagem). Entre um e outro o braço gira junto.
+const POSES := [[0.0, Vector2(370, 150), Vector2(372, 37)], [0.541, Vector2(377, 150), Vector2(441, 58)], [1.047, Vector2(377, 158), Vector2(474, 100)]]
+func _sobe_painel(W: float, H: float) -> float: return maxf(0.0, (0.92 - H / W) * 0.5 * W)
 func _geo() -> Dictionary:
 	var r := _painel(); var W := r.size.x; var H := r.size.y
-	var pg: bool = gesto["modo"] == "pinga"
-	var gw := W * (0.11 if pg else 0.17); var gh := H * (0.2 if pg else 0.36)
-	var bh := H * (0.44 if pg else 0.5); var bw := bh * (0.5 if pg else 0.75)
-	var rot := float(gesto["ang"]) * 2.15
-	var L := bh * (0.62 if pg else 0.54); var m: Vector2 = gesto["mao"]
-	return {"W": W, "H": H, "pg": pg, "gw": gw, "gh": gh, "base": Vector2(W * 0.66, H * 0.8), "bh": bh, "bw": bw, "vbw": bw * (0.62 if pg else 0.375),
-		"topo": 0.65 if pg else 0.62, "rot": rot, "tip": m + Vector2(sin(rot), -cos(rot)) * L, "botw": gw * 0.78}
+	var pg: bool = gesto["modo"] == "pinga"; var oy := _sobe_painel(W, H)
+	var gw := W * (0.125 if pg else 0.185); var gh := W * (0.17 if pg else 0.27)
+	var rot := float(gesto["ang"]) * 2.15; var esc := W * 0.0023
+	var k := 0
+	for n in 3: if absf(float(POSES[n][0]) - rot) < absf(float(POSES[k][0]) - rot): k = n
+	var g: Vector2 = POSES[k][1]; var giro := rot - float(POSES[k][0])
+	var tip: Vector2 = Vector2(gesto["mao"]) + ((POSES[k][2] as Vector2) - g).rotated(giro) * esc
+	return {"W": W, "H": H, "pg": pg, "gw": gw * 0.92, "gh": gh, "base": Vector2(W * 0.69, W * 0.745 - oy), "rot": rot, "tip": tip, "botw": gw * 0.74, "k": k, "pega": g, "giro": giro, "esc": esc, "oy": oy}
 
 func _gesto_tick(d: float) -> void:
 	if gesto.is_empty(): return
@@ -756,7 +812,7 @@ func _gesto_tick(d: float) -> void:
 	g["mao"] = Vector2(g["mao"]).lerp(g["alvo"], minf(1.0, d * 14.0))
 	# largou o gesto (ou esqueceu o dedo parado): serve do jeito que estiver
 	if float(g["t"]) > 14.0 and float(g["fim"]) < 0.0:
-		if g["modo"] == "coxinha": g["feche"] = 1.0; g["seg"] = true; g["vx"] = 0.0
+		if g["modo"] == "coxinha": g["feche"] = 1.0; g["seg"] = true; g["vx"] = 0.0; g["mexeu"] = true
 		elif float(g["liq"]) + float(g["esp"]) + float(g["der"]) < 0.02: gesto = {}; return
 		else: g["fim"] = 0.0; g["seg"] = false
 	if g["modo"] == "coxinha": _tick_pinca(g, d)
@@ -776,6 +832,7 @@ func _gesto_tick(d: float) -> void:
 func _tick_copo(g: Dictionary, d: float) -> void:
 	if float(g["fim"]) >= 0.0 or not g["seg"]: g["ang"] = maxf(0.0, float(g["ang"]) - d * 3.4)
 	var G := _geo(); var pg: bool = G["pg"]
+	g["alvo"] = Vector2(Vector2(g["alvo"]).x, float(G["W"]) * (0.52 - 0.24 * float(g["ang"])) - float(G["oy"]))      # vira subindo a mão, como quem serve
 	var base: Vector2 = G["base"]; var tip: Vector2 = G["tip"]; var gh: float = G["gh"]
 	var fx := maxf(0.0, (float(G["rot"]) - 1.5) / 0.65)
 	g["fluxo"] = fx
@@ -789,7 +846,7 @@ func _tick_copo(g: Dictionary, d: float) -> void:
 			if not pg: g["esp"] = float(g["esp"]) + vaz * (0.06 + 0.42 * fx * fx) * (1.0 + queda)
 		else:
 			g["der"] = float(g["der"]) + vaz * 1.4
-			if randf() < d * 12.0: (g["gotas"] as Array).append([Vector2(tip.x + fx * 6.0, float(G["H"]) * 0.83), 0.0, randf() * 9.0])
+			if randf() < d * 12.0: (g["gotas"] as Array).append([Vector2(tip.x + fx * 6.0, float(G["base"].y)), 0.0, randf() * 9.0])
 	else: g["som"] = false
 	if not pg and float(g["esp"]) > 0.0:       # a espuma assenta devagar
 		var a := minf(float(g["esp"]), d * 0.015)
@@ -804,21 +861,22 @@ func _avalia(g: Dictionary) -> String:
 	if tot >= 0.8: return "colarinho" if esp >= 0.05 else "careca"
 	return "meia"
 
+const COX0 := 0.16
+const COXP := 0.17      # lugar das cinco coxinhas dentro da estufa
 func _tick_pinca(g: Dictionary, d: float) -> void:
 	var W := _painel().size.x; var H := _painel().size.y
-	var ex := W * 0.08; var ew := W * 0.84
+	var ex := W * 0.04; var ew := W * 0.92
 	if int(g["pego"]) >= 0:
 		g["subir"] = float(g["subir"]) + d
-		g["alvo"] = Vector2(Vector2(g["alvo"]).x, H * 0.2 - minf(float(g["subir"]), 0.4) * H * 0.25)
 		return
 	g["vx"] = float(g["vx"]) * exp(-d * 12.0)
-	var parado: bool = g["seg"] and float(g["vx"]) < 90.0
+	var parado: bool = g["seg"] and float(g["vx"]) < 90.0 and (g.get("mexeu", false) or _t - float(g.get("d_t", _t)) > 0.7)      # encostar e pensar não fecha a pinça
 	g["feche"] = clampf(float(g["feche"]) + (d * 2.6 if parado else -d * 6.0), 0.0, 1.0)
 	if float(g["feche"]) >= 1.0 and float(g["fim"]) < 0.0:
 		var mx: float = Vector2(g["mao"]).x
-		var i := clampi(roundi(((mx - ex) / ew - 0.1) / 0.2), 0, 4)
+		var i := clampi(roundi(((mx - ex) / ew - COX0) / COXP), 0, 4)
 		g["pego"] = i; g["fim"] = 0.0
-		var centro := absf(mx - (ex + ew * (0.1 + 0.2 * i))) < ew * 0.06
+		var centro := absf(mx - (ex + ew * (COX0 + COXP * i))) < ew * 0.06
 		g["res"] = "ontem" if g["cox"][i] else ("ok" if centro else "amassada")
 		Sfx.play("combo" if g["res"] == "ok" else "clique", -6)
 
@@ -867,13 +925,13 @@ func _auto_gesto() -> void:
 		if not g["seg"]:
 			var alvo := 0
 			for i in 5: if not g["cox"][i]: alvo = i
-			var dx := r.size.x * (0.08 + 0.84 * (0.1 + 0.2 * alvo)) - Vector2(g["mao"]).x
+			var dx := r.size.x * (0.04 + 0.92 * (COX0 + COXP * alvo)) - Vector2(g["mao"]).x
 			_desce(r.get_center()); _move(r.get_center() + Vector2(dx, 0))
 		return
 	if not g["seg"]: _desce(r.position + r.size * Vector2(0.4, 0.3)); return
 	var tot := float(g["liq"]) + float(g["esp"])
 	if tot >= float(g["meta"]) * 0.97: _sobe(Vector2.ZERO); return
-	var mx := float(_geo()["W"]) * 0.66 - 0.96 * float(_geo()["bh"]) * (0.62 if g["modo"] == "pinga" else 0.54) - Vector2(g["m0"]).x
+	var mx := float(_geo()["W"]) * 0.45 - Vector2(g["m0"]).x
 	_move(Vector2(g["p0"]) + Vector2(mx, r.size.y * 0.42 * 0.86))
 
 # ------------------------------------------------------------------ desenho
@@ -920,7 +978,8 @@ func _draw() -> void:
 		else: draw_circle(gp, float(g["r"]) * (1.0 if float(g["g"]) >= 0.0 else 1.0 + float(g["t"])), Color(g["c"], Color(g["c"]).a * a))
 	_des_chamadas()
 	for c: Dictionary in clientes: if c["est"] == "sai": _des_balao(c)
-	for c: Dictionary in clientes: if c["est"] != "sai": _des_balao(c)
+	for c: Dictionary in clientes: if c["est"] != "sai" and float(c["fala_t"]) > 0.0: _des_balao(c)
+	for c: Dictionary in clientes: if c["est"] != "sai" and float(c["fala_t"]) <= 0.0: _des_balao(c)
 	for f: Dictionary in pops: _des_pop(f)
 	_off = guarda
 	_des_hud(W)
@@ -1075,9 +1134,7 @@ func _des_chamadas() -> void:
 				for n in 5: draw_circle(a.lerp(b, n / 5.0), 3.0, Color(UiTheme.YELLOW, 0.45))
 				var hp := a.lerp(b, u)
 				draw_arc(hp, 9.0 + 12.0 * u, 0, TAU, 24, Color(UiTheme.YELLOW, 1.0 - u), 3.0)
-				_elipse(hp + Vector2(2, 20), 12, 11, CONT); _elipse(hp + Vector2(2, 20), 10, 9, PELE)      # mãozinha apontando
-				draw_rect(Rect2(hp + Vector2(-5, -2), Vector2(10, 20)), CONT); draw_circle(hp, 5, CONT)
-				draw_rect(Rect2(hp + Vector2(-3, 0), Vector2(6, 20)), PELE); draw_circle(hp, 3.4, PELE)
+				draw_set_transform(hp, 0.0, Vector2.ONE * 0.55 * _k); draw_texture(_tex["mao_aponta"], Vector2(-71, -8)); draw_set_transform(Vector2.ZERO)
 				break
 
 func _topo(c: Dictionary) -> Vector2:
@@ -1109,7 +1166,8 @@ func _des_balao(c: Dictionary) -> void:
 	var bw := maxf(66.0, 42.0 * P.size() + 20.0); var bh := 60.0
 	var linhas: Array = []
 	if falando:
-		linhas = _quebra(String(c["fala"]), 176.0 if String(c["fala"]).length() < 52 else 290.0, 14)
+		var perto := clientes.any(func(o: Dictionary) -> bool: return not is_same(o, c) and o["est"] in ["espera", "fiado"] and absf(Vector2(o["p"]).x - Vector2(c["p"]).x) < 200.0)
+		linhas = _quebra(String(c["fala"]), 176.0 if String(c["fala"]).length() < 52 else (194.0 if perto else 290.0), 14)      # com vizinho, fica estreito pra não tapar o pedido dele
 		var lw := 0.0
 		for l: String in linhas: lw = maxf(lw, _font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x)
 		bw = maxf(bw, lw + 22.0); bh += linhas.size() * 17.0
@@ -1206,27 +1264,20 @@ func _des_fim(W: float, H: float) -> void:
 	if ok == total and perfeitos * 2 >= total: n = 3
 	for i in 3: _estrela(Vector2(W / 2 + (i - 1) * 36, r.end.y - 28), 14.0, 1.0, Color("ffd24a") if i < n else Color("5a4a3c"))
 
-# ---------- mão do Osvaldo, garrafa, copo e estufa
-const PELE := Color("c98652")
-const SOMB := Color("9a5e36")
-const CONT := Color("3a2212")
-
-func _braco(p: Vector2, o: Vector2, larg: float) -> void:
-	draw_line(o, p, CONT, larg + 4); draw_circle(p, larg / 2 + 2, CONT)
-	draw_line(o, p, PELE, larg); draw_circle(p, larg / 2, PELE)
-	var n := (p - o).normalized().orthogonal() * larg * 0.3
-	if n.y < 0: n = -n
-	draw_line(o + n, p + n, SOMB, larg * 0.3)
-	for i in 9:
-		var q := o.lerp(p, (i + 0.5) / 9.0) + Vector2(sin(i * 5.0) * larg * 0.25, -larg * 0.2)
-		draw_line(q, q + Vector2(1, 3), Color(0.24, 0.12, 0.06, 0.6), 1.5)
-
-func _dedo_des(x: float, y: float, w: float, h: float) -> void:
-	for z: Array in [[CONT, 1.5], [PELE, 0.0]]:
-		var g: float = z[1]; var c: Color = z[0]
-		draw_rect(Rect2(x + h / 2, y - g, w - h, h + g * 2), c)
-		draw_circle(Vector2(x + h / 2, y + h / 2), h / 2 + g, c); draw_circle(Vector2(x + w - h / 2, y + h / 2), h / 2 + g, c)
-	draw_rect(Rect2(x + h / 2, y + h - 2, w - h, 2), SOMB)
+# ---------- mão do Osvaldo (braço desenhado no PixelLab), copo e estufa
+## imagem de braço: gira em volta do ponto que segura
+func _pose(im: String, onde: Vector2, pega: Vector2, esc: float, giro := 0.0, corte := Rect2()) -> void:
+	var tx: Texture2D = _tex[im]
+	if not corte.has_area():
+		draw_set_transform(onde, giro, Vector2(esc, esc)); draw_texture(tx, -pega); draw_set_transform(Vector2.ZERO); return
+	# recorta na moldura: o braço não vaza da janelinha
+	var T := Transform2D(giro, Vector2(esc, esc), 0.0, onde); var sz := tx.get_size()
+	var q := PackedVector2Array([T * -pega, T * (Vector2(sz.x, 0) - pega), T * (sz - pega), T * (Vector2(0, sz.y) - pega)])
+	var c := PackedVector2Array([corte.position, Vector2(corte.end.x, corte.position.y), corte.end, Vector2(corte.position.x, corte.end.y)])
+	for poly: PackedVector2Array in Geometry2D.intersect_polygons(q, c):
+		var uv := PackedVector2Array(); var I := T.affine_inverse()
+		for v in poly: uv.append((I * v + pega) / sz)
+		draw_colored_polygon(poly, Color.WHITE, uv, tx)
 
 func _elipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	var pts := PackedVector2Array()
@@ -1235,21 +1286,17 @@ func _elipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 
 func _des_arrasto() -> void:
 	var p: Vector2 = arr["p"]; var q: Dictionary = arr["q"]
-	var m := p + Vector2(0, 4)
-	_braco(m + Vector2(10, 18), Vector2(m.x + 110.0, size.y + 60.0), 24.0)
-	_elipse(m + Vector2(4, 8), 17, 15, CONT); _elipse(m + Vector2(4, 8), 15, 13, PELE)
-	_icone(q["item"], m + Vector2(0, 14), 1.25 * _k, q["res"])
-	for n in 3: _dedo_des(m.x - 11, m.y - 6 + n * 8, 20, 7)
+	var m := p + Vector2(0, 20)
+	_pose("mao_bandeja", m, Vector2(367, 90), 0.56 * _k)      # leva na bandeja
+	_icone(q["item"], m + Vector2(0, 3), 1.35 * _k, q["res"], true)
 
 func _des_gesto() -> void:
 	var r := _painel(); var W := r.size.x; var H := r.size.y; var g := gesto
 	draw_rect(Rect2(0, 40, size.x, size.y - 40), Color(0, 0, 0, 0.42))
 	draw_rect(Rect2(r.position + Vector2(5, 6), r.size), Color(0, 0, 0, 0.5))
 	draw_rect(r, Color("2b1a10"))
-	draw_rect(Rect2(r.position, Vector2(W, H * 0.4)), Color(0.32, 0.2, 0.12, 0.5))
-	draw_rect(Rect2(r.position + Vector2(0, H * 0.8), Vector2(W, H * 0.2)), Color("5a3a1e"))
-	draw_rect(Rect2(r.position + Vector2(0, H * 0.8), Vector2(W, 3)), Color(1, 1, 1, 0.1))
-	for i in 3: draw_line(r.position + Vector2(0, H * (0.86 + i * 0.045)), r.position + Vector2(W, H * (0.86 + i * 0.045)), Color(0, 0, 0, 0.18), 2.0)
+	var ft: Texture2D = _tex["mao_fundo"]; var fs := ft.get_size(); var fk := maxf(W / fs.x, H / fs.y)
+	draw_texture_rect_region(ft, r, Rect2((fs - r.size / fk) / 2.0, r.size / fk), Color(0.72, 0.68, 0.66))
 	if g["modo"] == "coxinha": _des_estufa(r)
 	else: _des_copo(r)
 	# moldura
@@ -1279,15 +1326,11 @@ func _des_copo(r: Rect2) -> void:
 	var der: float = g["der"]
 	if der > 0.02: _elipse(o + Vector2(W * 0.55, H * 0.86), W * 0.08 + der * W * 0.4, H * 0.025 + der * H * 0.04, Color(cor, 0.55))
 	_elipse(base + Vector2(0, 1), bw * 0.62, 5, Color(0, 0, 0, 0.35))
-	draw_colored_polygon(PackedVector2Array([base + Vector2(-bw / 2, 0), base + Vector2(bw / 2, 0), base + Vector2(tw / 2, -gh), base + Vector2(-tw / 2, -gh)]), Color(0.82, 0.9, 1.0, 0.16))
 	_enche(base, bw, tw, gh, 0.0, liq, cor)
 	if not pg: _enche(base, bw, tw, gh, liq, minf(liq + esp, 1.0), Color("fff8e8"))
 	if not pg and liq > 0.05:
 		for n in 7: draw_rect(Rect2(base + Vector2(-bw * 0.3 + fmod(n * 13.7, bw * 0.6), -fmod(_t * 40.0 + n * 17.0, gh * liq + 1.0)), Vector2(2, 2)), Color(1, 1, 1, 0.65))
-	for n in 7:
-		var f := -0.5 + n / 6.0
-		draw_line(base + Vector2(f * bw, 0), base + Vector2(f * tw, -gh), Color(1, 1, 1, 0.22), 1.0)
-	draw_polyline(PackedVector2Array([base + Vector2(-tw / 2, -gh), base + Vector2(-bw / 2, 0), base + Vector2(bw / 2, 0), base + Vector2(tw / 2, -gh)]), Color(1, 1, 1, 0.8), 2.5)
+	draw_texture_rect(_tex["mao_copo"], Rect2(base.x - tw / 0.92 / 2.0, base.y - gh * 1.04, tw / 0.92, gh * 1.07), false)
 	var ly := base.y - gh * 0.86
 	draw_line(Vector2(base.x - tw / 2 - 10, ly), Vector2(base.x + tw / 2 + 10, ly), Color("4fd35a"), 3.0)
 	_texto_esq("ponto", Vector2(base.x + tw / 2 + 14, ly + 5), 15, Color("4fd35a"))
@@ -1297,7 +1340,7 @@ func _des_copo(r: Rect2) -> void:
 	if fx > 0.0:      # o fio sai da ponta do gargalo e cai no copo (ou no balcão)
 		var nivel := base.y - gh * minf(tot, 1.0)
 		var dentro := absf(tip.x + fx * 6.0 - base.x) < tw / 2 - 2.0 and tip.y < nivel
-		var ate := nivel if dentro else o.y + H * 0.85
+		var ate := nivel if dentro else base.y + 4.0
 		var pts := PackedVector2Array()
 		for i in 9:
 			var u := i / 8.0
@@ -1309,49 +1352,31 @@ func _des_copo(r: Rect2) -> void:
 	for x: Array in g["gotas"]:
 		var gt: float = x[1]
 		draw_rect(Rect2(o + Vector2(x[0]) + Vector2(sin(float(x[2])) * 22.0 * gt, -sin(gt * 3.1) * 16.0), Vector2(3, 3)), Color(cor, 1.0 - gt))
-	# braço vindo de baixo, mão fechada na garrafa
-	var m: Vector2 = o + Vector2(g["mao"]); var v: float = G["vbw"]; var bh: float = G["bh"]; var ibw: float = G["bw"]
-	_braco(m + Vector2(-v * 0.7, 6), Vector2(maxf(o.x + 14.0, m.x - W * 0.3), r.end.y - 4.0), maxf(14.0, v * 1.0))
-	draw_set_transform(m, G["rot"])
-	_elipse(Vector2(-v * 0.62, bh * 0.02), v * 0.52, bh * 0.12, CONT); _elipse(Vector2(-v * 0.62, bh * 0.02), v * 0.46, bh * 0.105, PELE)
-	draw_texture_rect(_tex["cachaca_garrafa" if pg else "garrafa_gelada"], Rect2(-ibw / 2, -bh * float(G["topo"]), ibw, bh), false)
-	var fh := maxf(6.0, bh * 0.045)
-	for n in 4: _dedo_des(-v * 0.75, -bh * 0.06 + n * (fh + 1.5), v * (1.05 if n == 3 else 1.25), fh)
-	_dedo_des(-v * 0.85, -bh * 0.13, v * 0.8, fh)
-	draw_set_transform(Vector2.ZERO)
+	# o braço do Osvaldo com a garrafa na mão
+	_pose(("mao_pinga_" if pg else "mao_cerveja_") + str(G["k"]), o + Vector2(g["mao"]), G["pega"], G["esc"], G["giro"], _painel())
 
 func _des_estufa(r: Rect2) -> void:
-	var g := gesto; var o := r.position; var W := r.size.x; var H := r.size.y
-	var ex := W * 0.08; var ew := W * 0.84; var ey := H * 0.42; var eh := H * 0.4
-	var cs := minf(ew / 5.4, eh * 0.72)
-	draw_rect(Rect2(o + Vector2(ex, ey), Vector2(ew, eh)), Color(1.0, 0.75, 0.35, 0.2))
-	draw_rect(Rect2(o + Vector2(ex, ey), Vector2(ew, 7)), Color(1.0, 0.86, 0.55, 0.8))
-	draw_rect(Rect2(o + Vector2(ex, ey + eh - 8), Vector2(ew, 8)), Color("8a9296"))
+	var g := gesto; var o := r.position; var W := r.size.x; var H := r.size.y; var oy := _sobe_painel(W, H)
+	var ex := W * 0.04; var ew := W * 0.92; var eh := ew * 0.583; var ey := W * 0.775 - oy - eh
+	var chao := ey + eh * 0.8; var cs := W * 0.150
+	_elipse(o + Vector2(W / 2, W * 0.775 - oy), ew * 0.48, W * 0.03, Color(0, 0, 0, 0.4))
+	draw_colored_polygon(PackedVector2Array([o + Vector2(ex + ew * 0.13, ey + eh * 0.16), o + Vector2(ex + ew * 0.87, ey + eh * 0.16), o + Vector2(ex + ew * 0.91, ey + eh * 0.7), o + Vector2(ex + ew * 0.09, ey + eh * 0.7)]), Color("d9a660"))
+	draw_texture_rect_region(_tex["mao_estufa"], Rect2(o + Vector2(ex, ey), Vector2(ew, eh)), Rect2(19, 13, 307, 179))
 	for i in 5:
 		if int(g["pego"]) == i: continue
-		var cx := ex + ew * (0.1 + 0.2 * i); var velha: bool = g["cox"][i]
-		_coxinha(o + Vector2(cx, ey + eh - 7), cs, velha)
+		var cx := ex + ew * (COX0 + COXP * i); var velha: bool = g["cox"][i]
+		_coxinha(o + Vector2(cx, chao), cs, velha)
 		if velha:
-			draw_circle(o + Vector2(cx + sin(_t * 9.0 + i) * 13, ey + eh - cs - 2 + cos(_t * 7.0 + i) * 6), 2.2, Color.BLACK)
-			_texto("ontem", o + Vector2(cx, ey + eh + 17), 14, Color("b6e08a"))
-	draw_rect(Rect2(o + Vector2(ex, ey), Vector2(ew, eh)), Color(1, 1, 1, 0.55), false, 3.0)
-	# a pinça desce enquanto o dedo fica parado
-	var m: Vector2 = g["mao"]; var pg := int(g["pego"]) >= 0
-	var fe: float = 1.0 if pg else float(g["feche"])
-	var desce := fe if not pg else 1.0 - minf(1.0, float(g["subir"]) * 2.5) * 0.9
-	var solo := ey + eh - cs * 0.62; var alto := m.y + H * 0.2
-	var ponta := alto + desce * (solo - alto); var ab := 1.0 - fe
-	# sombra guia: mostra em cima de qual está
-	if not pg: _elipse(o + Vector2(m.x, ey + eh - 5), cs * 0.4, 4, Color(1, 1, 0.6, 0.35))
-	for z: Array in [[Color("3a3a3a"), 7.0], [Color("cfcfcf"), 4.0]]:
-		for s: float in [-1.0, 1.0]:
-			draw_polyline(PackedVector2Array([o + Vector2(m.x + s * 4, m.y + 6), o + Vector2(m.x + s * (6 + ab * 12), (m.y + ponta) / 2), o + Vector2(m.x + s * (5 + ab * 12), ponta)]), z[0], z[1])
-	if pg: _coxinha(o + Vector2(m.x, ponta + cs * 0.62), cs, g["cox"][int(g["pego"])])
-	_braco(o + Vector2(m.x + 8, m.y - 4), Vector2(minf(r.end.x - 12.0, o.x + m.x + W * 0.24), r.position.y + 4.0), W * 0.065)
-	var c := o + m
-	_elipse(c, W * 0.05, H * 0.06, CONT); _elipse(c, W * 0.045, H * 0.053, PELE)
-	var fh := H * 0.026
-	for n in 4: _dedo_des(c.x - W * 0.05 + fe * 3.0, c.y - H * 0.05 + n * (fh + 2.0), W * 0.075, fh)
+			for n in 2: draw_circle(o + Vector2(cx + sin(_t * 9.0 + i + n * 2.0) * 14, chao - cs + cos(_t * 7.0 + i + n) * 7), 2.4, Color.BLACK)
+			_texto("ontem", o + Vector2(cx, chao + 17), 14, Color("c6f08f"))
+	# a mão com a pinça: desce quando o dedo para em cima, fecha e sobe com a coxinha
+	var m: Vector2 = g["mao"]; var pg := int(g["pego"]) >= 0; var esc := W * 0.0022
+	var desce: float = float(g["feche"]) if not pg else 1.0 - minf(1.0, float(g["subir"]) * 2.2)
+	var alt := 123.0 * esc; var alto := W * 0.13 - oy
+	var my := alto + desce * (chao - cs * 0.6 - alt - alto)
+	if not pg: _elipse(o + Vector2(m.x, chao + 3), cs * 0.4, 4, Color(1, 1, 0.6, 0.45))      # em cima de qual está
+	else: _coxinha(o + Vector2(m.x, my + alt + cs * 0.62), cs, g["cox"][int(g["pego"])])
+	_pose("mao_pinca_1" if pg or float(g["feche"]) > 0.8 else "mao_pinca_0", o + Vector2(m.x, my), Vector2(125, 165), esc, -0.42, r)
 
 func _coxinha(pe: Vector2, s: float, velha: bool) -> void:
 	var src: Rect2 = ICONE["coxinha"][1]
