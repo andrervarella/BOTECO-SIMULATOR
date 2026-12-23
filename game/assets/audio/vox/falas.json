@@ -9,7 +9,32 @@
   "Cuidado hoje, minino. Homem que espera vinte e oito anos num vem por causa de parede, não, sô.": "bt_1",
   "Ocês acharam meus dente. Sem bar, eu vou sorrir pra quem, uai?": "fl_1",
   "Ocê de novo? Tô começando a gostar de ocê, uai. Num conta pra ninguém.": "vd_1",
-  "Chega mais, sô. Tô aqui ganhando de mim mesmo no truco.": "vd_2"
+  "Chega mais, sô. Tô aqui ganhando de mim mesmo no truco.": "vd_2",
+  "TRUCO, ladrão de milho!": "t3a",
+  "TRUCO, marreco! Corre não, sô!": "t3b",
+  "TRUCO, orelha seca!": "t3c",
+  "SEIS, seu reboque de igreja velha!": "t6a",
+  "SEIS! Pede música, pato!": "t6b",
+  "NOVE, pé de rato!": "t9",
+  "DOZE! Agora é no osso, uai!": "t12",
+  "Desce, sô!": "td1",
+  "Cai dentro, marreco!": "td2",
+  "Pode vim. Eu tô com o zap na mão e a dentadura no bolso.": "td3",
+  "Corro. Mas é estratégia, sô.": "tc1",
+  "Essa aqui num presta nem pra forrar gaiola.": "tc2",
+  "A primeira é minha. Quem faz a primeira dorme tranquilo, uai.": "tp1",
+  "Baralho de marreco a gente torce o pescoço!": "tm1",
+  "Senta e aprende, minino! Mais um pra conta.": "tg1",
+  "Véio é véio, uai! Brigado, vorta sempre!": "tg2",
+  "Uai! Sorte de principiante.": "tl1",
+  "Aproveita, que dura pouco.": "tl2",
+  "Cangou! Ninguém leva, ninguém chora.": "tk",
+  "Zap na testa, sô! Cola aí pra num cair!": "tz",
+  "Embaralha direito, que eu tô de olho. De um só, mas tô.": "ti",
+  "Ih, tá na mão de onze, magrelo. Vai encarar ou vai pedir pinico?": "to",
+  "Correu, frango! Brigado pelo ponto!": "tf",
+  "Ô magrelo! Senta aqui, sô. Truco. Valendo a saideira e o apelido do perdedor.": "ts1",
+  "Ô magrelo! Senta aqui, sô. Truco. Valendo a bobina do Tonhão.": "ts2"
  },
  "genivaldo": {
   "Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.": "n21_01",
@@ -53,7 +78,11 @@
   "Olha o da cueca! A Cotinha já me contou. Se veio pedir fiado, já aviso: fiado só amanhã.": "cu_1",
   "Chegou tudo inteiro? Vou contar de novo. Eu não confio em milagre.": "en_1",
   "Isso aqui era cerveja. Agora é caco molhado. Vou descontar até o cheiro.": "en_2",
-  "E essa cueca na antena? É do carro ou é tua?": "cu_2"
+  "E essa cueca na antena? É do carro ou é tua?": "cu_2",
+  "TRUCO! E sem fiado!": "t3a",
+  "SEIS, caloteiro!": "t6a",
+  "NOVE! Anota na caderneta!": "t9",
+  "DOZE! Quem perder lava o copo!": "t12"
  },
  "tonhao": {
   "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01",
@@ -61,7 +90,11 @@
   "TRIIIIM! Três toques já é advertência. Quatro é o chinelo.": "vd_2",
   "Oxe, tá pronto já! Só falta começar.": "vd_3",
   "Tá vendo, meu rei? Pegou fogo. Quer dizer que a faísca tá boa.": "bum_1",
-  "Capinha? De chuva?": "cap_1"
+  "Capinha? De chuva?": "cap_1",
+  "TRUCO, meu rei!": "t3a",
+  "SEIS! E eu nem vi minhas carta!": "t6a",
+  "NOVE! Paga na semana que vem!": "t9",
+  "DOZE! Valendo a chave treze!": "t12"
  },
  "nelsinho": {
   "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04",
@@ -83,7 +116,14 @@
   "Eu ia ajudar, rapá. Mas alguém sumiu com meu avestruz. Né, Adilson?": "fl_2",
   "Se perguntarem, tu não me viu, rapá. Se pagarem, tu viu.": "vd_1",
   "Adilson?! Voltou pro bairro, mermão? Tá com cara de quem perdeu o divórcio, o ônibus e a cueca.": "cu_2",
-  "Ih, rapá... que isso no meu chapéu? Cueca. De coraçãozinho, ainda.": "cu_1"
+  "Ih, rapá... que isso no meu chapéu? Cueca. De coraçãozinho, ainda.": "cu_1",
+  "TRUCO, rapá! Corre que é caô!": "t3a",
+  "SEIS, mermão! Papo reto!": "t6a",
+  "NOVE! Eu inventei esse jogo, pô!": "t9",
+  "DOZE! Valendo a magrela!": "t12",
+  "Corri não, rapá. Fui ali resolver um bagulho.": "tc1",
+  "Chora na minha, otário!": "tg1",
+  "Pode descer, rapá!": "td1"
  },
  "naldo": {
   "Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
@@ -119,7 +159,14 @@
   "Romântico na hora certa, tchê: na hora que ela pega o chinelo. Barbaridade!": "n23_08",
   "Aprochega, vivente. Mas limpa o pé, que o galpão é de respeito.": "vd_1",
   "Dívida é que nem bergamota, vivente. Tu começa por um gomo e quando vê tá com a mão toda suja.": "vd_2",
-  "Homem que discute com freezer perde a razão e ainda fica sem gelo, tchê.": "vd_3"
+  "Homem que discute com freezer perde a razão e ainda fica sem gelo, tchê.": "vd_3",
+  "TRUCO, tchê! Te aprochega!": "t3a",
+  "SEIS, guri de apartamento!": "t6a",
+  "NOVE! Barbaridade!": "t9",
+  "DOZE! Agora é no relho, tchê!": "t12",
+  "Pois vem, guri!": "td1",
+  "Bah, essa eu largo. Até o boi recua, tchê.": "tc1",
+  "Isso é truco de galpão, guri!": "tg1"
  },
  "adilson": {
   "E isso funciona, Seu Gumercindo?": "n23_02",
@@ -130,7 +177,18 @@
   "Minha cueca da sorte! Volta aqui, caramelo!": "cu_1",
   "Ara, é minha sim... é a da sorte.": "cu_2",
   "Calma, calma, calma... ai, minha coluna!": "en_1",
-  "É a da sorte, Seu Osvaldo. Funcionou!": "cu_3"
+  "É a da sorte, Seu Osvaldo. Funcionou!": "cu_3",
+  "TRUCO, marreco!": "t3a",
+  "TRUCO, ladrão! Desce!": "t3b",
+  "TRUCO no véio!": "t3c",
+  "SEIS, ladrão!": "t6a",
+  "É SEIS! Segura a dentadura!": "t6b",
+  "NOVE! Agora lascou!": "t9",
+  "DOZE! Valendo até a mala!": "t12",
+  "Corri. Dívida eu já tenho demais.": "tc1",
+  "Ara! Essa foi minha!": "tg1",
+  "Pode descer, uai! Eu pago pra ver!": "td1",
+  "Olha o zap! Chora, véio!": "tz"
  },
  "narrador": {
   "Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",

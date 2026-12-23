@@ -15,10 +15,10 @@ const CHAO := 352.0
 const SPOTS := [{"n": "Balcão", "x": 118.0}, {"n": "Roda de truco", "x": 322.0}, {"n": "Mesa do Genivaldo", "x": 470.0}, {"n": "Banheiro", "x": 628.0}]
 ## rodada: botão, o que o bar apronta, voz/sons, largura da zona, tempo do sargento
 const RODADAS := [
-	{"b": "GRITAR TRUCO!", "ok": "O Firmino gritou TRUCO! O sargento foi conferir as cartas.", "voz": ["firmino", "truco"], "sfx": "carta", "zona": 96.0, "dur": 3.4},
+	{"b": "GRITAR TRUCO!", "ok": "O Firmino gritou TRUCO! O sargento foi conferir as cartas.", "voz": ["firmino", "t3b"], "sfx": "carta", "zona": 96.0, "dur": 3.4},
 	{"b": "DERRUBAR O COPO", "ok": "O Genivaldo derrubou o copo. O sargento escorregou na cachaça.", "voz": [], "sfx": "garrafa", "zona": 84.0, "dur": 3.1},
 	{"b": "RÁDIO NO TALO", "ok": "O Osvaldo botou a Bira FM no talo. O sargento parou pra ouvir a dedicatória.", "voz": [], "sfx": "ooh", "zona": 74.0, "dur": 2.8},
-	{"b": "PEDIR SEIS!", "ok": "O Firmino pediu SEIS, LADRÃO! O sargento quis saber quem tava roubando.", "voz": ["firmino", "seis"], "sfx": "carta", "zona": 64.0, "dur": 2.5},
+	{"b": "PEDIR SEIS!", "ok": "O Firmino pediu SEIS e chamou alguém de reboque. O sargento quis saber quem era.", "voz": ["firmino", "t6a"], "sfx": "carta", "zona": 64.0, "dur": 2.5},
 	{"b": "CORRER PRO BANHEIRO", "ok": "Trancado no banheiro do bar. O sargento não teve coragem de entrar.", "voz": [], "sfx": "porta", "zona": 58.0, "dur": 2.3},
 ]
 const FALAS := ["Cadê aquele safado?", "Tá devendo a pensão da mulher dele!", "Três meses atrasada!", "Sinto cheiro de pensão atrasada...", "Magrinho, bigode, devendo. Alguém viu?"]

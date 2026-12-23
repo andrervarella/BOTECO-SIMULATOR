@@ -1472,6 +1472,7 @@ class _FxNivel extends Node2D:
 			draw_rect(Rect2((c["p"] + Vector2(0, -40)).round(), Vector2(3, 3)), Color(c["c"], maxf(0.0, 1.4 - t)))
 
 var _onomato_t := 0
+var _mg_atual: Control = null
 ## Palavra de efeito pastelão que salta na tela (ligada aos sons em audio.gd).
 func _onomato(texto: String) -> void:
 	if auto: return
@@ -1483,27 +1484,13 @@ func _onomato(texto: String) -> void:
 	if forca > 0.0:
 		Impacto.hit_stop(get_tree(), Impacto.pausa_de(texto))
 		if state == "play": shake(1.5 + 1.5 * forca, 0.16 + 0.04 * forca)
-	var l := UiTheme.label(texto, 20, UiTheme.YELLOW, 4)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.z_index = 30
-	overlay.add_child(l)
-	await get_tree().process_frame
-	if not is_instance_valid(l): return
 	var base := overlay.size * Vector2(0.5, 0.38)
+	if is_instance_valid(_mg_atual) and _mg_atual.has_method("onde_onomato"):   # o minigame diz onde cabe (x < 0: agora não)
+		base = _mg_atual.onde_onomato()
+		if base.x < 0.0: return
 	if state == "play" and player and player.is_inside_tree():
 		base = player.get_global_transform_with_canvas().origin + Vector2(0, -78)
-	base += Vector2(randf_range(-30, 30), randf_range(-8, 8))
-	l.pivot_offset = l.size / 2
-	l.position = (base - l.size / 2).round()
-	l.rotation = randf_range(-0.18, 0.18)
-	l.scale = Vector2(0.3, 0.3)
-	var tw := create_tween()
-	tw.tween_property(l, "scale", Vector2(1.15, 1.15), 0.12).set_trans(Tween.TRANS_BACK)
-	tw.tween_property(l, "scale", Vector2.ONE, 0.08)
-	tw.tween_interval(0.35)
-	tw.parallel().tween_property(l, "position:y", l.position.y - 14, 0.5)
-	tw.tween_property(l, "modulate:a", 0.0, 0.25)
-	tw.tween_callback(l.queue_free)
+	Estouro.solta(overlay, base + Vector2(randf_range(-30, 30), randf_range(-8, 8)), texto)
 
 var _faixa: Control
 var _fama_espera := ""
@@ -1569,10 +1556,10 @@ func run_minigame(mg: Control) -> Dictionary:
 	GS.setf("mg_handicap", hc)
 	if vezes == 0 and not auto and not demo and MG_PRIMEIRA.has(mk):
 		await _mg_primeira(mk)
-	overlay.add_child(mg)
+	overlay.add_child(mg); _mg_atual = mg
 	if not auto and vezes > 0: _mg_surpresa(mg, mk)
 	var r: Dictionary = await mg.finished
-	mg.queue_free()
+	_mg_atual = null; mg.queue_free()
 	touch.show()
 	GS.setf("mgv_" + mk, vezes + 1)
 	if not auto: _mg_recorde(mk, r)
@@ -1595,11 +1582,11 @@ const MG_PRIMEIRA := {
 	"caminho_casa": ["CAMINHO DE CASA", "Leve o Genivaldo pela sarjeta. Toque nos botões pra escorar ele quando pender."],
 	"danca": ["BAILE", "Toque ESQUERDA ou DIREITA quando o passo chegar na linha."],
 	"desculpa": ["DESCULPA DO TONHÃO", "Monte a desculpa com 3 cartas: CULPADO, MOTIVO e PRAZO. De olho no desconfiômetro do cliente, e não demore."],
-	"espetinho": ["ESPETINHO", "Segure pra andar. Pegue do prato quando o Cícero virar pra brasa."],
+	"espetinho": ["ESPETINHO", "SEGURE pra andar. Na mesa, PARE, faça carinha de coitado e TOQUE quando a mão do Genivaldo descer. No prato, vá quando o Cícero virar de costas e pare se ele olhar."],
 	"goleiro": ["GOLEIRO", "ARRASTE o dedo e bote a cara do Genivaldo na frente da bola."],
 	"equilibra": ["CERVEJA NA CABEÇA", "ARRASTE o dedo pra deixar o Adilson bem embaixo da pilha. Torceu demais, cai garrafa. E garrafa quebrada sai do seu bolso."],
 	"tijolo": ["OBRA", "Toque na tela pra soltar o tijolo bem em cima da fiada de baixo."],
-	"truco": ["TRUCO", "Toque na carta pra jogar. Com mão boa, peça TRUCO; se o outro pedir e sua mão for fraca, corra."],
+	"truco": ["TRUCO", "Cada mão tem até 3 rodadas: a carta maior ganha, e quem fizer 2 leva o ponto. Ganhou as duas primeiras? Acabou, nem tem a 3ª. Mão boa, peça TRUCO; mão fraca, corra."],
 }
 func _mg_primeira(mk: String) -> void:
 	var info: Array = MG_PRIMEIRA[mk]

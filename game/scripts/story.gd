@@ -1222,7 +1222,8 @@ func _desafio_truco() -> void:
 	var stake := "a saideira e o apelido do perdedor"
 	if GS.f("bobina_presa"):
 		stake = "a bobina do Tonhão"
-	await M.say("firmino", "Ô magrelo! Senta aqui, sô. Truco. Valendo %s." % stake, "truco")
+	if GS.f("bobina_presa"): await M.say("firmino", "Ô magrelo! Senta aqui, sô. Truco. Valendo a bobina do Tonhão.", "ts2")
+	else: await M.say("firmino", "Ô magrelo! Senta aqui, sô. Truco. Valendo a saideira e o apelido do perdedor.", "ts1")
 	var c: int = await M.choose("adilson", "Aceitar o desafio do Seu Firmino?", [
 		{"t": "Bora, Seu Firmino."},
 		{"t": "Truco com velho é covardia... com o velho.", "tag": "BOTA PILHA"},

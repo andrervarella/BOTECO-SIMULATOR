@@ -35,21 +35,114 @@ var waiting_player := false
 var _font: Font
 var msg := ""
 var msg_col := Color.WHITE
-var firmino_line := ""
+var hist := []               # cartas das rodadas já jogadas nesta mão: [minha, dele]
 ## Adversário (campeonato): quem senta do outro lado. Padrão: Seu Firmino.
 var opp_pid := "firmino"
 var opp_nome := "Firmino"
 var sem_apagao := false
-const FALAS_GEN := {
-	"ini": ["Valendo. E sem choro depois.", "Embaralha direito, que eu tô de olho.", "Hoje eu tô com a mão boa, hein."],
-	"perdeu": ["Sorte. Pura sorte.", "Essa eu deixei.", "Calma que o jogo é comprido."],
-	"ganhou": ["Senta e aprende!", "Mais um ponto pro pai.", "Tá fácil hoje."],
-	"correu": ["Correu, frango!", "Fugiu? Obrigado pelo ponto."],
+## Falas da mesa: [texto do balão, chave do áudio]. O texto é o que se ouve; chave "" = só escrito.
+## 3/6/9/12 = pedir; desce = aceitar; corre; primeira = fez a 1ª rodada; vaza = fez outra rodada;
+## ganhou/perdeu = a MÃO (nunca a partida); cangou; zap; ini; onze = o outro na mão de onze; correu = o outro fugiu.
+const FALAS := {
+	"firmino": {
+		3: [["TRUCO, ladrão de milho!", "t3a"], ["TRUCO, marreco! Corre não, sô!", "t3b"], ["TRUCO, orelha seca!", "t3c"]],
+		6: [["SEIS, seu reboque de igreja velha!", "t6a"], ["SEIS! Pede música, pato!", "t6b"]],
+		9: [["NOVE, pé de rato!", "t9"]], 12: [["DOZE! Agora é no osso, uai!", "t12"]],
+		"desce": [["Desce, sô!", "td1"], ["Cai dentro, marreco!", "td2"], ["Pode vim. Eu tô com o zap na mão e a dentadura no bolso.", "td3"]],
+		"corre": [["Corro. Mas é estratégia, sô.", "tc1"], ["Essa aqui num presta nem pra forrar gaiola.", "tc2"]],
+		"primeira": [["A primeira é minha. Quem faz a primeira dorme tranquilo, uai.", "tp1"]],
+		"vaza": [["Baralho de marreco a gente torce o pescoço!", "tm1"]],
+		"ganhou": [["Senta e aprende, minino! Mais um pra conta.", "tg1"]],
+		"venceu": [["Véio é véio, uai! Brigado, vorta sempre!", "tg2"]],
+		"perdeu": [["Uai! Sorte de principiante.", "tl1"], ["Aproveita, que dura pouco.", "tl2"]],
+		"cangou": [["Cangou! Ninguém leva, ninguém chora.", "tk"]],
+		"zap": [["Zap na testa, sô! Cola aí pra num cair!", "tz"]],
+		"ini": [["Embaralha direito, que eu tô de olho. De um só, mas tô.", "ti"]],
+		"onze": [["Ih, tá na mão de onze, magrelo. Vai encarar ou vai pedir pinico?", "to"]],
+		"correu": [["Correu, frango! Brigado pelo ponto!", "tf"]],
+	},
+	"nelsinho": {
+		3: [["TRUCO, rapá! Corre que é caô!", "t3a"]], 6: [["SEIS, mermão! Papo reto!", "t6a"]],
+		9: [["NOVE! Eu inventei esse jogo, pô!", "t9"]], 12: [["DOZE! Valendo a magrela!", "t12"]],
+		"desce": [["Pode descer, rapá!", "td1"]], "corre": [["Corri não, rapá. Fui ali resolver um bagulho.", "tc1"]],
+		"ganhou": [["Chora na minha, otário!", "tg1"]],
+	},
+	"gumercindo": {
+		3: [["TRUCO, tchê! Te aprochega!", "t3a"]], 6: [["SEIS, guri de apartamento!", "t6a"]],
+		9: [["NOVE! Barbaridade!", "t9"]], 12: [["DOZE! Agora é no relho, tchê!", "t12"]],
+		"desce": [["Pois vem, guri!", "td1"]], "corre": [["Bah, essa eu largo. Até o boi recua, tchê.", "tc1"]],
+		"ganhou": [["Isso é truco de galpão, guri!", "tg1"]],
+	},
+	"adilson": {
+		3: [["TRUCO, marreco!", "t3a"], ["TRUCO, ladrão! Desce!", "t3b"], ["TRUCO no véio!", "t3c"]],
+		6: [["SEIS, ladrão!", "t6a"], ["É SEIS! Segura a dentadura!", "t6b"]],
+		9: [["NOVE! Agora lascou!", "t9"]], 12: [["DOZE! Valendo até a mala!", "t12"]],
+		"desce": [["Pode descer, uai! Eu pago pra ver!", "td1"]], "corre": [["Corri. Dívida eu já tenho demais.", "tc1"]],
+		"zap": [["Olha o zap! Chora, véio!", "tz"]], "ganhou": [["Ara! Essa foi minha!", "tg1"]],
+	},
+	"tonhao": {
+		3: [["TRUCO, meu rei!", "t3a"]], 6: [["SEIS! E eu nem vi minhas carta!", "t6a"]],
+		9: [["NOVE! Paga na semana que vem!", "t9"]], 12: [["DOZE! Valendo a chave treze!", "t12"]],
+	},
+	"osvaldo": {
+		3: [["TRUCO! E sem fiado!", "t3a"]], 6: [["SEIS, caloteiro!", "t6a"]],
+		9: [["NOVE! Anota na caderneta!", "t9"]], 12: [["DOZE! Quem perder lava o copo!", "t12"]],
+	},
 }
-func _fala_opp(tipo: String, original: String) -> String:
-	if opp_pid == "firmino": return original
-	var L: Array = FALAS_GEN.get(tipo, FALAS_GEN["ini"])
-	return L[randi() % L.size()]
+## Só fazem sentido contra o Firmino.
+const SO_VEIO := ["t3c", "t6b", "tz"]
+## Quem não tem a fala própria usa estas, só escritas.
+const FALAS_GEN := {
+	"ini": ["Valendo. E sem choro depois."], "perdeu": ["Sorte. Pura sorte.", "Essa eu deixei."],
+	"primeira": ["A primeira é minha."], "cangou": ["Cangou!"], "correu": ["Correu, frango!"],
+}
+const APELIDO := ["PICA-FUMO!", "ESPADILHA!", "COPETA!", "ZAP!"]   # manilha de ouros, espadas, copas e paus
+
+var fala_opp := ""       # balão do adversário
+var fala_eu := ""        # balão do jogador
+var _fo_t := 99.0
+var _fe_t := 99.0
+var _ult := {}
+var _est := []           # estouros na tela: {txt, sub, cor, t, c, fs, dur}
+
+func _eu() -> String:
+	return GS.current if FALAS.has(GS.current) else "adilson"
+
+## Alguém fala: balão + voz juntos. Comentário leve (forte = false) não atropela quem já está falando.
+func _fala(quem: int, tipo, forte := true) -> void:
+	var pid: String = _eu() if quem == 0 else opp_pid
+	var ops: Array = (FALAS.get(pid, {}) as Dictionary).get(tipo, [])
+	if str(tipo) == "venceu" and ops.is_empty(): ops = (FALAS.get(pid, {}) as Dictionary).get("ganhou", [])
+	if quem == 0 and opp_pid != "firmino": ops = ops.filter(func(o): return not SO_VEIO.has(o[1]))
+	if ops.is_empty():
+		if quem == 0 or not FALAS_GEN.has(tipo): return
+		ops = (FALAS_GEN[tipo] as Array).map(func(x): return [x, ""])
+	if not forte and Sfx.voice.playing: return
+	var k := "%s%s" % [pid, tipo]
+	var i := randi() % ops.size()
+	if ops.size() > 1 and i == int(_ult.get(k, -1)): i = (i + 1) % ops.size()
+	_ult[k] = i
+	var o: Array = ops[i]
+	if quem == 0: fala_eu = o[0]; _fe_t = 0.0; _fo_t = maxf(_fo_t, 90.0)
+	else: fala_opp = o[0]; _fo_t = 0.0; _fe_t = maxf(_fe_t, 90.0)
+	if o[1] != "": Sfx.say(pid, o[1])
+	elif Sfx.voice.playing: Sfx.voice.stop()
+	queue_redraw()
+
+## Fala só escrita (sem gravação).
+func _escreve(t: String) -> void:
+	fala_opp = t; _fo_t = 0.0; queue_redraw()
+
+func _estoura(txt: String, sub: String, cor: Color, c: Vector2, fs := 40, dur := 1.25) -> void:
+	_est.append({"txt": txt, "sub": sub, "cor": cor, "t": 0.0, "c": c, "fs": fs, "dur": dur})
+
+## Espera a voz terminar, pra uma fala não cortar a outra no meio.
+func _espera_voz(maximo := 3.2) -> void:
+	if autoplay: return
+	var t := 0.0
+	while Sfx.voice.playing and t < maximo and not _closed:
+		await get_tree().process_frame
+		t += get_process_delta_time()
 
 # UI
 var card_btns := []
@@ -113,6 +206,10 @@ func _ready() -> void:
 	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pt.position = Vector2(18, 16); pt.size = Vector2(60, 60)
 	add_child(pt)
+	_cima = Control.new(); _cima.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cima.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_cima)
+	_cima.draw.connect(_draw_cima)
+	_update_buttons(false)
 	_run()
 
 # ------------------------------------------------------------ REGRAS
@@ -133,11 +230,11 @@ func _deal() -> void:
 	hands = [[deck.pop_back(), deck.pop_back(), deck.pop_back()], [deck.pop_back(), deck.pop_back(), deck.pop_back()]]
 	vira = deck.pop_back()
 	manilha = (vira["r"] + 1) % RANKS.size()
-	value = 1; raiser = -1; tricks = []; hand_over = false; hand_winner = -1; played = [null, null]
+	value = 1; raiser = -1; tricks = []; hist = []; hand_over = false; hand_winner = -1; played = [null, null]
 	Sfx.play("embaralhar")
 
 func _hand_decided() -> int:
-	# retorna vencedor da mão ou -1 se ainda não decidido
+	# melhor de 3 rodadas: vencedor da mão, -1 se ainda não decidiu, -2 se empatou tudo (ninguém pontua)
 	var w := [0, 0]
 	for t in tricks:
 		if t >= 0: w[t] += 1
@@ -149,13 +246,12 @@ func _hand_decided() -> int:
 		if tricks[0] >= 0 and tricks[1] == -1: return tricks[0]
 	if n == 3:
 		if tricks[2] == -1:
-			if tricks[0] >= 0: return tricks[0]
-			return mao
+			return tricks[0] if tricks[0] >= 0 else -2
 		return tricks[2]
 	return -1
 
 func _run() -> void:
-	firmino_line = ["Senta, magrelo, sô. Valendo %s.", "Embaralha direito, uai, que eu tô de olho. Valendo %s.", "Cê qué perder sentado ou em pé, minino? Valendo %s."][randi() % 3] % stake
+	_fala(1, "ini")
 	while score[0] < target and score[1] < target:
 		# faltou luz bem na mão decisiva (uma vez por partida, às vezes)
 		if not sem_apagao and not _apagou and maxi(score[0], score[1]) >= target - 1 and randf() < 0.3:
@@ -188,6 +284,7 @@ func _run() -> void:
 		var leader := mao
 		for t in 3:
 			played = [null, null]
+			_say_msg(["1ª RODADA", "2ª RODADA", "3ª RODADA: essa decide!"][t] + ("  •  você começa" if leader == 0 else "  •  %s começa" % opp_nome), UiTheme.CREAM)
 			var first := leader
 			var second := 1 - leader
 			await _turn(first)
@@ -200,40 +297,61 @@ func _run() -> void:
 			if p0 > p1: res = 0
 			elif p1 > p0: res = 1
 			tricks.append(res)
-			if res == -1:
-				_say_msg("Empachou! Ninguém leva essa.", UiTheme.CREAM)
-			else:
-				_say_msg("Você levou a vaza!" if res == 0 else "Firmino levou a vaza.", UiTheme.GREEN if res == 0 else UiTheme.RED)
-				Sfx.play("carta", -4)
-				leader = res
-			await _wait(0.9)
+			hist.append([played[0], played[1]])
+			Sfx.play("carta", -4)
+			if res >= 0: leader = res
 			var hw := _hand_decided()
-			if hw >= 0:
+			var m := tricks.count(0); var d := tricks.count(1)
+			if res == -1:
+				_say_msg("CANGOU! " + ("Quem fizer a próxima leva a mão." if t == 0 or hw == -1 else ("Ninguém pontua." if hw == -2 else "Vale quem fez a 1ª.")), UiTheme.CREAM)
+				if hw < 0: _fala(1, "cangou", false)
+			elif hw >= 0 and t == 1 and maxi(m, d) == 2:
+				_say_msg("%s fez as duas primeiras: nem precisa da 3ª!" % ("VOCÊ" if res == 0 else opp_nome.to_upper()), UiTheme.GREEN if res == 0 else UiTheme.RED)
+			elif hw < 0 and m == 1 and d == 1:
+				_say_msg("1 a 1! A 3ª rodada decide.", UiTheme.YELLOW)
+				if res == 1: _fala(1, "vaza", false)
+			else:
+				_say_msg("Você fez a %dª rodada!" % (t + 1) if res == 0 else "%s fez a %dª rodada." % [opp_nome, t + 1], UiTheme.GREEN if res == 0 else UiTheme.RED)
+				if t == 0 and res == 1 and randf() < 0.6: _fala(1, "primeira", false)
+			await _wait(1.2)
+			if hw != -1:
 				hand_winner = hw
 				break
 		if _closed:
 			return
-		if hand_winner < 0:
-			hand_winner = mao
+		if hand_winner < 0:   # as três cangaram
+			await _espera_voz()
+			mao = 1 - mao
+			await _wait(0.6)
+			continue
 		score[hand_winner] += value
+		await _espera_voz(2.6)
+		var fim: bool = score[hand_winner] >= target
 		if hand_winner == 0:
 			cseq += 1; cseq_t = 0.0
 			if cseq >= 2: Sfx.play("combo", -6)
+			_estoura("+%d" % value, "PONTO SEU!" if value == 1 else "PONTOS SEUS!", Color("2fb457"), Vector2(size.x * 0.5, size.y * 0.42), 44)
 			_say_msg("Você ganhou a mão! +%d" % value, UiTheme.GREEN)
 			if value >= 3: Sfx.play("vitoria", -4)
-			firmino_line = ["Uai, sô! Sorte de principiante!", "Tá bão, tá bão... a próxima cê num leva.", "Ô meu fio... aproveita, que dura pouco.", "Essa foi na sorte, mas tá valendo, sô."][randi() % 4]
-			if value >= 3: if opp_pid == "firmino": Sfx.say("firmino", "cao")
+			# quem comenta a MÃO; a partida tem a fala dela depois
+			if not fim:
+				if value >= 3 and randf() < 0.5 and (FALAS[_eu()] as Dictionary).has("ganhou"): _fala(0, "ganhou")
+				elif not hand_over: _fala(1, "perdeu")
 		else:
 			cseq = 0
-			_say_msg("Firmino ganhou a mão. +%d pra ele" % value, UiTheme.RED)
-			firmino_line = ["Senta aí e aprende, sô!", "Tchau, brigado!", "Véio é véio, uai! Brigado, vorta sempre!", "Mais um pra conta, magrelo.", "Isso aí é carta de pato, sô!"][randi() % 5]
-			if value >= 3: if opp_pid == "firmino": Sfx.say("firmino", "aprende")
+			_estoura("+%d" % value, "PRO %s" % opp_nome.to_upper(), Color("ff5a3c"), Vector2(size.x * 0.5, size.y * 0.42), 44)
+			_say_msg("%s ganhou a mão. +%d pra ele" % [opp_nome, value], UiTheme.RED)
+			if not fim and not hand_over: _fala(1, "ganhou")
 		queue_redraw()
 		mao = 1 - mao
 		await _wait(1.6)
+		await _espera_voz()
 	var win: bool = score[0] >= target
-	_say_msg("VOCÊ VENCEU O TRUCO!" if win else "O Firmino venceu...", UiTheme.YELLOW if win else UiTheme.RED)
-	await _wait(1.8)
+	_say_msg("VOCÊ VENCEU O TRUCO!" if win else "%s venceu a partida." % opp_nome, UiTheme.YELLOW if win else UiTheme.RED)
+	_estoura("GANHOU!" if win else "PERDEU!", "%d a %d" % [score[0], score[1]], Color("ff9a1f") if win else Color("8a4ce0"), size * Vector2(0.5, 0.42), 50, 1.9)
+	if not win: _fala(1, "venceu")
+	await _wait(1.9)
+	await _espera_voz()
 	Sfx.music(_prev_music if _prev_music != "" else "bar")
 	finished.emit({"win": win, "pts": score.duplicate()})
 
@@ -260,7 +378,7 @@ func _turn(who: int) -> void:
 			if hand_over: return
 		elif a[0] == "run":
 			_say_msg("Você correu. Firmino leva %d." % value, UiTheme.RED)
-			firmino_line = ["Correu, frango! Tchau, brigado!", "Correu? Ô dó, sô. Brigado pelo ponto!", "Fugiu igual pato da panela, uai!"][randi() % 3]
+			_fala(1, "correu")
 			hand_over = true; hand_winner = 1
 			return
 
@@ -279,6 +397,10 @@ func _play(who: int, idx: int) -> void:
 	hands[who].remove_at(idx)
 	played[who] = c
 	Sfx.play("carta")
+	if c["r"] == manilha:   # manilha na mesa sempre faz barulho
+		var s_: int = c["s"]
+		_estoura(APELIDO[s_], "", [Color("ff9a1f"), Color("3aa0f0"), Color("ff3f86"), Color("8a4ce0")][s_], Vector2(size.x * 0.5 + (125.0 if who == 1 else -125.0), 150.0), 34 if s_ == 3 else 25, 1.1)
+		if s_ == 3: _fala(who, "zap", false)
 	queue_redraw()
 	for b in card_btns: b.queue_redraw()
 
@@ -289,19 +411,21 @@ func _can_raise(who: int) -> bool:
 func _mao_de_onze() -> bool:
 	if onze == 2:
 		_say_msg("MÃO DE FERRO! 11 a 11: vale 1 e ninguém pode trucar.", UiTheme.YELLOW)
-		firmino_line = "Agora é no escuro, sô. Reza pra Nossa Senhora do Zap."
+		_escreve("Onze a onze, sô. Reza pra Nossa Senhora do Zap." if opp_pid == "firmino" else "Agora é tudo ou nada.")
 		await _wait(1.6)
 		return true
 	if onze == 0:
 		_say_msg("MÃO DE ONZE! Olhe suas cartas: jogar vale 3, correr dá 1 pro Firmino.", UiTheme.YELLOW)
-		firmino_line = "Ih, tá na de onze, magrelo. Vai encarar ou vai pedir pinico?"
+		if opp_pid == "firmino" and _eu() != "adilson": _escreve("Ih, tá na mão de onze. Vai encarar ou vai pedir pinico?")
+		else: _fala(1, "onze")
 		queue_redraw()
 		for b in card_btns: b.queue_redraw()
 		var r: String = await _player_choice([["JOGAR (vale 3)", "accept"], ["Correr (Firmino +1)", "run"]])
 		if r == "run":
 			score[1] += 1
 			_say_msg("Você correu da mão de onze. Firmino +1.", UiTheme.RED)
-			firmino_line = "Correu, frango! Tchau, brigado!"
+			await _espera_voz(4.2)
+			_fala(1, "correu")
 			return false
 		value = 3
 		_say_msg("Vai pra cima! Valendo 3, sem truco.", UiTheme.GREEN)
@@ -312,12 +436,12 @@ func _mao_de_onze() -> bool:
 	if s >= 0.5 or randf() < 0.25:
 		value = 3
 		_say_msg("Firmino está na mão de onze e topou jogar: vale 3!", UiTheme.RED)
-		firmino_line = "Tô de onze e tô de zap, uai! Senta que lá vem."
+		_fala(1, "desce")
 		await _wait(1.4)
 		return true
 	score[0] += 1
 	_say_msg("Firmino correu da mão de onze! Você +1.", UiTheme.GREEN)
-	firmino_line = "Essa num presta nem pra forrar gaiola. Corro, sô."
+	_fala(1, "corre")
 	return false
 
 func _player_choice(opts: Array) -> String:
@@ -344,30 +468,36 @@ func _truco_flow(caller: int) -> void:
 	var proposed := nextv(value)
 	while true:
 		var shout: String = RAISE_NAME[proposed]
-		if proposer == 0:
-			_say_msg("Você gritou %s" % shout, UiTheme.RED)
-			Sfx.say("adilson", "truco" if proposed == 3 else "seis")
-			Sfx.play("soco_mesa", -6)
-		else:
-			_say_msg("Firmino gritou %s" % shout, UiTheme.RED)
-			var gritos := {3: ["TRUCO, ladrão!", "TRUCO, pato!", "TRUCO, vagabundo sem-vergonha!", "TRUCO! Corre não, frango!"],
-				6: ["SEIS, marreco!", "SEIS! Pede música, pato!"], 9: ["NOVE! Cê num aguenta, sô!", "NOVE, sem-vergonha!"], 12: ["DOZE! Agora é no osso, uai!", "DOZE, ladrão!"]}
-			var g: Array = gritos.get(proposed, [shout])
-			firmino_line = g[randi() % g.size()]
-			if opp_pid == "firmino": Sfx.say("firmino", "truco" if proposed == 3 else "seis")
-			Sfx.play("soco_mesa", -4)
+		await _espera_voz(2.0)
+		_fala(proposer, proposed)
+		var dito: String = fala_eu if proposer == 0 else fala_opp
+		# o grito vira balão de efeito: palavra grande + o resto da provocação
+		var corte := dito.find(" ") + 1 if dito.begins_with("É ") else 0
+		var fim_p := dito.find(" ", corte)
+		var resto := dito.substr(fim_p + 1).to_upper() if fim_p > 0 else ""
+		if resto.contains("!"): resto = resto.substr(0, resto.find("!") + 1)
+		_estoura(shout, resto if resto.length() <= 22 else "", {3: Color("ff5a3c"), 6: Color("8a4ce0"), 9: Color("3aa0f0"), 12: Color("ff3f86")}[proposed],
+			Vector2(size.x * 0.5, size.y * (0.56 if proposer == 0 else 0.34)), 46, 1.7)
+		_say_msg("%s pediu %s" % ["Você" if proposer == 0 else opp_nome, shout], UiTheme.RED)
+		Sfx.play("soco_mesa", -5)
 		queue_redraw()
 		await _wait(1.0)
 		var resp := ""
 		if proposer == 0:
 			resp = _ai_respond(proposed)
-			await _wait(0.6)
+			await _espera_voz()
+			await _wait(0.4)
 			match resp:
-				"accept": firmino_line = ["Desce, sô!", "Cai dentro, pato!", "Aceito, minino. Num tenho medo de cara feia.", "Manda vê, que o zap tá aqui, uai!"][randi() % 4]
-				"run": firmino_line = (["Ih, o magrelo bebeu e tá com cara de zap... corro, uai.", "Com esse bafo de cachaça ele tá trucando com fé. Deixa."][randi() % 2] if bebado in [1, 2] else ["Corro. Mas é estratégia, sô.", "Essa eu deixo... por educação.", "Tchau, brigado! A próxima é minha."][randi() % 3])
+				"accept": _fala(1, "desce")
+				"run":
+					if opp_pid == "firmino" and bebado in [1, 2]: _escreve("Com esse bafo de cachaça ele tá trucando com fé. Deixa.")
+					else: _fala(1, "corre")
 				"raise": pass
 		else:
 			resp = await _player_respond(proposed)
+			await _espera_voz()
+			if resp == "accept": _fala(0, "desce")
+			elif resp == "run": _fala(0, "corre")
 		if resp == "run":
 			hand_over = true
 			hand_winner = proposer
@@ -485,19 +615,6 @@ func _update_buttons(on: bool) -> void:
 	b_truco.text = RAISE_NAME.get(nextv(value), "DOZE!") if value < 12 else "—"
 	b_correr.disabled = not on
 
-var _lg_src := ""
-var _lg := ""
-## Fora do Firmino, troca a fala mineira dele por uma genérica (uma nova a cada mudança).
-func _linha_gen() -> String:
-	if firmino_line != _lg_src:
-		_lg_src = firmino_line
-		var tipo := "ini"
-		if firmino_line.contains("Correu") or firmino_line.contains("Fugiu"): tipo = "correu"
-		elif firmino_line.contains("aprende") or firmino_line.contains("Tchau") or firmino_line.contains("conta"): tipo = "ganhou"
-		elif firmino_line.contains("Sorte") or firmino_line.contains("leva") or firmino_line.contains("dura pouco"): tipo = "perdeu"
-		_lg = _fala_opp(tipo, firmino_line)
-	return _lg
-
 func _say_msg(t: String, c: Color) -> void:
 	msg = t.replace("Firmino", opp_nome); msg_col = c
 	queue_redraw()
@@ -506,8 +623,11 @@ func _wait(t: float) -> void:
 	await get_tree().create_timer(t).timeout
 
 func _process(_d: float) -> void:
-	cseq_t += _d
-	if cseq_t < 1.8: queue_redraw()
+	cseq_t += _d; _fo_t += _d; _fe_t += _d
+	for e in _est: e["t"] = float(e["t"]) + _d
+	_est = _est.filter(func(e): return float(e["t"]) <= float(e["dur"]))
+	queue_redraw()
+	if _cima: _cima.queue_redraw()
 	if bebado >= 3:
 		for b in card_btns: b.queue_redraw()
 
@@ -523,7 +643,6 @@ func _draw() -> void:
 	_text("Partida até %d  •  Valendo %d  •  Prêmio: %s" % [target, value, stake], Vector2(W / 2 + 40, 44), 11, UiTheme.CREAM)
 	# Firmino
 	_text_left("Seu Firmino" if opp_pid == "firmino" else opp_nome, Vector2(84, 30), 13, UiTheme.YELLOW)
-	_text_left(firmino_line if opp_pid == "firmino" else _linha_gen(), Vector2(84, 72), 12, UiTheme.CREAM)
 	for i in hands[1].size():
 		_card_back(Rect2(W / 2 - 52 + i * 36, 52, 30, 44))
 	# vira
@@ -531,19 +650,71 @@ func _draw() -> void:
 		_text("Vira", Vector2(60, H / 2 - 44), 11, UiTheme.CREAM)
 		_card(Rect2(34, H / 2 - 38, 52, 74), vira, false)
 		_text("Manilha: %s" % RANKS[manilha], Vector2(60, H / 2 + 52), 12, UiTheme.YELLOW)
-	# vazas
-	for i in 3:
-		var col := Color(1, 1, 1, 0.2)
-		if i < tricks.size():
-			col = UiTheme.GREEN if tricks[i] == 0 else (UiTheme.RED if tricks[i] == 1 else UiTheme.CREAM)
-		draw_circle(Vector2(W - 70 + i * 20, 80), 7, col)
-	_text("vazas", Vector2(W - 50, 100), 10, UiTheme.CREAM)
+	_rodadas(W)
 	# cartas na mesa
-	if played[1] != null: _card(Rect2(W / 2 - 26, 104, 48, 68), played[1], false)
-	if played[0] != null: _card(Rect2(W / 2 - 20, 176, 48, 68), played[0], false)
-	var any_card: bool = played[0] != null or played[1] != null
-	_text(msg, Vector2(W / 2 + 190, 160) if any_card else Vector2(W / 2, 150), 14, msg_col)
-	MgUi.combo(self, Vector2(size.x / 2, size.y * 0.36), cseq, cseq_t)
+	if played[1] != null: _carta_mesa(Rect2(W / 2 + 6, 117, 54, 78), played[1], opp_nome.to_upper())
+	if played[0] != null: _carta_mesa(Rect2(W / 2 - 60, 117, 54, 78), played[0], "VOCÊ")
+	if msg != "": _placa(msg, Vector2(W / 2, 212), msg_col)
+	MgUi.combo(self, Vector2(size.x * 0.5 - 150, size.y * 0.5), cseq, cseq_t)
+
+## Placar da mão: as 3 rodadas sempre à vista, com as cartas que já saíram e quem fez cada uma.
+func _rodadas(W: float) -> void:
+	var lw := 58.0
+	var r := Rect2(W - lw * 3 - 22, 60, lw * 3 + 12, 112)
+	var st := StyleBoxFlat.new(); st.bg_color = Color(0.12, 0.07, 0.04, 0.82); st.set_corner_radius_all(10)
+	st.border_color = Color("e0a83a"); st.set_border_width_all(2)
+	draw_style_box(st, r)
+	_text("MELHOR DE 3 RODADAS", Vector2(r.get_center().x, r.position.y + 17), 13, UiTheme.YELLOW)
+	var agora := tricks.size() if hand_winner == -1 and not hand_over else -1
+	for i in 3:
+		var c := Rect2(r.position.x + 6 + i * lw, r.position.y + 23, lw - 3, 84)
+		var feito: bool = i < tricks.size()
+		var cor := Color(1, 1, 1, 0.10)
+		if feito: cor = Color("2f8f46") if tricks[i] == 0 else (Color("a8322a") if tricks[i] == 1 else Color("8a7a62"))
+		var sc := StyleBoxFlat.new(); sc.bg_color = cor; sc.set_corner_radius_all(6)
+		if i == agora: sc.border_color = Color(UiTheme.YELLOW, 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.006)); sc.set_border_width_all(2)
+		draw_style_box(sc, c)
+		_text("%dª" % (i + 1), Vector2(c.get_center().x, c.position.y + 16), 15, UiTheme.CREAM)
+		if feito:
+			_mini(Rect2(c.position + Vector2(4, 22), Vector2(22, 31)), hist[i][0], tricks[i] == 1)
+			_mini(Rect2(c.position + Vector2(29, 22), Vector2(22, 31)), hist[i][1], tricks[i] == 0)
+			_text("VOCÊ" if tricks[i] == 0 else ("ELE" if tricks[i] == 1 else "CANGOU"), Vector2(c.get_center().x, c.position.y + 74), 13, Color.WHITE)
+		elif hand_winner >= 0 or hand_over: _text("—", Vector2(c.get_center().x, c.position.y + 50), 16, Color(1, 1, 1, 0.5))
+
+func _carta_mesa(r: Rect2, c: Dictionary, dono: String) -> void:
+	_card(r, c, false)
+	_text(dono, Vector2(r.get_center().x - 4, r.position.y - 3) if dono == "VOCÊ" else Vector2(r.get_center().x + 4, r.position.y - 3), 13, UiTheme.CREAM)
+
+func _mini(r: Rect2, c, perdeu: bool) -> void:
+	if c == null: return
+	draw_rect(r, Color("f6efdf") if not perdeu else Color("a89c88"))
+	draw_rect(r, UiTheme.YELLOW if c["r"] == manilha else Color("5a4a3a"), false, 1.5)
+	var col := Color("c0302a") if c["s"] in [0, 2] else Color("1a1a1a")
+	draw_string(_font, r.position + Vector2(3, 14), RANKS[c["r"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
+	_suit(self, c["s"], r.position + Vector2(r.size.x * 0.58, 22), 5.5, col)
+
+## Recado da mesa numa plaquinha, pra não brigar com o fundo.
+func _placa(t: String, c: Vector2, col: Color) -> void:
+	var fs := MgUi.cabe(t, 400.0, 16)
+	var w := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var st := StyleBoxFlat.new(); st.bg_color = Color(0.12, 0.07, 0.04, 0.85); st.set_corner_radius_all(11)
+	st.border_color = Color(col, 0.9); st.set_border_width_all(2)
+	draw_style_box(st, Rect2(c.x - w / 2 - 14, c.y - 12, w + 28, 24))
+	draw_string(_font, Vector2(c.x - w / 2, c.y + fs * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col.lightened(0.25))
+
+## Balões e estouros ficam numa camada por cima das cartas e dos botões.
+## Aqui os balões são da própria mesa: nada de TUM! por cima do TRUCO!
+func onde_onomato() -> Vector2: return Vector2(-1, -1)
+
+func _draw_cima() -> void:
+	var W := size.x; var H := size.y
+	if fala_opp != "" and _fo_t < 4.2:
+		MgUi.balao(_cima, Vector2(80, 62), fala_opp, 215.0, 15, 1, clampf(_fo_t / 0.16, 0.0, 1.0), Color("a8322a"))
+	if fala_eu != "" and _fe_t < 3.4:
+		MgUi.balao(_cima, Vector2(W * 0.5 - 235, H - 52), fala_eu, 165.0, 15, 0, clampf(_fe_t / 0.16, 0.0, 1.0), Color("2f78a8"))
+	for e in _est: MgUi.estouro(_cima, e["c"], e["txt"], e["fs"], e["cor"], e["t"], e["dur"], e["sub"])
+
+var _cima: Control
 
 func _draw_card_on(b: Button, i: int) -> void:
 	if i >= hands[0].size():

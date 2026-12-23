@@ -39,6 +39,7 @@ var _so_toque := false
 var _msg := ""
 var _msg_col := UiTheme.CREAM
 var _msg_t := 0.0
+var _msg_d := 1.0
 var _grito := ""
 var _grito_t := 0.0
 var _disse := false
@@ -52,6 +53,10 @@ var _crate: Texture2D
 var _dog: Texture2D
 var _gen: Texture2D
 var _bur: Texture2D
+var _cai_ad: Texture2D   # folha do tombo: linha 0 de barriga (pra frente), linha 1 de costas
+var _caco: Texture2D
+var _caixas := []        # engradados soltos no tombo {p, v, r, vr, q}
+var _tras := false       # caiu de costas?
 var _gar: Texture2D
 
 func _init(p_pilhas: Array = [1, 2, 3]) -> void:
@@ -67,7 +72,9 @@ func _ready() -> void:
 	_crate = load("res://assets/props/cena/fx_engradado.png")
 	_dog = load("res://assets/ui/minigames/fiado_sheet.png")
 	_gen = load("res://assets/ui/minigames/genivaldo_bebado.png")
-	_bur = load("res://assets/props/cena/fx_buraco.png")
+	_bur = load("res://assets/ui/minigames/calcada_buraco.png")
+	_cai_ad = load("res://assets/ui/minigames/adilson_tombo.png")
+	_caco = load("res://assets/props/cena/fx_garrafa_quebrada.png")
 	_gar = load("res://assets/props/cena/fx_garrafa.png")
 	for n in pilhas: total += int(n) * POR_CAIXA
 	garrafas = total
@@ -78,7 +85,7 @@ func _n() -> int: return int(pilhas[mini(viagem, pilhas.size() - 1)])
 func _dur() -> float: return 7.0 + 1.0 * _n()
 
 func _nova_viagem() -> void:
-	prog = 0.0; foot = 0.0; alvo = 0.0; topo = 0.0; vt = 0.0; _pausa = 1.3; _down = 0.0; _geni = {}; _fiado = -1.0
+	prog = 0.0; foot = 0.0; alvo = 0.0; topo = 0.0; vt = 0.0; _pausa = 1.3; _down = 0.0; _geni = {}; _fiado = -1.0; _caixas = []
 	var n := _n()
 	_ev = []
 	if n == 2: _ev = [{"k": "buraco", "p": 0.35}, {"k": "fiado", "p": 0.7}]
@@ -86,7 +93,7 @@ func _nova_viagem() -> void:
 	_fala_msg(["", "ARRASTE o dedo: fique embaixo da pilha!", "Dois agora. Olha o buraco!", "Três! E o Genivaldo tá com sede: TOQUE nele!"][mini(n, 3)], UiTheme.YELLOW, 2.6)
 
 func _fala_msg(t: String, c: Color, s := 1.4) -> void:
-	_msg = t; _msg_col = c; _msg_t = s
+	_msg = t; _msg_col = c; _msg_t = s; _msg_d = s
 
 func _process(delta: float) -> void:
 	# passos curtos: no robô (tempo acelerado) a física não pode dar salto
@@ -104,14 +111,21 @@ func _passo(d: float) -> void:
 		g["v"] = (g["v"] as Vector2) + Vector2(0, 620) * d
 		g["p"] = (g["p"] as Vector2) + (g["v"] as Vector2) * d
 		g["r"] = float(g["r"]) + 9.0 * d
-	_voa = _voa.filter(func(g): return (g["p"] as Vector2).y < 60.0)
+		if g.has("caco") and (g["p"] as Vector2).y > 6.0:   # chegou no chão: vira caco e fica
+			g["p"] = Vector2((g["p"] as Vector2).x, 6.0); g["v"] = Vector2.ZERO; g["r"] = 0.0
+			if _pausa <= 0.0 and _down <= 0.0: g["p"] -= Vector2(_folga / _dur() * d, 0)   # o caco fica pra trás com a calçada
+			g["chao"] = float(g.get("chao", 0.0)) + d
+	_voa = _voa.filter(func(g): return (g["p"] as Vector2).y < 60.0 and float(g.get("chao", 0.0)) < 1.6)
 	if not _geni.is_empty():
 		if _geni["foge"]: _geni["x"] = float(_geni["x"]) + 260.0 * d
 	if _pausa > 0.0:   # respiro: o dedo pode continuar na tela, a conta recomeça de onde ele estiver
 		_pausa -= d; _d0 = _dx; _a0 = foot; return
 	if _down > 0.0:
+		var antes := TOMBO - _down
 		_down -= d
-		if _down <= 0.0: foot = 0.0; alvo = 0.0; topo = 0.0; vt = 0.0; _pausa = 0.5
+		_cai_caixas(d)
+		if antes < BATE and TOMBO - _down >= BATE: _trem = 1.6; Sfx.play("tombo", -2)   # corpo no chão
+		if _down <= 0.0: _caixas = []; _passa_buraco(); foot = 0.0; alvo = 0.0; topo = 0.0; vt = 0.0; _pausa = 0.5
 		return
 	# pé vai atrás do dedo; a pilha foge pro lado em que ela pende (vassoura na mão)
 	var kv := float(Input.is_action_pressed("ui_right")) - float(Input.is_action_pressed("ui_left"))
@@ -138,16 +152,18 @@ func _passo(d: float) -> void:
 	prog += d / _dur()
 	for e in _ev:
 		var falta: float = (float(e["p"]) - prog) * _dur()
-		if not e.has("aviso") and falta < 1.1:
+		if e["k"] == "buraco" and not e.has("aviso") and _x_buraco(e) - foot < 190.0 and _x_buraco(e) - foot > 0.0:
+			e["aviso"] = true; _fala_msg("BURACO!", UiTheme.RED, 1.1)
+		if not e.has("aviso") and falta < 1.1 and e["k"] != "buraco":
 			e["aviso"] = true
 			match e["k"]:
-				"buraco": _fala_msg("BURACO!", UiTheme.RED, 1.1)
 				"fiado": _fala_msg("O FIADO!", UiTheme.RED, 1.1); Sfx.play("latido", -5)
 				"geni":
 					_geni = {"x": size.x * 0.62, "foge": false}
 					_fala_msg("TOQUE NO GENIVALDO!", UiTheme.RED, 1.6)
 					var fg: Array = GENI[0 if float(e["p"]) < 0.5 else 1]
 					Sfx.say("genivaldo", fg[1]); _geni["fala"] = fg[0]
+		if e["k"] == "buraco": falta = 0.0 if _x_buraco(e) <= foot + 6.0 else 1.0   # só quando o pé chega nele
 		if not e.has("feito") and falta <= 0.0 and e["k"] != "geni":
 			e["feito"] = true
 			_trem = 1.0
@@ -170,12 +186,51 @@ func _perde(q: int, lado: float) -> void:
 		_voa.append({"p": Vector2(topo + lado * 24.0, -150.0 - 40.0 * _n()), "v": Vector2(lado * randf_range(60, 150), randf_range(-170, -60)), "r": randf() * TAU})
 	if q > 0: Sfx.play("garrafa", -2)
 
+const TOMBO := 2.5       # duração do tombo inteiro: cai, fica vendo estrela, levanta
+const BATE := 0.62       # segundo em que o corpo encosta no chão
 func _tombo() -> void:
-	_down = 1.5; _trem = 2.0
-	Sfx.play("caixa_quebra", 0)
-	_perde(1 + _n(), signf(topo - foot))
-	_fala_msg(["CAIU TUDO!", "OLHA A CERVEJA, MEU DEUS!", "QUEBROU? QUEBROU."][randi() % 3], UiTheme.RED, 1.5)
+	var torto := topo - foot
+	_tras = torto < 0.0; _grito_t = 0.0
+	_down = TOMBO; _trem = 0.8
+	Sfx.play("garrafas_balanca", -2)
+	# cada engradado voa pro lado em que a pilha pendeu, quica e se espatifa
+	var lado := signf(torto) if torto != 0.0 else 1.0
+	for i in _n():
+		_caixas.append({"p": Vector2(foot + torto * 0.5, -MAOS_ALT - CX * 0.6 * i), "v": Vector2(lado * (95.0 + 62.0 * i), -120.0 - 45.0 * i), "r": 0.0, "vr": lado * (3.2 + i), "q": 0})
+	_fala_msg(["CAIU TUDO!", "OLHA A CERVEJA!", "QUEBROU? QUEBROU."][randi() % 3], UiTheme.RED, 1.5)
 	_geni = {}
+	_vai_perder = 1 + _n()
+
+## Levantou já depois do buraco: ele não pega mais ninguém por trás.
+func _passa_buraco() -> void:
+	for e in _ev:
+		if e["k"] == "buraco" and _x_buraco(e) <= 12.0: e["feito"] = true; e["aviso"] = true
+
+const MAOS_ALT := 125.0
+var _vai_perder := 0
+func _cai_caixas(d: float) -> void:
+	for c in _caixas:
+		if int(c["q"]) >= 3: continue
+		var v: Vector2 = c["v"]; v.y += 760.0 * d
+		var p: Vector2 = c["p"]; p += v * d
+		c["r"] = float(c["r"]) + float(c["vr"]) * d
+		if p.y > -CX * 0.36 and v.y > 0.0:
+			p.y = -CX * 0.36
+			c["q"] = int(c["q"]) + 1
+			if int(c["q"]) == 1:
+				Sfx.play("caixa_quebra", -2); _trem = maxf(_trem, 1.0)
+				var q := ceili(float(_vai_perder) / float(maxi(1, _caixas.filter(func(o): return int(o["q"]) == 0).size() + 1)))
+				_vai_perder -= q; _quebra(q, p)
+			v = Vector2(v.x * 0.45, -v.y * 0.32); c["vr"] = float(c["vr"]) * 0.4
+			if int(c["q"]) >= 3: v = Vector2.ZERO; c["r"] = roundf(float(c["r"]) / (PI / 2.0)) * (PI / 2.0)
+		c["v"] = v; c["p"] = p
+
+## Garrafas que saltam do engradado quando ele bate.
+func _quebra(q: int, onde: Vector2) -> void:
+	q = mini(q, garrafas); garrafas -= q
+	for i in q:
+		_voa.append({"p": onde, "v": Vector2(randf_range(-170, 170), randf_range(-260, -130)), "r": randf() * TAU, "caco": true})
+	if q > 0: Sfx.play("garrafa", -3)
 
 func _espanta() -> void:
 	if _geni.is_empty() or _geni["foge"]: return
@@ -224,6 +279,10 @@ func _gui_input(e: InputEvent) -> void:
 var _chao_y := 0.0
 func _chao(x: float) -> Vector2: return Vector2(size.x * 0.44 + x, _chao_y)
 
+var _folga := 400.0
+## Lugar do buraco na tela, contado a partir do meio: anda junto com a calçada.
+func _x_buraco(e: Dictionary) -> float: return (float(e["p"]) - prog) * _folga
+
 func _draw() -> void:
 	var W := size.x; var H := size.y
 	_chao_y = H - 58.0
@@ -233,12 +292,13 @@ func _draw() -> void:
 	var folga := 792.0 * k - W
 	var pan := folga * clampf(prog, 0.0, 1.0)
 	if _bg: draw_texture_rect(_bg, Rect2(-pan, H - 336.0 * k, 792.0 * k, 336.0 * k), false)
-	var px_s := folga / _dur()   # quanto o chão anda por segundo
+	_folga = folga
 	for e in _ev:
 		var dx: float = (float(e["p"]) - prog) * _dur()
-		if e["k"] == "buraco" and _bur and absf(dx) < 6.0:
-			var c := _chao(foot + dx * maxf(px_s, 60.0))
-			draw_texture_rect(_bur, Rect2(c.x - 42, c.y - 50, 84, 84), false)
+		if e["k"] == "buraco" and _bur:   # colado na calçada desde o começo da viagem: entra pela direita e sai pela esquerda
+			var c := _chao(_x_buraco(e))
+			if c.x > -80.0 and c.x < W + 80.0:
+				draw_texture_rect(_bur, Rect2(c.x - 63, c.y - 78, 126, 100.5), false)
 		elif e["k"] == "fiado" and e.has("aviso") and _dog and dx > -1.2:
 			var cx := _chao(foot + dx * 330.0)
 			var fr := int(_t * 14.0) % 6
@@ -255,7 +315,8 @@ func _draw() -> void:
 	for g in _voa:
 		var pg := _chao(0) + (g["p"] as Vector2)
 		draw_set_transform(pg + tr, float(g["r"]), Vector2.ONE)
-		if _gar: draw_texture_rect(_gar, Rect2(-20, -20, 40, 40), false)
+		if g.has("chao") and _caco: draw_texture_rect(_caco, Rect2(-20, -26, 40, 40), false, Color(1, 1, 1, clampf((1.6 - float(g["chao"])) * 3.0, 0.0, 1.0)))
+		elif _gar: draw_texture_rect(_gar, Rect2(-20, -20, 40, 40), false)
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	# HUD
 	MgUi.faixa(self, 0, 46, W, 0.6)
@@ -266,7 +327,9 @@ func _draw() -> void:
 	draw_rect(Rect2(W / 2 - pw / 2, 28, pw, 9), Color("3a302a"))
 	draw_rect(Rect2(W / 2 - pw / 2, 28, pw * clampf(prog, 0, 1), 9), UiTheme.GREEN)
 	draw_rect(Rect2(W / 2 - pw / 2, 28, pw, 9), UiTheme.CREAM, false, 1.0)
-	if _msg_t > 0.0 and _msg != "": _text(_msg, Vector2(W / 2, 74), 20, _msg_col)
+	if _msg_t > 0.0 and _msg != "":
+		if _msg.length() <= 16: MgUi.estouro(self, Vector2(W / 2, 98), _msg, 30, Color("ff5a3c") if _msg_col == UiTheme.RED else Color("2fb457"), _msg_d - _msg_t, _msg_d)
+		else: _text(_msg, Vector2(W / 2, 74), 20, Color("ff8468") if _msg_col == UiTheme.RED else _msg_col)
 	if _grito_t > 0.0: MgUi.balao(self, _chao(foot) + Vector2(-70, -92), _grito, 190.0, 14)
 	# pista do dedo: trilho com a tampinha andando no lugar do pé
 	var ty := H - 20.0
@@ -278,14 +341,22 @@ func _adilson() -> void:
 	var p := _chao(foot)
 	var fw := 92.0
 	if _down > 0.0:
-		draw_set_transform(p + Vector2(0, -14), PI / 2.0, Vector2.ONE)
-		if _ad: draw_texture_rect_region(_ad, Rect2(-46 * ESC, -46 * ESC, fw * ESC, fw * ESC), Rect2(0, 0, fw, fw))
-		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-		for i in 3:
-			var a := _t * 5.0 + i * TAU / 3.0
-			draw_circle(p + Vector2(60, -40) + Vector2(cos(a) * 24, sin(a) * 9), 4, UiTheme.YELLOW)
-		for i in _n():
-			draw_set_transform(p + (Vector2(112, -24) if i == 0 else Vector2(-40 - 50 * i, -16)), 0.6 * (i + 1), Vector2.ONE)
+		var tt := TOMBO - _down
+		var q := 0
+		if tt < 0.9: q = int(tt / 0.9 * 15.0)
+		elif _down > 0.6: q = 14
+		else: q = int(_down / 0.6 * 14.0)       # levanta: a queda de trás pra frente
+		q = clampi(q, 0 if tt >= 0.9 else 2, 14)
+		if tt >= 0.9 and q < 5: q = 5            # termina em pé, sem engradado na cabeça
+		draw_circle(p + Vector2(0, 2), 30, Color(0, 0, 0, 0.18))
+		if _cai_ad: draw_texture_rect_region(_cai_ad, Rect2(p.x - 58 * ESC, p.y - 120 * ESC, 128 * ESC, 128 * ESC), Rect2(q * 128, 128 if _tras else 0, 128, 128))
+		if tt > 0.9 and _down > 0.6:
+			var cab := p + (Vector2(-34, -34) if _tras else Vector2(62, -40))
+			for i in 4:
+				var a := _t * 5.0 + i * TAU / 4.0
+				_estrela(cab + Vector2(cos(a) * 26, sin(a) * 9 - 14), 7.0)
+		for c in _caixas:
+			draw_set_transform(_chao(0) + (c["p"] as Vector2), float(c["r"]), Vector2.ONE)
 			if _crate: draw_texture_rect(_crate, Rect2(-CX / 2, -CX / 2, CX, CX), false)
 		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		return
@@ -302,6 +373,14 @@ func _adilson() -> void:
 		draw_set_transform(c, ang * (0.5 + 0.5 * f) + (sin(_t * 26.0) * 0.03 if absf(torto) > SOLTA else 0.0), Vector2.ONE)
 		if _crate: draw_texture_rect(_crate, Rect2(-CX / 2, -CX / 2, CX, CX), false)
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+
+func onde_onomato() -> Vector2: return _chao(foot) + Vector2(150, -95)
+
+func _estrela(c: Vector2, r: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 10: pts.append(c + Vector2.from_angle(TAU * i / 10.0 - PI / 2) * (r if i % 2 == 0 else r * 0.45))
+	draw_colored_polygon(pts, Color("ffd93b"))
+	pts.append(pts[0]); draw_polyline(pts, Color("3a2012"), 1.5, true)
 
 const PES := 78.0                  # linha do pé dentro do quadro de 92
 const MAOS := Vector2(0, -54)      # palmas das mãos, medidas a partir do pé

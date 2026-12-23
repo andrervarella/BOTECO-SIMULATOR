@@ -332,6 +332,22 @@ func _ready() -> void:
 			if joga: ok(float(eq.garrafas) / eq.total >= 0.7, "equilibra: quem acompanha a pilha se dá bem")
 			else: ok(float(eq.garrafas) / eq.total < 0.6, "equilibra: largar o dedo custa garrafa")
 			eq.queue_free()
+	# espetinho (23/12): bote no tempo certo pega, fora do tempo não custa chance; parado o Cícero não vê
+	for certo in [true, false]:
+		var es = load("res://scripts/minigames/espetinho.gd").new(); add_child(es); es.size = Vector2(780, 360)
+		es.x = es.TABLE + es.LADO; es._muda("oferta")
+		es._of = 1.0 if certo else 0.0
+		es._aperta(true)
+		for i in 60: es._process(1.0 / 60.0)
+		ok(es.carrying == certo and es.lives == 3, "espetinho: bote %s" % ("na hora pega" if certo else "fora da hora só erra"))
+		es.queue_free()
+	var est = load("res://scripts/minigames/espetinho.gd").new(); add_child(est); est.x = 0.6; est._plan("olhando")
+	for i in 30: est._process(1.0 / 60.0)
+	ok(est.lives == 3, "espetinho: Fiado parado passa despercebido")
+	est.holding = true; est._plan("olhando")
+	for i in 30: est._process(1.0 / 60.0)
+	ok(est.lives == 2, "espetinho: andar na cara do Cícero custa chance")
+	est.queue_free()
 	# dedo que nunca sai da tela continua mandando nas viagens 2 e 3 (achado do revisor)
 	var eqd = load("res://scripts/minigames/equilibra.gd").new([1, 2, 3])
 	add_child(eqd); eqd.size = Vector2(780, 360)
@@ -343,6 +359,18 @@ func _ready() -> void:
 		eqd._passo(1.0 / 60.0); g2 += 1
 	print("  dedo segurado: ", eqd.garrafas, "/", eqd.total)
 	ok(eqd.garrafas >= 25, "equilibra: dedo sempre na tela não perde o controle")
+	# truco: melhor de 3 rodadas (0 = eu, 1 = ele, -1 = cangou)
+	var trc = load("res://scripts/minigames/truco.gd").new(6, false, "x")
+	for cs in [[[0], -1], [[0, 0], 0], [[1, 1], 1], [[0, 1], -1], [[0, 1, 1], 1], [[1, 0, 0], 0], [[-1], -1], [[-1, 1], 1],
+			[[0, -1], 0], [[0, 1, -1], 0], [[1, 0, -1], 1], [[-1, -1], -1], [[-1, -1, 0], 0], [[-1, -1, -1], -2]]:
+		trc.tricks = cs[0]; ok(trc._hand_decided() == cs[1], "truco: rodadas %s" % str(cs[0]))
+	var sem_audio := []
+	for pid_t in trc.FALAS:
+		for tp in trc.FALAS[pid_t]:
+			for flt in trc.FALAS[pid_t][tp]:
+				if not ResourceLoader.exists("res://assets/audio/vox/%s/%s.ogg" % [pid_t, flt[1]]): sem_audio.append(flt[1])
+	ok(sem_audio.is_empty(), "truco: toda fala da mesa tem gravação")
+	trc.free()
 	eqd.queue_free()
 	GS.new_game()
 	print("== falhas: %d ==" % falhas)
