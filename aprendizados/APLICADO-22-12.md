@@ -63,3 +63,10 @@ Pendências:
 
 ## 23/12 — as seis melhorias
 Itens 4, 7, 8, 9 e 10 das recomendações (bairro que se mexe, pastelão na tela, luz viva à noite, ensinar sem texto, respiro). Ver `docs/SEIS-MELHORIAS-23-12.md`.
+
+## 22/12 (23h) — músicas do Rubão refeitas
+O André reprovou as 3 primeiras: "tom meio de humor". Análise só da música em 8 vídeos da referência: 6 em tom MENOR; italo disco/synth-pop 80 (3), eurodance/hip house 90 (2), freestyle, lambada; clima sério e nostálgico, tocado sem ironia (a graça é a cara de bravo, não a música).
+As antigas: 2 de 3 em tom maior, 24 kHz abafado. As novas são originais (PixelLab create_music, 12 tomadas, pedido em inglês com tom menor, "played completely straight" e exclusão de chiptune/comédia):
+- rubao80 = italo disco/space synth, Ré menor, 120 bpm (song 9be3444a) | rubao90 = eurodance, Dó menor, 136,3 (5b13ceba) | rubao2000 = freestyle 88, Sol menor, 121,4 (2e18beb0).
+- O gerador acelera ~1% ao longo da faixa: andamento travado por reamostragem (erro de batida de 1 a 3 ms), 32 compassos em loop, começando na parte forte. Mono 44,1 kHz.
+**Lição:** música de personagem cômico não precisa ser cômica. Pedir tom menor, dizer que é séria e conferir o tom antes de mostrar.

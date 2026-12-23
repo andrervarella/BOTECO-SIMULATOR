@@ -13,7 +13,7 @@ var _cache := {}
 ## Rádio do Boteco: o jogador escolhe a música no menu. "" = automático (cada lugar tem a sua).
 const RADIO := [
 	["", "Automático (cada lugar a sua)"],
-	["rubao80", "Rubão do Passinho: Oitentinha"], ["rubao90", "Rubão do Passinho: Eurodance"], ["rubao2000", "Rubão do Passinho: Mão pro Alto"],
+	["rubao80", "Rubão do Passinho: Italo Disco 80"], ["rubao90", "Rubão do Passinho: Eurodance 90"], ["rubao2000", "Rubão do Passinho: Freestyle 88"],
 	["bar", "Brega do balcão"], ["rua", "Rua do bairro"], ["oficina", "Oficina Deus Dará"],
 	["praca", "Praça do coreto"], ["noite", "Noite no bar"], ["sofrencia", "Sofrência de corno"],
 	["flashback", "Flashback anos 80"], ["flashback2", "Flashback: disco europeia 80"],

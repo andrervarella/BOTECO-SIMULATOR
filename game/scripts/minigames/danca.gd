@@ -14,9 +14,9 @@ var MODO := "MODO FLASHBACK"
 const ESTILOS := {"forro": [133.25, 0.145, "forro", "FORRÓ DO BIRA", "MODO XOTE"], "pagode": [96.75, 0.511, "pagode", "PAGODE DO BIRA", "MODO PAGODEIRO"],
 	"campeonato": [121.75, 0.255, "flashback2", "CAMPEONATO DE DANÇA DO BIRA", "MODO FLASHBACK"],
 	"vaneirao": [75.5, 0.23, "vaneirao", "VANEIRÃO DAS TIAS", "MODO BAGUAL"],
-	"rubao80": [107.47, 0.259, "rubao80", "PASSINHO DO RUBÃO", "MODO OITENTINHA"],
-	"rubao90": [135.59, 0.231, "rubao90", "PASSINHO DO RUBÃO", "MODO EURODANCE"],
-	"rubao2000": [146.68, 0.112, "rubao2000", "PASSINHO DO RUBÃO", "MODO MÃO PRO ALTO"]}
+	"rubao80": [120.0, 0.03, "rubao80", "PASSINHO DO RUBÃO", "MODO ITALO DISCO"],
+	"rubao90": [136.3, 0.03, "rubao90", "PASSINHO DO RUBÃO", "MODO EURODANCE"],
+	"rubao2000": [121.4, 0.03, "rubao2000", "PASSINHO DO RUBÃO", "MODO FREESTYLE"]}
 const LEAD := 1.6               # quantos segundos o passo leva descendo
 const WIN_OK := 0.15
 const WIN_PERF := 0.07
