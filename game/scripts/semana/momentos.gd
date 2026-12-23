@@ -5,6 +5,7 @@ extends RefCounted
 ## Seu Lourival (Unidos do Fiado, futebol de várzea) e Uélinton (entregas).
 ## Personagens originais. Toda conversa nova tem a resposta educada e a "METE O LOUCO".
 
+const VO := preload("res://scripts/semana/volta.gd")
 const Penalti := preload("res://scripts/minigames/penalti.gd")
 const Bingo := preload("res://scripts/minigames/bingo.gd")
 const Buzios := preload("res://scripts/minigames/buzios.gd")
@@ -878,12 +879,12 @@ static func camp_truco(S, M) -> void:
 # ================================================================== METE O LOUCO NAS CONVERSAS DO BAR (uma vez por dia, por personagem)
 ## pid -> [opção, desfecho bom (título, texto), desfecho ruim (título, texto)]
 const LOUCO_BAR := {
-	"firmino": ["Virar a mesa do truco e gritar SEIS sem ter carta nenhuma", ["Blefe histórico", "O Firmino correu do seis. Correu de verdade: levantou e foi embora. Deixou o chapéu, o baralho e dois reais na mesa."], ["Seis de araque", "O Firmino pediu pra ver as cartas. Você não tinha nem carta. Tava segurando o cardápio."]],
-	"gumercindo": ["Tomar o chimarrão dele e dizer que tá frio", ["Gaúcho honorário", "Ele te olhou por dez segundos. Depois riu e te serviu outra cuia. Disse que só um louco ou um parente faz isso."], ["Barbaridade, tchê", "O Gumercindo levantou devagar. Quando gaúcho levanta devagar, é porque já decidiu. Você correu três quadras."]],
-	"genivaldo": ["Virar a dose dele num gole só, na frente dele", ["Respeito de bêbado", "O Genivaldo te abraçou chorando e disse que ninguém nunca tinha feito isso por ele. Ele acha que você tava protegendo o fígado dele."], ["Pagou a conta dele", "Ele gritou 'LADRÃO DE CANA!' e o Osvaldo botou a conta inteira do Genivaldo no teu nome. A de hoje e a de 2019."]],
-	"naldo": ["Tomar o microfone e cantar por cima dele", ["Dueto de corno", "Ficou tão ruim que ficou bom. O bar inteiro cantou junto. O Naldo te chamou pra abrir o show de sábado. De graça."], ["Vaiado pelo Fiado", "Na segunda nota o Fiado começou a uivar. Na terceira, o bar inteiro uivou junto. O Naldo dedicou a próxima 'ao rapaz que não nasceu pra isso'."]],
+	"firmino": ["Virar a mesa do truco e gritar SEIS sem ter carta nenhuma", ["Blefe histórico", "O Firmino correu do seis. De verdade, a pé. Você não tinha carta nenhuma."], ["Seis de araque", "Você gritou seis segurando o cardápio. Virado de cabeça pra baixo."]],
+	"gumercindo": ["Tomar o chimarrão dele e dizer que tá frio", ["Gaúcho honorário", "Agora você é gaúcho honorário. Paga imposto igual, mas toma mate de graça."], ["Barbaridade, tchê", "Quando gaúcho levanta devagar, é porque já decidiu. Aprendeu correndo."]],
+	"genivaldo": ["Virar a dose dele num gole só, na frente dele", ["Respeito de bêbado", "Ele acha que você salvou o fígado dele. Tua camisa nunca mais vai secar."], ["Pagou a conta dele", "A conta inteira do Genivaldo agora é tua. A de hoje e a de 2019."]],
+	"naldo": ["Tomar o microfone e cantar por cima dele", ["Dueto de corno", "Contratado pra abrir o show de sábado. Cachê: nada. Camarim: o banheiro."], ["Vaiado pelo Fiado", "O Fiado uivou mais afinado que você. O Naldo quer contratar o Fiado."]],
 	"nelsinho": ["Cobrar o Nelsinho no megafone do carro do ovo", ["Pagou de vergonha", "O bairro inteiro ouviu. O Nelsinho pagou metade na hora, só pra você desligar. Dívida paga pelo Nelsinho é que nem cometa: passa rápido e o bairro inteiro sai pra ver."], ["Virou sócio da dívida", "O Nelsinho pegou o megafone e anunciou que vocês dois são sócios. Agora tem três pessoas te cobrando o que é dele."]],
-	"beto": ["Oferecer um real pela caminhonete, com cara séria", ["Negociador nato", "O Beto contra-ofertou um e cinquenta. Vocês fecharam em um e vinte. A caminhonete não anda, mas é sua. Tecnicamente."], ["Humilhado pelo Beto", "O Beto te vendeu uma capinha de celular por cinco reais. Você nem tem esse modelo de celular. Ele é bom."]]}
+	"beto": ["Oferecer um real pela caminhonete, com cara séria", ["Negociador nato", "Fechado em um e vinte. A caminhonete não anda, mas é sua. E o que vem com ela também."], ["Humilhado pelo Beto", "Entrou pra comprar uma caminhonete e saiu com uma capinha. Ele é bom."]]}
 
 ## Reação falada de cada um quando a loucura dá certo / dá errado (texto do balão = áudio).
 const LOUCO_FALA := {
@@ -899,6 +900,7 @@ static func louco_bar(S, M, pid: String) -> void:
 	GS.setf("louco_" + pid, int(GS.f("dia", 2)))
 	var L: Array = LOUCO_BAR[pid]
 	var deu: bool = S._check(me, String(CORAGEM[me]), 0.42, 0.1, "Mete o louco")
+	await CenasLouco.antes(M, pid)
 	# cobrança no megafone: a cena do carro do ovo na porta do bar, com o recado no talo
 	if pid == "nelsinho":
 		if ResourceLoader.exists(ART_OVO_COBRA): S._fundo_cena(ART_OVO_COBRA)
@@ -919,6 +921,9 @@ static func louco_bar(S, M, pid: String) -> void:
 		else:
 			await M.say(pid, String(LOUCO_FALA[pid][0 if deu else 1]), "lc_ok" if deu else "lc_no")
 		S._fundo_fora()
+	await CenasLouco.depois(M, pid, deu)
+	if deu and pid == "beto": VO.agenda("multa", {"eu": me})
+	if deu and pid == "firmino": VO.agenda("cartas", {"eu": me})
 	if deu:
 		if pid == "nelsinho" or pid == "beto": GS.add_money(6.0, me, "meteu o louco e deu certo")
 		await M.desfecho(String(L[1][0]), String(L[1][1]), {"moral": 6, String(CORAGEM[me]): 14})

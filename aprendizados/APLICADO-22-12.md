@@ -60,3 +60,6 @@ Pendências:
 - 1.2 / 8.1 (recompensa com momento, recompensa viaja até onde fica guardada): moedas voam até a lata, cartão de nível e de melhoria.
 - Item 9 das recomendações (ensinar sem texto): balão com desenho aponta quem procurar. Item 11 (uma mecânica por vez): o mutirão só abre na quarta.
 - Detalhes em `docs/FLOW-MUTIRAO-22-12.md`.
+
+## 23/12 — as seis melhorias
+Itens 4, 7, 8, 9 e 10 das recomendações (bairro que se mexe, pastelão na tela, luz viva à noite, ensinar sem texto, respiro). Ver `docs/SEIS-MELHORIAS-23-12.md`.

@@ -1,0 +1,23 @@
+extends SceneTree
+## Monta build/web_art/sons.pck com as vozes e músicas (o preset WebArtifact deixa elas de fora).
+## godot --headless --path game -s res://tools/pacote_sons.gd
+## Fica no pacote principal só o que toca no primeiro minuto (ver PRIMEIRO).
+const PRIMEIRO := ["vox/narrador/", "vox/adilson/", "vox/nelsinho/", "music/bar.", "music/rua."]
+var pk := PCKPacker.new()
+var n := 0
+func _init() -> void:
+	pk.pck_start("res://../build/web_art/sons.pck")
+	for d in ["res://assets/audio/vox", "res://assets/audio/music"]: _pasta(d)
+	pk.flush()
+	print("sons no pacote: ", n)
+	quit()
+func _pasta(d: String) -> void:
+	for s in DirAccess.get_directories_at(d): _pasta(d + "/" + s)
+	for f in DirAccess.get_files_at(d):
+		if not f.ends_with(".ogg.import"): continue
+		var pula := false
+		for q in PRIMEIRO: pula = pula or (d + "/" + f).contains(q)
+		if pula: continue
+		var cf := ConfigFile.new(); cf.load(d + "/" + f)
+		var dst: String = cf.get_value("remap", "path", "")
+		pk.add_file(d + "/" + f, d + "/" + f); pk.add_file(dst, dst); n += 1

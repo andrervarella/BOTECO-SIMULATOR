@@ -49,7 +49,7 @@ func _ready() -> void:
 	for p in Mutirao.ORDEM:
 		GS.current = p
 		Mutirao.confere(String(Mutirao.bico(p)["feito"][0]) + " x")
-	ok(Mutirao.feitos() == 3 and is_equal_approx(float(GS.f("lata_bar")) - lata0, 15.0), "três bicos põem R$ 15 na lata")
+	ok(Mutirao.feitos() == 3 and is_equal_approx(float(GS.f("lata_bar")) - lata0, 10.0), "três bicos põem R$ 10 na lata")
 	var volta: Dictionary = JSON.parse_string(JSON.stringify(GS.f("mut_hoje")))
 	GS.setf("mut_hoje", volta)
 	ok(Mutirao.feitos() == 3, "o mutirão sobrevive a salvar e carregar")
@@ -232,5 +232,28 @@ func _ready() -> void:
 	var causo_ok := true
 	for k in CAx.CAUSOS: causo_ok = causo_ok and k["a"].size() == 6 and k["b"].size() == 6 and String(k["a"][1]) != String(k["b"][1])
 	ok(causo_ok, "Casa: todo causo da obra tem as duas escolhas com desfecho próprio")
+	# 18. Retornos, cenas e primeiros minutos (23/12)
+	var VOx = load("res://scripts/semana/volta.gd")
+	var vo_ok := true
+	for k in VOx.L:
+		var c = VOx.L[k]
+		vo_ok = vo_ok and c["ops"].size() == 2 and c["res"].size() == 2 and String(c["res"][0][0]) != String(c["res"][1][0])
+		for r in c["res"]: vo_ok = vo_ok and r.size() == 5 and r[0] in Album.TITULOS
+	ok(vo_ok, "Retornos: %d escolhas que voltam, todas com dois desfechos próprios e no álbum" % VOx.L.size())
+	GS.setf("voltas", []); GS.setf("dia", 3); GS.current = "osvaldo"
+	VOx.agenda("capacete", {"pid": "naldo"}); VOx.agenda("capacete", {"pid": "naldo"})
+	ok(VOx.fila().size() == 1 and int(VOx.fila()[0]["dia"]) == 4, "Retorno: entra na fila uma vez só, pro dia seguinte")
+	var arte_c := []
+	for a in ["mala", "mala_aberta", "cueca", "pombo", "pombo_v1", "pombo_v2", "chinelo", "vassoura", "bola", "aviso", "chapeu", "cuia", "microfone", "copo", "megafone", "cartas", "nota", "onibus"]:
+		if not ResourceLoader.exists("res://assets/props/cena/%s.png" % a): arte_c.append(a)
+	for a in ["jurema", "trigemeo1", "trigemeo2", "trigemeo3"]:
+		if not ResourceLoader.exists("res://assets/chars/%s.png" % a): arte_c.append(a)
+	ok(arte_c.is_empty(), "Cenas: arte existe %s" % [arte_c])
+	var DPx = load("res://scripts/semana/despejo.gd")
+	ok(DPx.boleto(40.0) == 0.0 and DPx.boleto(100.0) > 0.0 and DPx.boleto(100.0) < 60.0, "Boleto: caixa magro não paga, caixa cheio nunca é zerado")
+	var dl = load("res://scripts/ui/dialogue.gd").new(); add_child(dl)
+	await get_tree().process_frame; await get_tree().process_frame
+	ok(dl.panel.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Diálogo: tocar em cima da caixa avança a fala")
+	dl.queue_free()
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)

@@ -68,6 +68,7 @@ var volumes := {"Master": 1.0, "Musica": 0.8, "Efeitos": 1.0, "Vozes": 1.0}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_extra_ok = not (OS.has_feature("web") and not ResourceLoader.exists("res://assets/audio/music/pagode.ogg"))
 	music_a = _mk(-10.0); music_b = _mk(-80.0); ambience = _mk(-11.0); voice = _mk(-2.0)
 	for i in 6:
 		sfx_pool.append(_mk(-4.0))
@@ -107,8 +108,25 @@ func _load(path: String) -> AudioStream:
 	var s: AudioStream = null
 	if ResourceLoader.exists(path):
 		s = load(path)
-	_cache[path] = s
+	if s != null or _extra_ok: _cache[path] = s   # som que ainda está baixando não fica marcado como "não existe"
 	return s
+
+## NAVEGADOR (23/12): o jogo abre primeiro e as vozes + músicas chegam logo depois, em segundo plano
+## (tools/pacote_sons.gd monta o arquivo; a página baixa e entrega em /tmp/sons.pck).
+const EXTRA := "/tmp/sons.pck"
+var _extra_ok := true
+var _extra_t := 0.0
+func _process(d: float) -> void:
+	if _extra_ok: set_process(false); return
+	_extra_t += d
+	if _extra_t < 0.5: return
+	_extra_t = 0.0
+	if not FileAccess.file_exists(EXTRA): return
+	_extra_ok = true
+	if ProjectSettings.load_resource_pack(EXTRA, false):
+		print("SONS OK")
+		var w := _wanted
+		if w != "" and (music_a.stream == null or not music_a.playing): current_music = "__"; music(w)
 
 func set_radio(pick: String) -> void:
 	radio_pick = pick

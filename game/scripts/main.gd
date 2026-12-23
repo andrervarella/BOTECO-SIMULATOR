@@ -147,7 +147,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "chegada", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -211,7 +211,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "chegada", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -352,6 +352,29 @@ func _debug_scene(c: String) -> void:
 						GS.setf("rubao_sem_correntao", false); GS.setf("rubao_correntao_ok", false)
 						await RBm.fim_correntao(story.semana, self)
 					print("RUBAO MENU OK amigo=", GS.f("rubao_amigo", false))
+				"chegada": await story.start()
+				"terca":
+					GS.setf("dia", 2); GS.give("Bicicleta emprestada", "adilson"); await go_map("rua", "", false); await Abre.terca(story.semana, self); print("TERCA OK")
+				"vida":
+					GS.setf("dia", 5); GS.minutes = 13 * 60; await go_map("rua", "", false); state = "play"; player.global_position = Vector2(960, 640); refresh_objective()
+				"noiterua":
+					GS.setf("dia", 5); GS.setf("turno", 2); GS.current = "osvaldo"; _make_player("osvaldo"); GS.minutes = 20 * 60; await go_map("rua", "bar", false); state = "play"; refresh_objective()
+				"loucos":
+					GS.setf("dia", 5); GS.setf("turno", 2); GS.current = "osvaldo"; GS.minutes = 20 * 60; _make_player("osvaldo"); await go_map("bar", "porta", false); state = "busy"
+					for q in ["firmino", "gumercindo", "genivaldo", "naldo", "beto", "nelsinho"]:
+						if npc(q) == null: add_npc(q, story.R(128, 170), "s")
+						for dq in [true, false]:
+							print("LOUCO ", q, dq); await CenasLouco.antes(self, q); await CenasLouco.depois(self, q, dq)
+					for q in ["cobrar", "lata_osv", "chato"]:
+						for dq in [true, false]: print("MENU ", q, dq); await CenasLouco.menu(self, q, dq, "naldo")
+					await CenasLouco.menu(self, "vassoura", true, "gumercindo")
+					await Abre.sacode(self, "nelsinho", true)
+					print("LOUCOS OK")
+				"voltas":
+					GS.setf("dia", 5); GS.setf("turno", 2); GS.setf("lata_bar", 120.0); GS.current = "osvaldo"; GS.minutes = 20 * 60; _make_player("osvaldo"); await go_map("bar", "porta", false); state = "busy"
+					var VOt = preload("res://scripts/semana/volta.gd")
+					for q in VOt.L: await VOt._cena(story.semana, self, q, "naldo" if VOt.L[q]["pid"] == "*" else VOt.L[q]["pid"])
+					await VOt.lata_roubada(story.semana, self); print("VOLTAS OK")
 				"seta":
 					GS.step = "a1_intro"; state = "play"; refresh_objective(); player.global_position = Vector2(380, 690); camera.reset_smoothing()
 					await get_tree().create_timer(1.0).timeout
@@ -536,6 +559,7 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 		if c != prompt:
 			c.queue_free()
 	npcs.clear()
+	cam_alvo = Vector2.INF
 	map_id = id
 	map_data = Maps.build(id)
 	world.add_child(map_data["node"])
@@ -564,6 +588,8 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 	camera.global_position = player.global_position
 	camera.reset_smoothing()
 	_apply_light()
+	Luzes.poe(self)
+	if id == "rua": Vida.poe(self)
 	match id:
 		"rua": Sfx.music("praca" if player and player.global_position.x > 1820 else "rua"); Sfx.amb("")
 		"bar": Sfx.music(bar_music()); Sfx.amb("amb_bar")
@@ -586,7 +612,7 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 func _apply_light() -> void:
 	var h := GS.minutes / 60.0
 	var col := Color(1, 1, 1)
-	if h >= 19.0: col = Color(0.62, 0.66, 0.92)
+	if h >= 19.0: col = Color(0.54, 0.58, 0.86)
 	elif h >= 17.5: col = Color(1.0, 0.84, 0.72)
 	elif h >= 16.0: col = Color(1.0, 0.95, 0.86)
 	if map_id != "rua":
@@ -639,6 +665,7 @@ func npc(pid: String):
 ## Seta do primeiro dia (aprendizados: ensinar sem texto): uma setinha pulando em cima de quem você
 ## tem que procurar agora. Só nos passos do começo; some quando a semana começa.
 var _seta: Node2D
+var cam_alvo := Vector2.INF   # cena olhando pra outro lugar (semana/palco.gd)
 var missao := {}
 func _atualiza_seta() -> void:
 	var p := _ponto_missao() if state == "play" and not auto and player and player.is_inside_tree() else Vector2.INF
@@ -723,13 +750,15 @@ func mostra_niveis() -> void:
 func _physics_process(delta: float) -> void:
 	if not _niveis.is_empty() and state == "play" and not _mostrando_nivel: mostra_niveis()
 	_atualiza_seta()
+	if hud and hud.obj_panel:   # em cena ou conversa o painel de missão sai da frente
+		hud.obj_panel.modulate.a = move_toward(hud.obj_panel.modulate.a, 1.0 if state != "busy" else 0.0, delta * 5.0)
 
 	if player == null or not player.is_inside_tree():
 		return
 	# trilha da praça: troca suave ao cruzar para a Praça do Coreto (só andando livre)
 	if map_id == "rua" and state == "play" and Engine.get_physics_frames() % 20 == 0:
 		Sfx.music("praca" if player.global_position.x > 1820 else "rua")
-	camera.global_position = player.global_position + Vector2(0, -20)
+	camera.global_position = (cam_alvo if cam_alvo != Vector2.INF else player.global_position) + Vector2(0, -20)
 	if story and story.semana: story.semana.GAG.tick(self, delta)   # bairro vivo: cenas curtas na rua
 	prompt.visible = false
 	if state != "play":

@@ -17,6 +17,11 @@ func _ready() -> void:
 		var ok := []
 		for i in opts.size():
 			if not opts[i].get("disabled", false): ok.append(i)
+		# --jeito=cuida: jogador que pensa na lata; --jeito=larga: ignora a lata (pra medir o equilíbrio)
+		for i in ok:
+			var tx: String = String(opts[i]["t"]) + String(opts[i].get("tag", ""))
+			if OS.get_cmdline_user_args().has("--jeito=cuida") and ("Metade do caixa" in tx or "SALVE O BAR" in tx or "Botar R$ 20" in tx or "Botar dinheiro na lata" in tx and randf() < 0.5): return i
+			if OS.get_cmdline_user_args().has("--jeito=larga") and ("Nada hoje" in tx or "Deixa pra depois" in tx or "Não abrir" in tx or "Cada um com o seu" in tx): return i
 		return ok[randi() % ok.size()]
 	_run.call_deferred()
 
@@ -39,6 +44,7 @@ func _run() -> void:
 		guard += 1
 		var s := GS.step
 		match s:
+			"a1_mala": await _ia("mala")
 			"a1_intro":
 				if randf() < 0.5: await _ia("gumercindo")
 				if randf() < 0.5: await _ia("bira")

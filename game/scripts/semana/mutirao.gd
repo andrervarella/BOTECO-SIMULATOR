@@ -9,7 +9,7 @@ const DP := preload("res://scripts/semana/despejo.gd")
 const DIA1 := 3   # abre na quarta: terça ainda é só o povo do bar (uma coisa por vez)
 const ORDEM := ["adilson", "tonhao", "osvaldo"]
 const HORA := {"adilson": "MANHÃ", "tonhao": "TARDE", "osvaldo": "NOITE"}
-const PAGA := [3.0, 5.0, 7.0]   # 1º, 2º e 3º bico do dia
+const PAGA := [2.0, 3.0, 5.0]   # 1º, 2º e 3º bico do dia
 
 ## id: quem faz, texto, ícone, onde (mapa), quem procurar (npc ou lugar), a partir de que dia,
 ## e com que começo de ação (S._acao) conta como feito.

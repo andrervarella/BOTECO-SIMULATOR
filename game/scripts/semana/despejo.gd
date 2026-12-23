@@ -47,3 +47,13 @@ static func salvo() -> bool:
 
 static func barra() -> String:
 	return "Lata do bar: %s de %s" % [GS.brl(lata()), GS.brl(META)]
+
+## Quanto precisa entrar por dia pra dar tempo (o domingo conta).
+static func ritmo(d: int) -> String:
+	if salvo(): return ""
+	return " Pra dar tempo: %s por dia" % GS.brl(ceilf(falta() / float(maxi(1, 8 - d))))
+
+## Boleto da noite: leva uma parte do que passa de R$ 40 no caixa do Osvaldo. Caixa magro não paga (a cervejaria também tem coração).
+const BOLETO_PARTE := 0.5
+const BOLETO := ["Boleto da cervejaria", "Conta de luz do freezer", "O homem do gelo passou", "Boleto da cervejaria", "Reposição de copo americano", "O homem do torresmo passou"]
+static func boleto(caixa: float) -> float: return snappedf(maxf(0.0, caixa - 40.0) * BOLETO_PARTE, 1.0)

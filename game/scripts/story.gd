@@ -31,6 +31,7 @@ func objective_place() -> String:
 ## Quem a seta do primeiro dia aponta em cada passo (só onde o alvo é uma pessoa no mapa).
 func marker_target() -> String:
 	match GS.step:
+		"a1_mala": return "mala"
 		"a1_intro": return "nelsinho"
 		"a1_bico", "a1_pagar", "t4_bobina": return "osvaldo"
 		"a1_cobrar", "o2_tonhao": return "tonhao"
@@ -43,6 +44,7 @@ func objective() -> String:
 	if GS.step == "semana": return semana.objective()
 	if GS.step == "fim_semana": return "Fim da semana! Jogue de novo para outro final."
 	match GS.step:
+		"a1_mala": return "Pegue sua mala antes que o cachorro volte."
 		"a1_intro": return "Fale com o Nelsinho perto do ponto de ônibus."
 		"a1_bico": return "Arrume um bico: fale com Seu Osvaldo dentro do bar."
 		"a1_crates":
@@ -115,6 +117,7 @@ func layout(map: String) -> Array:
 
 func decorate(map: String, ys: Node2D) -> void:
 	var s := GS.step
+	if map == "rua" and s == "a1_mala": Abre.mala.call_deferred(M)
 	if map == "rua" and s == "semana" and GS.current == "adilson":
 		for sp in semana.extra_spots(map):
 			if String(sp["id"]).begins_with("lata_"):
@@ -145,6 +148,7 @@ func extra_spots(map: String) -> Array:
 	var s := GS.step
 	if map == "rua":
 		var L := []
+		if s == "a1_mala": L.append({"id": "mala", "pos": Abre.MALA + Vector2(0, -6)})
 		if s == "a1_crates": L.append({"id": "picape", "pos": Vector2(430, 480)})
 		if (s == "livre" or s == "semana") and GS.f("delrey_ok"):
 			for c in M.map_data["ysort"].get_children():
@@ -162,6 +166,7 @@ func can_bike() -> bool:
 func exit_blocked(from: String, to: String) -> String:
 	var s := GS.step
 	if s == "semana": return ""
+	if s == "a1_mala": return "E a mala? O cachorro já marcou como dele."
 	if s == "t1_beto": return "O Beto do Rolo tá te esperando!"
 	if s.begins_with("o") and to == "rua": return "O bar não fecha sozinho, Osvaldo."
 	if s == "f1_truco" and to == "rua": return "O Firmino tá te chamando pro truco."
@@ -178,6 +183,7 @@ func label_for(id: String) -> String:
 		"nelsinho", "firmino", "gumercindo", "genivaldo", "bira", "naldo", "beto", "osvaldo", "tonhao", "adilson":
 			return "Conversar"
 		"fiado": return "Fiado"
+		"mala": return "Sua mala"
 		"picape": return "Pegar engradado" if M.carrying == "" else ""
 		"deposito": return "Largar engradado" if M.carrying != "" else ("Engradados" if me == "osvaldo" else "")
 		"balcao": return "Balcão" if (me == "osvaldo" and s == "o1_atender") else ""
@@ -205,19 +211,20 @@ func label_for(id: String) -> String:
 
 # =============================================================== INÍCIO
 func start() -> void:
-	GS.step = "a1_intro"
+	GS.step = "a1_mala"
 	await M.go_map("rua", "inicio", false)
 	M.state = "busy"
 	M.fader.color.a = 1.0
-	await M.fade_in()
+	await Abre.chegada(M)   # a cena vem antes do texto: ônibus, mala na cabeça, Fiado
+	M.fader.color.a = 0.0
 	await M.narrate("Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.")
 	M.player.face("e")
 	await M.say("adilson", "Seis meses. Seis meses que meu Del Rey tá na oficina do Tonhão. E eu aqui, de ônibus, divorciado e com doze e cinquenta no bolso.", "x01")
-	await M.say("adilson", "Ai, meu Deus do céu... a mulher ficou com a casa, com a geladeira e até com o cachorro. Tô lascado. Preciso arrumar um bico e comer alguma coisa até sexta.", "lascado")
-	await M.narrate("Dica: ande com o analógico (ou WASD). Aperte AÇÃO (ou E) perto das pessoas.")
+	Abre.mala(M)
 	GS.save_game()
 	M.state = "play"
 	M.refresh_objective()
+	GS.toast.emit("Ande com o dedo na esquerda. Perto das coisas, aperte o botão da direita.", "info")
 
 func resume() -> void:
 	var s := GS.step
@@ -247,6 +254,7 @@ func interact(id: String) -> void:
 		if await semana.interact(id): return
 	match id:
 		"nelsinho": await _nelsinho()
+		"mala": await Abre.pega_mala(M)
 		"osvaldo": await _osvaldo()
 		"picape":
 			if M.carrying == "":
@@ -300,7 +308,9 @@ func _nelsinho() -> void:
 			{"t": "Virar o Nelsinho de cabeça pra baixo e sacudir", "tag": "METE O LOUCO"},
 		])
 		if c0 == 3:
-			if randf() < 0.35 + 0.08 * GS.attr("osvaldo", "pulso"):
+			var sac: bool = randf() < 0.35 + 0.08 * GS.attr("osvaldo", "pulso")
+			await Abre.sacode(M, "nelsinho", sac)
+			if sac:
 				Sfx.play("moedas", -2)
 				await M.narrate("Caíram do Nelsinho: R$ 8,40 em moeda, um isqueiro, três bilhetes de rifa vencida e um dente que não era dele.")
 				_cobrar("Nelsinho Caô", 8.4)
@@ -308,7 +318,7 @@ func _nelsinho() -> void:
 			else:
 				Sfx.play("fracasso", -6)
 				_cobrar("Nelsinho Caô", 0.0)
-				await M.desfecho("Coluna do Osvaldo", "O Nelsinho pesa mais do que parece. O Osvaldo travou as costas no meio do caminho e o Nelsinho ainda cobrou cinco reais pela 'massagem'.", {"pulso": 4, "moral": -6})
+				await M.desfecho("Coluna do Osvaldo", "O Nelsinho pesa mais do que parece. E ainda cobrou cinco reais pela 'massagem'.", {"pulso": 4, "moral": -6})
 		match c0:
 			0:
 				await M.say("nelsinho", "Vinte agora. O resto... quando o rolo render.")
@@ -346,14 +356,9 @@ func _nelsinho() -> void:
 		return
 	if GS.current == "adilson" and s == "a1_intro":
 		await M.say("nelsinho", "Qual foi, mermão? Adilson! Voltou pro bairro? Tá com cara de quem perdeu o divórcio E o ônibus.", "x05")
-		await M.say("adilson", "Perdi os dois, Nelsinho. E ainda tô a pé.", "v19_13")
-		await M.say("nelsinho", "A pé? Teu Del Rey não tá no Tonhão desde o carnaval?")
-		await M.say("adilson", "Desde o carnaval. Seis meses, Nelsinho. Seis!", "v19_14")
+		await M.say("adilson", "Ai, meu Deus do céu... a mulher ficou com a casa, com a geladeira e até com o cachorro. Tô lascado. Preciso arrumar um bico e comer alguma coisa até sexta.", "lascado")
 		await M.say("nelsinho", "Ó, sangue bom, tenho essa magrela aqui. É da minha sogra, a Dona Jurema.")
 		await M.say("nelsinho", "Semana passada uns moleque levaram a Dona Jurema, de bolsa e tudo. Duas hora depois devolveram, rapá. E ainda me deram cinquenta conto pra eu não mandar ela de volta pra eles.")
-		await M.say("nelsinho", "Papo reto, Adilson: a Dona Jurema é tão braba que o cachorro dela pediu pra dormir na rua.")
-		await M.say("adilson", "Ara, e ela deixa você pegar a bicicleta dela?")
-		await M.say("nelsinho", "Deixa nada, mermão! Eu pego quando ela tá vendo novela. Ela vê novela de sogra pra estudar, papo reto.")
 		await M.say("nelsinho", "Te alugo a magrela. A bicicleta, não a sogra. Dez conto o dia, pagamento adiantado, que eu conheço a peça.")
 		var c: int = await M.choose("adilson", "Dez reais por uma bicicleta de sogra. O que você faz?", [
 			{"t": "Pagar os dez e agradecer."},
@@ -383,12 +388,13 @@ func _nelsinho() -> void:
 					Sfx.play("meme_scratch", -6)
 					await M.say("nelsinho", "Fala baixo, pelo amor de Deus! Leva a magrela, leva de graça, e toma cinco conto pra tu esquecer meu nome.")
 					GS.add_money(5, "adilson", "silêncio do Nelsinho")
-					Sfx.play("meme_apito", -4); M.shake(4.0, 0.3)
-					await M.narrate("Do outro lado da rua, uma senhora de bobe na cabeça e vassoura na mão aparece na janela: \"NELSIIINHO! CADÊ MINHA BICICLETA?\" Era a Dona Jurema. De verdade. O Nelsinho pulou o muro do Tonhão.")
+					Sfx.play("meme_apito", -4)
+					if M.auto: await M.narrate("Era a Dona Jurema. De verdade.")
+					await Abre.jurema_corre(M)
 					GS.setf("deu_volta_nelsinho")
 					GS.achieve("Deu a volta no malandro")
 					GS.record("Deu a volta no Nelsinho com a sogra dele")
-					await M.desfecho("Malandro deu a volta no malandro", "Você inventou a Dona Jurema e a Dona Jurema apareceu. O Nelsinho pagou pra você ficar quieto e ainda levou vassourada. Malandro é malandro, mané é mané, e hoje o mané foi ele.", {"malandragem": 20, "labia": 10, "moral": 3})
+					await M.desfecho("Malandro deu a volta no malandro", "Você inventou a Dona Jurema e a Dona Jurema apareceu. Malandro é malandro, mané é mané, e hoje o mané foi ele.", {"malandragem": 20, "labia": 10, "moral": 3})
 				else:
 					Sfx.play("meme_trombone", -6)
 					await M.say("nelsinho", "A Dona Jurema tá em Caxias benzendo time de várzea desde ontem, rapá. Tu é mané até mentindo. Agora é quinze.")
@@ -409,7 +415,7 @@ func _nelsinho() -> void:
 		M.set_bike(true)
 		GS.step = "a1_bico"
 		await M.say("adilson", "Preciso de dinheiro. O Seu Osvaldo sempre tem um servicinho... ou uma bronca.", "v19_15")
-		await M.narrate("Dica: o botão BIKE (ou B) sobe e desce da bicicleta. Na rua ela é bem mais rápida.")
+		GS.toast.emit("Botão BIKE: sobe e desce da magrela", "info")
 	else:
 		# falas de calçada ligadas à história: quem fala e em que pé está a semana
 		var ln: Array = []
@@ -419,6 +425,7 @@ func _nelsinho() -> void:
 					["Duvido, porra! Duvido que o Tonhão te entrega esse carro esse ano!", "duvido"]]
 				if GS.f("bike"): ln.append(["Ó, cuida da minha magrela, hein. Se voltar com pneu furado, quem fura é tu.", "magrela"])
 				if GS.f("bike"): ln.append(["Se a Dona Jurema perguntar, tu achou a magrela na rua, valeu? Na rua. Do lado da casa dela.", ""])
+				ln.append(["Papo reto, Adilson: a Dona Jurema é tão braba que o cachorro dela pediu pra dormir na rua.", ""])
 				ln.append(["Dei uma passagem só de ida pra minha sogra. Ela trocou por duas de volta, rapá.", ""])
 				if GS.f("deu_volta_nelsinho"): ln.append(["Tu me pegou com a Jurema, mermão. Mas eu não esqueço. Malandro tem memória de elefante e paciência de sogra.", ""])
 			"tonhao":
@@ -439,12 +446,14 @@ func _osvaldo() -> void:
 			{"t": "Eu levo os três de uma vez. No ombro. Assobiando.", "tag": "METE O LOUCO"},
 		])
 		if c == 2:
-			if randf() < 0.3 + 0.08 * GS.attr("adilson", "coragem"):
+			var her: bool = randf() < 0.3 + 0.08 * GS.attr("adilson", "coragem")
+			await Abre.hercules(M, her)
+			if her:
 				GS.add_money(5, "adilson", "gorjeta de espanto")
-				await M.desfecho("Hércules de chinelo", "Você levantou os três engradados, deu dois passos e a rua aplaudiu. No terceiro passo você largou tudo, mas ninguém viu: já tavam filmando o começo.", {"coragem": 15, "moral": 4})
+				await M.desfecho("Hércules de chinelo", "Dois passos. O bar aplaudiu. Do terceiro passo ninguém fala, por respeito.", {"coragem": 15, "moral": 4})
 			else:
 				Sfx.play("fracasso", -6)
-				await M.desfecho("Coluna de cristal", "Você abaixou pra pegar os três e não levantou mais. O Osvaldo te desdobrou com o rodo. Agora é um engradado por vez, que nem gente.", {"coragem": 4, "moral": -5})
+				await M.desfecho("Coluna de cristal", "O Osvaldo te desdobrou com o rodo. Agora é um engradado por vez, que nem gente.", {"coragem": 4, "moral": -5})
 		if c == 1:
 			if _check_labia():
 				await M.say("osvaldo", "...Tá. Dez agora. O resto quando terminar. E não conta pra ninguém que eu fiz isso.", "v19_10")

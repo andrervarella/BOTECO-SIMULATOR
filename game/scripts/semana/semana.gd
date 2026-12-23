@@ -218,7 +218,7 @@ const LOUCO_MENU := {
 	"exp_menu": ["Dar entrevista se passando por secretário de obras", "Secretário por um dia", "O Expedito te entrevistou por dez minutos. Você prometeu asfalto, metrô e praia. O Prefeito viu e gostou das propostas.", "Reconhecido ao vivo", "A Dona Cotinha gritou da janela teu nome, teu apelido e quanto tu deve no bar. Foi ao ar sem corte.", 0.0],
 	"exp_bomba": ["Inventar que o Fiado é herdeiro de uma fortuna", "Cachorro milionário", "O Plantão deu a notícia. Agora três famílias dizem que o Fiado é delas. Ele aceitou os três potes de ração.", "Notícia furada", "O Expedito foi checar com o próprio Fiado. O Fiado negou com a cabeça. Você tá proibido de dar entrevista até segunda.", 0.0],
 	"lata": ["Botar um botão e dizer que é moeda antiga, rara", "Numismata de boteco", "O Beto avaliou o botão em vinte reais. Ele entende de rolo, não de moeda. O botão tá na lata, com etiqueta.", "Botão é botão", "O Osvaldo reconheceu o botão. Era da camisa dele. Agora ele quer saber como foi parar no teu bolso.", 0.0],
-	"lata_osv": ["Passar a lata de mesa em mesa cantando o hino", "Lata cantada", "Ninguém aguentou o Osvaldo cantando. Pagaram pra ele parar. Entraram uns trocados e um pedido de silêncio.", "Desafinou a lata", "O bar inteiro cantou junto, mais alto e pior. Ninguém botou nada. O Naldo cobrou direito autoral.", 0.0],
+	"lata_osv": ["Passar a lata de mesa em mesa cantando o hino", "Lata cantada", "Pagaram pra ele parar. É o primeiro cachê de silêncio do Brasil.", "Desafinou a lata", "O bar inteiro cantou junto, mais alto e pior. Ninguém botou nada. O Naldo cobrou direito autoral.", 0.0],
 	"vardeci": ["Subir no andaime e mostrar como se faz", "Mestre de obras por cinco minutos", "Você assentou três tijolos retos. O Vardeci ficou tão ofendido que levantou e assentou dez, só pra provar que sabe.", "Andaime de fé", "O andaime era duas latas e uma tábua. Você desceu mais rápido do que subiu. O Vardeci nem acordou.", 0.0],
 	"delrey_cobra": ["Ligar o Del Rey no tranco, ladeira abaixo", "Pegou no tranco", "O Del Rey pegou na descida. O freio não. Você parou no monte de areia do Vardeci, mas chegou dirigindo.", "Ladeira abaixo", "O Del Rey desceu a ladeira sem você e parou sozinho na porta da igreja. O Padre benzeu e cobrou o estacionamento.", 0.0],
 	"bar_tonhao": ["Pedir uma gelada e mandar botar na conta do Prefeito", "Por conta da prefeitura", "O Osvaldo abriu uma página nova na caderneta: 'Prefeitura'. Já tem três geladas e nenhum pagamento. Igual à obra da ponte.", "Prefeito não tem conta", "O Osvaldo disse que o Prefeito já deve mais que você. A gelada voltou pro freezer, e você pro fim da fila.", 0.0],
@@ -226,10 +226,10 @@ const LOUCO_MENU := {
 	"bar_tonhao2": ["Arrancar a própria página da caderneta e comer", "Dívida digerida", "Você comeu a página. O Osvaldo tem cópia, mas ficou com tanto respeito que perdoou dez reais.", "Papel não mata fome", "O Osvaldo tem três cópias, uma no cofre. A página tinha gosto de tinta e de arrependimento.", 0.0],
 	"tonhao_enrola": ["Dizer que o Del Rey foi abduzido", "Arquivo X da oficina", "O Adilson olhou pro céu por dois minutos. Depois perguntou se ET troca bobina. Você ganhou mais um dia.", "ET não leva Del Rey", "O Adilson apontou pro Del Rey, que tava atrás de você com o capô aberto. Nem ET quis.", 0.0],
 	"cliente": ["Consertar de olho fechado, pra mostrar serviço", "Mecânico vidente", "Você apertou três parafusos no escuro e o carro pegou. O cliente pagou e ainda pediu a bênção.", "Apertou o dedo", "De olho fechado você apertou o dedo, o boné e a antena do rádio. O cliente foi embora de ônibus.", 12.0],
-	"cobrar": ["Subir na mesa e ler a caderneta em voz alta, com nome e sobrenome", "Leitura dramática", "No terceiro nome o bar inteiro pagou alguma coisa, só pra não ser o próximo. A caderneta nunca rendeu tanto.", "Leu o próprio nome", "Você abriu na página errada e leu a tua dívida com o fornecedor. O bar aplaudiu. Ninguém pagou.", 15.0],
-	"chato": ["Gritar que o bar pegou fogo", "Incêndio de mentirinha", "O chato saiu correndo. O bar inteiro também. Voltaram todos, menos ele. Missão cumprida, com um pouco de pânico.", "Fogo amigo", "O Genivaldo jogou a cerveja em você pra apagar. O chato ficou pra ajudar. Agora são dois problemas.", 0.0],
+	"cobrar": ["Subir na mesa e ler a caderneta em voz alta, com nome e sobrenome", "Leitura dramática", "Ninguém quis ser o próximo nome. A caderneta nunca rendeu tanto.", "Leu o próprio nome", "Você leu a tua dívida com o fornecedor. O bar aplaudiu. Ninguém pagou.", 15.0],
+	"chato": ["Gritar que o bar pegou fogo", "Incêndio de mentirinha", "Voltou todo mundo, menos o chato. Ele ainda tá correndo.", "Fogo amigo", "O Genivaldo apagou você. O chato ficou pra ajudar. Agora são dois problemas.", 0.0],
 	"ferro": ["Trocar a bicicleta do Nelsinho por um para-choque", "Negócio de ocasião", "O Gumercindo aceitou e depois desfez, porque gaúcho não fica com coisa dos outros. Mas te deu cinco reais pela cara de pau.", "Bicicleta com dono", "O Nelsinho tava atrás da pilha de pneu e ouviu tudo. Você ficou devendo uma explicação e um pastel.", 5.0],
-	"jurandir": ["Desafiar pra corrida de saco de latinha", "Campeão da reciclagem", "Você ganhou por meio saco. O Jurandir pediu revanche, antidoping e recontagem das latas.", "Perdeu pro profissional", "O Jurandir cata lata há trinta anos. Ele terminou, vendeu e voltou antes de você amarrar o saco.", 0.0],
+	"jurandir": ["Desafiar pra corrida de saco de latinha", "Campeão da reciclagem", "Você ganhou por meio saco. O Jurandir pediu revanche, antidoping e recontagem das latas.", "Perdeu pro profissional", "O Jurandir cata lata há trinta anos. Você cata poeira há cinco minutos.", 0.0],
 	"vendinha": ["Mandar pendurar um pão com mortadela no nome do Osvaldo", "Fiado terceirizado", "O Zizico anotou no nome do Osvaldo. Égua, macho: agora o Osvaldo deve na vendinha e nem sabe.", "Zizico ligou pro bar", "O Zizico ligou pro Osvaldo pra confirmar. O Osvaldo veio pessoalmente dizer que não. Trouxe a caderneta.", 0.0],
 	"prefeito": ["Pedir pra ser vice na chapa dele", "Vice de palanque", "O Prefeito te deu um santinho com teu nome escrito a caneta por cima do dele. Vale tanto quanto as promessas, mas é teu.", "Vice de nada", "O Prefeito disse que a chapa já tem vice: o cunhado. E suplente: o outro cunhado. Mas agradeceu o voto adiantado.", 0.0],
 }
@@ -244,6 +244,8 @@ func _louco_faz(key: String) -> bool:
 	_sf("lm_" + key, int(_f("dia")))
 	var attr: String = MO.CORAGEM[me]
 	var ok := _check(me, attr, 0.42, 0.1, "Mete o louco")
+	await CenasLouco.menu(M, key, ok, String(_f("chato", "")))
+	if ok: VO.agenda_louco(key, me)
 	if ok:
 		if float(L[5]) > 0.0: GS.add_money(float(L[5]), me, "meteu o louco e deu certo")
 		await M.desfecho(String(L[1]), String(L[2]), {"moral": 5, attr: 12})
@@ -373,11 +375,7 @@ func _abertura(t: int) -> void:
 	var d: int = _f("dia")
 	if t == 0:
 		await ARCO.abre(self, M, d)
-	if t == 0 and d == 2:
-		await M.narrate(DP.AVISO[0])
-		Sfx.say("beto", "aviso")
-		await M.narrate(DP.AVISO[1])
-		await M.narrate(DP.AVISO[2])
+	if t == 0 and d == 2: await Abre.terca(self, M)
 	var plantao := false
 	if t == 0 and d > 2:
 		var b: Dictionary = _f("burrada", {})
@@ -408,15 +406,17 @@ func _abertura(t: int) -> void:
 		var lemb: String = DP.LEMBRETE[d]
 		if DP.falta() <= 0.0 and DP.LEMBRETE_BATEU.has(d): lemb = DP.LEMBRETE_BATEU[d]
 		# no máximo uma narração de aviso por manhã: se teve plantão do Expedito, o Beto vira aviso curto
-		if plantao: GS.toast.emit("O Beto do Rolo rondou o bar de novo. " + DP.barra(), "info")
-		else: await M.narrate(lemb + " (" + DP.barra() + ")")
+		if plantao: GS.toast.emit("O Beto do Rolo rondou o bar de novo. " + DP.barra() + "." + DP.ritmo(d), "info")
+		else: await M.narrate(lemb + " (" + DP.barra() + "." + DP.ritmo(d) + ")")
 	if t == 0 and d == 2:
-		await M.narrate("Terça a domingo: manhã do Adilson, tarde do Tonhão, noite do Osvaldo. 3 ações cada; conversar é de graça. Domingo à noite o Beto vem contar a lata.")
+		await M.narrate("Adilson de manhã, Tonhão à tarde, Osvaldo à noite. 3 ações cada um. Conversar é de graça.")
 	if t == 0 and d == 7: await NL.bicicleta(self, M)
 	if t == 0 and d == 7 and GS.f("aposta_delrey") and not GS.f("truco_venceu"):
 		await M.narrate("Domingo. O Seu Firmino passa buzinando no Del Rey a caminho da missa, cumprindo a aposta do truco. A missa atrasou.")
 	if t == 1 and DOM.pode_tarde(): await DOM.tarde(self, M)
-	if t == 2 and DOM.pode_noite(): await DOM.noite(self, M)
+	var teve_dom: bool = false
+	if t == 2 and DOM.pode_noite(): teve_dom = true; await DOM.noite(self, M)
+	if not teve_dom: await VO.cobra(self, M, t)   # a escolha de outro dia volta pra te cobrar
 	if t == 2:
 		var chato: String = str(_f("chato"))
 		if GS.NAMES.has(chato): GS.toast.emit("Chato do dia no bar: %s" % GS.NAMES[chato], "info")
@@ -424,6 +424,7 @@ func _abertura(t: int) -> void:
 		if d == 4 and _f("pensao_feita") == 0:
 			await _pensao()
 		if d == 6 and not DP.salvo(): await _pagode_feijoada()
+		if d == 5: await VO.lata_roubada(self, M)
 		await _lata_osvaldo()
 	_sf("ponte", "")
 
@@ -1079,6 +1080,10 @@ func _pagode_feijoada() -> void:
 ## Toda noite o Osvaldo decide quanto do caixa vai pra lata.
 func _lata_osvaldo() -> void:
 	if DP.salvo(): return
+	var bol := DP.boleto(float(GS.c("osvaldo")["money"]))
+	if bol > 0.0:   # quem tem bar tem boleto: sem isso o caixa salvava o bar sozinho
+		GS.add_money(-bol, "osvaldo", "boleto da cervejaria")
+		GS.toast.emit("%s: -%s" % [DP.BOLETO[int(_f("dia")) % DP.BOLETO.size()], GS.brl(bol)], "loss")
 	var din: float = GS.c("osvaldo")["money"]
 	if din < 10.0:
 		await M.narrate("O Osvaldo olha pra lata, olha pro caixa vazio e suspira. Hoje não dá. %s." % DP.barra())
@@ -1105,6 +1110,7 @@ func _lata_osvaldo() -> void:
 
 ## Obra do Vardeci "Meia-Colher" (ver vardeci.gd): casa do Adilson, que nunca termina.
 const DP := preload("res://scripts/semana/despejo.gd")
+const VO := preload("res://scripts/semana/volta.gd")
 const ARCO := preload("res://scripts/semana/arco.gd")
 const VD := preload("res://scripts/semana/vardeci.gd")
 const Tijolo := preload("res://scripts/minigames/tijolo.gd")
@@ -2032,6 +2038,7 @@ func _cliente_oficina(pid: String) -> void:
 			await M.say("tonhao", "...e cá entre nós: \"%s\"" % _curta(_fofoca(fof)["t"]))
 			GS.add_money(60.0 * sexta, "tonhao", "serviço com 'sigilo'")
 			await M.desfecho("Pacote com sigilo", "O %s pagou sessenta sem reclamar e saiu olhando pros lados. O conserto nem foi feito. Mas o segredo foi muito bem guardado." % GS.NAMES[pid], {"labia": 15, "marra": 15, "honestidade": -10})
+	VO.agenda("cliente_bom" if id == "honesto" else "cliente_mau", {"pid": pid})
 	_sf("cliente_feito", true)
 	M.remove_npc(pid)
 	await _acao("atendeu o %s" % GS.NAMES[pid])
@@ -2150,9 +2157,10 @@ func _chato(pid: String) -> void:
 				await M.desfecho("Piada de tiozão", "Ninguém riu. Só o %s, que riu tanto que pediu outra cerveja pra comemorar." % GS.NAMES[pid], {"resenha": 5, "paciencia": 5})
 		"vassoura":
 			Sfx.say("osvaldo", "vassoura")
-			Sfx.play("tombo", -2); M.shake(5, 0.5)
+			await CenasLouco.menu(M, "vassoura", true, pid)
+			VO.agenda("capacete", {"pid": pid})
 			_inc("st_expulsoes")
-			await M.desfecho("Vassoura voadora", "%s saiu correndo, tropeçou no Fiado, levantou, fez reverência e sumiu na esquina. Sem um arranhão. A vassoura não resistiu." % GS.NAMES[pid], {"pulso": 20, "moral": -5})
+			await M.desfecho("Vassoura voadora", "%s saiu sem um arranhão e agradecendo. A vassoura não resistiu. Vassoura não tem plano de saúde." % GS.NAMES[pid], {"pulso": 20, "moral": -5})
 		"casa":
 			var rc: Dictionary = await M.run_minigame(load("res://scripts/minigames/caminho_casa.gd").new("osvaldo"))
 			if rc.get("win", false):
@@ -2243,7 +2251,7 @@ func _politica() -> void:
 ## Domingo à noite, lata quase lá: a última decisão da semana é esvaziar os bolsos ou não.
 func _vaquinha_final() -> void:
 	var falta: float = DP.falta()
-	if falta <= 0.0 or falta > 80.0: return   # só quando tá quase: a semana ainda tem que ter sido trabalhada
+	if falta <= 0.0 or falta > 40.0: return   # só quando tá quase: a semana ainda tem que ter sido trabalhada
 	var bolsos := 0.0
 	for pid in ORDER: bolsos += maxf(0.0, float(GS.c(pid)["money"]))
 	if bolsos < 1.0: return

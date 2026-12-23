@@ -22,6 +22,7 @@ var _blink := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(func(): _solta_toque(self)).call_deferred()
 	# Caixa principal: "lousa de boteco" (madeira escura, filete amarelo por dentro).
 	panel = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -199,6 +200,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if press:
 		get_viewport().set_input_as_handled()
 		tap()
+
+## A caixa inteira deixa o toque passar: "toque pra continuar" vale em cima dela também (antes só valia fora).
+func _solta_toque(n: Node) -> void:
+	if n is Control and not (n is BaseButton): (n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c in n.get_children(): _solta_toque(c)
 
 func tap() -> void:
 	if typing:

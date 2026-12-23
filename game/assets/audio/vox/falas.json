@@ -1,101 +1,117 @@
 {
- "firmino": {
-  "O Beto? Ah, minino... noventa e oito. Final do truco aqui no bar. O Osvaldo apostou o BIGODE contra a Brasília amarela do Beto. Perdeu, sô. Perdeu feio.": "n21_01",
-  "Aí falou que a carta tava marcada e saiu correndo pela porta dos fundos. Com o bigode. O Beto ficou com a navalha na mão e a cara no chão. Vinte e oito anos, uai.": "n21_02",
-  "A BRASÍLIA! É MINHA, UAI! Eu lembrei agora! Amarela, banco de couro, cheiro de cigarro! MINHA!": "n21_03",
-  "Eu dou as cartas, sô! E dessa vez ninguém marca nada, que eu tô de olho. De um olho só, mas tô.": "n21_04",
-  "Fora é longe, sô! Repito aqui dentro mesmo, uai!": "n21_05"
- },
- "genivaldo": {
-  "Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.": "n21_01",
-  "O Firmino nem lembra, coitado, daí. Ele lembra de mil novecentos e sessenta e dois inteirinho, mas de anteontem não. Hic! Não conta pra ninguém, piá. Conta pra todo mundo.": "n21_02"
- },
- "uelinton": {
-  "ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na terça e te emprestou. Tô fazendo entrega A PÉ desde terça! Perdi quatro quilos e dois clientes!": "n21_01"
- },
- "beto": {
-  "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito, porra!": "n21_01",
-  "Duzentos e... duzentos e quarenta... duzentos e cinquenta... Deu. DEU, desgraça. Tinha até figurinha da Copa aqui dentro, porra, meu!": "n21_02",
-  "Faltou dinheiro nessa lata, Osvaldo. Tem mais figurinha que nota, véio. O bar é meu. A não ser que...": "n21_03",
-  "É o BIGODE! Final do truco de noventa e oito! Tu apostou e perdeu! Falou que a carta tava marcada e fugiu pela porta dos fundos! VINTE E OITO ANOS eu espero esse bigode!": "n21_04"
- },
- "osvaldo": {
-  "Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?": "n21_01",
-  "Tu quer meu bigode? Então cadê a BRASÍLIA que tu apostou com o Firmino naquela mesma noite, caloteiro?": "n21_02",
-  "Bigode não se aposta duas vezes, Beto. Isso aqui é patrimônio do bairro.": "n21_03",
-  "Apitou o intervalo! Lá vem a manada...": "n21_04"
- },
- "tonhao": {
-  "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01"
- },
- "nelsinho": {
-  "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04",
-  "Semana passada uns moleque levaram a Dona Jurema, de bolsa e tudo. Duas hora depois devolveram, rapá. E ainda me deram cinquenta conto pra eu não mandar ela de volta pra eles.": "n22_02",
-  "A Dona Jurema tá em Caxias benzendo time de várzea desde ontem, rapá. Tu é mané até mentindo. Agora é quinze.": "n22_06",
-  "Tu me pegou com a Jurema, mermão. Mas eu não esqueço. Malandro tem memória de elefante e paciência de sogra.": "n22_08",
-  "Pagou de primeira? Ih, mané. Era cinco. Mas obrigado pela gorjeta, meu patrão.": "n22_04",
-  "Fala baixo, pelo amor de Deus! Leva a magrela, leva de graça, e toma cinco conto pra tu esquecer meu nome.": "n22_05",
-  "Se a Dona Jurema perguntar, tu achou a magrela na rua, valeu? Na rua. Do lado da casa dela.": "n22_07",
-  "Te alugo a magrela. A bicicleta, não a sogra. Dez conto o dia, pagamento adiantado, que eu conheço a peça.": "n22_03",
-  "Papo reto, Adilson: a Dona Jurema é tão braba que o cachorro dela pediu pra dormir na rua.": "n23_01",
-  "Dei uma passagem só de ida pra minha sogra. Ela trocou por duas de volta, rapá.": "n23_03",
-  "Qual foi, TONHÃO! Ganhei no bicho, rapá! Quero botar um turbo na minha Biz. Tenho cento e quinze conto e muita fé, tá ligado?": "n21_01",
-  "Qual foi, Tonhão? Alguém pegou meu bilhete do avestruz, mermão. O Adilson falou que tu tava na padaria hoje cedo. Hein? Hein?": "n21_02",
-  "RODADA PRA GERAL, OSVALDO! POR CONTA DO AVESTRUZ, RAPÁ!": "n21_03",
-  "Ó, sangue bom, tenho essa magrela aqui. É da minha sogra, a Dona Jurema.": "n22_01",
-  "Deixa nada, mermão! Eu pego quando ela tá vendo novela. Ela vê novela de sogra pra estudar, papo reto.": "n23_02",
-  "RODADA PRA GERAL, OSVALDO! POR CONTA DO AVESTRUZ, RAPÁ! (ele entrou de Biz pela porta do bar)": "n21_03"
- },
- "naldo": {
-  "Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
-  "Boa noite, bairro! Som novo, volume máximo, uai!": "n21_02",
-  "Osvaldo... paguei oitenta numa caixa que tava escrito DOA-SE, sô. Quero saber quem começou essa cadeia de maldade.": "n21_03"
- },
- "tico": {
-  "Tonhão, dá uma revisada nessa caixa? Vou vender pro Naldo por oitenta. Procedência? Caiu do caminhão. O caminhão era o Adilson.": "n21_01"
- },
- "padre": {
-  "Tonhão, meu filho: o liquidificador da paróquia tá possuído, uai. Gira sozinho, de madrugada, e só pra trás.": "n21_01",
-  "Boa noite, Osvaldo. Vim abençoar o pagode. E me vê uma água, sô. Aquela água. A da garrafinha de rótulo de cana.": "n21_02"
- },
- "cotinha": {
-  "Tonhão, você que é mecânico entende de remendo. Isso aqui no meu bolo foi remendado? Credo, tem pão de forma no recheio!": "n21_01",
-  "Seu Osvaldo! Eu exijo justiça!": "n21_02"
- },
- "gumercindo": {
-  "Mas bah, tchê! Repete isso aqui fora, vivente, que eu te ensino o que é um bagual!": "n21_01",
-  "Mas bah, tchê! Segundo mandamento do macho bagual: em casa quem dá as coordenada sou eu. A patroa só manda. Barbaridade!": "n23_01",
-  "Terceiro, vivente: o bagual sai pro baile, volta de madrugada, e a prenda ainda esquenta um cafezinho. Tá com frio, meu bem? Bah, tri legal!": "n23_02",
-  "Funcionou uma vez, tchê, em oitenta e sete. Na segunda vez ela esquentou o café e atirou em mim. E trocou a fechadura, barbaridade!": "n23_03",
-  "Mas bagual que é bagual não se entrega, guri! Dormi três dia na caminhonete, abraçado no cusco. Toca-lhe ficha, tchê!": "n23_04",
-  "Oi, meu amor! Não, não, capaz! Ninguém tá falando de mandamento aqui. Tô indo, de vereda, tô indo, tchê!": "n23_05",
-  "Mas bah, tchê! Essa magrela aí é da Jurema, a sogra do Nelsinho! Devolve antes de domingo, guri, que nem bagual encara a Jurema!": "n23_06",
-  "Mas bah, tchê! Bagual não pede desculpa, vivente. Bagual pede pra patroa abrir a porta!": "n23_07",
-  "Romântico na hora certa, tchê: na hora que ela pega o chinelo. Barbaridade!": "n23_08"
- },
- "adilson": {
-  "E o senhor conquistou a patroa assim?": "n22_02",
-  "E isso funciona, Seu Gumercindo?": "n23_02",
-  "Ara, que engraçado... a Dona Jurema tava agora mesmo na praça perguntando quem foi que pegou a bicicleta dela.": "n22_01",
-  "Ara, e ela deixa você pegar a bicicleta dela?": "n23_01"
- },
- "narrador": {
-  "Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",
-  "Sexta de manhã. Morreu o Seu Juvêncio Pindura, o homem que devia pra todo mundo. O bairro inteiro foi no velório. De luto? Não. De caderneta na mão.": "velorio",
-  "Zero a zero aos 44 do segundo tempo. O jogo só tem um tempo, mas o juiz deu 44. PÊNALTIS!": "penaltis",
-  "Terça. A ex ficou com a casa, a geladeira e o cachorro. O Adilson ficou com uma mala, um sofá emprestado na pensão e uma bicicleta que nem é dele.": "cap_terca",
-  "Quarta. Currículo do Adilson: dirige Del Rey, carrega tijolo, sabe abrir cerveja com isqueiro. Hora de usar tudo.": "cap_quarta",
-  "Quinta. Chegou o aviso: o Sargento Moreira vem hoje à noite cobrar três meses de pensão atrasada.": "cap_quinta",
-  "Sexta. O Adilson acorda, escova os dentes e olha pela janela. O Del Rey está indo embora pendurado num guincho.": "cap_sexta",
-  "Sábado. Seis meses sem ninguém. Aí a Sandra Furacão passou na calçada e o coração do Adilson pegou no tranco.": "cap_sabado",
-  "Domingo. Uma semana atrás o Adilson desceu do ônibus sem nada. Hoje ele pelo menos tem dívida no bairro inteiro. Isso é raiz.": "cap_domingo",
-  "Festa surpresa no bar: os três ganham a placa 'Patrimônio Imaterial do Bairro'. A placa foi paga no fiado.": "final_lenda",
-  "A Bira FM te contrata como 'correspondente especial'. Salário: fiado liberado. Metade do bairro não fala mais com você. A outra metade só fala com você.": "final_noticias",
-  "Adilson e Tonhão abrem juntos a 'Oficina & Uber Deus Dará'. Primeiro cliente: o Seu Firmino. Primeira briga: quem paga a gelada.": "final_graxa",
-  "Com o fiado todo pendurado, o Adilson tenta fugir de Del Rey. Não pega. Foge de ônibus. Na parede do bar: 'Procura-se: devedor simpático'.": "final_cpf",
-  "A candidatura de brincadeira assustou o Prefeito Zé Promessa: ele tapou o buraco da esquina. O 'fiado zero' durou dez minutos.": "final_prefeito",
-  "O bairro faz um abaixo-assinado contra vocês três. Tem 47 assinaturas. 30 são do Nelsinho com letras diferentes. Mesmo assim, ninguém deixa de ir no bar.": "final_malfalado",
-  "Virou Beto Celulares & Capinhas. O bairro continuou entrando e pedindo gelada. O Beto botou um freezer atrás das capinhas e contratou o Osvaldo de 'consultor'.": "final_capinhas",
-  "Ninguém ficou rico, ninguém foi preso, o Del Rey funciona às terças. O bar fecha às duas, reabre às duas e cinco. O bairro segue lindo.": "final_domingo"
- }
+"firmino": {
+"O Beto? Ah, minino... noventa e oito. Final do truco aqui no bar. O Osvaldo apostou o BIGODE contra a Brasília amarela do Beto. Perdeu, sô. Perdeu feio.": "n21_01",
+"Aí falou que a carta tava marcada e saiu correndo pela porta dos fundos. Com o bigode. O Beto ficou com a navalha na mão e a cara no chão. Vinte e oito anos, uai.": "n21_02",
+"A BRASÍLIA! É MINHA, UAI! Eu lembrei agora! Amarela, banco de couro, cheiro de cigarro! MINHA!": "n21_03",
+"Eu dou as cartas, sô! E dessa vez ninguém marca nada, que eu tô de olho. De um olho só, mas tô.": "n21_04",
+"Fora é longe, sô! Repito aqui dentro mesmo, uai!": "n21_05",
+"Minino, eu num dormi. Fiquei pensando naquele seis. Ocê tinha as carta, num tinha?": "vl_cartas"
+},
+"genivaldo": {
+"Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.": "n21_01",
+"O Firmino nem lembra, coitado, daí. Ele lembra de mil novecentos e sessenta e dois inteirinho, mas de anteontem não. Hic! Não conta pra ninguém, piá. Conta pra todo mundo.": "n21_02"
+},
+"uelinton": {
+"ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na terça e te emprestou. Tô fazendo entrega A PÉ desde terça! Perdi quatro quilos e dois clientes!": "n21_01"
+},
+"beto": {
+"Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito, porra!": "n21_01",
+"Duzentos e... duzentos e quarenta... duzentos e cinquenta... Deu. DEU, desgraça. Tinha até figurinha da Copa aqui dentro, porra, meu!": "n21_02",
+"Faltou dinheiro nessa lata, Osvaldo. Tem mais figurinha que nota, véio. O bar é meu. A não ser que...": "n21_03",
+"É o BIGODE! Final do truco de noventa e oito! Tu apostou e perdeu! Falou que a carta tava marcada e fugiu pela porta dos fundos! VINTE E OITO ANOS eu espero esse bigode!": "n21_04",
+"Trouxe meu cunhado, Tonhão. Ele é advogado. De galinha, mas é advogado. Já ganhou causa contra raposa, véio!": "vl_advogado",
+"Tonhão! Falei bem de tu pros meus primos. São onze. Vieram os onze, porra!": "vl_primo",
+"Parabéns, dono! Chegou a multa da TUA caminhonete. E o IPVA. E a cartinha do guincho, porra!": "vl_multa"
+},
+"osvaldo": {
+"Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?": "n21_01",
+"Tu quer meu bigode? Então cadê a BRASÍLIA que tu apostou com o Firmino naquela mesma noite, caloteiro?": "n21_02",
+"Bigode não se aposta duas vezes, Beto. Isso aqui é patrimônio do bairro.": "n21_03",
+"Apitou o intervalo! Lá vem a manada...": "n21_04"
+},
+"tonhao": {
+"TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01"
+},
+"nelsinho": {
+"PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04",
+"Semana passada uns moleque levaram a Dona Jurema, de bolsa e tudo. Duas hora depois devolveram, rapá. E ainda me deram cinquenta conto pra eu não mandar ela de volta pra eles.": "n22_02",
+"A Dona Jurema tá em Caxias benzendo time de várzea desde ontem, rapá. Tu é mané até mentindo. Agora é quinze.": "n22_06",
+"Tu me pegou com a Jurema, mermão. Mas eu não esqueço. Malandro tem memória de elefante e paciência de sogra.": "n22_08",
+"Pagou de primeira? Ih, mané. Era cinco. Mas obrigado pela gorjeta, meu patrão.": "n22_04",
+"Fala baixo, pelo amor de Deus! Leva a magrela, leva de graça, e toma cinco conto pra tu esquecer meu nome.": "n22_05",
+"Se a Dona Jurema perguntar, tu achou a magrela na rua, valeu? Na rua. Do lado da casa dela.": "n22_07",
+"Te alugo a magrela. A bicicleta, não a sogra. Dez conto o dia, pagamento adiantado, que eu conheço a peça.": "n22_03",
+"Papo reto, Adilson: a Dona Jurema é tão braba que o cachorro dela pediu pra dormir na rua.": "n23_01",
+"Dei uma passagem só de ida pra minha sogra. Ela trocou por duas de volta, rapá.": "n23_03",
+"Qual foi, TONHÃO! Ganhei no bicho, rapá! Quero botar um turbo na minha Biz. Tenho cento e quinze conto e muita fé, tá ligado?": "n21_01",
+"Qual foi, Tonhão? Alguém pegou meu bilhete do avestruz, mermão. O Adilson falou que tu tava na padaria hoje cedo. Hein? Hein?": "n21_02",
+"RODADA PRA GERAL, OSVALDO! POR CONTA DO AVESTRUZ, RAPÁ!": "n21_03",
+"Ó, sangue bom, tenho essa magrela aqui. É da minha sogra, a Dona Jurema.": "n22_01",
+"Deixa nada, mermão! Eu pego quando ela tá vendo novela. Ela vê novela de sogra pra estudar, papo reto.": "n23_02",
+"RODADA PRA GERAL, OSVALDO! POR CONTA DO AVESTRUZ, RAPÁ! (ele entrou de Biz pela porta do bar)": "n21_03"
+},
+"naldo": {
+"Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
+"Boa noite, bairro! Som novo, volume máximo, uai!": "n21_02",
+"Osvaldo... paguei oitenta numa caixa que tava escrito DOA-SE, sô. Quero saber quem começou essa cadeia de maldade.": "n21_03"
+},
+"tico": {
+"Tonhão, dá uma revisada nessa caixa? Vou vender pro Naldo por oitenta. Procedência? Caiu do caminhão. O caminhão era o Adilson.": "n21_01"
+},
+"padre": {
+"Tonhão, meu filho: o liquidificador da paróquia tá possuído, uai. Gira sozinho, de madrugada, e só pra trás.": "n21_01",
+"Boa noite, Osvaldo. Vim abençoar o pagode. E me vê uma água, sô. Aquela água. A da garrafinha de rótulo de cana.": "n21_02"
+},
+"cotinha": {
+"Tonhão, você que é mecânico entende de remendo. Isso aqui no meu bolo foi remendado? Credo, tem pão de forma no recheio!": "n21_01",
+"Seu Osvaldo! Eu exijo justiça!": "n21_02"
+},
+"gumercindo": {
+"Mas bah, tchê! Repete isso aqui fora, vivente, que eu te ensino o que é um bagual!": "n21_01",
+"Mas bah, tchê! Segundo mandamento do macho bagual: em casa quem dá as coordenada sou eu. A patroa só manda. Barbaridade!": "n23_01",
+"Terceiro, vivente: o bagual sai pro baile, volta de madrugada, e a prenda ainda esquenta um cafezinho. Tá com frio, meu bem? Bah, tri legal!": "n23_02",
+"Funcionou uma vez, tchê, em oitenta e sete. Na segunda vez ela esquentou o café e atirou em mim. E trocou a fechadura, barbaridade!": "n23_03",
+"Mas bagual que é bagual não se entrega, guri! Dormi três dia na caminhonete, abraçado no cusco. Toca-lhe ficha, tchê!": "n23_04",
+"Oi, meu amor! Não, não, capaz! Ninguém tá falando de mandamento aqui. Tô indo, de vereda, tô indo, tchê!": "n23_05",
+"Mas bah, tchê! Essa magrela aí é da Jurema, a sogra do Nelsinho! Devolve antes de domingo, guri, que nem bagual encara a Jurema!": "n23_06",
+"Mas bah, tchê! Bagual não pede desculpa, vivente. Bagual pede pra patroa abrir a porta!": "n23_07",
+"Romântico na hora certa, tchê: na hora que ela pega o chinelo. Barbaridade!": "n23_08"
+},
+"adilson": {
+"E o senhor conquistou a patroa assim?": "n22_02",
+"E isso funciona, Seu Gumercindo?": "n23_02",
+"Ara, que engraçado... a Dona Jurema tava agora mesmo na praça perguntando quem foi que pegou a bicicleta dela.": "n22_01",
+"Ara, e ela deixa você pegar a bicicleta dela?": "n23_01"
+},
+"narrador": {
+"Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",
+"Sexta de manhã. Morreu o Seu Juvêncio Pindura, o homem que devia pra todo mundo. O bairro inteiro foi no velório. De luto? Não. De caderneta na mão.": "velorio",
+"Zero a zero aos 44 do segundo tempo. O jogo só tem um tempo, mas o juiz deu 44. PÊNALTIS!": "penaltis",
+"Terça. A ex ficou com a casa, a geladeira e o cachorro. O Adilson ficou com uma mala, um sofá emprestado na pensão e uma bicicleta que nem é dele.": "cap_terca",
+"Quarta. Currículo do Adilson: dirige Del Rey, carrega tijolo, sabe abrir cerveja com isqueiro. Hora de usar tudo.": "cap_quarta",
+"Quinta. Chegou o aviso: o Sargento Moreira vem hoje à noite cobrar três meses de pensão atrasada.": "cap_quinta",
+"Sexta. O Adilson acorda, escova os dentes e olha pela janela. O Del Rey está indo embora pendurado num guincho.": "cap_sexta",
+"Sábado. Seis meses sem ninguém. Aí a Sandra Furacão passou na calçada e o coração do Adilson pegou no tranco.": "cap_sabado",
+"Domingo. Uma semana atrás o Adilson desceu do ônibus sem nada. Hoje ele pelo menos tem dívida no bairro inteiro. Isso é raiz.": "cap_domingo",
+"Festa surpresa no bar: os três ganham a placa 'Patrimônio Imaterial do Bairro'. A placa foi paga no fiado.": "final_lenda",
+"A Bira FM te contrata como 'correspondente especial'. Salário: fiado liberado. Metade do bairro não fala mais com você. A outra metade só fala com você.": "final_noticias",
+"Adilson e Tonhão abrem juntos a 'Oficina & Uber Deus Dará'. Primeiro cliente: o Seu Firmino. Primeira briga: quem paga a gelada.": "final_graxa",
+"Com o fiado todo pendurado, o Adilson tenta fugir de Del Rey. Não pega. Foge de ônibus. Na parede do bar: 'Procura-se: devedor simpático'.": "final_cpf",
+"A candidatura de brincadeira assustou o Prefeito Zé Promessa: ele tapou o buraco da esquina. O 'fiado zero' durou dez minutos.": "final_prefeito",
+"O bairro faz um abaixo-assinado contra vocês três. Tem 47 assinaturas. 30 são do Nelsinho com letras diferentes. Mesmo assim, ninguém deixa de ir no bar.": "final_malfalado",
+"Virou Beto Celulares & Capinhas. O bairro continuou entrando e pedindo gelada. O Beto botou um freezer atrás das capinhas e contratou o Osvaldo de 'consultor'.": "final_capinhas",
+"Ninguém ficou rico, ninguém foi preso, o Del Rey funciona às terças. O bar fecha às duas, reabre às duas e cinco. O bairro segue lindo.": "final_domingo"
+},
+"dico": {
+"Égua, Osvaldo! Tu tá me devendo um pão com mortadela, macho. Vim cobrar.": "vl_zizico"
+},
+"expedito": {
+"Secretário! O povo quer saber: cadê o metrô? A Dona Cotinha já comprou o bilhete!": "vl_metro"
+},
+"lourival": {
+"Bah, eu procurei a noite inteira quem fez aquele golaço. Tu tava lá, tchê. Me diz o nome do guri!": "vl_craque"
+},
+"prefeito": {
+"Meu povo! Eu soube que a prefeitura tem conta neste bar. Vim usar!": "vl_contapref"
+}
 }

@@ -56,7 +56,7 @@ const ASP_TITLES := {
 }
 
 const NAMES := {
-	"ovo": "Carro do Ovo (no megafone)", "adilson": "Adilson", "tonhao": "Tonhão", "osvaldo": "Seu Osvaldo", "nelsinho": "Nelsinho Caô",
+	"jurema": "Dona Jurema", "ovo": "Carro do Ovo (no megafone)", "adilson": "Adilson", "tonhao": "Tonhão", "osvaldo": "Seu Osvaldo", "nelsinho": "Nelsinho Caô",
 	"firmino": "Seu Firmino", "gumercindo": "Gumercindo do Galpão", "genivaldo": "Genivaldo 51", "beto": "Beto do Rolo",
 	"padre": "Padre Quirino", "zuleide": "Dona Zuleide", "lourival": "Seu Lourival", "uelinton": "Uélinton", "bira": "Bira FM", "naldo": "Naldo Serenata", "fiado": "Fiado", "cotinha": "Dona Cotinha", "severino": "Seu Severino", "zemaria": "Zé Maria", "dirceu": "Seu Dirceu", "cicero": "Cícero Diferenciado", "tico": "Tico Desapego", "rubao": "Rubão do Passinho", "neide": "Tia Neide", "katia": "Kátia", "paredao": "Paredão", "expedito": "Expedito", "vardeci": "Vardeci", "jurandir": "Jurandir Latinha", "dico": "Seu Zizico", "prefeito": "Prefeito Zé Promessa", "nalva": "Dona Nalva (no telefone)", "goleiro_matismo": "Goleiro do Matismo", "rosi": "Rosimeire, a ex (áudio no zap)", "narrador": "",
 }
@@ -115,7 +115,7 @@ func _ready() -> void:
 func new_game() -> void:
 	fama = 0
 	current = "adilson"
-	step = "a1_intro"
+	step = "a1_mala"
 	minutes = 14 * 60
 	flags = {}
 	achievements = []

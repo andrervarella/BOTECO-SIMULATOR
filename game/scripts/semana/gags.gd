@@ -23,15 +23,16 @@ static func tick(M, delta: float) -> void:
 	if _espera > 0.0: return
 	_espera = randf_range(35.0, 60.0)
 	_rodando = true
-	var qual: int = randi() % 3
+	var qual: int = randi() % 4 if GS.current != "osvaldo" else randi() % 2
 	if int(GS.f("gag_fiado_dia", 0)) != int(GS.f("dia", 2)): qual = 0   # o roubo do dia sempre aparece
 	if qual == 2 and GS.current == "osvaldo": qual = 1
 	# o Rubão passa de bicicleta uma vez por manhã e uma por tarde (de quarta em diante)
 	var tn: int = int(GS.f("turno", 0))
 	if tn < 2 and AB.aparece("rubao") and not GS.f("rubao_passou_%d_%d" % [int(GS.f("dia", 2)), tn], false) and int(GS.f("gag_fiado_dia", 0)) == int(GS.f("dia", 2)):
-		qual = 3
+		qual = 9
 	match qual:
-		3: await RB.passa(M)
+		9: await RB.passa(M)
+		3: await _jurema(M)
 		0: await _fiado(M)
 		1: await _genivaldo(M)
 		_: await _cobranca(M)
@@ -93,6 +94,20 @@ static func _cobranca(M) -> void:
 	if is_instance_valid(n): n.queue_free()
 	await M.wait(1.0)
 	if is_instance_valid(o): o.queue_free()
+
+static func _jurema(M) -> void:
+	var y: float = M.player.global_position.y + 28.0
+	var x0: float = M.player.global_position.x - 300.0
+	var n := _temp(M, "nelsinho", Vector2(x0 + 70.0, y))
+	var j := _temp(M, "jurema", Vector2(x0, y))
+	Palco.grita(M, j, "CADÊ MEU RÁDIO?", 1.6, Color("ff9d6b"))
+	_corre(j, Vector2(x0 + 560.0, y), 125.0)
+	await M.wait(0.6)
+	Palco.grita(M, n, "É empréstimo!", 1.3)
+	await _corre(n, Vector2(x0 + 660.0, y), 140.0)
+	if is_instance_valid(n): n.queue_free()
+	await M.wait(1.0)
+	if is_instance_valid(j): j.queue_free()
 
 static func _salva_roubo(t: String) -> void:
 	var L: Array = GS.f("fiado_roubos", [])
