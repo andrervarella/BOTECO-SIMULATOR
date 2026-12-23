@@ -77,7 +77,10 @@ func _ready() -> void:
 	touch.action_pressed.connect(_on_action)
 	touch.aux_pressed.connect(_on_aux)
 	hud.pause_pressed.connect(func(): if state == "play": menus.open_pause())
-	hud.map_pressed.connect(open_map)
+	hud.map_pressed.connect(func():
+		if state != "play": return
+		if Mutirao.ativo() and not Mutirao.hoje().is_empty(): mostra_mutirao()
+		else: open_map())
 	hud.ficha_pressed.connect(func(): if state == "play": menus.open_pause("hab"))
 	story = StoryScript.new(); story.M = self
 	story.semana = story.SemanaScript.new(); story.semana.M = self; story.semana.S = story
@@ -144,7 +147,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -208,7 +211,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -285,6 +288,20 @@ func _debug_scene(c: String) -> void:
 					await RBt.passa(self)
 					print("RUBAO PASSOU ok, npc depois: ", npc("rubao"))
 					await get_tree().create_timer(5.0).timeout
+				"mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao":
+					# flow (22/12): quadro, cartões e bar com as melhorias
+					GS.setf("dia", 3); GS.setf("cliente", "beto"); GS.setf("chato", "naldo"); GS.setf("lata_bar", 60.0); GS.setf("mut_apresentou", true)
+					Mutirao.novo_dia()
+					var dh: Dictionary = GS.f("mut_hoje"); dh["adilson"] = "obra"; dh["tonhao"] = "cliente"; dh["osvaldo"] = "balcao"
+					if c == "mutirao2": dh["st_adilson"] = "feito"; dh["st_tonhao"] = "perdido"; GS.current = "osvaldo"; GS.setf("turno", 2)
+					if c == "barcheio":
+						GS.setf("mut_melhorias", ["varal", "ventilador", "tv", "jukebox", "letreiro"]); GS.current = "osvaldo"; GS.setf("turno", 2)
+						await go_map("bar", "balcao", false, false)
+					state = "play"; refresh_objective()
+					match c:
+						"mutirao", "mutirao2": await mostra_mutirao()
+						"nivelcard": await FlowUi.nivel(self, "adilson", 4)
+						"melhoria": GS.setf("mut_melhorias", ["varal"]); await cartao_melhoria(Mutirao.MELHORIAS[1])
 				"casad0", "casad2", "casad4":
 					# a casa do Adilson por dentro, em cada fase (captura de tela)
 					GS.setf("casa_nivel", int(c.right(1))); state = "play"
@@ -622,25 +639,89 @@ func npc(pid: String):
 ## Seta do primeiro dia (aprendizados: ensinar sem texto): uma setinha pulando em cima de quem você
 ## tem que procurar agora. Só nos passos do começo; some quando a semana começa.
 var _seta: Node2D
+var missao := {}
 func _atualiza_seta() -> void:
-	var alvo: String = story.marker_target() if story and story.has_method("marker_target") else ""
-	var n = npc(alvo) if alvo != "" else null
-	if n == null or state != "play" or auto:
+	var p := _ponto_missao() if state == "play" and not auto and player and player.is_inside_tree() else Vector2.INF
+	if p == Vector2.INF:
 		if _seta: _seta.visible = false
 		return
 	if _seta == null:
-		_seta = Node2D.new(); _seta.z_index = 50
-		var borda := Polygon2D.new(); borda.polygon = PackedVector2Array([Vector2(-13, -12), Vector2(13, -12), Vector2(0, 6)]); borda.color = Color("2a1a10")
-		var tri := Polygon2D.new(); tri.polygon = PackedVector2Array([Vector2(-9, -9), Vector2(9, -9), Vector2(0, 2)]); tri.color = UiTheme.YELLOW
-		_seta.add_child(borda); _seta.add_child(tri)
-		world.add_child(_seta)
-	if _seta.get_parent() != world:
-		_seta.get_parent().remove_child(_seta); world.add_child(_seta)
+		_seta = FlowUi.Balao.new(); _seta.z_index = 50; world.add_child(_seta)
+	if _seta.get_parent() != world: _seta.get_parent().remove_child(_seta); world.add_child(_seta)
 	_seta.visible = true
-	var tt := Time.get_ticks_msec() / 1000.0
-	_seta.position = (n as Node2D).global_position + Vector2(0, -74 - 6.0 * absf(sin(tt * 4.0)))
+	_seta.tex = FlowUi.icone(String(missao.get("ic", "")))
+	var pos := p + Vector2(0, -92 - 6.0 * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0)))
+	# fora da tela: encosta na beirada (longe do HUD e dos botões) e aponta o caminho
+	var vs := get_viewport().get_visible_rect().size / camera.zoom
+	var r := Rect2(camera.get_screen_center_position() - vs / 2, vs)
+	r = r.grow_individual(-34, -86 / camera.zoom.y, -34, -96 / camera.zoom.y)
+	var lim := pos.clamp(r.position, r.end)
+	if lim.x != pos.x: lim.y = r.position.y + r.size.y * 0.62   # na lateral fica abaixo do painel de missão e acima do analógico
+	_seta.ponta = Vector2.DOWN if lim.distance_to(pos) < 40.0 else (p + Vector2(0, -30) - lim).normalized()
+	_seta.position = lim
+	_seta.queue_redraw()
+
+## Onde está o objetivo neste mapa: a pessoa, o lugar, ou a saída que leva até ele.
+func _ponto_missao() -> Vector2:
+	var alvo := String(missao.get("alvo", ""))
+	var mp := String(missao.get("map", ""))
+	if alvo == "": return Vector2.INF
+	if mp == "" or mp == map_id:
+		var n = npc(alvo)
+		if n != null: return (n as Node2D).global_position
+		for sp in map_data.get("spots", []) + story.extra_spots(map_id):
+			if sp["id"] == alvo: return sp["pos"] + Vector2(0, 34)
+		return Vector2.INF
+	for e in map_data.get("exits", []):
+		if e["to"] == mp or map_id != "rua": return (e["rect"] as Rect2).get_center() + Vector2(0, 44 if map_id == "rua" else 34)
+	return Vector2.INF
+
+# ------------------------------------------------------------------ FLOW: quadro do mutirão, nível e melhoria
+func mostra_mutirao() -> void:
+	if auto:
+		print("  MUTIRÃO: ", Mutirao.hoje()); return
+	var antes := state
+	state = "busy"; touch.release_all()
+	var r := await FlowUi.quadro(self)
+	state = antes
+	if r == "mapa":
+		state = "play"; await open_map()
+
+func cartao_melhoria(m: Array) -> void:
+	if auto:
+		print("  MELHORIA: ", m[1]); return
+	state = "busy"; touch.release_all()
+	await FlowUi.melhoria(self, m)
+
+## Bico cumprido: carimbo rápido e o dinheiro voando pra lata do HUD.
+func bico_feito() -> void:
+	var n := Mutirao.feitos()
+	if auto:
+		print("  BICO FEITO (%d/3) %s" % [n, GS.current]); return
+	Sfx.play("moedas", -2)
+	_banner("BICO CUMPRIDO! %d DE 3" % n, "+%s na lata do bar" % GS.brl(Mutirao.PAGA[n - 1]))
+	hud.voa_moedas()
+	hud.refresh()
+	await get_tree().create_timer(1.3).timeout
+
+## Fila de níveis: o cartão espera a cena acabar pra não atropelar o desfecho.
+var _niveis := []
+var _mostrando_nivel := false
+func mostra_niveis() -> void:
+	if auto: _niveis.clear(); return
+	if _mostrando_nivel: return
+	_mostrando_nivel = true
+	var antes := state
+	while not _niveis.is_empty():
+		var x: Array = _niveis.pop_front()
+		state = "busy"; touch.release_all()
+		await FlowUi.nivel(self, x[0], x[1])
+	state = antes
+	_mostrando_nivel = false
+	refresh_objective()
 
 func _physics_process(delta: float) -> void:
+	if not _niveis.is_empty() and state == "play" and not _mostrando_nivel: mostra_niveis()
 	_atualiza_seta()
 
 	if player == null or not player.is_inside_tree():
@@ -830,6 +911,9 @@ func open_map() -> void:
 	state = "busy"
 	var m = load("res://scripts/ui/mapa.gd").new()
 	m.mission = story.objective_place()
+	if String(missao.get("map", "")) in ["bar", "oficina"]: m.mission = missao["map"]
+	elif String(missao.get("alvo", "")) == "casa": m.mission = "casa"
+	elif String(missao.get("map", "")) == "rua": m.mission = "rua"
 	overlay.add_child(m)
 	var pl: Dictionary = await m.chosen
 	m.queue_free()
@@ -848,7 +932,8 @@ func open_map() -> void:
 	await go_map(tg[0], tg[1])
 
 func refresh_objective() -> void:
-	hud.set_objective(story.objective())
+	missao = Mutirao.missao(self)
+	hud.set_missao(missao)
 
 # ================================================================= DIÁLOGO / CENA
 func say(pid: String, text: String, vox := "") -> void:
@@ -1214,6 +1299,8 @@ func chapter_card(n: int, titulo: String, intro: String, meta: String, art: Stri
 
 ## Faixa de subida de nível geral, com o título novo (não trava o jogo).
 func _level_banner(pid: String, lv: int, title: String) -> void:
+	_niveis.append([pid, lv])
+	if auto: print("  VANTAGEM: %s nível %d: %s" % [pid, lv, Vantagens.do_nivel(pid, lv)])
 	# momento de recompensa: segura um instante, clarão, onda no chão, confete, banner que salta
 	if not auto and player and player.is_inside_tree():
 		Sfx.play("levelup", 2)

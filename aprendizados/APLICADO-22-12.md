@@ -55,3 +55,8 @@ Pendências:
   c_corredor, c_pintou, c_placa, c_som) quando voltar.
 - A placa do Prefeito na casa (quando o rolo dá certo) ainda é só texto, não aparece no desenho.
 - Interior da casa (dormir, guardar coisas) ainda não existe: por enquanto ele "acorda" na casa pelo texto da manhã.
+
+## Flow (noite)
+- 1.2 / 8.1 (recompensa com momento, recompensa viaja até onde fica guardada): moedas voam até a lata, cartão de nível e de melhoria.
+- Item 9 das recomendações (ensinar sem texto): balão com desenho aponta quem procurar. Item 11 (uma mecânica por vez): o mutirão só abre na quarta.
+- Detalhes em `docs/FLOW-MUTIRAO-22-12.md`.

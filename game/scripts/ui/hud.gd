@@ -137,18 +137,28 @@ func _ready() -> void:
 	obj_panel.add_theme_stylebox_override("panel", RelevoBox.novo(UiTheme.B_CREME, false, false, 10, 5, 10, 9))
 	obj_panel.gui_input.connect(func(e): if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed): map_pressed.emit())
 	add_child(obj_panel)
+	var oh := HBoxContainer.new(); oh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	oh.add_theme_constant_override("separation", 7)
+	obj_panel.add_child(oh)
+	obj_ic = TextureRect.new(); obj_ic.custom_minimum_size = Vector2(32, 32); obj_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	obj_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; obj_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	obj_ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	oh.add_child(obj_ic)
 	var ov := VBoxContainer.new(); ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ov.add_theme_constant_override("separation", 1)
-	obj_panel.add_child(ov)
-	obj_head = UiTheme.label("(!) MISSÃO  •  toque pro MAPA", 13, Color("a82c1a"))
+	ov.add_theme_constant_override("separation", -1)
+	oh.add_child(ov)
+	obj_top = HBoxContainer.new(); obj_top.mouse_filter = Control.MOUSE_FILTER_IGNORE; ov.add_child(obj_top)
+	obj_head = UiTheme.label("MISSÃO", 11, Color("a82c1a"))
 	if UiTheme.title_font() != null: obj_head.add_theme_font_override("font", UiTheme.title_font())
-	obj_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ov.add_child(obj_head)
-	obj_l = UiTheme.label("", 12, UiTheme.TINTA)
+	obj_top.add_child(obj_head)
+	obj_pts = _Bolinhas.new(); obj_top.add_child(obj_pts)
+	obj_l = UiTheme.label("", 13, UiTheme.TINTA)
 	obj_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	obj_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	obj_l.custom_minimum_size = Vector2(190, 0)
+	obj_l.custom_minimum_size = Vector2(158, 0)
 	ov.add_child(obj_l)
+	obj_pr = UiTheme.label("", 12, Color("2f7a22")); obj_pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ov.add_child(obj_pr)
 	# --- toasts
 	toasts = VBoxContainer.new()
 	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -195,29 +205,54 @@ func refresh() -> void:
 func rp_fix() -> void:
 	pass
 
-var _obj_tw: Tween
-func set_objective(t: String) -> void:
-	var novo: String = "» " + t if t != "" else ""
-	var mudou := novo != obj_l.text
-	obj_l.text = novo
+var obj_ic: TextureRect
+var obj_top: HBoxContainer
+var obj_pts: Control
+var obj_pr: Label
+
+## Ações que sobram no turno, em bolinhas (cheia = ainda tem).
+class _Bolinhas extends Control:
+	var n := 0
+	func _ready() -> void: custom_minimum_size = Vector2(44, 12); mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		for i in n:
+			draw_circle(Vector2(8 + i * 12, 8), 4.6, Color("2a1608")); draw_circle(Vector2(8 + i * 12, 8), 3.2, Color("4fa83d"))
+
+## Um objetivo por vez: desenho, frase curta e prêmio. O resto dos detalhes fica no MENU > Missão.
+func set_missao(m: Dictionary) -> void:
+	var t := String(m.get("t", ""))
 	obj_panel.visible = t != ""
-	if not mudou or t == "": return
-	# abre inteira quando a missão muda; depois de 7 s encolhe pra uma linha e libera a tela
-	obj_l.visible = true
-	obj_head.text = "(!) MISSÃO  •  toque pro MAPA"
-	obj_panel.modulate.a = 1.0
-	if _obj_tw and _obj_tw.is_valid(): _obj_tw.kill()
-	_obj_tw = create_tween()
-	_obj_tw.tween_interval(7.0)
-	_obj_tw.tween_callback(func():
-		obj_l.visible = false
-		obj_head.text = "(!) MISSÃO  •  toque pra ver"
-		obj_panel.size = Vector2.ZERO
-		obj_panel.modulate.a = 0.95)
-	if t != "":
+	if t == "": return
+	var mudou := t != obj_l.text
+	obj_head.text = String(m.get("cab", "MISSÃO"))
+	obj_pts.n = int(m.get("acoes", 0)); obj_pts.visible = obj_pts.n > 0
+	obj_pts.custom_minimum_size.x = 8 + 12 * obj_pts.n; obj_pts.queue_redraw()
+	obj_l.text = t
+	var ic: Texture2D = FlowUi.icone(String(m.get("ic", "")))
+	obj_ic.texture = ic; obj_ic.visible = ic != null
+	obj_pr.text = String(m.get("premio", "")); obj_pr.visible = obj_pr.text != ""
+	obj_panel.reset_size.call_deferred()
+	if mudou:
 		var tw := create_tween()
-		obj_panel.modulate = Color(1.6, 1.5, 1.0)
-		tw.tween_property(obj_panel, "modulate", Color.WHITE, 0.6)
+		obj_panel.pivot_offset = Vector2(0, 20); obj_panel.scale = Vector2(1.12, 1.12)
+		tw.tween_property(obj_panel, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## Moedas voando do meio da tela até a lata do bar (canto direito).
+func voa_moedas() -> void:
+	var t: Texture2D = FlowUi.icone("moeda")
+	if t == null: return
+	var de := size / 2; var ate: Vector2 = lata_box.global_position + Vector2(20, 8)
+	for i in 7:
+		var c := TextureRect.new(); c.texture = t; c.size = Vector2(22, 22); c.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(c); c.position = de
+		var tw := create_tween()
+		tw.tween_property(c, "position", de + Vector2(randf_range(-60, 60), randf_range(-50, 20)), 0.22).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(i * 0.05)
+		tw.tween_property(c, "position", ate, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(c.queue_free)
+	var pp := create_tween(); pp.tween_interval(0.75)
+	pp.tween_property(lata_box, "modulate", Color(1.8, 1.7, 0.9), 0.12); pp.tween_property(lata_box, "modulate", Color.WHITE, 0.4)
 
 var _recent := {}
 func _toast(text: String, kind: String) -> void:
@@ -252,12 +287,7 @@ func _toast(text: String, kind: String) -> void:
 
 
 var obj_head: Label
-var _obj_t := 0.0
 func _process(d: float) -> void:
-	if obj_panel and obj_panel.visible:
-		_obj_t += d
-		var p := 0.5 + 0.5 * sin(_obj_t * 3.2)
-		if obj_head: obj_head.modulate.a = 0.9 + 0.1 * p   # pisca bem de leve, sem apagar a letra
 	if _ficha_tab:
 		_pulse += d * 3.0
 		_ficha_tab.scale = Vector2.ONE * (1.0 + 0.06 * maxf(0.0, sin(_pulse)))

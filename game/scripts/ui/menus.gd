@@ -225,7 +225,12 @@ func _page_missao() -> Control:
 	var r := _scroll(); var v: VBoxContainer = r[1]
 	_wl(v, "Missão atual", 15, UiTheme.YELLOW)
 	_wl(v, main.story.chapter_title())
-	_wl(v, "Objetivo: " + main.story.objective(), 12, UiTheme.GREEN)
+	var mi: Dictionary = Mutirao.missao(main)
+	_wl(v, "AGORA: %s  %s" % [mi["t"], mi["premio"]], 14, UiTheme.GREEN)
+	if GS.step == "semana": _wl(v, main.story.objective(), 12)
+	if Mutirao.ativo():
+		for p in Mutirao.ORDEM:
+			if not Mutirao.bico(p).is_empty(): _wl(v, "Mutirão, %s: %s %s" % [GS.NAMES[p], Mutirao.bico(p)["t"], {"feito": "(feito)", "perdido": "(ficou pra trás)"}.get(Mutirao.estado(p), "")], 12, UiTheme.YELLOW)
 	_wl(v, " ")
 	_wl(v, "Decisões até agora", 14, UiTheme.YELLOW)
 	if GS.log_choices.is_empty():
@@ -253,6 +258,11 @@ func _page_hab() -> Control:
 		_wl(v, "%s — Nível %d: %s" % [GS.NAMES[pid], ch["level"], GS.title(pid)], 14, UiTheme.YELLOW if pid == GS.current else UiTheme.CREAM)
 		var nxt: String = GS.TITLES[pid][mini(int(ch["level"]), 9)] if int(ch["level"]) < 10 else "—"
 		_wl(v, "   %d/%d XP para \"%s\"" % [pr[0], pr[1], nxt], 10, UiTheme.BLUE)
+		for lv in range(2, int(ch["level"]) + 2):
+			var vt: Array = Vantagens.do_nivel(pid, lv)
+			if vt.is_empty(): continue
+			var tem: bool = lv <= int(ch["level"])
+			_wl(v, "   %s %s: %s" % ["LIBEROU" if tem else "PRÓXIMO (nível %d)" % lv, vt[0], vt[1]], 12, UiTheme.GREEN if tem else Color(UiTheme.CREAM, 0.7))
 		for a in GS.ASPECTS[pid]:
 			var x: int = int(ch["asp"].get(a, 0))
 			var lv := GS.asp_level(x)

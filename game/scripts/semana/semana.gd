@@ -58,6 +58,8 @@ const NL := preload("res://scripts/semana/noite_lata.gd")
 const GAG := preload("res://scripts/semana/gags.gd")
 const RB := preload("res://scripts/semana/rubao.gd")
 const CA := preload("res://scripts/semana/casa.gd")
+const MT := preload("res://scripts/semana/mutirao.gd")
+const VT := preload("res://scripts/semana/vantagens.gd")
 const Desculpa := preload("res://scripts/minigames/desculpa.gd")
 const Balcao := preload("res://scripts/minigames/balcao.gd")
 const Apartar := preload("res://scripts/minigames/apartar.gd")
@@ -92,7 +94,7 @@ func nivel_bebado(pid: String) -> int:
 	return 0 if d == 0 else (1 if d <= 2 else (2 if d == 3 else 3))
 func ressaca(pid: String) -> int: return int(_f(pid + "_ressaca", 0))
 func barriga(pid: String) -> int: return int(_f(pid + "_barriga", 2))
-func handicap(pid: String) -> float: return 0.5 * ressaca(pid) + (0.5 if barriga(pid) == 0 else 0.0)
+func handicap(pid: String) -> float: return 0.5 * ressaca(pid) + (0.5 if barriga(pid) == 0 else 0.0) - VT.soma(pid, "mao")
 
 func _beber(pid: String, n := 1) -> void:
 	var antes := nivel_bebado(pid)
@@ -119,10 +121,11 @@ func _virada_vida() -> String:
 	for pid in ["adilson", "tonhao", "osvaldo"]:
 		var d := doses(pid)
 		var r := 2 if d >= 4 else (1 if d == 3 else 0)
+		if VT.tem(pid, "figado"): r = maxi(0, r - 1)
 		_sf(pid + "_ressaca", r)
 		_sf(pid + "_doses", 0)
 		if pid != "osvaldo":       # o Osvaldo belisca da estufa: barriga dele nunca ronca
-			_sf(pid + "_barriga", maxi(0, barriga(pid) - 1))
+			_sf(pid + "_barriga", maxi(1 if VT.tem(pid, "rango") else 0, barriga(pid) - 1))
 		if r == 2:
 			linhas.append(["%s acordou no banco da praça, de ressaca braba, com o Fiado de travesseiro.",
 				"%s acordou de ressaca braba, de um sapato só, abraçado num cone.",
@@ -195,6 +198,7 @@ func _check(pid: String, attr: String, base: float, per := 0.1, label := "") -> 
 	if ressaca(pid) > 0: chance -= 0.06 * ressaca(pid); bonus += " -ressaca"
 	if MO.sorte() != 0: chance += 0.07 * MO.sorte(); bonus += (" +benzido" if MO.sorte() > 0 else " -olho gordo")
 	if barriga(pid) == 0 and pid != "osvaldo": chance -= 0.05; bonus += " -fome"
+	if VT.teste(pid, attr) > 0.0: chance += VT.teste(pid, attr); bonus += " +nível"
 	var azar := int(_f("azar_" + pid, 0))
 	if azar > 0: chance += 0.08 * mini(azar, 3); bonus += " +maré virando"
 	chance = clampf(chance, 0.05, 0.92)
@@ -265,6 +269,8 @@ func _menu(pid: String, text: String, opts: Array) -> String:
 
 func _pagar(pid: String, valor: float, para := "", motivo := "") -> bool:
 	## Paga se tiver; se não tiver, pendura (fiado no bar ou dívida com quem recebeu).
+	if motivo != "aposta perdida" and para == "" and VT.tem(pid, "desconto"):   # vantagem de nível (aposta não tem desconto)
+		valor = snappedf(valor * (1.0 - VT.soma(pid, "desconto")), 0.5)
 	if GS.c(pid)["money"] >= valor:
 		GS.add_money(-valor, pid, motivo)
 		if para != "": GS.add_money(valor, para)
@@ -332,7 +338,9 @@ func _comecar_turno() -> void:
 		if nd == PR.ABRE_NO_DIA:
 			GS.toast.emit("NOVO LUGAR NO MAPA: Casa das Primas!", "level")
 		AB.anuncia()
-	_sf("acoes", ACOES_POR_TURNO)
+	_sf("acoes", ACOES_POR_TURNO + int(VT.soma(pid, "acao")))
+	if t == 0: MT.novo_dia()
+	if t == 2: MT.noite()
 	CT.na_rua()
 	if t > 0:
 		var levou := CT.jurandir_passa()
@@ -343,6 +351,7 @@ func _comecar_turno() -> void:
 	await M.switch_to(pid, map, spawn, _ponte(t))
 	M.state = "busy"
 	await _abertura(t)
+	if t == 0: await MT.abre_quadro(self, M)
 	GS.save_game()
 	M.state = "play"
 	M.refresh_objective()
@@ -422,6 +431,10 @@ func _acao(ponte := "") -> void:
 	if ponte != "": _sf("ponte", ponte)
 	_inc("acoes", -1)
 	GS.advance_time(55)
+	if MT.confere(ponte):
+		await M.bico_feito()
+		await MT.premio(self, M)
+	await M.mostra_niveis()
 	if FAM.pode(self): await FAM.liga(self, M)   # a Nalva liga no meio da tarde
 	if DOM.pode_manha(): await DOM.manha(self, M)   # o dominó do dia começa na manhã do Adilson
 	GS.save_game()
@@ -432,6 +445,7 @@ func _acao(ponte := "") -> void:
 
 func _fim_turno() -> void:
 	M.state = "busy"
+	MT.fecha_turno(GS.current)
 	var t: int = int(_f("turno")) + 1
 	if t > 2:
 		await _fim_dia()
@@ -535,7 +549,7 @@ func layout(map: String) -> Array:
 			L.append({"pid": "naldo", "pos": S.R(214, 122), "face": "w"})
 		if t == 2:
 			if int(_f("dia", 2)) >= 2: L.append({"pid": "dirceu", "pos": S.R(232, 190), "face": "w"})   # de noite o Seu Dirceu reclama no bar
-			L.append({"pid": "genivaldo", "pos": S.R(166, 96), "face": "s"})
+			L.append({"pid": "genivaldo", "pos": S.R(160, 128), "face": "s"})
 			L.append({"pid": "nelsinho", "pos": S.R(132, 210), "face": "w"})
 			L.append({"pid": "gumercindo", "pos": S.R(196, 160), "face": "s"})
 			L.append({"pid": "tonhao", "pos": S.R(58, 94), "face": "s"})
@@ -1404,6 +1418,8 @@ func _pensao() -> void:
 func _escolher_aposta(pid: String, contra: String) -> float:
 	var opts := [{"t": "Valendo R$ 5", "id": "5"}, {"t": "Valendo R$ 10", "id": "10"}, {"t": "Valendo R$ 20", "id": "20"},
 		{"t": "Valendo a rodada do bar (R$ 30)", "id": "30", "tag": "METE O LOUCO"}]
+	if VT.tem(pid, "aposta"): opts.append({"t": "Aposta de gente grande (R$ 50)", "id": "50"})
+	else: opts.append({"t": "Aposta de gente grande (R$ 50): abre no nível %d" % VT.nivel_de(pid, "aposta"), "id": "50", "disabled": true})
 	var id := await _menu(pid, "Quanto vale essa contra o %s?" % contra, opts)
 	return float(id) * (1.5 if int(_f("dia")) == 5 else 1.0)
 
@@ -2341,6 +2357,7 @@ func _linhas_final() -> Array:
 	for pid in ORDER:
 		if MO.apelido(pid) != "": lines.append("Apelido do bairro: %s" % MO.nome_com_apelido(pid))
 	lines.append("Salve o bar: %s (%s de %s)" % ["BAR SALVO" if _f("bar_salvo", false) else "DESPEJADOS", GS.brl(DP.lata()), GS.brl(DP.META)])
+	lines.append(MT.linha_final())
 	lines.append("Bigode do Osvaldo: %s • Desculpas lendárias do Tonhão: %d • Dominós derrubados: %d" % ["RASPADO" if _f("bigode_raspado", false) else "intacto", int(_f("desc_lendas", 0)), int(_f("dom_feitos", 0))])
 	lines.append("Amizade Adilson & Tonhão: %s (%d)" % [amizade_titulo(), amizade()])
 	lines.append("Fofoca: %s (%d pontos)" % [fofoca_titulo_de(fofoca_pts()), fofoca_pts()])

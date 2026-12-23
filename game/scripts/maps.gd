@@ -167,6 +167,31 @@ static func _rua() -> Dictionary:
 		],
 	}
 
+# ------------------------------------------------------------------ MELHORIAS DO BAR (Mutirão da Lata)
+## id -> [centro x, pé y (em px do mapa), largura no mapa, vai no chão]
+const MELHORIA_POS := {"varal": [104, 17, 172, false], "tv": [168, 34, 30, false], "letreiro": [106, 32, 62, false], "jukebox": [170, 80, 30, true], "ventilador": [32, 164, 26, true]}
+static func poe_melhorias(root: Node) -> void:
+	if GS.f("mut_apresentou", false) and root.get_node_or_null("papelao") == null: _melhoria(root, "papelao", [40, 36, 26, false])
+	for id in (GS.f("mut_melhorias", []) as Array):
+		if root.get_node_or_null("mel_" + String(id)) != null or not MELHORIA_POS.has(id): continue
+		_melhoria(root, String(id), MELHORIA_POS[id])
+		var some: Array = {"tv": ["tv", "tv_caixa"], "letreiro": ["placa_a", "placa_b", "placa_t"]}.get(String(id), [])   # o novo toma o lugar do velho
+		for n in some:
+			if root.get_node_or_null(n): root.get_node(n).visible = false
+static func _melhoria(root: Node, id: String, p: Array) -> void:
+	var t := _tex("props/bar_%s.png" % id)
+	if t == null: return
+	var s := Sprite2D.new(); s.texture = t; s.centered = false
+	s.name = id if id == "papelao" else "mel_" + id
+	var k: float = float(p[2]) * K / t.get_width()
+	s.scale = Vector2(k, k); s.offset = Vector2(-t.get_width() / 2.0, -t.get_height())
+	s.position = Vector2(p[0] * K, p[1] * K)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if p[3]:
+		root.get_node("ysort").add_child(s)
+		wall(root, Rect2((p[0] - p[2] / 2.0) * K, (p[1] - 10) * K, p[2] * K, 10 * K))
+	else: root.add_child(s); root.move_child(s, root.get_node("ysort").get_index())
+
 # ------------------------------------------------------------------ INTERIORES
 static func _room(id: String) -> Dictionary:
 	var root := Node2D.new(); root.name = id
@@ -238,11 +263,14 @@ static func _room(id: String) -> Dictionary:
 		root.add_child(pl)
 		var pl2 := ColorRect.new(); pl2.color = Color("6e1f1a"); pl2.size = pl.size - Vector2(4, 4); pl2.position = pl.position + Vector2(2, 2)
 		root.add_child(pl2)
+		pl.name = "placa_a"; pl2.name = "placa_b"
 		sign_label(root, "FIADO SÓ AMANHÃ", Vector2(106 * K, 25 * K), 92, 8, Color("f4e6cb"))
+		root.get_child(root.get_child_count() - 1).name = "placa_t"
 		var tv := ColorRect.new(); tv.color = Color("1c2a3a"); tv.position = Vector2(150 * K, 18 * K); tv.size = Vector2(30, 20)
 		root.add_child(tv)
 		var tvs := ColorRect.new(); tvs.color = Color("4a9a5a"); tvs.position = tv.position + Vector2(3, 3); tvs.size = Vector2(24, 14)
-		root.add_child(tvs); tvs.name = "tv"
+		root.add_child(tvs); tvs.name = "tv"; tv.name = "tv_caixa"
+		poe_melhorias(root)
 	else:
 		wall(root, S.call(94, 40, 152, 74))      # bancada
 		wall(root, S.call(212, 52, 240, 100))    # mesa

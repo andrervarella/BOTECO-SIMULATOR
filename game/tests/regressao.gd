@@ -30,6 +30,32 @@ func _ready() -> void:
 	ok(GS.chars[pid]["rep"] == 100, "moral para em 100")
 	GS.add_rep(-900, pid)
 	ok(GS.chars[pid]["rep"] == -100, "moral para em -100")
+	# flow (22/12): vantagens de nível e Mutirão da Lata
+	for p in ["adilson", "tonhao", "osvaldo"]:
+		var todas := true
+		for lv in range(2, 11): todas = todas and Vantagens.do_nivel(p, lv).size() == 3
+		ok(todas, "todo nível de 2 a 10 libera uma vantagem: " + p)
+	GS.new_game(); GS.step = "semana"; GS.setf("dia", 2); GS.setf("turno", 0)
+	Mutirao.novo_dia()
+	ok(Mutirao.hoje().is_empty(), "terça ainda não tem mutirão (uma coisa por vez)")
+	GS.setf("dia", 3); Mutirao.novo_dia()
+	ok(Mutirao.ORDEM.all(func(p): return not Mutirao.bico(p).is_empty()), "quarta: um bico pra cada um")
+	for k in Mutirao.BICOS:
+		ok(ResourceLoader.exists("res://assets/ui/mutirao/%s.png" % Mutirao.BICOS[k]["ic"]), "ícone do bico existe: " + k)
+	for m in Mutirao.MELHORIAS: ok(ResourceLoader.exists("res://assets/props/bar_%s.png" % m[0]) and Maps.MELHORIA_POS.has(m[0]), "melhoria tem arte e lugar no bar: " + m[0])
+	ok(Mutirao.troca("adilson") and not Mutirao.troca("tonhao"), "só uma troca de bico por dia")
+	var lata0: float = float(GS.f("lata_bar", 0.0))
+	ok(not Mutirao.confere("comeu pastel na praça"), "ação qualquer não conta como bico")
+	for p in Mutirao.ORDEM:
+		GS.current = p
+		Mutirao.confere(String(Mutirao.bico(p)["feito"][0]) + " x")
+	ok(Mutirao.feitos() == 3 and is_equal_approx(float(GS.f("lata_bar")) - lata0, 15.0), "três bicos põem R$ 15 na lata")
+	var volta: Dictionary = JSON.parse_string(JSON.stringify(GS.f("mut_hoje")))
+	GS.setf("mut_hoje", volta)
+	ok(Mutirao.feitos() == 3, "o mutirão sobrevive a salvar e carregar")
+	GS.chars["adilson"]["level"] = 5
+	ok(is_equal_approx(Vantagens.soma("adilson", "desconto"), 0.10) and Vantagens.soma("adilson", "acao") == 1.0 and Vantagens.tem("adilson", "aposta"), "nível 5 do Adilson: desconto, aposta e +1 ação")
+	GS.new_game()
 	# 3) conserto: girar o dedo em volta do parafuso (no ritmo aperta; rápido demais espana)
 	var C = load("res://scripts/minigames/conserto.gd")
 	var mg = C.new("teste", 3, 3)
