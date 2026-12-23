@@ -115,5 +115,6 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # 22/12/2026 noite — vozes DERIVADAS (ideia do André: distorcer vozes que já temos, sem gastar vaga). As originais não mudam.
 # jurema     = neide CtBCttBWGmphUfDdDyOR + rubberband pitch=1.05 formant=shifted, tempo grito 1.07 / radio 1.12 / vl_jurema 1.16, highpass 110 Hz, +1.5 dB em 3 kHz, volume=2dB, asoftclip tanh 0.9, loudnorm -19 (sem reforço de grave)
 #   22/12 (23h): o André achou a primeira versão (pitch 0.84 + grave) masculina e pediu mais feminina; sotaque e vocabulário APROVADOS, usar as mesmas gravações.
+#   VOZ APROVADA pelo André em 22/12 (23h20): fixa, não trocar nem mudar a receita. Falas novas dela usam esta mesma receita.
 # trigemeos  = uelinton ua51mWAdplAOTWaxjihn + rubberband tempo=1.06 formant=shifted, pitch=1.16 / 1.27 / 1.40 (um por menino)
 #   Sotaque da Dona Jurema (pedido do André, 22/12): nordestina arretada, escrito na fala (Oxe, Vôte, hômi, bicicreta, da molesta, infeliz das costa oca). A Tia Neide continua igual.
