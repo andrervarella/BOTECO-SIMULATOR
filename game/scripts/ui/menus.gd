@@ -33,6 +33,10 @@ func _btn(parent: Node, text: String, cb: Callable, w := 200, disabled := false)
 	b.text = text
 	b.custom_minimum_size = Vector2(w, 36)
 	b.disabled = disabled
+	# cor pela função: verde avança, vermelho apaga, azul volta/sai, âmbar é o comum
+	if text in ["Continuar", "Voltar ao jogo", "Começar a semana", "Sim"] or (text == "Novo jogo" and not GS.has_save()): UiTheme.relevo(b, UiTheme.B_OK)
+	elif text in ["Reiniciar do começo", "Não"]: UiTheme.relevo(b, UiTheme.B_PERIGO)
+	elif text in ["Voltar", "Salvar e ir pro menu inicial"]: UiTheme.relevo(b, UiTheme.B_MENU)
 	b.pressed.connect(func(): Sfx.play("clique", -8); cb.call())
 	parent.add_child(b)
 	return b
@@ -62,12 +66,12 @@ func open_title(start := false) -> void:
 	t3.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t3.anchor_left = 1.0; t3.anchor_right = 1.0; t3.anchor_top = 1.0; t3.anchor_bottom = 1.0
-	t3.offset_left = -172; t3.offset_right = -6; t3.offset_top = -220; t3.offset_bottom = -184
+	t3.offset_left = -172; t3.offset_right = -6; t3.offset_top = -266; t3.offset_bottom = -230
 	L.add_child(t3)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 5)
 	v.anchor_left = 1.0; v.anchor_right = 1.0; v.anchor_top = 1.0; v.anchor_bottom = 1.0
-	v.offset_left = -164; v.offset_right = -14; v.offset_top = -180; v.offset_bottom = -14
+	v.offset_left = -164; v.offset_right = -14; v.offset_top = -224; v.offset_bottom = -10
 	L.add_child(v)
 	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 150, not GS.has_save())
 	var novo := _btn(v, "Novo jogo", _new_game_pressed, 150)

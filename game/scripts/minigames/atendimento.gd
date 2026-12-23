@@ -77,8 +77,9 @@ func _ready() -> void:
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.custom_minimum_size = Vector2(78, 80)
-		b.add_theme_font_size_override("font_size", 11)
-		b.add_theme_constant_override("icon_max_width", 54)
+		UiTheme.relevo(b, UiTheme.B_CREME, 6, 5, 6, 8)   # vitrine: o item em cima do creme, preço escuro
+		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_constant_override("icon_max_width", 48)
 		b.focus_mode = Control.FOCUS_NONE
 		var key: String = k
 		b.pressed.connect(func(): _serve(key))

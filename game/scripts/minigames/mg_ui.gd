@@ -16,8 +16,9 @@ static func cap(ci: CanvasItem, p: Vector2, r: float, col: Color, flash := 0.0, 
 		var ang := TAU * i / (teeth * 2)
 		pts.append(p + Vector2.from_angle(ang) * (r if i % 2 == 0 else r - maxf(3.0, r * 0.1)))
 	var sh := PackedVector2Array()
-	for q in pts: sh.append(q + Vector2(0, 4 * press))
-	ci.draw_colored_polygon(sh, Color(0, 0, 0, 0.5))
+	for q in pts: sh.append(q + Vector2(0, 5))
+	ci.draw_colored_polygon(_off(sh, Vector2(0, 2)), Color(0, 0, 0, 0.35))
+	ci.draw_colored_polygon(sh, col.darkened(0.6))   # degrau do relevo
 	var base := col.lightened(flash * 0.35)
 	ci.draw_colored_polygon(pts, base)
 	var loop := pts.duplicate(); loop.append(pts[0])

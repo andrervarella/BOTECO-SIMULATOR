@@ -264,12 +264,6 @@ func _draw() -> void:
 	# botão da vez (toque em qualquer lugar também vale)
 	if phase == "anda" and rnd >= 1:
 		var on := _na_zona()
-		var bc := Color("1f6b2a") if on else Color("7a1f1f")
 		var br := _btn.grow(4.0 * sin(tt * 10.0)) if on else _btn
-		draw_rect(br, bc); draw_rect(br, UiTheme.YELLOW, false, 3.0)
-		var bt := String(RODADAS[rnd - 1]["b"])
-		var fs := 20
-		var bw := _font.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		if bw > br.size.x - 16: fs = 16; bw = _font.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(_font, Vector2(br.position.x + (br.size.x - bw) / 2, br.position.y + br.size.y / 2 + fs * 0.35), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.CREAM)
+		UiTheme.desenha_botao(self, br, String(RODADAS[rnd - 1]["b"]), UiTheme.B_OK if on else UiTheme.B_PERIGO, 21)
 		draw_string(ThemeDB.fallback_font, Vector2(16, H - 14), "segura o dedo e solta na hora certa (qualquer lugar)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiTheme.CREAM, 0.85))

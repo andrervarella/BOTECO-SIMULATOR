@@ -117,6 +117,7 @@ func show_line(pid: String, who: String, text: String) -> void:
 	name_plate.offset_left = 134 if port_frame.visible else 16
 	_full = text
 	text_l.text = text
+	_cabe(text, st.content_margin_left)
 	text_l.visible_ratio = 0.0
 	typing = true
 	hint_l.visible = false
@@ -124,6 +125,19 @@ func show_line(pid: String, who: String, text: String) -> void:
 	_tw = create_tween()
 	_tw.tween_property(text_l, "visible_ratio", 1.0, clampf(text.length() * 0.022, 0.25, 2.2))
 	_tw.tween_callback(func(): typing = false; hint_l.visible = true)
+
+## Texto comprido diminui um pouco pra caber inteiro na caixa (antes a última linha saía da tela).
+func _cabe(text: String, esq: float) -> void:
+	var larg: float = get_viewport().get_visible_rect().size.x - 12.0 - esq - 18.0
+	var f: Font = text_l.get_theme_font("normal_font")
+	var fs := 19
+	while fs > 13:
+		var h: float = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, larg, fs).y
+		h += 2.0 * (h / f.get_height(fs) - 1.0)
+		if h <= 78.0: break
+		fs -= 1
+	text_l.add_theme_font_size_override("normal_font_size", fs)
+	text_l.add_theme_font_size_override("bold_font_size", fs)
 
 func show_choices(opts: Array) -> void:
 	_choice_mode = true
@@ -149,9 +163,6 @@ func show_choices(opts: Array) -> void:
 		b.add_theme_font_size_override("font_size", 14 if muitas else 16)
 		if muitas: UiTheme.btn_styles(b, 10, 4, 10, 5)
 		else: UiTheme.btn_styles(b, 14, 7, 14, 9)
-		b.add_theme_color_override("font_color", UiTheme.CREAM)
-		b.add_theme_color_override("font_focus_color", UiTheme.YELLOW)
-		b.add_theme_color_override("font_hover_color", UiTheme.YELLOW)
 		if o.get("disabled", false):
 			b.disabled = true
 		var idx := i

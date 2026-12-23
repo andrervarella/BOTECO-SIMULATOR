@@ -92,7 +92,7 @@ func _ready() -> void:
 	side.offset_right = -12; side.offset_bottom = -14
 	add_child(side)
 	b_truco = Button.new(); b_truco.text = "TRUCO!"; b_truco.custom_minimum_size = Vector2(110, 40)
-	b_truco.add_theme_stylebox_override("normal", UiTheme.tex("btn_hi", 7, 12, 6, 12, 8))
+	UiTheme.relevo(b_truco, UiTheme.B_PERIGO); b_truco.add_theme_font_size_override("font_size", 19)
 	b_truco.pressed.connect(func(): if waiting_player: _act.emit("truco", 0))
 	side.add_child(b_truco)
 	b_correr = Button.new(); b_correr.text = "Correr"; b_correr.custom_minimum_size = Vector2(110, 30)
@@ -329,7 +329,7 @@ func _player_choice(opts: Array) -> String:
 	for o in opts:
 		var b := Button.new(); b.text = o[0]; b.custom_minimum_size = Vector2(130, 40)
 		if o[1] == "accept":
-			b.add_theme_stylebox_override("normal", UiTheme.tex("btn_hi", 7, 12, 6, 12, 8))
+			UiTheme.relevo(b, UiTheme.B_OK)
 		var kind: String = o[1]
 		b.pressed.connect(func(): result[0] = kind; resp_box.hide(); _act.emit("resp", 0))
 		resp_box.add_child(b)
@@ -401,7 +401,7 @@ func _player_respond(proposed: int) -> String:
 	for o in opts:
 		var b := Button.new(); b.text = o[0]; b.custom_minimum_size = Vector2(110, 40)
 		if o[1] == "raise":
-			b.add_theme_stylebox_override("normal", UiTheme.tex("btn_hi", 7, 12, 6, 12, 8))
+			UiTheme.relevo(b, UiTheme.B_OK)
 		var kind: String = o[1]
 		b.pressed.connect(func(): result[0] = kind; resp_box.hide(); _act.emit("resp", 0))
 		resp_box.add_child(b)

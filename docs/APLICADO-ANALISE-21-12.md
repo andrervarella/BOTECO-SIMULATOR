@@ -69,3 +69,10 @@ O André aprovou toda a `ANALISE-PROFUNDA-21-12.md` e pediu também o balcão co
 - **Narrador com voz só nos momentos importantes** (decisão do André): locutor velho de rádio de madrugada (bira, myr2KtLM8aMa1qDlH4ji). Gravados: abertura, as 6 aberturas de capítulo, velório e pênaltis (vox/narrador). O resto da narração continua só em texto.
 - **Casa do Adilson por dentro:** entra pela porta da casa no mapa. Três interiores do PixelLab conforme o nível: barraco (0-1), obra (2-3), pronta (4-5), com colchão/cama, goteira, fogão/geladeira e TV. Cenas de teste ?cena=casad0, casad2, casad4.
 - Foto do time (ChatGPT, lote 04) conferida com os retratos e colocada na abertura da semifinal (ui/cenas/time_unidos.png).
+
+## 22/12 (21h) — botões em relevo e letra legível (referências do André: Township)
+- Só interface; história, arte e jogabilidade iguais. Regra: **tocável = alto-relevo colorido** (scripts/ui/relevo.gd, desenhado por vetor); **informação = plano e escuro**.
+- Cor = função: verde avança, âmbar comum, azul menu/voltar, vermelho ação forte, creme com letra escura para texto comprido. Escolhas de diálogo são todas iguais (nunca entregam a "boa").
+- Letra: Lilita One nos botões/números; Nunito ExtraBold (OFL) no texto corrido, inclusive minigames. Nada menor que 11 nos rótulos. Texto comprido no diálogo diminui para caber na caixa.
+- Narrador nos 8 finais da semana (vox/narrador/final_*.ogg). No final CPF o valor em reais saiu da frase (a voz não tem como ler valor variável; ele aparece na tela seguinte).
+- Zé Maria conferido: piadas de duplo sentido já reescritas e gravadas em 21/12.

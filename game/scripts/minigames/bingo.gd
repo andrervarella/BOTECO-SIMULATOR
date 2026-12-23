@@ -136,8 +136,7 @@ func _draw() -> void:
 	draw_rect(Rect2(c0.position - Vector2(12, 12), c8.end - c0.position + Vector2(24, 24)), Color("7a1e1e"), false, 3.0)
 	for i in 9:
 		var r := _cell(i)
-		draw_rect(r, Color("e9dcc0"))
-		draw_rect(r, Color("7a1e1e"), false, 2.0)
+		RelevoBox.novo(UiTheme.B_CREME).draw(get_canvas_item(), r)
 		_text(str(card[i]), r.get_center() + Vector2(0, 10), 26, Color("3a2018"), false)
 		if mark[i]:
 			draw_circle(r.get_center(), r.size.x * 0.38, Color(0.75, 0.15, 0.1, 0.55))

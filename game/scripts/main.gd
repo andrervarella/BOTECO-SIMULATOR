@@ -45,6 +45,7 @@ func _fit_ui() -> void:
 	_root_ui.size = get_viewport().get_visible_rect().size
 
 func _ready() -> void:
+	UiTheme.liga_fonte()
 	randomize()
 	world = Node2D.new(); world.name = "World"; add_child(world)
 	tint = CanvasModulate.new(); add_child(tint)
@@ -1061,6 +1062,8 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	if auto:
 		print("  DESFECHO: %s | %s | %s" % [title, text, lines])
 		return
+	var nv: String = Sfx.vox_do_texto("narrador", text)   # os finais da semana têm o narrador lendo o cartão
+	if nv != "": Sfx.say("narrador", nv)
 	if novo_album:
 		GS.toast.emit("Figurinha nova no Álbum de Causos! (%d de %d)" % [Album.vistos().size(), Album.total()], "xp")
 	state = "busy"

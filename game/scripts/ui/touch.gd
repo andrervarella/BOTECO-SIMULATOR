@@ -19,7 +19,7 @@ var _flash_b := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_font = ThemeDB.fallback_font
+	_font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 
 func _base() -> Vector2:
 	return Vector2(54, size.y - 54)
@@ -98,8 +98,11 @@ func _cap(p: Vector2, r: float, col: Color, flash: float) -> void:
 	for i in teeth * 2:
 		var ang := TAU * i / (teeth * 2)
 		pts.append(p + Vector2.from_angle(ang) * (r if i % 2 == 0 else r - 3.2))
-	draw_colored_polygon(_offset(pts, Vector2(0, 3)), Color(0, 0, 0, 0.45))   # sombra
-	var base := col.darkened(0.12 - flash * 0.35)
+	# relevo: sombra no chão, "degrau" escuro embaixo e a face em cima (apertou, a face desce)
+	draw_colored_polygon(_offset(pts, Vector2(0, 6)), Color(0, 0, 0, 0.35))
+	draw_colored_polygon(_offset(pts, Vector2(0, 4)), col.darkened(0.6))
+	p += Vector2(0, 3.0 * flash); pts = _offset(pts, Vector2(0, 3.0 * flash))
+	var base := col.lightened(0.06 + flash * 0.15)
 	draw_colored_polygon(pts, base)
 	pts.append(pts[0])
 	draw_polyline(pts, base.darkened(0.45), 1.5, true)
@@ -134,13 +137,14 @@ func _draw() -> void:
 	# botão AÇÃO: tampinha vermelha
 	var a_pos := _btn_a()
 	_cap(a_pos, 30, Color("c8402e"), _flash_a)
-	_center_text(action_label, a_pos, 12 if action_label.length() <= 8 else 10)
+	_center_text(action_label, a_pos + Vector2(0, 3.0 * _flash_a), 15 if action_label.length() <= 6 else 12)
 	if aux_label != "":
 		var b_pos := _btn_b()
 		_cap(b_pos, 21, Color("2f78a8"), _flash_b)
-		_center_text(aux_label, b_pos, 9)
+		_center_text(aux_label, b_pos + Vector2(0, 3.0 * _flash_b), 12)
 
 func _center_text(t: String, p: Vector2, fs: int) -> void:
+	while fs > 9 and _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 52.0: fs -= 1
 	var w := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
-	draw_string_outline(_font, p + Vector2(-w / 2, fs * 0.35), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.8))
+	draw_string_outline(_font, p + Vector2(-w / 2, fs * 0.35), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0.16, 0.05, 0.03, 0.95))
 	draw_string(_font, p + Vector2(-w / 2, fs * 0.35), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)

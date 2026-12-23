@@ -43,7 +43,10 @@ func _ready() -> void:
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(h)
-	p.custom_minimum_size = Vector2(176, 52)
+	p.custom_minimum_size = Vector2(176, 56)
+	# o cartão acompanha o nome/título (letra maior não pode vazar da moldura)
+	h.minimum_size_changed.connect(func(): p.custom_minimum_size.x = maxf(176, h.get_combined_minimum_size().x + 18); p.size.x = p.custom_minimum_size.x)
+	h.position = Vector2(6, 5)
 	var pf := PanelContainer.new()
 	var pfs := UiTheme.box(Color("6b4a33"), Color("8a5a32"), 2, 5, 1.0); pfs.set_content_margin_all(1)
 	pf.add_theme_stylebox_override("panel", pfs)
@@ -64,24 +67,25 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 1)
 	h.add_child(v)
 	var top := HBoxContainer.new()
-	name_l = UiTheme.label("Adilson", 13, UiTheme.YELLOW)
-	lvl_l = UiTheme.label("Nv. 1", 11)
+	name_l = _tit("Adilson", 15, UiTheme.YELLOW)
+	lvl_l = _tit("Nv. 1", 13, UiTheme.CREAM)
 	top.add_child(name_l); top.add_child(lvl_l)
 	v.add_child(top)
-	title_l = UiTheme.label("", 9, UiTheme.CREAM)
+	title_l = UiTheme.label("", 11, UiTheme.CREAM)
 	v.add_child(title_l)
 	xp_bar = ProgressBar.new()
-	xp_bar.custom_minimum_size = Vector2(96, 7)
+	xp_bar.custom_minimum_size = Vector2(96, 9)
 	xp_bar.show_percentage = false
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(xp_bar)
 	# etiqueta "FICHA" pendurada no card, para ficar claro que dá pra tocar
 	var tab := PanelContainer.new()
-	tab.add_theme_stylebox_override("panel", UiTheme.tex("tag_gold", 6, 8, 2, 10, 4))
+	tab.add_theme_stylebox_override("panel", RelevoBox.novo(UiTheme.B_PADRAO, false, false, 8, 2, 8, 5, 7, 3.0))
 	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tab.position = Vector2(124, 44)
+	tab.position = Vector2(112, 47)
+	p.resized.connect(func(): tab.position.x = p.size.x - tab.size.x - 4)
 	p.add_child(tab)
-	var tl := UiTheme.label("FICHA +", 10, Color("2a1608"))
+	var tl := _tit("FICHA +", 12, Color.WHITE)
 	tab.add_child(tl)
 	_ficha_tab = tab
 	# --- canto superior direito
@@ -96,14 +100,14 @@ func _ready() -> void:
 	rp.add_child(rv)
 	var rh := HBoxContainer.new()
 	rv.add_child(rh)
-	money_l = UiTheme.label("R$ 0,00", 13, UiTheme.GREEN)
-	clock_l = UiTheme.label("14:00", 13)
+	money_l = _tit("R$ 0,00", 16, Color("8ee07f"))
+	clock_l = _tit("14:00", 16, UiTheme.CREAM)
 	rh.add_child(money_l); rh.add_child(clock_l)
 	# meta da semana: a lata do bar (Salve o bar)
 	lata_box = VBoxContainer.new(); lata_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lata_box.add_theme_constant_override("separation", 0)
 	rv.add_child(lata_box)
-	lata_l = UiTheme.label("SALVE O BAR", 9, UiTheme.YELLOW, 3)
+	lata_l = _tit("SALVE O BAR", 11, UiTheme.YELLOW)
 	lata_box.add_child(lata_l)
 	lata_bar = ProgressBar.new(); lata_bar.show_percentage = false
 	lata_bar.custom_minimum_size = Vector2(0, 7); lata_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -116,7 +120,9 @@ func _ready() -> void:
 	# e os avisos cobriam o botão.
 	pause_btn = Button.new()
 	pause_btn.text = "MENU"
-	pause_btn.custom_minimum_size = Vector2(58, 30)
+	UiTheme.relevo(pause_btn, UiTheme.B_MENU, 12, 5, 12, 9)
+	pause_btn.add_theme_font_size_override("font_size", 17)
+	pause_btn.custom_minimum_size = Vector2(66, 36)
 	pause_btn.focus_mode = Control.FOCUS_NONE
 	pause_btn.pressed.connect(func(): pause_pressed.emit())
 	add_child(pause_btn)
@@ -126,18 +132,19 @@ func _ready() -> void:
 	# --- objetivo
 	# missão: painel que pisca de leve, com "!" e "MAPA"; tocar abre o mapa do bairro
 	obj_panel = PanelContainer.new()
-	obj_panel.position = Vector2(6, 70)
+	obj_panel.position = Vector2(6, 76)
 	obj_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	obj_panel.add_theme_stylebox_override("panel", UiTheme.tex("panel_gold", 12, 10, 6, 12, 8))
+	obj_panel.add_theme_stylebox_override("panel", RelevoBox.novo(UiTheme.B_CREME, false, false, 10, 5, 10, 9))
 	obj_panel.gui_input.connect(func(e): if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed): map_pressed.emit())
 	add_child(obj_panel)
 	var ov := VBoxContainer.new(); ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ov.add_theme_constant_override("separation", 1)
 	obj_panel.add_child(ov)
-	obj_head = UiTheme.label("(!) MISSÃO  •  toque pro MAPA", 10, UiTheme.YELLOW, 3)
+	obj_head = UiTheme.label("(!) MISSÃO  •  toque pro MAPA", 13, Color("a82c1a"))
+	if UiTheme.title_font() != null: obj_head.add_theme_font_override("font", UiTheme.title_font())
 	obj_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ov.add_child(obj_head)
-	obj_l = UiTheme.label("", 11)
+	obj_l = UiTheme.label("", 12, UiTheme.TINTA)
 	obj_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	obj_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	obj_l.custom_minimum_size = Vector2(190, 0)
@@ -151,6 +158,13 @@ func _ready() -> void:
 	GS.changed.connect(refresh)
 	GS.toast.connect(_toast)
 	refresh()
+
+## Letra de placa (grossa, com contorno) pros números e nomes do HUD.
+func _tit(t: String, fs: int, cor: Color) -> Label:
+	var l := UiTheme.label(t, fs, cor, 4)
+	if UiTheme.title_font() != null: l.add_theme_font_override("font", UiTheme.title_font())
+	l.add_theme_color_override("font_outline_color", Color("2a1608"))
+	return l
 
 func refresh() -> void:
 	var pid := GS.current
@@ -199,7 +213,7 @@ func set_objective(t: String) -> void:
 		obj_l.visible = false
 		obj_head.text = "(!) MISSÃO  •  toque pra ver"
 		obj_panel.size = Vector2.ZERO
-		obj_panel.modulate.a = 0.85)
+		obj_panel.modulate.a = 0.95)
 	if t != "":
 		var tw := create_tween()
 		obj_panel.modulate = Color(1.6, 1.5, 1.0)
@@ -222,7 +236,7 @@ func _toast(text: String, kind: String) -> void:
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", UiTheme.tex("panel", 12, 10, 6, 12, 8))
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := UiTheme.label(text, 12, col)
+	var l := UiTheme.label(text, 13, col)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pc.add_child(l)
@@ -243,8 +257,7 @@ func _process(d: float) -> void:
 	if obj_panel and obj_panel.visible:
 		_obj_t += d
 		var p := 0.5 + 0.5 * sin(_obj_t * 3.2)
-		obj_panel.self_modulate = Color(1.0 + 0.35 * p, 1.0 + 0.3 * p, 1.0)
-		if obj_head: obj_head.modulate.a = 0.55 + 0.45 * p
+		if obj_head: obj_head.modulate.a = 0.9 + 0.1 * p   # pisca bem de leve, sem apagar a letra
 	if _ficha_tab:
 		_pulse += d * 3.0
 		_ficha_tab.scale = Vector2.ONE * (1.0 + 0.06 * maxf(0.0, sin(_pulse)))

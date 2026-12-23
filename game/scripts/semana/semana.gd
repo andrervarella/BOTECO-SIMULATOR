@@ -2292,7 +2292,7 @@ func _final() -> void:
 		"LENDA DO BAIRRO": ["Festa surpresa no bar: os três ganham a placa 'Patrimônio Imaterial do Bairro'. A placa foi paga no fiado.", "res://assets/endings/desfecho_seis_meses.jpg"],
 		"CENTRAL DE NOTÍCIAS": ["A Bira FM te contrata como 'correspondente especial'. Salário: fiado liberado. Metade do bairro não fala mais com você. A outra metade só fala com você.", "res://assets/endings/desfecho_dedicatoria.jpg"],
 		"IRMÃOS DE GRAXA": ["Adilson e Tonhão abrem juntos a 'Oficina & Uber Deus Dará'. Primeiro cliente: o Seu Firmino. Primeira briga: quem paga a gelada.", "res://assets/endings/desfecho_freezer.jpg"],
-		"CPF EM RECUPERAÇÃO": ["Com %s pendurados, o Adilson tenta fugir de Del Rey. Não pega. Foge de ônibus. Na parede do bar: 'Procura-se: devedor simpático'." % GS.brl(adf), "res://assets/endings/desfecho_caramelo.jpg"],
+		"CPF EM RECUPERAÇÃO": ["Com o fiado todo pendurado, o Adilson tenta fugir de Del Rey. Não pega. Foge de ônibus. Na parede do bar: 'Procura-se: devedor simpático'.", "res://assets/endings/desfecho_caramelo.jpg"],
 		"OSVALDO PREFEITO": ["A candidatura de brincadeira assustou o Prefeito Zé Promessa: ele tapou o buraco da esquina. O 'fiado zero' durou dez minutos.", "res://assets/endings/desfecho_show_cobranca.jpg"],
 		"MAL FALADO OFICIAL": ["O bairro faz um abaixo-assinado contra vocês três. Tem 47 assinaturas. 30 são do Nelsinho com letras diferentes. Mesmo assim, ninguém deixa de ir no bar.", "res://assets/endings/desfecho_procissao.jpg"],
 		"BETO CELULARES & CAPINHAS": [DP.FINAL_DESPEJO, "res://assets/endings/desfecho_procissao.jpg"],
@@ -2316,11 +2316,10 @@ func _final() -> void:
 	if proprio != "" and ResourceLoader.exists(proprio): art = proprio
 	_sf("final_nome", nome)
 	_sf("bar_salvo", bar_salvo)
-	if bar_salvo:
-		Sfx.say("beto", "fica")
-	else:
-		Sfx.say("beto", "capinhas")
+	# a fala do Beto termina antes do narrador ler o final (mesmo canal de voz: um cortava o outro)
+	Sfx.say("beto", "fica" if bar_salvo else "capinhas")
 	Sfx.play("vitoria", -2)
+	if not M.auto and Sfx.voice and Sfx.voice.playing and Sfx.voice.stream: await M.wait(minf(6.0, Sfx.voice.stream.get_length() + 0.3))
 	M.DESFECHO_ART_EXTRA[nome] = art
 	await M.desfecho(nome, txt, {}, "final da semana", "adilson")
 	await NL.epilogos(self, M)

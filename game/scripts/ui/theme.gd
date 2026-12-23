@@ -60,12 +60,60 @@ static func tex(name: String, m := 7, cl := 12.0, ct := 6.0, cr := 12.0, cb := 6
 	s.content_margin_right = cr; s.content_margin_bottom = cb
 	return s
 
+# --- Cores dos botões em relevo. Cor = função, nunca "resposta certa": as escolhas de diálogo são todas iguais.
+const B_PADRAO := Color("e8982c")   # âmbar: botão comum
+const B_OK := Color("4fa83d")       # verde: começar / continuar / confirmar
+const B_MENU := Color("2f86c4")     # azul: menu e navegação
+const B_PERIGO := Color("cf4632")   # vermelho: ação forte
+const B_CREME := Color("f6e6c4")    # creme: texto comprido (escolhas), letra escura
+const B_OFF := Color("6e6257")
+const TINTA := Color("3a2012")      # letra escura sobre creme
+
+## Aplica o relevo num botão. Creme leva letra escura; as outras, letra branca com contorno.
+static func relevo(b: Button, cor := B_PADRAO, cl := 12.0, ct := 6.0, cr := 12.0, cb := 9.0, raio := 9) -> void:
+	b.add_theme_stylebox_override("normal", RelevoBox.novo(cor, false, false, cl, ct, cr, cb, raio))
+	b.add_theme_stylebox_override("hover", RelevoBox.novo(cor.lightened(0.12), false, false, cl, ct, cr, cb, raio))
+	b.add_theme_stylebox_override("focus", anel_foco(raio))
+	b.add_theme_stylebox_override("pressed", RelevoBox.novo(cor, true, false, cl, ct, cr, cb, raio))
+	b.add_theme_stylebox_override("disabled", RelevoBox.novo(B_OFF, false, true, cl, ct, cr, cb, raio))
+	var claro := cor.get_luminance() > 0.7
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(k, TINTA if claro else Color.WHITE)
+	b.add_theme_constant_override("outline_size", 0 if claro else 5)
+	if claro and body_font() != null: b.add_theme_font_override("font", body_font())
+	if not claro: b.add_theme_color_override("font_outline_color", cor.darkened(0.7))
+
+## Anel amarelo de quem joga no teclado (no celular não aparece nas escolhas).
+static func anel_foco(raio := 9) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new(); s.draw_center = false
+	s.border_color = YELLOW; s.set_border_width_all(2); s.set_corner_radius_all(raio + 2); s.set_expand_margin_all(2)
+	return s
+
+## Botão desenhado à mão nos minigames, no mesmo relevo (com o texto centralizado na face).
+static func desenha_botao(ci: CanvasItem, r: Rect2, txt: String, cor: Color, fs := 16, off := false) -> void:
+	RelevoBox.novo(B_OFF if off else cor, false, off).draw(ci.get_canvas_item(), r)
+	var f := title_font() if title_font() != null else ThemeDB.fallback_font
+	while fs > 11 and f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 16: fs -= 1
+	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var p := Vector2(r.position.x + (r.size.x - w) / 2, r.position.y + (r.size.y - 5) / 2 + fs * 0.36)
+	ci.draw_string_outline(f, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, (B_OFF if off else cor).darkened(0.7))
+	ci.draw_string(f, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("c9bcab") if off else Color.WHITE)
+
 static func btn_styles(b: Button, cl := 12.0, ct := 6.0, cr := 12.0, cb := 8.0) -> void:
-	b.add_theme_stylebox_override("normal", tex("btn", 7, cl, ct, cr, cb))
-	b.add_theme_stylebox_override("hover", tex("btn_hi", 7, cl, ct, cr, cb))
-	b.add_theme_stylebox_override("focus", tex("btn_hi", 7, cl, ct, cr, cb))
-	b.add_theme_stylebox_override("pressed", tex("btn_press", 7, cl, ct + 1, cr, cb - 1))
-	b.add_theme_stylebox_override("disabled", tex("btn_off", 7, cl, ct, cr, cb))
+	relevo(b, B_CREME, cl, ct, cr, cb)
+
+static var _body_font: Font = null
+static func body_font() -> Font:
+	if _body_font == null and ResourceLoader.exists("res://assets/fonts/Nunito-ExtraBold.ttf"):
+		var f: FontFile = load("res://assets/fonts/Nunito-ExtraBold.ttf")
+		f.fallbacks = [ThemeDB.fallback_font]   # símbolo que a Nunito não tem cai na fonte antiga
+		_body_font = f
+	return _body_font
+
+## Liga a letra grossa e arredondada no jogo todo (inclusive nos minigames, que desenham com ThemeDB.fallback_font).
+static func liga_fonte() -> void:
+	var f := body_font()
+	if f != null and ThemeDB.fallback_font != f: ThemeDB.fallback_font = f
 
 static func make() -> Theme:
 	var t := Theme.new()
@@ -75,21 +123,22 @@ static func make() -> Theme:
 	t.set_constant("outline_size", "Label", 0)
 	t.set_stylebox("panel", "Panel", tex("panel", 12, 12, 10, 12, 10))
 	t.set_stylebox("panel", "PanelContainer", tex("panel", 12, 12, 10, 12, 10))
-	t.set_stylebox("normal", "Button", tex("btn", 7, 12, 6, 12, 8))
-	t.set_stylebox("hover", "Button", tex("btn_hi", 7, 12, 6, 12, 8))
-	t.set_stylebox("pressed", "Button", tex("btn_press", 7, 12, 7, 12, 7))
-	t.set_stylebox("focus", "Button", tex("btn_hi", 7, 12, 6, 12, 8))
-	t.set_stylebox("disabled", "Button", tex("btn_off", 7, 12, 6, 12, 8))
-	t.set_color("font_focus_color", "Button", YELLOW)
+	t.set_stylebox("normal", "Button", RelevoBox.novo(B_PADRAO, false, false, 12, 6, 12, 9))
+	t.set_stylebox("hover", "Button", RelevoBox.novo(B_PADRAO.lightened(0.12), false, false, 12, 6, 12, 9))
+	t.set_stylebox("pressed", "Button", RelevoBox.novo(B_PADRAO, true, false, 12, 6, 12, 9))
+	t.set_stylebox("focus", "Button", anel_foco())
+	t.set_stylebox("disabled", "Button", RelevoBox.novo(B_OFF, false, true, 12, 6, 12, 9))
+	if body_font() != null: t.default_font = body_font()
 	if title_font() != null:
 		t.set_font("font", "Button", title_font())
-	t.set_color("font_color", "Button", CREAM)
-	t.set_color("font_hover_color", "Button", YELLOW)
-	t.set_color("font_pressed_color", "Button", YELLOW)
-	t.set_color("font_disabled_color", "Button", Color("7a6a5a"))
+	t.set_color("font_color", "Button", Color.WHITE)
+	t.set_color("font_hover_color", "Button", Color.WHITE)
+	t.set_color("font_focus_color", "Button", Color.WHITE)
+	t.set_color("font_pressed_color", "Button", Color.WHITE)
+	t.set_color("font_disabled_color", "Button", Color("c9bcab"))
 	t.set_font_size("font_size", "Button", 15)
-	t.set_color("font_outline_color", "Button", Color(0, 0, 0, 0.85))
-	t.set_constant("outline_size", "Button", 3)
+	t.set_color("font_outline_color", "Button", Color("4a2508"))
+	t.set_constant("outline_size", "Button", 5)
 	var pb_bg := box(Color("120f0d"), Color("5a4a3a"), 1, 3)
 	pb_bg.content_margin_top = 0; pb_bg.content_margin_bottom = 0
 	var pb_fill := box(BLUE, BLUE, 0, 3, 1.0)
@@ -100,6 +149,7 @@ static func make() -> Theme:
 	return t
 
 static func label(text: String, size := 13, color := CREAM, outline := 0) -> Label:
+	size = maxi(size, 11)   # nada menor que 11: no celular 9 e 10 não se lê
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)

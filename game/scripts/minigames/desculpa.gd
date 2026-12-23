@@ -179,14 +179,12 @@ func _draw() -> void:
 			rects.append(r)
 			var k: Array = ofertas[i]
 			var rep: bool = usadas().has(String(k[0]))
-			draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.5))
-			draw_rect(r, Color("f1e4c8"))
-			draw_rect(r, Color("6b4a2a"), false, 3.0)
+			RelevoBox.novo(UiTheme.B_CREME).draw(get_canvas_item(), Rect2(r.position - Vector2(3, 3), r.size + Vector2(6, 11)))
 			draw_rect(Rect2(r.position, Vector2(cw, 18)), [Color("b8452f"), Color("2f6fb8"), Color("3c8a3a")][fila])
 			_text(["CULPADO", "MOTIVO", "PRAZO"][fila], r.position + Vector2(cw / 2, 13), 10, Color.WHITE)
 			_wrap(String(k[0]), Rect2(r.position + Vector2(6, 24), Vector2(cw - 12, ch - 40)), 13, Color("2a1a10"))
-			if rep: _text("(já usou)", r.position + Vector2(cw / 2, ch - 8), 10, UiTheme.RED)
-			elif int(k[2]) >= 3: _text("absurda!", r.position + Vector2(cw / 2, ch - 8), 10, Color("8a3fb0"))
+			if rep: _text("(já usou)", r.position + Vector2(cw / 2, ch - 8), 13, Color("9c2616"))
+			elif int(k[2]) >= 3: _text("absurda!", r.position + Vector2(cw / 2, ch - 8), 13, Color("6d2a92"))
 	else:
 		var big := msg
 		var col := UiTheme.CREAM
@@ -199,7 +197,7 @@ func _draw() -> void:
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.8))
+	if col.get_luminance() > 0.3: draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.8))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 func _wrap(s: String, r: Rect2, fs: int, col: Color) -> void:

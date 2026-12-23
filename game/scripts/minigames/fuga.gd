@@ -294,11 +294,7 @@ func _draw() -> void:
 		draw_circle(c, 4, UiTheme.GREEN if i < rnd - 1 else (UiTheme.YELLOW if i == rnd - 1 else Color(UiTheme.CREAM, 0.25)))
 	# botão da ajuda do bar (uma vez)
 	if phase != "end":
-		var bc := Color("7a1f1f") if not distrai_usado else Color(0.15, 0.13, 0.12, 0.8)
-		draw_rect(_btn, bc); draw_rect(_btn, UiTheme.YELLOW if not distrai_usado else Color(UiTheme.CREAM, 0.3), false, 2.0)
-		var bt := "DISTRAIR (1x)" if not distrai_usado else "já usou"
-		var bw := _font.get_string_size(bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		draw_string(_font, Vector2(_btn.position.x + (_btn.size.x - bw) / 2, _btn.position.y + 24), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UiTheme.CREAM if not distrai_usado else Color(UiTheme.CREAM, 0.4))
+		UiTheme.desenha_botao(self, _btn, "DISTRAIR (1x)" if not distrai_usado else "já usou", UiTheme.B_PERIGO, 16, distrai_usado)
 
 func _cacador(pe: Vector2) -> void:
 	var esc := 2.1 * _k
