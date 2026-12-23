@@ -158,6 +158,7 @@ func _minis() -> Array:
 	return [
 		["Espetinho: rouba com o Fiado", func(): return load(MG % "espetinho").new()],
 		["Espetinho: bico na brasa", func(): return load(MG % "brasa").new(8, 3)],
+		["Vassourada no Naldo", func(): return load(MG % "vassourada").new()],
 		["Cerveja na cabeça", func(): return load(MG % "equilibra").new()],
 		["Balcão do Osvaldo", func(): return load(MG % "balcao").new(3, 6)],
 		["Truco", func(): return load(MG % "truco").new(6, false, "a saideira")],

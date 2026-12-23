@@ -2137,7 +2137,14 @@ func _chato(pid: String) -> void:
 				await M.desfecho("Piada de tiozão", "Ninguém riu. Só o %s, que riu tanto que pediu outra cerveja pra comemorar." % GS.NAMES[pid], {"resenha": 5, "paciencia": 5})
 		"vassoura":
 			Sfx.say("osvaldo", "vassoura")
-			await CenasLouco.menu(M, "vassoura", true, pid)
+			if pid == "naldo":   # com o Naldo a vassourada é jogada (minigames/vassourada.gd)
+				var rv: Dictionary = await M.run_minigame(load("res://scripts/minigames/vassourada.gd").new())
+				if not rv.get("win", false):
+					await M.desfecho("Show completo", "O Naldo cantou até o fim, agradeceu a vassoura pela dança e pediu a saideira. O Osvaldo cobrou couvert dele mesmo.", {"pulso": 5, "moral": -5})
+					_sf("chato_feito", true)
+					await _acao("resolveu o chato do bar")
+					return
+			else: await CenasLouco.menu(M, "vassoura", true, pid)
 			VO.agenda("capacete", {"pid": pid})
 			_inc("st_expulsoes")
 			await M.desfecho("Vassoura voadora", "%s saiu sem um arranhão e agradecendo. A vassoura não resistiu. Vassoura não tem plano de saúde." % GS.NAMES[pid], {"pulso": 20, "moral": -5})
