@@ -147,7 +147,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -211,7 +211,7 @@ func _debug_scene(c: String) -> void:
 			mgt.autoplay = c == "tijoloauto"
 			await run_minigame(mgt)
 			return
-		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "radio", "chegada", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
+		if c in ["padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "barnoite", "album", "radio", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo", "chegada", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao"]:
 			await go_map("rua", "inicio", false); state = "play"
 			var alvo: String = c if MO.POS.has(c) else ("prefeito" if c == "ovo" else "lourival")
 			player.global_position = (MO.POS[alvo] if MO.POS.has(alvo) else Vector2(2150, 724)) + Vector2(0, 34); camera.reset_smoothing()
@@ -356,6 +356,28 @@ func _debug_scene(c: String) -> void:
 					menus.open_radio(); await get_tree().create_timer(6.0).timeout
 					for q in ["rubao80", "rubao90", "rubao2000"]: Sfx.set_radio(q); await get_tree().create_timer(1.6).timeout; print("RADIO OK ", q, " tocando=", Sfx.music_a.playing, " ", Sfx.music_a.stream.resource_path)
 				"chegada": await story.start()
+				"ronda3", "ronda4", "ronda5", "ronda6", "ronda7":
+					GS.setf("dia", int(c.right(1))); await go_map("rua", "", false); state = "busy"; await BetoRondas.cena(self, int(c.right(1))); state = "play"; print("RONDA OK")
+				"fila":
+					GS.setf("dia", 7); GS.setf("dom_m_3", 0); GS.setf("dom_m_5", 1); GS.setf("bike_dono_feito", true); GS.setf("familia_pontos", 2); GS.setf("lata_bar", 200.0)
+					GS.current = "osvaldo"; GS.minutes = 20 * 60; _make_player("osvaldo"); await go_map("bar", "porta", false); state = "busy"; await FilaLata.cena(story.semana, self); print("FILA OK")
+				"jornal", "jornalfim", "recap":
+					GS.setf("dia", 4); GS.setf("lata_bar", 118.0); GS.setf("bar_salvo", true)
+					GS.setf("burrada", {"dia": 4, "quem": "tonhao", "t": "Ao vivo na Bira FM", "moral": -8})
+					if c == "recap": await Jornal.recap(self)
+					else:
+						await Jornal.mostra(self, 7 if c == "jornalfim" else 4, c == "jornalfim")
+						GS.setf("burrada", {"dia": 5, "quem": "adilson", "t": "Vassoura voadora", "moral": -8}); await Jornal.mostra(self, 5)
+					print("JORNAL OK")
+				"manha":
+					GS.setf("dia", 5); GS.setf("turno", 0); GS.setf("lata_bar", 90.0); await story.semana._comecar_turno(); print("MANHA OK")
+				"finaltodo":
+					GS.setf("dia", 7); GS.setf("turno", 2); GS.current = "osvaldo"; _make_player("osvaldo"); GS.setf("lata_bar", 225.0); GS.setf("dom_m_3", 0); GS.setf("dom_m_6", 1); GS.setf("bike_socio", true); GS.setf("beto_pistas", 2)
+					await story.semana._fim_dia(); print("FINAL OK ", GS.f("final_nome", ""))
+				"reage":
+					GS.setf("turno", 2); GS.current = "osvaldo"; GS.minutes = 20 * 60; _make_player("osvaldo"); await go_map("bar", "porta", false)
+					for m in [-8, 9]: await desfecho("Teste de reação", "Olha o povo em volta depois de tocar.", {"moral": m}); state = "play"; await wait(4.0)
+					print("REAGE OK")
 				"terca":
 					GS.setf("dia", 2); GS.give("Bicicleta emprestada", "adilson"); await go_map("rua", "", false); await Abre.terca(story.semana, self); print("TERCA OK")
 				"vida":
@@ -972,6 +994,8 @@ func say(pid: String, text: String, vox := "") -> void:
 	var prev := state
 	state = "busy"
 	touch.active = false
+	var nova := Variado.fala(text)   # piada que volta ganha outra versão
+	if nova != text: Sfx.cala(); text = nova; vox = ""
 	var who: String = GS.NAMES.get(pid, pid)
 	dlg.show_line(pid, who, text)
 	if vox == "": vox = Sfx.vox_do_texto(pid, text)   # falas novas: o arquivo vem do manifesto (texto = fala)
@@ -993,6 +1017,10 @@ func say(pid: String, text: String, vox := "") -> void:
 ## Mostra escolhas. Cada opção: {"t": texto, "tag": "DUVIDO!"...}. Retorna o índice.
 func choose(pid: String, text: String, opts: Array) -> int:
 	state = "busy"
+	var nova := Variado.fala(text)
+	if nova != text: Sfx.cala(); text = nova
+	var vk := Sfx.vox_do_texto(pid, text)
+	if vk != "": Sfx.say(pid, vk)
 	var who: String = GS.NAMES.get(pid, pid)
 	dlg.show_line(pid, who, text)
 	await get_tree().create_timer(0.15).timeout
@@ -1162,6 +1190,7 @@ const DESFECHO_ART := {
 ## Cartão de desfecho: conta em texto o que aconteceu e mostra o que subiu e o que caiu.
 ## Economiza sprites: o resultado das escolhas é narrado aqui, não encenado.
 func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid := "") -> void:
+	text = Variado.cartao(title, text)
 	var lines: Array = GS.mexe(deltas, reason if reason != "" else title, pid)
 	# o bairro lembra: a maior burrada do dia vira manchete do Expedito na manhã seguinte
 	var mo: int = int(deltas.get("moral", 0))
@@ -1173,6 +1202,7 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 			GS.setf("burrada", {"dia": dia, "quem": pid if pid != "" else GS.current, "t": title, "moral": mo})
 	if GS.step == "semana":
 		var quem: String = pid if pid != "" else GS.current
+		Jornal.anota(title, mo, quem)
 		MO.zap_comenta(title, mo, quem)
 		MO.batiza(self, title, mo, quem)
 	var novo_album: bool = Album.marca(title)
@@ -1248,6 +1278,7 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 	await get_tree().create_timer(0.4).timeout
 	await _tap_on(dim, cc, card)
 	dim.queue_free(); cc.queue_free()
+	if mo != 0: Reage.depois(self, mo, pid if pid != "" else GS.current)   # sem esperar: o jogo segue
 
 ## Barrinha de XP do aspecto: mostra o pedaço do nível atual enchendo (ou esvaziando) no desfecho.
 func _barra_xp(box: Control, de: int, para: int, col: Color) -> Array:

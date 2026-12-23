@@ -59,6 +59,8 @@ static func usadas() -> Array: return GS.f("desc_usadas", [])
 
 func _nova_fila() -> void:
 	var pool: Array = [CULPADO, MOTIVO, PRAZO][fila].duplicate()
+	var hoje: int = int(GS.f("dia", 7))
+	pool = pool.filter(func(c): return not ("apagão" in String(c[0]) and hoje < 4) and not ("velório" in String(c[0]) and hoje < 5))   # só cita o que já aconteceu
 	pool.shuffle()
 	ofertas = pool.slice(0, 3)
 	tempo = tempo_max

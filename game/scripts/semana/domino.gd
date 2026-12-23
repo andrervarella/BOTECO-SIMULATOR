@@ -27,7 +27,7 @@ const DIAS := {
 			{"pid": "nelsinho", "fala": "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna! (o Adilson tá no canto, pagando tudo com ficha da quermesse)",
 			 "ops": [["Aceitar ficha da quermesse como dinheiro", ""], ["Entregar o Adilson pro Nelsinho", "BOTA PILHA"]],
 			 "res": [["Câmbio do Osvaldo", "Uma ficha, meia cerveja. O Padre passou, viu as fichas no caixa e benzeu o bar sem ninguém pedir. Ninguém entendeu nada, mas o caixa fechou.", {"resenha": 10, "negociacao": 6}, 12.0, 0],
-				["Julgamento no balcão", "O Nelsinho e o Adilson resolveram no par ou ímpar, com o bar de plateia. O Adilson ganhou. Ficou com o prêmio E com um inimigo que sabe onde fica o sofá da pensão.", {"resenha": 8, "moral": -3}, 0.0, -3]]}]},
+				["Julgamento no balcão", "O Nelsinho e o Adilson resolveram no par ou ímpar, com o bar de plateia. O Adilson ganhou. Ficou com o prêmio E com um inimigo que sabe onde fica o barraco dele.", {"resenha": 8, "moral": -3}, 0.0, -3]]}]},
 
 	5: {"titulo": "A caixa de som abandonada",
 		"manha": {"cena": "Na esquina, uma caixa de som do tamanho de uma geladeira, com um papel colado: 'DOA-SE. FUNCIONA. ÀS VEZES.'",

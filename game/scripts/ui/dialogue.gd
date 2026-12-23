@@ -170,6 +170,17 @@ func show_choices(opts: Array) -> void:
 		b.pressed.connect(func(): _pick(idx))
 		choices_box.add_child(b)
 	await get_tree().process_frame
+	# quatro opções compridas passavam do topo da tela: aperta letra e margem até caber
+	for fs in [15, 14, 13]:
+		var alt: float = float(choices_box.get_theme_constant("v_separation")) * maxi(0, opts.size() - 1)
+		for b in choices_box.get_children():
+			if not b.is_queued_for_deletion(): alt += b.get_combined_minimum_size().y
+		if muitas or alt <= panel.global_position.y - 6.0: break
+		for b in choices_box.get_children():
+			if b.is_queued_for_deletion(): continue
+			b.custom_minimum_size.x = 400.0; b.custom_minimum_size.y = 34
+			b.add_theme_font_size_override("font_size", fs); UiTheme.btn_styles(b, 12, 4, 12, 5)
+		await get_tree().process_frame
 	# Foco só no teclado: no celular nenhuma opção aparece "destacada" de cara.
 	if choices_box.get_child_count() > 0 and not DisplayServer.is_touchscreen_available():
 		choices_box.get_child(0).grab_focus()

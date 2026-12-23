@@ -118,3 +118,6 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 #   VOZ APROVADA pelo André em 22/12 (23h20): fixa, não trocar nem mudar a receita. Falas novas dela usam esta mesma receita.
 # trigemeos  = uelinton ua51mWAdplAOTWaxjihn + rubberband tempo=1.06 formant=shifted, pitch=1.16 / 1.27 / 1.40 (um por menino)
 #   Sotaque da Dona Jurema (pedido do André, 22/12): nordestina arretada, escrito na fala (Oxe, Vôte, hômi, bicicreta, da molesta, infeliz das costa oca). A Tia Neide continua igual.
+
+# 22/12 (23h50): 47 falas novas nas vozes aprovadas (eleven_v4, várias falas por gravação separadas por linha em branco, corte pelos tempos de palavra): bt_* (Beto ronda o bar), fl_* (fila da lata), vd_* (variações), narrador/cap_terca2, adilson/v19_07b, uelinton/n21_01 (regravada: "segunda").
+#   Custo real: cerca de metade de 1 crédito por letra. Cota renova em 11/01/2027.

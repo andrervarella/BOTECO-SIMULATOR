@@ -82,6 +82,17 @@ static func opcao_vendinha() -> Dictionary:
 	return {"t": "Material da casa: %s (%s)" % [p["kit"], GS.brl(float(p["preco"]))], "id": "casa_kit", "tag": "CASA",
 		"disabled": GS.c("adilson")["money"] < float(p["preco"])}
 
+## Na própria obra: o Adilson paga e um dos trigêmeos busca no Zizico (que só abre a prosa na quinta).
+static func compra_na_obra(S, M) -> void:
+	var p: Dictionary = prox()
+	if not await S._pagar("adilson", float(p["preco"]), "", "material da casa: " + String(p["kit"])): return
+	GS.setf("casa_kit_%d" % (nivel() + 1), true)
+	Sfx.play("moedas", -4)
+	await M.narrate(["Um dos trigêmeos do Tonhão foi buscar no Zizico. Voltou com %s, uma bala e sem o troco.",
+		"Outro trigêmeo foi buscar no Zizico. Ou foi o mesmo. Trouxe %s num carrinho de feira. O carrinho era da Dona Cotinha.",
+		"Chegou %s. Veio na bicicleta do Uélinton, com o Uélinton correndo atrás da bicicleta."][Variado.sorteia("kit_vem", 3)] % String(p["kit"]))
+	GS.toast.emit("Material comprado: %s. Agora é a obra chegar em %d%% (tá em %d%%)." % [p["kit"], int(p["limiar"]), int(GS.f("obra_pct", 35))], "xp")
+
 static func compra_kit(S, M) -> void:
 	var p: Dictionary = prox()
 	if not await S._pagar("adilson", float(p["preco"]), "", "material da casa: " + String(p["kit"])): return
@@ -117,8 +128,13 @@ static func tenta_subir(S, M) -> bool:
 	var pct := int(GS.f("obra_pct", 35))
 	if pct < int(p["limiar"]): return false
 	if not kit_ok():
-		Sfx.say("vardeci", "rede")
-		await M.say("vardeci", LINHA_VARDECI_FALTA % String(p["kit"]))
+		# aviso do material: uma vez por turno (antes ele repetia duas vezes na mesma visita)
+		var tk := "%d_%d" % [int(GS.f("dia", 2)), int(GS.f("turno", 0))]
+		if String(GS.f("casa_aviso", "")) == tk: return false
+		GS.setf("casa_aviso", tk)
+		var fr: Array = [LINHA_VARDECI_FALTA, "Acabô o materiar, patrão. Falta %s. Eu até trabaiava, mas com o quê? Com sentimento?",
+			"Falta %s, e quem compra é o Adilson. Eu só entro com o talento.", "Sem %s num tem casa, sem casa eu fico na rede. Tá tudo ligado, patrão."]
+		await M.say("vardeci", String(fr[Variado.sorteia("casa_falta", fr.size())]) % String(p["kit"]))
 		return false
 	var novo := nivel() + 1
 	GS.setf("casa_nivel", novo)

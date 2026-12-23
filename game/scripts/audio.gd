@@ -266,6 +266,10 @@ func grito(pid: String, key: String, db := 0.0) -> void:
 	for p in sfx_pool:
 		if not p.playing: p.stream = s; p.volume_db = -4.0 + db + g("Vozes"); p.pitch_scale = 1.0; p.play(); return
 
+## Corta a fala que está tocando (o texto na tela mudou pra outra versão).
+func cala() -> void:
+	if voice and voice.playing: voice.stop()
+
 func say(pid: String, key := "") -> void:
 	if not voices_on or (not VOX.has(pid) and key == ""):
 		return

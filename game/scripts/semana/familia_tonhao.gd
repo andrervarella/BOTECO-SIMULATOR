@@ -29,6 +29,12 @@ const LIGACOES := [
 	 "bem_a": ["Vidraceiro da família", "O Tonhão pagou a janela. O Dirceu deu um sermão de quarenta minutos sobre vidro temperado. Os trigêmeos dormiram. O Tonhão também."],
 	 "bem_b": ["Vento traiçoeiro", "O Dirceu aceitou que foi o vento. Saiu falando do vento de 1987 que levou a caixa d'água dele. Os trigêmeos ganharam folga. O vento levou a culpa."],
 	 "mal_b": ["Vento com chuteira", "O Dirceu achou a bola dentro da sala, com 'WESLEY' escrito. Os três juram que são o Wellington. O Tonhão pagou a janela e um chinelo novo pra Nalva usar neles."]},
+	{"id": "casamento",
+	 "fala": "Tonhão, que dia é hoje? Pensa bem antes de responder. Pensa MUITO bem. Eu tô com um bolo na mão, e bolo também voa.",
+	 "a": ["Arriscar: 'aniversário de casamento!' (flor, R$ 10)", "Responder 'domingo', com firmeza"],
+	 "bem_a": ["Vinte e dois anos de chinelo", "Acertou. Mandou uma flor do Zizico. Era de plástico. A Nalva gostou: 'essa pelo menos você não mata'."],
+	 "bem_b": ["Domingo é todo dia", "Ele disse 'domingo' e emendou: 'com você, todo dia é domingo'. A Nalva ficou sem resposta pela primeira vez em vinte e dois anos. O Tonhão também."],
+	 "mal_b": ["O bolo voou", "O bolo chegou na oficina antes da Nalva. Pela janela. Era de cenoura. O Tonhão disse que tava bom, e isso piorou."]},
 ]
 
 static func ja_ligou_hoje() -> bool: return int(GS.f("nalva_dia", 0)) == int(GS.f("dia", 2))
@@ -41,7 +47,7 @@ static func liga(S, M) -> void:
 	GS.setf("nalva_dia", int(GS.f("dia", 2)))
 	var n: int = int(GS.f("nalva_n", 0))
 	GS.setf("nalva_n", n + 1)
-	var L: Dictionary = LIGACOES[n % LIGACOES.size()]
+	var L: Dictionary = LIGACOES[4 if int(GS.f("dia", 2)) == 7 else n % 4]   # domingo é o aniversário de casamento
 	Sfx.play("meme_boing", -6)
 	M.shake(3.0, 0.25)
 	if not M.auto and M.player:   # o Tonhão pula de susto a cada toque do telefone
@@ -58,7 +64,7 @@ static func liga(S, M) -> void:
 		{"t": String(L["a"][1]), "tag": "METE O LOUCO"}])
 	var id: String = String(L["id"])
 	if c == 0:
-		var custo: float = {"mistura": 15.0, "excursao": 20.0, "trigemeos": 20.0}.get(id, 0.0)
+		var custo: float = {"mistura": 15.0, "excursao": 20.0, "trigemeos": 20.0, "casamento": 10.0}.get(id, 0.0)
 		if custo > 0.0: GS.add_money(-custo, "tonhao", "família")
 		if id == "juninho": GS.setf("acoes", maxi(1, int(GS.f("acoes", 2)) - 1))
 		await M.desfecho(String(L["bem_a"][0]), String(L["bem_a"][1]), {"moral": 8, "honestidade": 5}, "família", "tonhao")

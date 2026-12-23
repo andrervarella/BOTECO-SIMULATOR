@@ -178,6 +178,33 @@ static func poe_melhorias(root: Node) -> void:
 		var some: Array = {"tv": ["tv", "tv_caixa"], "letreiro": ["placa_a", "placa_b", "placa_t"]}.get(String(id), [])   # o novo toma o lugar do velho
 		for n in some:
 			if root.get_node_or_null(n): root.get_node(n).visible = false
+## A lata SALVE O BAR em cima do balcão: vazia, pela metade e transbordando (muda sozinha quando entra dinheiro).
+static func poe_lata(root: Node) -> void:
+	if GS.step != "semana" and GS.step != "fim_semana": return
+	var s := root.get_node_or_null("lata") as Sprite2D
+	if s == null:
+		s = Sprite2D.new(); s.name = "lata"; s.centered = false; s.z_index = 1
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.position = Vector2(92 * K, 62 * K); root.add_child(s)
+		var l := UiTheme.label("SALVE\nO BAR", 14, Color("7a1e1e"), 0)
+		l.add_theme_color_override("font_color", Color("7a1e1e")); l.add_theme_constant_override("line_spacing", -6)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.name = "rotulo"; s.add_child(l)
+		var ref: WeakRef = weakref(s)
+		var muda := func(): if ref.get_ref(): _lata_nivel(ref.get_ref())
+		GS.changed.connect(muda)
+		s.tree_exiting.connect(func(): if GS.changed.is_connected(muda): GS.changed.disconnect(muda))
+	_lata_nivel(s)
+static func _lata_nivel(s: Sprite2D) -> void:
+	var v: float = float(GS.f("lata_bar", 0.0))
+	var n: int = 0 if v < 20.0 else (1 if v < 170.0 else 2)
+	if s.has_meta("n") and int(s.get_meta("n")) == n: return
+	s.set_meta("n", n)
+	s.texture = load("res://assets/props/cena/lata_%d.png" % n)
+	s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height())
+	var l: Label = s.get_node("rotulo")
+	l.scale = Vector2(0.42, 0.42)   # letra desenhada grande e encolhida: fica nítida no rótulo
+	l.size = Vector2(44, 34); l.position = Vector2(-9.2, -23.5)
+
 static func _melhoria(root: Node, id: String, p: Array) -> void:
 	var t := _tex("props/bar_%s.png" % id)
 	if t == null: return
@@ -271,6 +298,7 @@ static func _room(id: String) -> Dictionary:
 		var tvs := ColorRect.new(); tvs.color = Color("4a9a5a"); tvs.position = tv.position + Vector2(3, 3); tvs.size = Vector2(24, 14)
 		root.add_child(tvs); tvs.name = "tv"; tv.name = "tv_caixa"
 		poe_melhorias(root)
+		poe_lata(root)
 	else:
 		wall(root, S.call(94, 40, 152, 74))      # bancada
 		wall(root, S.call(212, 52, 240, 100))    # mesa

@@ -40,7 +40,7 @@ static func pista(S, M, pid: String) -> void:
 static func bicicleta(S, M) -> void:
 	if GS.f("bike_dono_feito", false) or not GS.has("Bicicleta emprestada", "adilson"): return
 	GS.setf("bike_dono_feito", true)
-	await M.say("uelinton", "ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na terça e te emprestou. Tô fazendo entrega A PÉ desde terça! Perdi quatro quilos e dois clientes!")
+	await M.say("uelinton", "ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na segunda e te alugou. Tô fazendo entrega A PÉ desde segunda! Perdi quatro quilos e dois clientes!")
 	var c: int = await M.choose("adilson", "O Uélinton tá suado, bravo e segurando uma marmita fria.", [
 		{"t": "Devolver e pedir desculpa"},
 		{"t": "Propor sociedade: 'eu pedalo, você entrega'", "tag": "METE O LOUCO"}])
@@ -111,7 +111,9 @@ static func noite(S, M) -> bool:
 	GS.setf("bigode_raspado", false)
 	Sfx.music("truco")
 	Sfx.play("porta", -4)
-	await _anda(M, "beto", _R(128, 236), _R(128, 150), 60.0)
+	await preload("res://scripts/semana/fila_lata.gd").palco(M)
+	await _anda(M, "beto", _R(128, 236), _R(112, 112), 70.0)
+	if not M.auto and M.npc("beto") != null: preload("res://scripts/semana/beto_rondas.gd")._na_mao(M.npc("beto"), "letreiro")
 	await M.narrate("Domingo, oito da noite. O Beto do Rolo entra no bar com uma calculadora de feira e o letreiro 'BETO CELULARES & CAPINHAS' debaixo do braço. O bairro inteiro tá de plateia.")
 	await M.say("beto", "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito, porra!")
 	if salvo:
@@ -154,7 +156,7 @@ static func noite(S, M) -> bool:
 			await M.desfecho("O bar ficou (o bigode também)", "O Beto saiu chorando, com o letreiro debaixo do braço. O Fiado fez xixi no letreiro na saída. O bairro considerou isso o voto final.", {"pulso": 10, "moral": 6}, "noite da lata", "osvaldo")
 		"raspa":
 			GS.setf("bigode_raspado", true); _troca_cara(M)
-			await _anda(M, "genivaldo", _R(60, 200), _R(110, 112), 70.0)
+			await _anda(M, "genivaldo", _R(60, 210), _R(92, 122), 70.0)
 			Sfx.play("meme_trombone", -4)
 			for i in 3:
 				M.shake(2.0, 0.15); Sfx.play("meme_scratch", -10)

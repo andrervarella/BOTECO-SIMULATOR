@@ -267,5 +267,52 @@ func _ready() -> void:
 		ids.append(it[0])
 		if it[0] != "" and not ResourceLoader.exists("res://assets/audio/music/%s.ogg" % it[0]): rd.append(it[0])
 	ok(rd.is_empty() and ids.has("rubao80") and ids.has("rubao90") and ids.has("rubao2000"), "Rádio: toda música da lista existe e as 3 do Rubão estão nela %s" % [rd])
+	# 22/12 (noite): piada que não se repete, jornal, fila da lata e coerência da semana
+	GS.new_game(); GS.step = "semana"; GS.setf("dia", 3)
+	var f0: String = Variado.FALA.keys()[0]
+	var vis := [Variado.fala(f0), Variado.fala(f0), Variado.fala(f0)]
+	ok(vis[0] == f0 and vis[1] != f0 and vis[2] != vis[1], "fala repetida ganha outra versão da segunda vez em diante")
+	ok(Variado.FALA.values().all(func(L): return L.size() > 0) and Variado.CARTAO.values().all(func(L): return L.size() > 0), "nenhuma lista de variação vazia")
+	var saco := []
+	for k in 4: saco.append(Variado.sorteia("t_saco", 4))
+	var unico := {}
+	for k in saco: unico[k] = true
+	ok(unico.size() == 4 and Variado.sorteia("t_saco", 4) != saco[3], "sorteio só repete depois que todas saíram, e nunca em seguida")
+	GS.setf("vd_saco", JSON.parse_string(JSON.stringify(GS.f("vd_saco", {}))))
+	ok(Variado.sorteia("t_saco", 4) in [0, 1, 2, 3], "o sorteio sobrevive a salvar e carregar")
+	GS.setf("burrada", {"dia": 3, "quem": "tonhao", "t": "Teste", "moral": -9})
+	for k in 8:
+		var e: Dictionary = Jornal.edicao(3)
+		if "de o " in String(e["s"]) or "%" in String(e["s"]) or "{" in String(e["s"]) or ". o " in String(e["s"]): ok(false, "jornal com português torto: " + String(e["s"]))
+	ok(range(2, 7).all(func(d): return Jornal.AMANHA.has(d) and Jornal.CLASSI.has(d) and Jornal.TEMPO.has(d)), "o jornal tem gancho, classificado e tempo todo dia")
+	ok(range(3, 8).all(func(d): return BetoRondas.RESUMO.has(d)), "o Beto ronda o bar de quarta a domingo")
+	GS.setf("dom_m_3", 0); GS.setf("dom_m_6", 1); GS.setf("bike_socio", true); GS.setf("familia_pontos", 2); GS.setf("tr_padre", "bem"); GS.setf("tr_dentadura", "bem")
+	var fl: Array = FilaLata.escolhe(FilaLata.candidatos())
+	var soma := 0.0
+	for x in fl: soma += float(x[2])
+	ok(fl.size() == 4 and float(fl.back()[2]) > 0.0 and soma <= 30.0, "fila da lata: 4 vizinhos, termina pra cima e não salva o bar sozinha")
+	for k in 3: ok(ResourceLoader.exists("res://assets/props/cena/lata_%d.png" % k), "arte da lata existe: %d" % k)
+	var TRt = load("res://scripts/semana/trilha.gd")
+	GS.setf("tr_vassoura", "bem"); GS.setf("tr_quem_vassoura", "tonhao"); GS.current = "adilson"
+	ok("Tonhão" in String(TRt.eco_texto("dentadura")), "a trilha dá o crédito pra quem resolveu, não pra quem está jogando")
+	var todas_falas: Dictionary = JSON.parse_string(FileAccess.open("res://assets/audio/vox/falas.json", FileAccess.READ).get_as_text())
+	var sem := []
+	for p2 in todas_falas:
+		if todas_falas[p2] is Dictionary:
+			for t2 in todas_falas[p2]:
+				if not ResourceLoader.exists("res://assets/audio/vox/%s/%s.ogg" % [p2, todas_falas[p2][t2]]): sem.append(p2 + "/" + String(todas_falas[p2][t2]))
+	ok(sem.is_empty(), "toda fala do manifesto tem gravação " + str(sem))
+	# texto do balão mudou e o manifesto ficou pra trás = fala muda (aconteceu com o Uélinton)
+	var fonte := ""
+	for dir in ["res://scripts", "res://scripts/semana", "res://scripts/minigames", "res://scripts/ui"]:
+		for arq in DirAccess.get_files_at(dir):
+			if arq.ends_with(".gd"): fonte += FileAccess.open(dir + "/" + arq, FileAccess.READ).get_as_text()
+	var orfas := []
+	for p3 in todas_falas:
+		if todas_falas[p3] is Dictionary:
+			for t3 in todas_falas[p3]:
+				if not fonte.contains(String(t3).replace("\"", "\\\"")) and not fonte.contains(String(t3)): orfas.append(p3 + ": " + String(t3).left(50))
+	ok(orfas.is_empty(), "toda gravação do manifesto ainda tem um balão com o mesmo texto " + str(orfas))
+	GS.new_game()
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)

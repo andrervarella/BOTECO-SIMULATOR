@@ -135,9 +135,13 @@ func _virada_vida() -> String:
 		if pid != "osvaldo" and barriga(pid) == 0:
 			fome.append(String(GS.NAMES[pid]))
 	if fome.size() == 1:
-		linhas.append("A barriga do %s tá roncando mais alto que a caixa de som do Bira." % fome[0])
+		linhas.append(["A barriga do %s tá roncando mais alto que a caixa de som do Bira.", "A barriga do %s roncou tão forte que o Fiado respondeu.",
+			"O %s acordou com fome e tentou morder o próprio sonho. Era de creme."][Variado.sorteia("ronco1", 3)] % fome[0])
 	elif fome.size() > 1:
-		linhas.append("As barrigas do %s e do %s tão roncando em dueto, mais alto que a caixa de som do Bira." % [fome[0], fome[1]])
+		linhas.append(["As barrigas do %s e do %s tão roncando em dueto, mais alto que a caixa de som do Bira.",
+			"O estômago do %s ligou pro estômago do %s. Conversaram a noite toda. Reclamando.",
+			"%s e %s sonharam com o mesmo torresmo. Brigaram no sonho.",
+			"O %s e o %s não jantaram de novo. A Dona Cotinha ouviu daqui da rua e achou que era trovão."][Variado.sorteia("ronco2", 4)] % [fome[0], fome[1]])
 	return " ".join(linhas)
 
 func amizade() -> int: return int(GS.f("amizade", 55))
@@ -302,8 +306,10 @@ func resume() -> void:
 	var t: int = _f("turno")
 	await M.go_map(["rua", "oficina", "bar"][t], ["inicio", "porta", "porta"][t], false)
 	M.fader.color.a = 0
-	M.state = "play"
 	M.refresh_objective()
+	M.state = "busy"
+	await Jornal.recap(M)   # ficou uns dias sem jogar? lembra onde parou
+	M.state = "play"
 	if int(_f("acoes")) <= 0:
 		M.state = "busy"
 		await _fim_turno()
@@ -376,13 +382,6 @@ func _abertura(t: int) -> void:
 	if t == 0:
 		await ARCO.abre(self, M, d)
 	if t == 0 and d == 2: await Abre.terca(self, M)
-	var plantao := false
-	if t == 0 and d > 2:
-		var b: Dictionary = _f("burrada", {})
-		if int(b.get("dia", 0)) == d - 1 and b.has("t"):
-			plantao = true
-			Sfx.say("expedito", "plantao")
-			await M.narrate("PLANTÃO DO EXPEDITO, na porta da padaria: \"%s! O %s protagonizou ontem a cena do dia: '%s'! Tá todo mundo comentando!\"" % [["URGENTE", "BOMBA", "EXCLUSIVO"][randi() % 3], GS.NAMES.get(b["quem"], b["quem"]), b["t"]])
 	if t == 0: MO.aviso_bico()
 	if d == 4 and t == 0: GS.toast.emit("Campeonato de truco aberto no bar: fale com o Seu Firmino", "info")
 	if t == 2 and MO.evento_hoje() != "" and int(_f("evento_aviso", 0)) != d:
@@ -401,13 +400,7 @@ func _abertura(t: int) -> void:
 		await MO.velorio(self, M); TR.fecha(true)
 	if t == 1 and d == 7 and _f("var_inscrito", false) and not _f("var_jogado", false):
 		await MO.jogo(self, M)
-	if t == 0 and d > 2 and DP.LEMBRETE.has(d):
-		if d == 4: Sfx.say("beto", "medindo")
-		var lemb: String = DP.LEMBRETE[d]
-		if DP.falta() <= 0.0 and DP.LEMBRETE_BATEU.has(d): lemb = DP.LEMBRETE_BATEU[d]
-		# no máximo uma narração de aviso por manhã: se teve plantão do Expedito, o Beto vira aviso curto
-		if plantao: GS.toast.emit("O Beto do Rolo rondou o bar de novo. " + DP.barra() + "." + DP.ritmo(d), "info")
-		else: await M.narrate(lemb + " (" + DP.barra() + "." + DP.ritmo(d) + ")")
+	if t == 0 and d > 2: await BetoRondas.cena(M, d)   # o Beto ronda o bar, na tela (era um aviso escrito)
 	if t == 0 and d == 2:
 		await M.narrate("Adilson de manhã, Tonhão à tarde, Osvaldo à noite. 3 ações cada um. Conversar é de graça.")
 	if t == 0 and d == 7: await NL.bicicleta(self, M)
@@ -456,37 +449,20 @@ func _fim_turno() -> void:
 
 func _fim_dia() -> void:
 	var d: int = _f("dia")
+	if d >= 7:   # domingo não chega à meia-noite: às oito o Beto conta a lata
+		await M.fade_out()
+		await _final()
+		return
 	await ARCO.fecha(self, M, d)
 	await NL.zap_rosi(MO, M)
 	await MO.zap_tela(M)
-	await M.narrate(_boletim())
+	await Jornal.mostra(M, d)
 	await M.fade_out()
-	if d >= 7:
-		await _final()
-		return
 	_sf("dia", d + 1); _sf("turno", 0)
 	var manha := _virada_vida()
 	if manha != "":
 		await M.narrate(manha)
 	await _comecar_turno()
-
-func _boletim() -> String:
-	var espalhadas: Array = GS.f("fofocas_espalhadas", [])
-	Sfx.say("bira", "boletim")
-	var l := "BIRA FM, BOLETIM DA MEIA-NOITE: "
-	var novas: bool = espalhadas.size() > int(_f("boletim_n", 0))
-	_sf("boletim_n", espalhadas.size())
-	if novas:   # só repete fofoca no dia em que ela foi espalhada; senão fala da cena do dia
-		var ft: String = _fofoca(espalhadas[espalhadas.size() - 1])["t"]
-		l += "'Tá todo mundo comentando: " + ft.substr(0, 1).to_lower() + ft.substr(1) + "' "
-	else:
-		var bd: Dictionary = _f("burrada", {})
-		if int(bd.get("dia", 0)) == int(_f("dia")) and bd.has("t"):
-			l += "'O assunto de hoje no bairro foi um só: “%s”. Amanhã o Expedito conta o resto.' " % String(bd["t"])
-		else:
-			l += "'Nada de novo no bairro. Isso é que é notícia!' "
-	l += "(Fama de Malandro: %d • Amizade: %s • Fofoca: %s)" % [GS.fama, amizade_titulo(), fofoca_titulo_de(fofoca_pts())]
-	return l
 
 ## Lugar da missão atual (para o "!" no mapa do bairro).
 func objective_place() -> String:
@@ -696,7 +672,9 @@ func _npc_bar(pid: String) -> void:
 	if not pst.is_empty(): opts.insert(0, pst)
 	opts.append({"t": "Só passar e cumprimentar", "id": "nada"})
 	var vk: String = {"firmino": "senta", "gumercindo": "tche", "genivaldo": "sentimental", "naldo": "arranhado", "nelsinho": "rolo", "beto": "qualquer"}.get(pid, "")
-	var saud := _saudacao(pid)
+	var oi := _saudacao(pid)
+	var saud: String = oi[0]
+	if int(oi[1]) != 0: vk = Sfx.vox_do_texto(pid, Variado.OI.get(pid, ["", ""])[int(oi[1])]) if Variado.OI.has(pid) else ""   # voz = o que está escrito
 	if pid == "beto" and randi() % 2 == 0:   # bordão do Beto (22/12): "bem legal, fii"
 		vk = "bemlegal3"; saud = "Bem legal, fii. Faz uma proposta aí."
 	if vk != "": Sfx.say(pid, vk)
@@ -738,20 +716,11 @@ func _npc_bar(pid: String) -> void:
 			await _acao("botou sofrência no bar")
 		_: pass
 
-func _saudacao(pid: String) -> String:
-	var L := {
-		"firmino": ["Senta aí, minino. Ou vai ficar em pé que nem poste, sô?", "Uai, no meu tempo truco era trem sério. Hoje é trem sério também."],
-		"gumercindo": ["Bah, tchê! Chega mais que a cuia tá cheia.", "Deus anda devagar, mas tu tá parado mesmo."],
-		"genivaldo": ["Eu não tô bêbado... eu tô sentimental.", "Senta... me conta tua vida que eu esqueço a minha."],
-		"naldo": ["Meu coração é um disco arranhado, irmão. Toca a mesma dor.", "Hoje eu canto até a ex chorar."],
-		"nelsinho": ["Qual foi, meu camarada? Tenho um negócio da China. Da China de Caxias, malandro.", "Fala baixo que o Osvaldo tá olhando a caderneta."],
-		"beto": ["Faz uma proposta! Qualquer proposta!", "Tô pensando em vender a caminhonete. Pra mim mesmo."],
-		"tonhao": ["Fala, chefia. Se for cobrança, eu tô em reunião.", "Tô descansando a vista. Mecânico também é gente."],
-	}
-	var a: Array = L.get(pid, ["E aí?"])
+func _saudacao(pid: String) -> Array:
+	var o := Variado.oi(pid)
 	var ap := MO.apelido(GS.current)
-	if ap != "" and randf() < 0.45: return "Ó quem chegou: o %s! ...%s" % [ap, a[randi() % a.size()]]
-	return a[randi() % a.size()]
+	if ap != "" and randf() < 0.45: o[0] = "Ó quem chegou: o %s! ...%s" % [ap, o[0]]
+	return o
 
 # ------------------------------------------------------------------ FOFOCA
 func _fofocas_novas(me: String, fonte := "") -> Array:
@@ -1095,7 +1064,7 @@ func _lata_osvaldo() -> void:
 	var dias := maxi(0, 7 - int(_f("dia")))
 	var quando := "É HOJE que o Beto conta a lata" if dias == 0 else ("Falta 1 dia" if dias == 1 else "Faltam %d dias" % dias)
 	if _louco_pode("lata_osv"): opts.append({"t": String(LOUCO_MENU["lata_osv"][0]), "id": "__louco", "tag": "METE O LOUCO"})
-	var r := await _menu("osvaldo", "%s. %s. Quanto do caixa vai pra lata?" % [DP.barra(), quando], opts)
+	var r := await _menu("osvaldo", "%s. %s. %s" % [DP.barra(), quando, ["Quanto do caixa vai pra lata?", "A lata tá te olhando. Quanto vai?", "O Firmino fingiu que não tá contando junto. Quanto vai?", "Abre o caixa devagar, que ele range. Quanto vai?"][Variado.sorteia("lata_q", 4)]], opts)
 	if r == "__louco":
 		if await _louco_faz("lata_osv"):
 			_sf("lata_bar", DP.lata() + 6.0)
@@ -1163,7 +1132,17 @@ func _obra() -> void:
 		{"t": "Cobrar: quando é que essa obra termina?", "id": "cobrar", "tag": "PRESSÃO"},
 		{"t": "Dar adiantamento pro material (%s)" % GS.brl(VD.ADIANTAMENTO), "id": "adiant", "disabled": GS.c(me)["money"] < VD.ADIANTAMENTO and me != "osvaldo"},
 		{"t": "Deixar o homem descansar na rede", "id": "nada"}]
-	var id := await _menu_l("vardeci", "vardeci", ("A obra tá em %d%%. %s E aí, vai ajudá ou vai fiscalizá?" % [VD.pct(), CA.linha_hud()]), opts, "__louco")
+	var ok_kit := CA.opcao_vendinha()
+	if not ok_kit.is_empty():
+		ok_kit["t"] = "Mandar buscar %s no Zizico (%s, não gasta ação)" % [CA.prox()["kit"], GS.brl(float(CA.prox()["preco"]))]
+		opts.insert(0, ok_kit)
+	var id := await _menu_l("vardeci", "vardeci", ("Obra em %d%%. %s %s" % [VD.pct(), CA.linha_hud(), ["E aí, vai ajudá ou vai fiscalizá?", "O senhor manda, eu cochilo.", "Diga lá, que eu tô quase acordado.",
+		"Fala rápido, que o cimento seca. Mentira, num fiz cimento.", "Hoje eu tô animado. Aproveita, que passa."][Variado.sorteia("obra_q", 5)]]), opts, "__louco")
+	if id == "casa_kit":
+		await CA.compra_na_obra(self, M)
+		await CA.tenta_subir(self, M)
+		_fundo_fora(); Sfx.theme(""); M.state = "play"
+		return
 	match id:
 		"nada":
 			await M.say(me, ["Vou deixar. Se eu acordar ele, ele cobra hora extra.", "Bom descanso, Vardeci. Tu merece. De algum jeito."][randi() % 2])
@@ -1426,7 +1405,7 @@ func _escolher_aposta(pid: String, contra: String) -> float:
 		{"t": "Valendo a rodada do bar (R$ 30)", "id": "30", "tag": "METE O LOUCO"}]
 	if VT.tem(pid, "aposta"): opts.append({"t": "Aposta de gente grande (R$ 50)", "id": "50"})
 	else: opts.append({"t": "Aposta de gente grande (R$ 50): abre no nível %d" % VT.nivel_de(pid, "aposta"), "id": "50", "disabled": true})
-	var id := await _menu(pid, "Quanto vale essa contra o %s?" % contra, opts)
+	var id := await _menu(pid, ["Quanto vale essa contra o %s?", "O %s estalou os dedos. Um não voltou pro lugar. Quanto vale?", "O %s pediu pra ver o dinheiro antes. Quanto vale?", "O bar encostou pra ver você e o %s. Quanto vale?"][Variado.sorteia("ap_q", 4)] % contra, opts)
 	return float(id) * (1.5 if int(_f("dia")) == 5 else 1.0)
 
 func _mao(pid: String) -> int:
@@ -1472,17 +1451,23 @@ func _resultado_aposta(me: String, win: bool, valor: float, jogo: String, contra
 		_inc("st_apostas_g")
 		var t := ["%s pagou chorando e ainda pediu pra dividir em três vezes." % contra,
 			"%s pagou com moeda de 5 centavos. Contou uma por uma. Demorou meia hora." % contra,
-			"%s disse que a mesa tava torta. A mesa tá torta desde 1987, pra todo mundo." % contra]
-		await M.desfecho("Ganhou, levou", t[randi() % t.size()], {asp: 15, "moral": 5})
+			"%s disse que a mesa tava torta. A mesa tá torta desde 1987, pra todo mundo." % contra,
+			"%s pagou, foi no banheiro e voltou pedindo emprestado o que tinha acabado de pagar." % contra,
+			"%s pediu revanche, depois recontagem, depois um copo d'água." % contra,
+			"%s jurou que deixou você ganhar. Deixou, sim: deixou o dinheiro." % contra]
+		await M.desfecho("Ganhou, levou", t[Variado.sorteia("ap_g", t.size())], {asp: 15, "moral": 5})
 	else:
 		if contra == "Seu Firmino": Sfx.say("firmino", "pagou")
 		_pagar(me, valor, "", "aposta perdida")
 		_inc("st_apostas_p")
 		var t2 := ["%s comemorou subindo na cadeira. A cadeira não aguentou. Mas a grana é dele." % contra,
 			"Perdeu e ainda tem que ouvir o %s contar essa vitória até o Natal." % contra,
-			"O %s pediu pro Bira anunciar o resultado. Anunciou. Duas vezes." % contra]
+			"O %s pediu pro Bira anunciar o resultado. Anunciou. Duas vezes." % contra,
+			"%s beijou a nota, guardou na meia e calçou o sapato de volta. A nota sofreu." % contra,
+			"O Fiado latiu bem na hora. Essa vai ser a sua versão oficial.",
+			"%s agradeceu pela aula. Quem deu a aula foi ele." % contra]
 		Sfx.play("fracasso", -2)
-		await M.desfecho("Perdeu, pagou", t2[randi() % t2.size()], {asp: 5, "moral": -5})
+		await M.desfecho("Perdeu, pagou", t2[Variado.sorteia("ap_p", t2.size())], {asp: 5, "moral": -5})
 
 # ------------------------------------------------------------------ ADILSON
 ## Del Rey no pátio do guincho: até resgatar, a conversa na oficina é sobre isso.
@@ -1669,7 +1654,7 @@ func _falar_osvaldo() -> void:
 			opts.insert(1, {"t": "Varrer o bar em troca de um PF (bico de graça)", "id": "varrer"})
 		if not DP.salvo(): opts.insert(0, {"t": "Botar dinheiro na lata: salvar o bar", "id": "lata", "tag": "SALVE O BAR"})
 		opts.append({"t": "Só dar bom dia", "id": "nada"})
-		var id := await _menu_l("bar_adilson", "osvaldo", "Bom dia é de graça. O resto é na caderneta. Tua conta: %s." % GS.brl(dv), opts)
+		var id := await _menu_l("bar_adilson", "osvaldo", ["Bom dia é de graça. O resto é na caderneta. Tua conta: %s.", "Senta, mas não encosta na parede, que a tinta é fiado. Tua conta: %s.", "Olha quem veio. A caderneta também sentiu saudade: %s.", "Fala baixo que o freezer tá dormindo. Tua conta: %s."][Variado.sorteia("oi_osv", 4)] % GS.brl(dv), opts)
 		match id:
 			"lata":
 				await _lata_deposito("adilson")
@@ -1874,14 +1859,9 @@ func _baile() -> void:
 	await _acao("dançou flashback no bar")
 
 func _conselho() -> void:
-	var L := [
-		["Tchê, mulher e carro: quanto mais tu mexe, mais estraga.", {"paciencia" if GS.current == "osvaldo" else "moral": 8}],
-		["Bah, quem empresta dinheiro pra amigo perde os dois. Eu perdi três.", {"moral": 8}, "empresta"],
-		["O segredo do churrasco é o mesmo da vida: muito sal e ninguém mexendo no teu fogo.", {"moral": 8}],
-	]
-	var x: Array = L[randi() % L.size()]
-	await M.say("gumercindo", x[0], x[2] if x.size() > 2 else "")
-	await M.desfecho("Sabedoria de galpão", "Você não entendeu nada, mas saiu se sentindo mais sábio. E com cheiro de fumaça.", x[1])
+	var x: Array = Variado.CONSELHO[Variado.sorteia("conselho", Variado.CONSELHO.size())]
+	await M.say("gumercindo", String(x[0]), String(x[2]))
+	await M.desfecho("Sabedoria de galpão", String(x[1]), {"paciencia" if GS.current == "osvaldo" else "moral": 8})
 	await _acao("ouviu um conselho de gaúcho")
 
 # ------------------------------------------------------------------ TONHÃO
@@ -2292,8 +2272,13 @@ func _fofoca_final() -> void:
 
 func _final() -> void:
 	GS.step = "fim_semana"
-	await _fofoca_final()
-	await _vaquinha_final()
+	M.state = "busy"
+	await M.go_map("bar", "porta", false, false)
+	M.state = "busy"
+	await M.fade_in()
+	await FilaLata.cena(self, M)     # sete e meia: o bairro, conforme o que você fez
+	await _vaquinha_final()          # quinze pras oito
+	await _fofoca_final()            # o Beto chegando
 	var bar_salvo := DP.salvo()
 	var adf: float = GS.fiado.get("Adilson", 0.0)
 	var moral := 0
@@ -2323,12 +2308,9 @@ func _final() -> void:
 		"MAIS UM DOMINGO NO BAIRRO": ["Ninguém ficou rico, ninguém foi preso, o Del Rey funciona às terças. O bar fecha às duas, reabre às duas e cinco. O bairro segue lindo.", "res://assets/endings/desfecho_truco_vitoria.jpg"],
 	}
 	_sf("final_nome", nome)
-	M.state = "busy"
-	await M.go_map("bar", "porta", false, false)
-	M.state = "busy"
-	await M.fade_in()
 	# NOITE DA LATA: o confronto com o Beto (e o bigode) decide se o bar fica
 	bar_salvo = await NL.noite(self, M)
+	M.cam_alvo = Vector2.INF
 	nome = nome_sem_despejo if bar_salvo else "BETO CELULARES & CAPINHAS"
 	var txt: String = FINAIS[nome][0]
 	var art: String = FINAIS[nome][1]
@@ -2347,6 +2329,7 @@ func _final() -> void:
 	M.DESFECHO_ART_EXTRA[nome] = art
 	await M.desfecho(nome, txt, {}, "final da semana", "adilson")
 	await NL.epilogos(self, M)
+	await Jornal.mostra(M, 7, true)
 	await MO.caderneta_tela(M)
 	GS.save_game()
 	M.menus.open_ending(_linhas_final(), "FIM DA SEMANA")
@@ -2354,10 +2337,32 @@ func _final() -> void:
 func _plural(n: int, um: String, varios: String) -> String:
 	return "%d %s" % [n, um if n == 1 else varios]
 
+## O que o jogador não viu nesta semana (até 3 pistas, sem entregar o segredo): motivo pra jogar de novo.
+func _ficou_pra_proxima() -> Array:
+	var L := []
+	if NL.pistas() < 2: L.append("O Firmino e o Genivaldo sabem uma coisa sobre o Beto. Ninguém terminou de perguntar.")
+	if not _f("brasilia_firmino", false) and NL.pistas() >= 2: L.append("Você sabia da Brasília e guardou o segredo na hora errada.")
+	if CA.nivel() < CA.max_nivel(): L.append("A casa do Adilson parou no nível %d de %d. O Vardeci diz que tá quase." % [CA.nivel(), CA.max_nivel()])
+	if not _f("sandra_ok", false): L.append("A Sandra Furacão dançou com outro. A vassoura ainda pergunta por você.")
+	if not _f("bike_socio", false): L.append("Dava pra terminar o domingo dono de uma firma de entregas. Com processo e tudo.")
+	if not _f("candidato", false): L.append("O Osvaldo podia ter virado candidato. O bairro tava bêbado o suficiente.")
+	if int(_f("desc_lendas", 0)) == 0: L.append("O Tonhão ainda não inventou uma desculpa lendária.")
+	if TR.res("campeonato") == "": L.append("O campeonato de dança do Bira ficou sem você. Tem gente aliviada.")
+	if L.size() > 3:
+		var out := []
+		for i in 3: out.append(L.pop_at(randi() % L.size()))
+		return out
+	return L
+
 func _linhas_final() -> Array:
 	var adf: float = GS.fiado.get("Adilson", 0.0)
 	var lines := []
 	lines.append("FINAL: " + String(_f("final_nome", "")))
+	var falta := _ficou_pra_proxima()
+	if falta.size() > 0:
+		lines.append("FICOU PRA PRÓXIMA SEMANA:")
+		for x in falta: lines.append("   • " + String(x))
+	lines.append(" ")
 	lines.append(ARCO.linha_final())
 	lines.append(CT.linha_final())
 	lines.append(VN.linha_final())

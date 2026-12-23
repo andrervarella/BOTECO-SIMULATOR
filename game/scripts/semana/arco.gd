@@ -11,7 +11,7 @@ const TR := preload("res://scripts/semana/trilha.gd")
 const CAPS := {
 	2: {"m": "arrumar o 1º bico", "n": 1, "t": "Largado com a mala", "img": "cap1_largado",
 		"meta": "Arrumar o primeiro bico. Qualquer dinheiro que entrar hoje conta.",
-		"intro": "Terça. A ex ficou com a casa, a geladeira e o cachorro. O Adilson ficou com uma mala, um sofá emprestado na pensão e uma bicicleta que nem é dele."},
+		"intro": "Terça. A ex ficou com a casa, a geladeira e o cachorro. O Adilson ficou com uma mala, um barraco de lona no terreno que era do avô e uma bicicleta que nem é dele."},
 	3: {"m": "fazer R$ 30 hoje", "n": 2, "t": "Bico é bico", "img": "cap2_bico",
 		"meta": "Fazer R$ 30 hoje: obra do Vardeci, corrida de Del Rey, aposta... vale tudo.",
 		"intro": "Quarta. Currículo do Adilson: dirige Del Rey, carrega tijolo, sabe abrir cerveja com isqueiro. Hora de usar tudo."},
@@ -60,7 +60,7 @@ static func fecha(S, M, dia: int) -> void:
 		2:
 			ok = ganho > 0.0
 			if ok: await M.desfecho("Primeiro salário", "%s no bolso. O Adilson comprou um pastel e uma esperança. A esperança veio sem recheio." % GS.brl(ganho), {"moral": 5, "coragem": 5}, "", "adilson")
-			else: await M.desfecho("Desempregado de carteirinha", "Passou o dia procurando bico. Achou três chicletes no sofá da pensão e um boleto da ex.", {"moral": -3}, "", "adilson")
+			else: await M.desfecho("Desempregado de carteirinha", "Passou o dia procurando bico. Achou três chicletes embaixo do colchão do barraco e um boleto da ex.", {"moral": -3}, "", "adilson")
 		3:
 			ok = ganho >= 30.0
 			if ok: await M.desfecho("Bico é bico", "Fez %s num dia só. O Vardeci quis cobrar comissão de 'mestre do bico'. O Adilson disse que o mestre era ele. Os dois foram dormir ofendidos." % GS.brl(ganho), {"labia": 10, "moral": 5}, "", "adilson")
@@ -84,7 +84,7 @@ static func capitulos_ok() -> int:
 ## Linha para o final da semana.
 static func linha_final() -> String:
 	var n := capitulos_ok()
-	var t: String = ["Recomeço? Ainda não. Mas o sofá da pensão já tem o formato dele.",
+	var t: String = ["Recomeço? Ainda não. Mas o colchão do barraco já tem o formato dele.",
 		"Recomeço torto, mas recomeço. Igual a parede do Vardeci.",
 		"Metade da vida no lugar. A outra metade tá na caderneta.",
 		"Quase lá: carro, bico e coração pegando no tranco.",
@@ -159,7 +159,7 @@ static func _sandra(S, M) -> void:
 			else: await M.say("adilson", "Ela disse que o pai dela é pastor. E que o meu motor é problema meu.", "v19_06")
 		_:
 			ok = randf() < 0.5 + 0.08 * GS.attr("adilson", "moral")
-			await M.say("adilson", "Sandra, vou ser sincero: tô quebrado, durmo num sofá e meu carro foi guinchado ontem. Mas dois pra lá, dois pra cá eu ainda sei.", "v19_07")
+			await M.say("adilson", "Sandra, vou ser sincero: tô quebrado, durmo numa obra e meu carro foi guinchado ontem. Mas dois pra lá, dois pra cá eu ainda sei.", "v19_07b")
 			if ok: await M.say("adilson", "Ela disse que homem sincero no bairro é mais raro que fiado pago. Hoje à noite tem flashback!", "v19_08")
 			else: await M.say("adilson", "Ela disse que sinceridade demais também assusta. E foi comprar pão.", "v19_09")
 	GS.setf("sandra_ok", ok)

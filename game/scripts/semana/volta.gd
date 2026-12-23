@@ -196,7 +196,7 @@ static func lata_roubada(S, M) -> void:
 		P.grita(M, M.player, "A LATA!", 1.2, Color("ff9d6b"))
 		M.shake(5, 0.4)
 		for pt in [P.R(140, 140), P.R(60, 215)]: await P.vai(f, pt, 200.0)
-	await M.narrate("O FIADO PEGOU A LATA! Tá cheirando a linguiça desde o pagode, e agora ele tá dando volta no bar com ela na boca.")
+	await M.narrate("O FIADO PEGOU A LATA! A lata passou a semana do lado da estufa e pegou cheiro de linguiça. Agora ele tá dando volta no bar com ela na boca.")
 	var opts := [
 		{"t": "Correr atrás dele", "tag": "METE O LOUCO"},
 		{"t": "Trocar por um espeto de linguiça (R$ 8)"}]

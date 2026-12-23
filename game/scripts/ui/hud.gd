@@ -182,7 +182,7 @@ func refresh() -> void:
 	var ap: String = String(GS.f("apelido_" + pid, ""))
 	name_l.text = GS.NAMES[pid]
 	lvl_l.text = "Nv. %d" % ch["level"]
-	title_l.text = GS.title(pid) if ap == "" else "vulgo \"%s\"" % ap
+	title_l.text = GS.title(pid) if ap == "" else "vulgo \"%s\"" % ap.replace("\"", "")
 	var pr := GS.xp_progress(pid)
 	# a barra enche deslizando (nunca troca o número de uma vez); se subiu de nível, recomeça do zero
 	if xp_bar.max_value != pr[1] or pr[0] < xp_bar.value:
