@@ -12,5 +12,6 @@ Só ideias: nada aqui foi aprovado nem construído. Usar a mecânica, nunca arte
 | Pixel Flow (celular, US$ 125 mi) | Escolher a ordem de peças coloridas que limpam um desenho | **Engradado na ordem**: mandar garrafa certa pra esteira/caixa sem travar os espaços. |
 | All in Hole / Hole It (celular) | Buraco que cresce engolindo tudo | **O buraco da rua**: o buraco que a prefeitura nunca tapa vai engolindo cone, moto, carro, o Prefeito. |
 | Gossip Harbor (celular, top 5 em receita no Brasil) | Juntar 2 iguais e virar 1 melhor + fofoca/história | **Junta-junta do balcão**: juntar petiscos pra atender pedido. |
+| Projeto Grau 2 (celular, 2º no Brasil na lista de downloads) | Empinar moto e segurar o equilíbrio | **Grau do Uélinton**: entregar marmita empinando sem derrubar a feijoada. |
 
-Prioridade sugerida: 1) buraco da rua, 2) camaleão do fiado, 3) pesca no corgo. Uma por vez, testada no Android.
+Prioridade sugerida: 1) buraco da rua, 2) camaleão do fiado, 3) grau do Uélinton. Uma por vez, testada no Android.
