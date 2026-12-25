@@ -187,6 +187,7 @@ func exit_blocked(from: String, to: String) -> String:
 	return ""
 
 func label_for(id: String) -> String:
+	if id == "lugar": return "Meu lugar" if Lugar.visto > 0 else ""
 	var s := GS.step
 	if s == "semana":
 		var l: String = semana.label_for(id)
@@ -266,6 +267,7 @@ func on_enter(map: String) -> void:
 
 # =============================================================== INTERAÇÕES
 func interact(id: String) -> void:
+	if id == "lugar": await Lugar.olha(M); return
 	var me := GS.current
 	if GS.step == "semana":
 		if await semana.interact(id): return

@@ -205,6 +205,20 @@ static func _lata_nivel(s: Sprite2D) -> void:
 	l.scale = Vector2(0.42, 0.42)   # letra desenhada grande e encolhida: fica nítida no rótulo
 	l.size = Vector2(44, 34); l.position = Vector2(-9.2, -23.5)
 
+## Lugar cativo do jogador (status por tempo de jogo): o móvel muda conforme o nível.
+static func lugar_pos() -> Vector2: return Lugar.POS * K
+static func poe_lugar(root: Node) -> void:
+	Lugar.carrega()
+	var n := Lugar.visto
+	if n <= 0: return
+	var s := root.get_node("ysort").get_node_or_null("lugar") as Sprite2D
+	if s == null:
+		s = Sprite2D.new(); s.name = "lugar"; s.centered = false; s.offset = Vector2(-32, -60); s.position = lugar_pos()
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		root.get_node("ysort").add_child(s)
+		wall(root, Rect2(lugar_pos() + Vector2(-18, -14), Vector2(36, 14)))
+	s.texture = Lugar.arte(n)
+
 static func _melhoria(root: Node, id: String, p: Array) -> void:
 	var t := _tex("props/bar_%s.png" % id)
 	if t == null: return
@@ -299,6 +313,8 @@ static func _room(id: String) -> Dictionary:
 		root.add_child(tvs); tvs.name = "tv"; tv.name = "tv_caixa"
 		poe_melhorias(root)
 		poe_lata(root)
+		poe_lugar(root)
+		spots.append({"id": "lugar", "pos": lugar_pos() + Vector2(0, -24), "label": "Meu lugar"})
 	else:
 		wall(root, S.call(94, 40, 152, 74))      # bancada
 		wall(root, S.call(212, 52, 240, 100))    # mesa

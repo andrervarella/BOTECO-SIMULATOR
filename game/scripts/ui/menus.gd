@@ -299,6 +299,8 @@ func _page_missao() -> Control:
 
 func _page_hab() -> Control:
 	var r := _scroll(); var v: VBoxContainer = r[1]
+	Lugar.carrega()
+	v.add_child(Lugar.faixa_ficha())
 	var fl := GS.fama_level()
 	var nxt_f: String = ("faltam %d pra \"%s\"" % [GS.FAMA_LEVELS[fl] - GS.fama, GS.FAMA_TITLES[fl]]) if fl < GS.FAMA_LEVELS.size() else "topo!"
 	_wl(v, "FAMA DE MALANDRO (você, jogador): %s" % GS.fama_title(), 15, UiTheme.YELLOW)
@@ -477,6 +479,7 @@ func _share_compose() -> Control:
 	var linhas: Array = sem.stats_share() if GS.flags.has("dia") else [
 		"Adilson: %s" % GS.title("adilson"), "Tonhão: %s" % GS.title("tonhao"), "Seu Osvaldo: %s" % GS.title("osvaldo")]
 	for l in linhas: mk.call(l, 36, UiTheme.CREAM)
+	if Lugar.visto > 0: mk.call("Lugar no bar: %s (%s de boteco)" % [Lugar.status(), Lugar.tempo()], 36, UiTheme.YELLOW)
 	mk.call("BOTECO SIMULATOR", 40, UiTheme.ORANGE)
 	return root
 

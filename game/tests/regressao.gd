@@ -56,6 +56,22 @@ func _ready() -> void:
 	GS.chars["adilson"]["level"] = 5
 	ok(is_equal_approx(Vantagens.soma("adilson", "desconto"), 0.10) and Vantagens.soma("adilson", "acao") == 1.0 and Vantagens.tem("adilson", "aposta"), "nível 5 do Adilson: desconto, aposta e +1 ação")
 	GS.new_game()
+	# Meu Lugar no Bar (25/12): status por tempo de jogo
+	Lugar.teste = true; Lugar.carrega()
+	ok(Lugar.nivel_de(599) == 0 and Lugar.nivel_de(600) == 1 and Lugar.nivel_de(1800) == 2 and Lugar.nivel_de(99999999) == Lugar.NIVEIS.size() - 1, "lugar: sobe aos 10 min, 30 min e para no último")
+	for i in range(1, Lugar.NIVEIS.size()): ok(ResourceLoader.exists("res://assets/ui/lugar/lugar_%d.png" % i), "lugar: tem arte do nível %d" % i)
+	var fm = _FalsoMain.new(); var rl = Lugar.Relogio.new(); rl.M = fm
+	Lugar.seg = 0.0; Lugar.visto = 0
+	for i in 200: rl.passo(1.0)
+	ok(Lugar.seg <= Lugar.PARADO and Lugar.seg > 40.0, "lugar: sem tocar na tela o relógio para")
+	fm.state = "title"; rl.parado = 0.0; var sg := Lugar.seg; rl.passo(1.0)
+	ok(is_equal_approx(sg, Lugar.seg), "lugar: na tela de título não conta")
+	fm.state = "busy"
+	for i in 700: rl.parado = 0.0; rl.passo(1.0)
+	ok(Lugar.nivel() == 1 and Lugar.visto == 0, "lugar: em cena conta o tempo, mas o cartão espera")
+	GS.new_game()
+	ok(Lugar.seg > 600.0, "lugar: jogo novo não apaga o tempo de boteco")
+	rl.free(); Lugar.seg = 0.0
 	# 3) conserto: segura com a esquerda, puxa com a direita (agulha no verde aperta; fora dele esquenta)
 	var C = load("res://scripts/minigames/conserto.gd")
 	var mg = C.new("teste", 3, 3)
@@ -396,3 +412,13 @@ func _ready() -> void:
 	GS.new_game()
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)
+
+
+class _FalsoMain extends RefCounted:
+	var state := "busy"
+	var auto := false
+	var demo := false
+	var touch = null
+	var sessao := 0
+	var _mostrando_nivel := false
+	var _niveis := []
