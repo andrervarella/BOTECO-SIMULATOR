@@ -1,8 +1,8 @@
 # Série de curtos do Boteco Simulator (25/12/2026)
-Referência estudada: @1936oficial (Boss Rush de folclore). 142 Reels lidos (números públicos), 9 assistidos cena a cena. Usar a FÓRMULA, nunca texto, arte ou clipes dele.
+Referência estudada: @1936oficial (Boss Rush de folclore). 142 Reels lidos (números públicos), 11 analisados cena a cena. Usar a FÓRMULA, nunca texto, arte ou clipes dele.
 
 ## O que os números dizem
-- Mediana ~2,2 mil plays. Só 8 de 142 passaram de 10 mil; 7 vídeos fazem a maior parte das views. É volume + repetir o que pega.
+- Mediana ~2,2 mil plays. Só 8 de 142 passaram de 10 mil; 7 vídeos fazem 55% das views. É volume + repetir o que pega.
 - Maiores: "isso nem encostou em mim" (hitbox) 173 mil; "e se eu juntasse..." no liquidificador 78 mil; "boss difícil x injusto" 71 mil; "e se existisse um Cuphead brasileiro" 33 mil; "tem uma coisa que não vou colocar, nem se pedirem" 25 mil; "vai ter pra celular? não" 17 mil; "antes e depois da IA" 12,5 mil.
 - Mesmo tema, gancho diferente: "um jogo é obrigado a ter modo fácil?" 1,9 mil x "não vou colocar, nem se pedirem" 25 mil.
 - Fracos: opinião sobre outros jogos, GTA VI, data de lançamento, sinopse (em geral 0,6 a 3 mil).
