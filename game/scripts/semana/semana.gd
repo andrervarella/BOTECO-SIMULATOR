@@ -1096,14 +1096,14 @@ func _obra() -> void:
 	_fundo_cena("res://assets/ui/cenas/obra_casa.png")
 	if VD.pronta() and CA.nivel() >= CA.max_nivel():
 		Sfx.say("vardeci", "pronta")
-		await M.say("vardeci", "A obra tá entregue, patrão. Agora é só manutenção. Já começô a caí o reboco, mas é normar, é a casa respirano.")
+		await M.say("vardeci", "A obra tá intregue, patrão. Agora é só manutenção. Os reboco já cumeçaro a caí, mas é normar. É a casa suspirano.")
 		_fundo_fora(); Sfx.theme(""); M.state = "play"
 		return
 	var chave := "%d_%d" % [int(_f("dia", 1)), int(_f("turno"))]
 	if _f("obra_turno", "") == chave:
 		var zi := randi() % 2
 		Sfx.say("vardeci", ["almoco", "rede"][zi])
-		await M.say("vardeci", ["Agora num dá, que eu tô no horário do armoço. Começô às nove.", "Zzz... tô conferino o prumo da rede, patrão... zzz."][zi])
+		await M.say("vardeci", ["Agora num dá, que eu tô no horáro do armoço. Cumeçô às nove.", "Zzz... tô cunferino o prumo da rede, patrão... zzz."][zi])
 		_fundo_fora(); Sfx.theme(""); M.state = "play"
 		return
 	Sfx.say("vardeci", "oi_" + me)
@@ -1127,7 +1127,7 @@ func _obra() -> void:
 		if me == pagou: broncas.append("...Vardeci. Eu te dei dinheiro pra comprar a coisa CERTA.")
 		await M.say(me, broncas[randi() % broncas.size()])
 		Sfx.say("vardeci", "intencao")
-		await M.say("vardeci", "Materiar é materiar, patrão. O importante é a intenção.")
+		await M.say("vardeci", "Materiar é tudo ingual, patrão. O emportante é a intenção.")
 	var opts := [
 		{"t": "Pegar um bico de servente: assentar tijolo", "id": "bico"},
 		{"t": "Cobrar: quando é que essa obra termina?", "id": "cobrar", "tag": "PRESSÃO"},
@@ -1137,8 +1137,8 @@ func _obra() -> void:
 	if not ok_kit.is_empty():
 		ok_kit["t"] = "Mandar buscar %s no Zizico (%s, não gasta ação)" % [CA.prox()["kit"], GS.brl(float(CA.prox()["preco"]))]
 		opts.insert(0, ok_kit)
-	var id := await _menu_l("vardeci", "vardeci", ("Obra em %d%%. %s %s" % [VD.pct(), CA.linha_hud(), ["E aí, vai ajudá ou vai fiscalizá?", "O senhor manda, eu cochilo.", "Diga lá, que eu tô quase acordado.",
-		"Fala rápido, que o cimento seca. Mentira, num fiz cimento.", "Hoje eu tô animado. Aproveita, que passa."][Variado.sorteia("obra_q", 5)]]), opts, "__louco")
+	var id := await _menu_l("vardeci", "vardeci", ("Obra em %d%%. %s %s" % [VD.pct(), CA.linha_hud(), ["E aí, vai ajudá ou vai fiscolizá?", "O sinhô manda, eu cuchilo.", "Diga lá, que eu já tô quaje acordado.",
+		"Fala ligero, que os cimento seca. Mintira, nem fiz cimento.", "Hoje nóis tá animado. Aproveita, que passa."][Variado.sorteia("obra_q", 5)]]), opts, "__louco")
 	if id == "casa_kit":
 		await CA.compra_na_obra(self, M)
 		await CA.tenta_subir(self, M)
@@ -1152,7 +1152,7 @@ func _obra() -> void:
 		"bico":
 			_sf("obra_turno", chave)
 			Sfx.say("vardeci", "supervisiono")
-			await M.say("vardeci", "Pega a colher e assenta aí. Eu supervisiono daqui da rede, que é onde o mestre fica.")
+			await M.say("vardeci", "Pega a cuié e assenta aí. Eu supervisoro daqui da rede, que é donde os mestre fica.")
 			var asp := VD.asp(VD.ASP_BICO, me)
 			var r: Dictionary = await M.run_minigame(Tijolo.new("Assentar tijolo no prumo", GS.attr(me, asp)))
 			var n: int = r.get("score", 0)
@@ -1164,7 +1164,7 @@ func _obra() -> void:
 				GS.add_money(paga, me, "bico na obra do Vardeci")
 				Sfx.play("moedas", -4)
 			Sfx.say("vardeci", "comissao")
-			await M.say("vardeci", "Bom serviço! A outra metade é a comissão do mestre. O mestre sô eu.")
+			await M.say("vardeci", "Bão silviço! As otra metade é a comissão do mestre. O mestre sô eu.")
 			if paga > 0: GS.toast.emit("Você ganhou %s (metade foi de 'comissão')" % GS.brl(paga), "money")
 			if r.get("caidos", 0) >= 3:
 				await M.desfecho("Desabou", "A fiada caiu inteira no pé do Vardeci. Ele disse que foi o vento. Não ventava. O Fiado latiu pra parede, em protesto.", {asp: 2, "moral": -3})
@@ -1203,7 +1203,7 @@ func _obra() -> void:
 			_sf("obra_material", true); _sf("obra_material_quem", me)
 			_obra_add(10)
 			Sfx.say("vardeci", "loja")
-			await M.say("vardeci", "Valeu, patrão! Vô na loja agora. Pode deixá que eu sei exatamente o que comprá. Mais ou menos.")
+			await M.say("vardeci", "Brigado, patrão! Vô na loja agora. Pó dexá que eu sei certim o que é pra mim comprá. Mais ou menas.")
 			await M.desfecho("Adiantamento", "O Vardeci saiu de bicicleta com o teu dinheiro e uma lista escrita no papel do pão. Volta 'já já'. Ninguém sabe quando é já já.", {"moral": 1})
 	await CA.tenta_subir(self, M)
 	if VD.pronta() and CA.nivel() >= CA.max_nivel() and not _f("obra_entregue", false):

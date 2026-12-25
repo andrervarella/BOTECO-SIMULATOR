@@ -133,3 +133,6 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # 23/12 19h30: bc_* (balcão), 70 falas: genivaldo, gumercindo, firmino, naldo, nelsinho, tonhao, beto, jurandir, padre, bira, zuleide, uelinton, expedito, lourival. Tom conferido contra as falas antigas de cada um. nelsinho/bc_bom, nelsinho/bc_ruim e gumercindo/bc_bom regravadas mais calmas.
 # 23/12 20h: zuleide bz_* (6), genivaldo cm00-11 (12), adilson pe00-01, trigemeos cg1-4 (mesma receita: uelinton + rubberband), nas vozes aprovadas.
 # moreira (Sargento Moreira, NOVO, ainda sem aprovação do André) = RGbeQtiShYRDVCrd9b9w (biblioteca "Sergio Funny", era do Severino, fora do jogo) + rubberband pitch=0.72 formant=shifted (sg5 sem mudança). 8 falas sg0-7.
+
+# 25/12: Vardeci (pedreiro) reescrito e regravado inteiro (50 falas) falando MUITO mais errado (pobrema, tequinologia, sindicado, nóis fizemo, pra mim fazê), a pedido do André.
+# MESMA voz aprovada 1iqz4vx5bbhE216RFB4P, eleven_v4, 2 takes, escolhido o mais perto do tom antigo. Texto do balão = texto falado. Fala nova dele: seguir este jeito.

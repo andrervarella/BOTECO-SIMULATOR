@@ -7,18 +7,18 @@ class_name Variado
 const FALA := {
 	# Vardeci
 	"Ô patrão! Chegou na hora. Tô fazendo a medição da obra de zóio fechado. É técnica nova, vi na televisão.": [
-		"Patrão! Chegô cedo. Eu também cheguei. Na rede.",
-		"Num repara a bagunça, patrão. A bagunça é a obra."],
+		"Patrão! O sinhô chegô cedo. Nóis também cheguemo. Na rede.",
+		"Num arrepara as bagunça, patrão. As bagunça é a obra."],
 	"Tonhão! Tu que é mecânico: betonera pega no tranco? Porque a minha só pega rezando.": [
-		"Tonhão! Impresta a chave treze? A minha eu usei de prumo e caiu dentro da parede.",
+		"Tonhão! Mimpresta a chave treze? A minha eu usei de prumo e ela caiu pra dentro da parede.",
 		"Tonhão, meu fio! Dá uma oiada nessa parede. Tá fazeno o mesmo baruio do teu Del Rey."],
 	"Seu Osvaldo! Veio cobrá a cerveja ou trazê uma? Se fô trazê, a obra anda mais rápido.": [
-		"Seu Osvaldo! Se veio pela conta, eu tô de capacete. Num tô ouvino.",
+		"Seu Osvardo! Se veio por causo da conta, eu tô de capacete. Num tô iscutano.",
 		"Ô Seu Osvaldo! Tava falano do sinhô agorinha. Bem. Quer dizê... tava falano."],
 	"Pega a colher e assenta aí. Eu supervisiono daqui da rede, que é onde o mestre fica.": [
-		"Vai assentano aí que eu fico de zóio. Zóio fechado, mas atento."],
+		"Vai assentano aí que eu fico de zóio. Zóio fechado, mas ligero."],
 	"Bom serviço! A outra metade é a comissão do mestre. O mestre sô eu.": [
-		"Ficô bão! Metade é tua, metade é do sindicato. O sindicato sô eu."],
+		"Ficô bão! Metade é tua, metade é do sindicado. O sindicado sô eu."],
 	# Tonhão
 	"TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": [
 		"TRIIIIM! É a Nalva de novo. Até o toque do telefone tá bravo, meu rei.",

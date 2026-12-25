@@ -39,7 +39,7 @@ const ZAP_EX := [
 	"Vi a churrasqueira no grupo da família. Sábado eu levo o instrutor da autoescola. Brincadeira. Ou não.",
 ]
 
-const LINHA_VARDECI_FALTA := "Pra continuá, patrão, falta %s. Sem materiar eu só posso fazê a parte mais difícir: descansá. Na venda do Zizico tem."
+const LINHA_VARDECI_FALTA := "Pra mim continuá, patrão, tá fartano %s. Sem os materiar eu só posso fazê as parte mais difícir: discansá. Nas venda do Zizico tem."
 
 static func nivel() -> int: return int(GS.f("casa_nivel", 0))
 static func max_nivel() -> int: return NIVEIS.size() - 1
@@ -132,8 +132,8 @@ static func tenta_subir(S, M) -> bool:
 		var tk := "%d_%d" % [int(GS.f("dia", 2)), int(GS.f("turno", 0))]
 		if String(GS.f("casa_aviso", "")) == tk: return false
 		GS.setf("casa_aviso", tk)
-		var fr: Array = [LINHA_VARDECI_FALTA, "Acabô o materiar, patrão. Falta %s. Eu até trabaiava, mas com o quê? Com sentimento?",
-			"Falta %s, e quem compra é o Adilson. Eu só entro com o talento.", "Sem %s num tem casa, sem casa eu fico na rede. Tá tudo ligado, patrão."]
+		var fr: Array = [LINHA_VARDECI_FALTA, "Acabô os materiar, patrão. Farta %s. Eu até trabaiava, mas cum quê? Cum sintimento?",
+			"Farta %s, e quem compra é o Adirso. Eu só entro cum talento.", "Sem %s num tem casa, e sem casa nóis fica na rede. Tá tudo interligado, patrão."]
 		await M.say("vardeci", String(fr[Variado.sorteia("casa_falta", fr.size())]) % String(p["kit"]))
 		return false
 	var novo := nivel() + 1
@@ -162,37 +162,37 @@ static func tenta_subir(S, M) -> bool:
 ## Cada um tem DUAS escolhas, cada uma com seu desfecho pronto.
 const CAUSOS := [
 	{"id": "escada", "nivel": 1, "voz": "c_escada",
-		"fala": "Patrão! Fiz a escada pra laje. Ficô uma beleza. Só tem um detalhe: ela termina no teto.",
+		"fala": "Patrão! Nóis fizemo a iscada pra laje. Ficô uma beleza. Só deu um pobrema: ela termina no teto.",
 		"narra": "A escada sobe bonita, degrau por degrau, e bate a cabeça na laje. Não tem buraco. Não tem saída. Tem só o teto e o Vardeci orgulhoso lá em cima.",
 		"a": ["Mandar desmanchar e fazer direito", "Escada nova", "O Vardeci desmanchou a escada chorando, como quem enterra um filho. Fez outra. Essa termina na janela do vizinho, mas pelo menos termina.", {"moral": 3}, -4, 0.0],
 		"b": ["Deixar assim e postar no grupo do bairro", "Escada pro nada", "Você postou: 'escada pro céu, só falta a fé'. Bombou. O Expedito fez matéria, o Padre Quirino benzeu e o Zé Maria sobe todo dia pra 'pensar na vida'.", {"moral": 8}, 0, 0.0]},
 	{"id": "arvore", "nivel": 1, "voz": "c_arvore",
-		"fala": "Patrão, a parede do fundo ficô com uma árvre dentro. Num deu tempo de cortá. Agora ela é da famía.",
+		"fala": "Patrão, a parede dos fundo ficô com uma árve dentro. Num deu tempo de nóis cortá. Agora ela é da famía.",
 		"narra": "No meio do quarto, atravessando o bloco, tem um pé de goiaba. Tem até um passarinho morando. Ele chegou antes de você, então tecnicamente o inquilino é você.",
 		"a": ["Pegar a serra emprestada do Tonhão e cortar", "Serra emprestada", "A serra do Tonhão não cortava desde 2009. Você levou a tarde inteira, a goiabeira venceu duas rodadas e o Tonhão cobrou aluguel da serra.", {"moral": -1}, 3, 5.0],
 		"b": ["Deixar: casa com goiabeira na sala", "Casa com goiaba", "Sombra grátis, fruta no café da manhã e um passarinho que acorda você às cinco. A Dona Zuleide disse que árvore dentro de casa atrai sorte. E formiga.", {"moral": 6}, 0, 0.0]},
 	{"id": "terreno", "nivel": 2, "voz": "c_terreno",
-		"fala": "Patrão, tenho uma notícia boa e uma ruim. A boa: a parede do fundo tá linda. A ruim: ela tá no terreno do vizinho.",
+		"fala": "Patrão, eu tenho uma nutiça boa e uma ruim. A boa: a parede dos fundo tá linda. A ruim: ela tá nos terreno do vizinho.",
 		"narra": "O Vardeci mediu o terreno 'de zóio fechado, técnica nova'. A parede ficou uns dois palmos dentro do quintal do vizinho, bem em cima do canteiro de couve.",
 		"a": ["Ir conversar com o vizinho e oferecer churrasco na laje", "Acordo de couve", "O vizinho aceitou deixar a parede em troca de um churrasco por mês na sua laje e a couve replantada. Você ganhou um vizinho e perdeu a picanha de todo mês.", {"moral": 6}, 0, 0.0],
 		"b": ["Fingir que sempre foi assim", "Parede de fato consumado", "O vizinho chamou o fiscal da prefeitura. O fiscal era primo do Prefeito, que mandou ele 'olhar com carinho'. Custou uma cervejada e o teu nome no santinho.", {"moral": -3}, 0, 10.0]},
 	{"id": "corredor", "nivel": 2, "voz": "c_corredor",
-		"fala": "Patrão, tive uma ideia de economia: e se a casa fosse um corredô? Um metro e oitenta de largura. Cabe tudo. Só num cabe o sinhô deitado.",
+		"fala": "Patrão, eu tive uma ideia de inconomia. E se a casa fosse um corredô? Um metro e oitenta de largura. Cabe tudo. Só num cabe nóis deitado.",
 		"narra": "O Vardeci desenhou no saco de cimento: sala, cozinha, banheiro e quarto, tudo enfileirado como vagão de trem. 'Meu corredor, minha vida', ele chamou.",
 		"a": ["Topar a casa-corredor e economizar no bloco", "Meu corredor, minha vida", "Sobrou bloco, sobrou dinheiro (o Vardeci te devolveu dez reais, pela primeira vez na história). Mas pra trocar de roupa você tem que sair na rua.", {"moral": 2}, 2, -10.0],
 		"b": ["Recusar: casa é casa, corredor é de hospital", "Casa larga", "O Vardeci ficou ofendido com a rejeição do projeto. Fez a casa larga, mas a porta saiu de lado. Ele disse que é 'homenagem ao corredor'.", {"moral": 1}, 0, 0.0]},
 	{"id": "placa", "nivel": 3, "voz": "c_placa",
-		"fala": "Patrão, aquela praca de favor num pichá? Picharam. Escreveram embaixo: pichei, e agora?",
+		"fala": "Patrão, sabe aquela praca pra mode num pichá? Picharo. E iscrevero imbaixo: pichei, e agora?",
 		"narra": "A placa 'CASA NOVA, FAVOR NÃO PICHAR' amanheceu pichada, com resposta e assinatura. A letra é a do Tico. O spray é o que ele te vendeu ontem.",
 		"a": ["Pintar por cima e botar outra placa", "Placa sobre placa", "Você pintou por cima. No dia seguinte tinha outra resposta: 'a tinta tava boa, cachorro'. Você desistiu de placa. A parede virou o mural do bairro.", {"moral": 1}, 0, 5.0],
 		"b": ["Deixar: virou ponto turístico", "Ponto turístico", "Gente de outro bairro vem tirar foto na tua parede. O Zizico botou um isopor de geladinho na porta e não te paga comissão.", {"moral": 6}, 0, 0.0]},
 	{"id": "som", "nivel": 1, "voz": "c_som",
-		"fala": "Patrão, o tiozão da bicicleta passô e fez música com a minha marretada. Agora eu num consigo batê prego fora do ritmo.",
+		"fala": "Patrão, o tiozão da bicicreta passô e fez uma múzga com as minha martelada. Agora eu num consigo batê prego fora dos ritmo.",
 		"narra": "O Rubão parou a bicicleta na frente da obra, aumentou a caixinha e o Vardeci começou a marretar no tempo da música. O bairro inteiro parou pra ver.",
 		"a": ["Entrar no ritmo e marretar junto", "Passinho da obra", "Você e o Vardeci assentaram uma fiada inteira no ritmo do eurodance. Ficou a parede mais reta da obra. O Rubão disse 'tchau brigadu' e foi embora satisfeito.", {"moral": 5}, 6, 0.0],
 		"b": ["Mandar desligar o som: obra é coisa séria", "Obra séria", "O Rubão desligou a caixinha e te encarou em silêncio por um minuto inteiro. O Vardeci, sem música, dormiu na rede.", {"moral": -2}, -2, 0.0]},
 	{"id": "pintou", "nivel": 4, "voz": "c_pintou",
-		"fala": "Patrão... eu pintei a casa. Pintei bem pintado. Só que a casa era a da Dona Cotinha.",
+		"fala": "Patrão... eu pintei a casa. Pintei bem pintadim. Só que deu um pobrema. A casa era da Dona Cotinha.",
 		"narra": "A casa da Dona Cotinha amanheceu verde-esperança, com ela dentro, de bobes, olhando pela janela sem entender. A tua continua no reboco.",
 		"a": ["Ir pedir desculpa pra Dona Cotinha", "Verde-Cotinha", "A Dona Cotinha amou o verde. Disse que nunca recebeu tanta visita na janela. Em agradecimento, te contou três fofocas e mandou o Vardeci pintar o muro dela também. De graça. O teu.", {"moral": 6}, 0, 0.0],
 		"b": ["Dizer que foi ela que pediu", "Ela que pediu", "A Dona Cotinha espalhou pro bairro que você invadiu a casa dela com um pedreiro e uma lata de tinta. A versão dela tem perseguição e helicóptero.", {"moral": -4}, 0, 0.0]},
