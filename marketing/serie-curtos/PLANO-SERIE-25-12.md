@@ -25,4 +25,7 @@ Pedido: não temos Steam, então "comenta FIADO" ou "link na bio, joga de graça
 
 ## Ritmo e medição
 3 por semana por 4 semanas. Olhar retenção nos 3 s, envios e salvamentos. Gancho que passar de 3x a nossa mediana ganha versão 2, com começo diferente.
-Voz: ElevenLabs sem crédito até 11/01/2027. Narrar com a voz do André (melhor para devlog) ou MiniMax; o 8 não precisa de narrador.
+Voz: narrador oficial (Bira) no ElevenLabs; em 25/12 havia cerca de 54 mil créditos livres (o aviso antigo de "sem crédito" estava errado).
+
+## Feitos
+- 01 "Quem tá faltando no bairro?" (roteiro 6, 42 s, 25/12/2026): pasta 01-quem-ta-faltando.
