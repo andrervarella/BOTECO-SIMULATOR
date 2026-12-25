@@ -207,6 +207,60 @@ func _ready() -> void:
 	# 10) o Tico tem uma desculpa diferente pra cada venda e a última compra é obrigatória
 	var TZ = load("res://scripts/semana/tiozada.gd")
 	ok(TZ.DESCULPAS.size() >= TZ.TICO_ITENS.size(), "Tico: uma desculpa nova por venda")
+	# 10b) lupa do Tico: todo item tem 3 furos e 2 coisas certas, arte e voz de cada desculpa; o preço só cai com furo
+	var LP = load("res://scripts/minigames/lupa.gd")
+	for tit in TZ.TICO_ITENS:
+		var tid := String(tit["id"])
+		var mk: Array = LP.ITENS.get(tid, {}).get("marcas", [])
+		ok(mk.size() == 5 and mk.slice(0, 3).all(func(x): return x[4]) and not mk[3][4] and not mk[4][4], "Lupa: %s tem 3 furos e 2 certas" % tid)
+		ok(ResourceLoader.exists("res://assets/ui/minigames/lupa/%s.png" % tid), "Lupa: arte do %s" % tid)
+		for li in 3: ok(LP.FALA[tid].size() == 3 and ResourceLoader.exists("res://assets/audio/vox/tico/lp_%s_%d.ogg" % [tid, li]), "Lupa: voz %s %d" % [tid, li])
+		var perto := false
+		for a in mk.size():
+			for b in range(a + 1, mk.size()): if Vector2(mk[a][1], mk[a][2]).distance_to(Vector2(mk[b][1], mk[b][2])) < 30.0: perto = true
+		ok(not perto, "Lupa: papeizinhos do %s não se encostam" % tid)
+	for lv in ["ini0", "ini1", "err0", "err1", "err2", "pressa", "fim0", "fim3", "recusa", "volta"]: ok(ResourceLoader.exists("res://assets/audio/vox/tico/lp_%s.ogg" % lv), "Lupa: voz " + lv)
+	var lp = LP.new("som", 150.0); add_child(lp); lp.size = Vector2(780, 360); lp._mede()
+	lp._expl = false; lp._pos = lp._onde(0); lp._aponta(); lp._expl = false; lp._pos = lp._onde(3); lp._aponta(); lp._expl = false; lp._pos = lp._onde(0); lp._aponta()
+	ok(lp.achados == [0] and lp.erros == 1 and lp.preco == TZ.preco_lupa(150.0, 1), "Lupa: furo baixa o preço, coisa certa não, repetir não conta")
+	for pi in 5:
+		var pp: Vector2 = lp._onde(pi); lp._leva(pp); ok(lp._alvo.distance_to(pp) < 1.0 and pp.y > 40.0 and pp.y < 360.0, "Lupa: dá pra chegar no papel %d" % pi)
+	lp._ja = []; lp.achados = []; lp.erros = 0; lp.preco = 100.0; lp.done = false; lp._expl = false; lp._pos = lp._onde(1); lp._alvo = lp._pos
+	var tq := InputEventScreenTouch.new(); tq.pressed = true; tq.position = lp._bt_ap; var mq := InputEventMouseButton.new(); mq.pressed = true; mq.button_index = MOUSE_BUTTON_LEFT; mq.device = InputEvent.DEVICE_ID_EMULATION; mq.position = lp._bt_ap
+	lp._est.clear(); lp._gui_input(mq); lp._gui_input(tq)
+	ok(lp._ja == [1] and lp._est.size() == 1, "Lupa: um toque conta uma vez só")
+	lp._pos = lp._onde(0); lp._aponta(); ok(lp._ja == [1], "Lupa: não corta o Tico no meio da explicação")
+	lp._expl = false; lp._pos = lp._onde(3); lp._aponta(); lp._expl = false; lp._pos = lp._onde(4); lp._aponta(); ok(lp.done and lp.achados.size() == 1, "Lupa: no segundo erro ele guarda o bagulho")
+	lp.queue_free()
+	# 10c) vira paisagem: cada lugar tem um disfarce, arte e voz de tudo; combinar desconfia menos; tocar fora da hora é se mexer
+	var PS = load("res://scripts/minigames/pensao.gd")
+	var ds := []
+	for pl in PS.LUGARES: ds.append(PS.LUGARES[pl]["d"])
+	ds.sort(); var dk: Array = PS.DISF.keys(); dk.sort()
+	ok(ds == dk, "Paisagem: um lugar certo pra cada disfarce")
+	for dq in PS.DISF:
+		ok(load("res://assets/ui/minigames/paisagem/%s.png" % dq).get_size() == Vector2(1760, 208), "Paisagem: folha do %s" % dq)
+		for pv in [["moreira", PS.S_PEGA[dq][1]], ["adilson", PS.A_GRITO[dq][1]], ["adilson", PS.A_PENSA[dq][1]]]: ok(ResourceLoader.exists("res://assets/audio/vox/%s/%s.ogg" % pv), "Paisagem: voz %s/%s" % pv)
+	for pf in [PS.S_QUEPE, PS.S_ESTRANHO, PS.S_NORMAL, PS.S_SUOU, PS.S_VOLTA[0], PS.S_VOLTA[1], PS.S_ENTRA, PS.S_ACHOU]: ok(ResourceLoader.exists("res://assets/audio/vox/moreira/%s.ogg" % pf[1]), "Paisagem: voz " + pf[1])
+	for pa in PS.AJUDA: ok(ResourceLoader.exists("res://assets/audio/vox/%s/%s.ogg" % [pa, PS.AJUDA[pa]["f"][1]]), "Paisagem: ajuda do " + pa)
+	var ps = PS.new(); add_child(ps); ps.size = Vector2(780, 360); ps.volta = 2; ps.usados = []; ps._comeca()
+	ps._escolhe(ps.cartas.find("altar")); ok(ps.cartas.has("santo") and ps.cartas.size() == 3, "Paisagem: o disfarce certo sempre está nos cartões")
+	ps._escolhe(ps.cartas.find("santo")); ps._escolhe(ps.cartas.find(0)); var bom: float = ps.desconfia
+	ps._comeca(); ps._escolhe(ps.cartas.find("telefone")); var er: int = 0 if ps.cartas[0] != "abajur" else 1
+	ps._escolhe(er); ps._escolhe(ps.cartas.find(1)); ok(ps.desconfia > bom + 40.0, "Paisagem: disfarce e pose errados desconfiam mais")
+	ps.fase = "encara"; ps.desconfia = 10.0; ps.coceira = {"tipo": "mosca", "p": 0.8, "dur": 2.0}; ps._toca(Vector2(300, 200)); ok(ps.acertos == 1 and ps.desconfia < 10.0, "Paisagem: tocar no verde segura")
+	ps.coceira = {"tipo": "mosca", "p": 0.2, "dur": 2.0}; ps._toca(Vector2(300, 200)); ok(ps.falhas == 1 and ps.desconfia > 15.0, "Paisagem: tocar antes da hora é se mexer")
+	ps.desconfia = 60.0; ps._ajuda(); ok(ps.distrai > 0.0 and ps.desconfia < 40.0, "Paisagem: o copo quebrado distrai")
+	ps.distrai = 0.0; ps.desconfia = 101.0; ps._confere(); ok(ps.fase == "pega", "Paisagem: desconfiança cheia, ele vem pegar")
+	ps.volta = 0; ps.fase = "encara"; ps.desconfia = 150.0; ps._confere(); ok(ps.fase == "encara", "Paisagem: a primeira volta só ensina")
+	ps.queue_free()
+	for semente in 6:      # joga sozinho até o fim, sem travar
+		seed(semente); var pj = PS.new(); pj.autoplay = true; add_child(pj); pj.size = Vector2(780, 360)
+		var res := []; pj.finished.connect(func(x): res.append(x))
+		for q in 3000:
+			if not res.is_empty(): break
+			pj._process(0.05)
+		ok(res.size() == 1, "Paisagem: partida %d chega ao fim (%s)" % [semente, str(res)]); pj.queue_free()
 	var ic := -1
 	for i in TZ.TICO_ITENS.size():
 		if TZ.TICO_ITENS[i]["id"] == "caderneta" and TZ.TICO_ITENS[i].get("obrigado", false): ic = i

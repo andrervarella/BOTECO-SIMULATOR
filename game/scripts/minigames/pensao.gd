@@ -1,401 +1,500 @@
 extends Control
-## ESCONDE O ADILSON (refeito em 23/12/2026 a pedido do André): o sargento da pensão entrou no bar.
-## O Adilson está ESCONDIDO DE VERDADE (deitado embaixo da mesa, agachado atrás do balcão, atrás dos engradados).
-## O sargento vem andando pra revistar. Toque quando ele pisar na zona amarela: um amigo do bar apronta de verdade
-## (sprite + voz gravada), o sargento vira de costas pra ver o que foi e o Adilson corre pro próximo esconderijo.
-## Tocou fora de hora ou não tocou: ele revista e desconfia. Três desconfianças e acabou. Na quinta, corre pro banheiro.
+## VIRA PAISAGEM (refeito em 25/12/2026 a pedido do André): o sargento da pensão entrou no bar.
+## Você tem uns 5 segundos pra escolher lugar, disfarce e pose. Quanto mais o disfarce combina com o lugar,
+## menos ele desconfia. Quando ele encosta, vem a tentação de se mexer (mosca, espirro, caramelo lambendo):
+## toque na hora certa pra segurar. O bar ajuda uma vez por volta (grito de truco, copo quebrado).
+## Uma novidade por volta: 1ª só o disfarce + mosca; 2ª lugar + espirro + truco; 3ª pose + caramelo + copo quebrado.
+## Deu certo: ele pendura o quepe em você e vai embora. Deu errado: vela pro santo, e o santo grita.
 
 signal finished(result: Dictionary)
 
-const BG := "res://assets/ui/minigames/fuga_bg2.png"
-const D := "res://assets/ui/minigames/"
-const CHAO := 352.0
-const CH := 176.0
-const CA := 144.0
-## esconderijos no cenário 688x384
-const SPOTS := {"mesa": {"n": "embaixo da mesa", "x": 328.0}, "engradado": {"n": "atrás dos engradados", "x": 548.0},
-	"balcao": {"n": "atrás do balcão", "x": 112.0}, "banheiro": {"n": "no banheiro", "x": 622.0}}
-## amigos: linha na folha pensao_amigos, onde ficam (x, y do pé), pra onde o sargento vai olhar
-const AMIGOS := {"firmino": {"l": 0, "p": Vector2(300, 312), "olha": 240.0}, "gumercindo": {"l": 1, "p": Vector2(368, 312), "olha": 428.0},
-	"osvaldo": {"l": 2, "p": Vector2(176, 304), "olha": 246.0}, "genivaldo": {"l": 3, "p": Vector2(438, 330), "olha": 392.0}}
-## rodada: onde o Adilson está, quem distrai, botão, fala (texto do balão = gravação), barulho, estouro, pra onde ele corre, resposta do sargento
-const RODADAS := [
-	{"s": "mesa", "q": "osvaldo", "b": "OSVALDO: BATER NO BALCÃO", "f": ["Acabou! Fecha a conta e chama a polícia!", "ap5"], "sfx": "soco_mesa", "bum": "BLAM!", "vai": "engradado", "r": 0, "zona": 104.0, "vel": 104.0},
-	{"s": "engradado", "q": "firmino", "b": "FIRMINO: GRITAR TRUCO", "f": ["TRUCO, marreco! Corre não, sô!", "t3b"], "sfx": "soco_mesa", "bum": "TRUCO!", "vai": "balcao", "r": -1, "zona": 96.0, "vel": 114.0},
-	{"s": "balcao", "q": "genivaldo", "b": "GENIVALDO: DERRUBAR A GARRAFA", "f": ["Segura eu, senão eu caio!", "br1"], "sfx": "garrafa", "bum": "CRASH!", "vai": "mesa", "r": 1, "zona": 88.0, "vel": 124.0},
-	{"s": "mesa", "q": "osvaldo", "b": "OSVALDO: COBRAR A GARRAFA", "f": ["Quebrou, vai pra caderneta!", "ap2"], "sfx": "soco_mesa", "bum": "BLAM!", "vai": "engradado", "r": -1, "zona": 80.0, "vel": 134.0},
-	{"s": "engradado", "q": "gumercindo", "b": "GUMERCINDO: PEDIR TRUCO", "f": ["TRUCO, tchê! Te aprochega!", "t3a"], "sfx": "soco_mesa", "bum": "TRUCO!", "vai": "banheiro", "r": -1, "zona": 74.0, "vel": 144.0},
-]
+const D := "res://assets/ui/minigames/paisagem/"
+const M := "res://assets/ui/minigames/"
+const CHAO := 350.0
+const EA := 0.72                    # escala do Adilson fantasiado (arte 176x208, pé em y=208)
+## lugar: x, pé do Adilson, x onde o sargento para, nome, disfarce que combina
+const LUGARES := {
+	"altar": {"x": 88.0, "y": 254.0, "s": 186.0, "n": "ALTAR", "d": "santo"},
+	"vitrine": {"x": 300.0, "y": 300.0, "s": 400.0, "n": "VITRINE DA CAMISA", "d": "manequim"},
+	"pilha": {"x": 497.0, "y": 324.0, "s": 392.0, "n": "PILHA DE CADEIRAS", "d": "cadeira"},
+	"telefone": {"x": 614.0, "y": 336.0, "s": 508.0, "n": "MESINHA DO TELEFONE", "d": "abajur"}}
+## disfarce: nome no cartão, poses [certa, errada], onde fica a cabeça na arte (x, y)
+const DISF := {
+	"santo": {"n": "SANTO", "p": ["MÃO DE BÊNÇÃO", "JOINHA"], "c": Vector2(90, 42)},
+	"manequim": {"n": "MANEQUIM", "p": ["MÃO NA CINTURA", "MUQUE"], "c": Vector2(90, 40)},
+	"cadeira": {"n": "CADEIRA EMPILHADA", "p": ["ENCOLHIDO", "DE AVIÃO"], "c": Vector2(116, 130)},
+	"abajur": {"n": "ABAJUR", "p": ["DURO FEITO POSTE", "SAMBANDO"], "c": Vector2(90, 62)}}
+const VOLTAS := [
+	{"passos": ["disf"], "coceiras": ["mosca"], "ajuda": "", "tempo": 7.0},
+	{"passos": ["lugar", "disf"], "coceiras": ["espirro", "mosca"], "ajuda": "firmino", "tempo": 9.0},
+	{"passos": ["lugar", "disf", "pose"], "coceiras": ["caramelo", "espirro", "mosca"], "ajuda": "genivaldo", "tempo": 11.5}]
+const AJUDA := {
+	"firmino": {"b": "FIRMINO: GRITAR TRUCO", "f": ["TRUCO, marreco! Corre não, sô!", "t3b"], "sfx": "soco_mesa", "bum": "TRUCO!", "l": 0, "r": ["Hã? Que gritaria é essa aí?", "sg2"]},
+	"genivaldo": {"b": "GENIVALDO: QUEBRAR O COPO", "f": ["Segura eu, senão eu caio!", "br1"], "sfx": "garrafa", "bum": "CRASH!", "l": 3, "r": ["Opa. Quem foi que quebrou isso?", "sg3"]}}
 const S_ENTRA := ["Boa noite. Cadê o Adilson? Tá devendo a pensão.", "sg0"]
+const S_VOLTA := [["Peraí. Eu ouvi alguém respirando.", "pz_volta1"], ["Esse bar tem enfeite demais. Vou olhar de novo.", "pz_volta2"]]
 const S_ANDA := [["Tô sentindo cheiro de pensão atrasada.", "sg1"], ["Magrinho, bigode e devendo. Ninguém viu, né?", "sg4"]]
-const S_OUVIU := [["Hã? Que gritaria é essa aí?", "sg2"], ["Opa. Quem foi que quebrou isso?", "sg3"]]
-const S_REVISTA := ["Hum... esse engradado tá me olhando.", "sg5"]
-const S_ACHOU := ["Achei! O mandado é da pensão, meu filho. Não é do fiado.", "sg6"]
 const S_BANHEIRO := ["No banheiro desse bar eu não entro. Nem com reforço.", "sg7"]
-const A_MEDO := ["Sou um engradado. Sou um engradado.", "pe00"]
+const S_ESTRANHO := ["Engraçado. Isso aqui não tava aí ontem.", "pz_estranho"]
+const S_NORMAL := ["Bar arrumadinho. Tudo no lugar.", "pz_normal"]
+const S_SUOU := ["Hum. Esse enfeite suou?", "pz_suou"]
+const S_QUEPE := ["Olha que cabideiro bonito. Segura meu quepe aí.", "pz_quepe"]
+const S_ACHOU := ["Achei! O mandado é da pensão, meu filho. Não é do fiado.", "sg6"]
+const S_PEGA := {
+	"santo": ["Meu santinho, me ajuda a achar o Adilson. Vou acender uma velinha.", "pz_santo"],
+	"manequim": ["Camisa bonita. Será que tem do meu tamanho?", "pz_manequim"],
+	"cadeira": ["Ai, minha perna. Vou sentar um pouquinho nessa cadeira.", "pz_cadeira"],
+	"abajur": ["Tá escuro aqui. Onde é que acende esse abajur?", "pz_abajur"]}
+const A_GRITO := {
+	"santo": ["Ai! Tá quente! Tá quente! Apaga essa vela, sargento!", "pz_g_santo"],
+	"manequim": ["Tira a mão! Essa camisa é emprestada!", "pz_g_manequim"],
+	"cadeira": ["Ai, minhas costa! Levanta, sargento! Eu não sou cadeira não!", "pz_g_cadeira"],
+	"abajur": ["Ai, minha cabeça! Larga essa cordinha, homem!", "pz_g_abajur"]}
+const A_PENSA := {
+	"santo": ["Eu sou um santo. Eu sou um santo.", "pz_p_santo"], "manequim": ["Eu sou de plástico. Eu sou de plástico.", "pz_p_manequim"],
+	"cadeira": ["Eu sou uma cadeira. Eu sou uma cadeira.", "pz_p_cadeira"], "abajur": ["Eu sou um abajur. Eu sou um abajur.", "pz_p_abajur"]}
 const A_UFA := ["Ara, essa foi por pouco.", "pe01"]
+const DICA := {"mosca": "MOSCA NO NARIZ: toque quando o anel ficar VERDE!", "espirro": "LÁ VEM ESPIRRO: segura o nariz no VERDE!", "caramelo": "O CARAMELO TÁ LAMBENDO: aguenta firme no VERDE!"}
+const J0 := 0.66                    # a hora certa: quando a coceira passa daqui...
+const J1 := 0.92                    # ...e ainda não chegou aqui
 
 var autoplay := false
-var rnd := 0              # rodada da vez (0..4)
-var suspeitas := 0
-var est := "entra"        # entra | ronda | anda | revista | ouviu | costas | achou | fim
-var t := 0.0              # tempo no estado
-var sx := -50.0
-var s_dir := 1.0
-var s_alvo := 0.0
-var ax := 262.0
-var a_dir := 1.0
-var a_vai := ""           # esconderijo pra onde está correndo
-var escondido := ""       # "" = à vista
-var apertou := false
-var acertou := false
-var zona_c := 0.0
-var zona_w := 90.0
-var am_t := {}            # amigo -> tempo desde que aprontou
+var volta := 0
+var fase := "escolhe"               # escolhe | anda | encara | passou | pega | grito | quepe | sai
+var passo := 0
+var lugar := "altar"
+var disf := ""
+var pose := 0
+var usados := []                    # disfarce que ele já viu não vale de novo
+var cartas := []
+var tempo := 5.0
+var tempo_max := 5.0
+var desconfia := 0.0                # 0 a 100
+var coceira := {}                   # {tipo, p, dur}
+var acertos := 0
+var falhas := 0
+var ajudou := false
+var distrai := 0.0                  # segundos que ele ainda fica de costas
+var win := false
 var done := false
+var sx := -60.0
+var s_dir := 1.0
+var t := 0.0                        # tempo na fase
+var _t := 0.0
+var _ti := 0.0                      # tempo encarando
+var _ic := 0                        # próxima coceira
+var _careca := false
+var _quepe := 0.0
+var _am := {"q": "", "t": 9.0}
+var _dog := 0.0
+var _seg := 0.0                     # brilho de "segurou"
+var _rects := []
+var _btn := Rect2()
 var _tex := {}
 var _font: Font
 var _k := 1.0
 var _off := Vector2.ZERO
-var _btn := Rect2()
-var _t := 0.0
+var _sobe := 0.0
 var _shake := 0.0
 var _est := []
-var _po := []
-var _passo_t := 0.0
-var _ianda := 0
-var msg := "Quando ele pisar na ZONA AMARELA, toca: o bar distrai e você troca de esconderijo."
-var msg_cor := UiTheme.CREAM
-# balões: quem -> [texto, até quando]
 var _balao := {}
 var _voz_ate := 0.0
 var _fila := []
+var msg := ""
+var msg_cor := UiTheme.CREAM
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
-	for q in [["bg", BG], ["s", D + "pensao_moreira.png"], ["am", D + "pensao_amigos.png"], ["a", D + "fuga_adilson_v2.png"], ["deitado", D + "fuga_deitado.png"],
-			["espia", D + "fuga_espia.png"], ["mesa", D + "pensao_mesa.png"], ["balcao", D + "pensao_balcao.png"], ["eng", D + "engradados.png"]]:
-		if ResourceLoader.exists(q[1]): _tex[q[0]] = load(q[1])
+	for q in ["salao", "santo", "manequim", "cadeira", "abajur", "moreira_careca", "moreira_vela", "quepe", "mosca", "caramelo"]: _tex[q] = load(D + q + ".png")
+	_tex["s"] = load(M + "pensao_moreira.png"); _tex["am"] = load(M + "pensao_amigos.png"); _tex["a"] = load(M + "fuga_adilson_v2.png")
+	lugar = LUGARES.keys()[randi() % 4]
 	Sfx.play("porta", -4)
 	_diz("moreira", S_ENTRA)
+	_comeca()
 
 func onde_onomato() -> Vector2: return Vector2(-1, -1)
 func _hand() -> float: return float(GS.f("mg_handicap", 0.0))
+func _V() -> Dictionary: return VOLTAS[volta]
+func _passo() -> String: return _V()["passos"][passo]
+func combina() -> bool: return LUGARES[lugar]["d"] == disf
 
 # ------------------------------------------------------------ VOZES (uma por vez)
 func _diz(quem: String, f: Array, fura := false) -> void:
 	if fura: _fila.clear()
-	elif _t < _voz_ate: _fila = [[quem, f, _t + 4.0]]; return
+	elif _t < _voz_ate: _fila = [[quem, f, _t + 5.0]]; return
 	var cam := "res://assets/audio/vox/%s/%s.ogg" % [quem, f[1]]
 	var dur := 1.8
 	if ResourceLoader.exists(cam): dur = (load(cam) as AudioStream).get_length()
+	if autoplay: dur = 0.2
 	_voz_ate = _t + dur + 0.1
 	_balao = {quem: [f[0], _t, _t + dur + 0.35]}
 	if not autoplay or GS.demo: Sfx.say(quem, f[1])
 
+func _calado() -> bool: return _t >= _voz_ate and _fila.is_empty()
 func _estoura(txt: String, p: Vector2, fs: int, cor: Color, dur := 1.0) -> void: _est.append({"txt": txt, "p": p, "fs": fs, "cor": cor, "t": 0.0, "dur": dur})
-func _avisa(m: String, c: Color) -> void: msg = m; msg_cor = c
+func _avisa(m: String, c := UiTheme.CREAM) -> void: msg = m; msg_cor = c
+func _vai(f: String) -> void: fase = f; t = 0.0
+
+# ------------------------------------------------------------ ESCOLHAS
+func _comeca() -> void:
+	passo = 0; disf = ""; pose = 0; desconfia = 0.0; ajudou = false; distrai = 0.0; coceira = {}; _ic = 0; _ti = 0.0
+	sx = -60.0; s_dir = 1.0
+	_vai("escolhe"); _abre_passo()
+
+func _abre_passo() -> void:
+	tempo_max = clampf((8.0 if volta == 0 else 5.2) - 0.6 * _hand(), 4.0, 9.0); tempo = tempo_max
+	t = 0.0; cartas = []
+	if volta > 0 and passo == 1: _diz("moreira", S_ANDA[volta - 1])
+	match _passo():
+		"lugar":
+			lugar = ""
+			for l in LUGARES: if not LUGARES[l]["d"] in usados: cartas.append(l)      # só lugar que ainda tem disfarce certo
+			_avisa("ELE VOLTOU! Toque no LUGAR onde você vai se enfiar.", UiTheme.YELLOW)
+		"disf":
+			var certo: String = LUGARES[lugar]["d"]
+			var resto := DISF.keys().filter(func(q): return q != certo and not q in usados)
+			resto.shuffle(); cartas = [certo] + resto.slice(0, 2); cartas.shuffle()
+			_avisa("Vira o quê? O que COMBINA com: %s" % LUGARES[lugar]["n"], UiTheme.YELLOW)
+		"pose":
+			cartas = [0, 1]; cartas.shuffle()
+			_avisa("E a pose? Faz pose de %s de verdade!" % String(DISF[disf]["n"]).to_lower(), UiTheme.YELLOW)
+
+func _escolhe(i: int) -> void:
+	if fase != "escolhe" or i < 0 or i >= cartas.size(): return
+	Sfx.play("clique", -6)
+	match _passo():
+		"lugar": lugar = cartas[i]
+		"disf": disf = cartas[i]; Sfx.play("desliza", -8); _estoura("PUF!", _cab() + Vector2(0, 30), 26, Color("ff9a1f"), 0.6)
+		"pose": pose = cartas[i]
+	passo += 1
+	if passo < _V()["passos"].size(): _abre_passo(); return
+	desconfia = (6.0 if combina() else 52.0) + (20.0 if pose == 1 else 0.0)
+	_vai("anda"); _diz("adilson", A_PENSA[disf])
+	_avisa("Vira paisagem... ele tá vindo olhar.", UiTheme.CREAM)
 
 # ------------------------------------------------------------ ROTEIRO
 func _process(delta: float) -> void:
 	var d := minf(delta, 0.1)
 	_t += d; t += d
-	_shake = maxf(0.0, _shake - d * 2.5)
+	_shake = maxf(0.0, _shake - d * 2.5); _seg = maxf(0.0, _seg - d * 2.0); _am["t"] = float(_am["t"]) + d
+	_sobe = lerpf(_sobe, 1.0 if fase == "escolhe" and _passo() != "lugar" else 0.0, 1.0 - exp(-d * 8.0))
+	_dog = move_toward(_dog, 1.0 if coceira.get("tipo", "") == "caramelo" else 0.0, d * 2.6)
 	for e: Dictionary in _est: e["t"] = float(e["t"]) + d
 	_est = _est.filter(func(e: Dictionary) -> bool: return float(e["t"]) < float(e["dur"]))
-	for p: Dictionary in _po: p["t"] = float(p["t"]) + d
-	_po = _po.filter(func(p: Dictionary) -> bool: return float(p["t"]) < 0.5)
-	for q: String in am_t: am_t[q] = float(am_t[q]) + d
 	if not _fila.is_empty() and _t >= _voz_ate:
 		var f: Array = _fila.pop_front()
 		if _t <= float(f[2]): _diz(f[0], f[1])
 	if done: queue_redraw(); return
-	_corre(d)
-	match est:
-		"entra":      # ele aparece na porta, o Adilson se joga embaixo da mesa
-			_vai_s(72.0, 70.0, d)
-			if t > 0.9 and escondido == "" and a_vai == "": _foge("mesa")
-			if t > 3.6 and escondido != "": _rodada()
-		"ronda":      # vai até a ponta mais longe antes de voltar pra revistar
-			_vai_s(s_alvo, 135.0, d)
-			if absf(sx - s_alvo) < 1.0: _parte()
+	match fase:
+		"escolhe":
+			sx = move_toward(sx, 18.0, 30.0 * d)
+			tempo -= d
+			if autoplay and t > 0.2: _escolhe(randi() % cartas.size())
+			elif tempo <= 0.0: _estoura("PEGOU O QUE TINHA!", Vector2(344, 190), 26, Color("8a4ce0"), 1.0); _escolhe(randi() % cartas.size())
 		"anda":
-			var R: Dictionary = RODADAS[rnd]
-			_vai_s(s_alvo, float(R["vel"]), d)
-			if autoplay and not apertou and absf(sx - zona_c) < zona_w * 0.25: _aperta()
-			if est == "anda" and absf(sx - s_alvo) < 1.0: _revista()
-		"revista":
-			s_dir = signf(float(SPOTS[escondido]["x"]) - sx)
-			if t > 2.7 and _t >= _voz_ate and _fila.is_empty(): _de_novo()
-		"ouviu":      # susto, corre pra ver o que foi
-			if t > 0.45: _vai_s(s_alvo, 190.0, d)
-			if t > 0.45 and absf(sx - s_alvo) < 1.0:
-				est = "costas"; t = 0.0
-				var r: int = RODADAS[rnd]["r"]
-				if r >= 0: _diz("moreira", S_OUVIU[r])
-		"costas":     # de costas pra você: agora!
-			if t > 0.45 and a_vai == "" and escondido != RODADAS[rnd]["vai"]: _foge(RODADAS[rnd]["vai"])
-			if t > 1.5 and escondido == RODADAS[rnd]["vai"] and _t >= _voz_ate and _fila.is_empty():
-				rnd += 1
-				if rnd >= RODADAS.size(): est = "banheiro"; t = 0.0; _diz("moreira", S_BANHEIRO); s_dir = 1.0; _avisa("Trancado no banheiro. O sargento não teve coragem.", UiTheme.GREEN); _estoura("ESCAPOU!", Vector2(200, 150), 44, Color("2fb457"), 2.4); Sfx.play("vitoria", -4)
-				else: _rodada()
-		"banheiro":
-			if t > 3.4 and not done: _fim(true)
-		"achou":
-			if t > 4.4 and not done: _fim(false)
+			_anda(float(LUGARES[lugar]["s"]), 125.0, d)
+			if absf(sx - float(LUGARES[lugar]["s"])) < 1.0 and t > 1.0:
+				s_dir = signf(float(LUGARES[lugar]["x"]) - sx); _vai("encara")
+				_diz("moreira", S_NORMAL if combina() else S_ESTRANHO)
+				_avisa("NÃO SE MEXE! " + ("Ele nem reparou em você." if combina() else "Ele achou esse enfeite esquisito..."), UiTheme.GREEN if combina() else UiTheme.ORANGE)
+		"encara": _encara(d)
+		"passou":
+			if t > 0.7: _anda(760.0, 150.0, d)
+			if sx >= 755.0 and _calado():
+				usados.append(disf); volta += 1; _comeca()
+				_diz("moreira", S_VOLTA[volta - 1], true); Sfx.play("porta", -6)
+		"quepe":
+			if t > 0.9: _quepe = minf(1.0, _quepe + d * 1.8)
+			if t > 0.9 and not _careca: _careca = true; Sfx.play("desliza", -4)
+			if t > 1.6 and _est.is_empty() and _calado() and not win:
+				win = true; _estoura("VIROU CABIDEIRO!", Vector2(344, 150), 40, Color("2fb457"), 2.4); Sfx.play("vitoria", -4)
+				_avisa("Ele foi embora careca. E você ganhou um quepe.", UiTheme.GREEN)
+			if win: _anda(780.0, 150.0, d)
+			if win and sx > 770.0 and t > 4.0 and not done: _fim()
+		"pega":
+			sx = move_toward(sx, float(LUGARES[lugar]["s"]) + s_dir * 26.0, 60.0 * d)
+			if t > 0.8 and _calado():
+				_vai("grito"); _shake = 1.0; _diz("adilson", A_GRITO[disf], true); Input.vibrate_handheld(120)
+				Sfx.play("meme_trombone", -8)
+				_estoura("O SANTO GRITOU!" if disf == "santo" else "AAAAI!", Vector2(_livre(), 215), 38, Color("ff5a3c"), 2.0)
+		"grito":
+			if t > 1.0 and _calado() and t < 90.0: t = 100.0; _diz("moreira", S_ACHOU)
+			if t > 100.5 and _calado() and not done: _fim()
 	queue_redraw()
 
-func _vai_s(x: float, v: float, d: float) -> void:
+func _anda(x: float, v: float, d: float) -> void:
 	if absf(x - sx) > 1.0: s_dir = signf(x - sx)
 	sx = move_toward(sx, x, v * d)
 
-func _anda_s() -> bool: return (est in ["ronda", "anda"] or (est == "entra" and sx < 71.0) or (est == "ouviu" and t > 0.45)) and not done
-
-func _rodada() -> void:
-	apertou = false; acertou = false; t = 0.0
-	var X := float(SPOTS[RODADAS[rnd]["s"]]["x"])
-	if absf(sx - X) > 250.0: _parte(); return
-	est = "ronda"; s_alvo = 40.0 if X > 330.0 or (X > 250.0 and sx < X) else 640.0
-	if _t >= _voz_ate: _diz("moreira", S_ANDA[_ianda % 2]); _ianda += 1
-
-func _parte() -> void:
-	var R: Dictionary = RODADAS[rnd]
-	est = "anda"; t = 0.0; apertou = false
-	var X := float(SPOTS[R["s"]]["x"])
-	s_dir = signf(X - sx); s_alvo = X - s_dir * 62.0
-	zona_w = float(R["zona"]) * clampf(1.0 - 0.06 * _hand(), 0.75, 1.2)
-	zona_c = lerpf(sx, s_alvo, 0.56 + 0.05 * rnd)
-	_avisa("Ele vai revistar %s! Toca quando ele pisar na ZONA." % SPOTS[R["s"]]["n"], UiTheme.CREAM)
-
-func _na_zona() -> bool: return est == "anda" and absf(sx - zona_c) <= zona_w * 0.5
-
-func _aperta() -> void:
-	if est != "anda" or apertou or done: return
-	apertou = true
-	var R: Dictionary = RODADAS[rnd]
-	if not _na_zona():
-		Sfx.play("meme_grilo", -8)
-		_avisa(["Cedo demais: o sargento nem piscou.", "Fora de hora. Ninguém ouviu."][randi() % 2] if (sx - zona_c) * s_dir < 0.0 else "Tarde demais: ele já tá em cima!", UiTheme.RED)
+func _encara(d: float) -> void:
+	if distrai > 0.0:
+		distrai -= d
+		if distrai <= 0.0: _avisa("Ele voltou a te olhar. Firme!", UiTheme.CREAM)
 		return
-	acertou = true
-	var am: Dictionary = AMIGOS[R["q"]]
-	am_t[R["q"]] = 0.0
-	Sfx.play(R["sfx"], -2)
-	_diz(R["q"], R["f"], true)
-	_estoura(R["bum"], Vector2(float(am["p"].x), 122.0), 25, Color("ff9a1f"), 1.1)
-	if absf(sx - float(am["p"].x)) > 115.0: _estoura("!", Vector2(sx, CHAO - 168.0), 34, Color("ff5a3c"), 0.7)
-	Input.vibrate_handheld(40)
-	est = "ouviu"; t = 0.0
-	s_alvo = clampf(float(am["olha"]), 60.0, 640.0); s_dir = signf(s_alvo - sx)
-	_avisa("DISTRAIU! Ele virou de costas... CORRE!", UiTheme.GREEN)
+	desconfia += d * (1.6 if combina() else 5.5)
+	_ti += d
+	var cs: Array = _V()["coceiras"]
+	var dur: float = float(_V()["tempo"])
+	if coceira.is_empty() and _ic < cs.size() and _ti >= 1.5 + (dur - 1.5) * _ic / cs.size():
+		coceira = {"tipo": cs[_ic], "p": 0.0, "dur": clampf(2.5 - 0.25 * volta - 0.2 * _hand(), 1.5, 2.8)}
+		_ic += 1; _avisa(DICA[coceira["tipo"]], UiTheme.YELLOW)
+		Sfx.play({"mosca": "meme_grilo", "espirro": "desliza", "caramelo": "latido"}[coceira["tipo"]], -10)
+	if not coceira.is_empty():
+		coceira["p"] = float(coceira["p"]) + d / float(coceira["dur"])
+		if autoplay and na_hora() and randf() < 0.2: _segura()
+		elif float(coceira.get("p", 0.0)) >= 1.0: _mexeu(36.0)
+	_confere()
+	if fase == "encara" and _ti >= dur and coceira.is_empty() and _ic >= cs.size() and _calado(): _passa()
 
-func _revista() -> void:
-	est = "revista"; t = 0.0
-	suspeitas += 1; _shake = 1.0
-	Sfx.play("fracasso", -6)
-	if suspeitas >= 3:
-		est = "achou"; _diz("moreira", S_ACHOU, true)
-		_estoura("TE ACHEI!", Vector2(sx, CHAO - 178.0), 38, Color("ff5a3c"), 1.8); Sfx.play("meme_trombone", -4); Input.vibrate_handheld(90)
-		ax = float(SPOTS[escondido]["x"]) + s_dir * 22.0; escondido = ""; a_dir = -s_dir
-		_avisa("Achou! Três desconfianças e a casa caiu.", UiTheme.RED); return
-	_avisa("DESCONFIOU! (%d de 3) Fica quieto..." % suspeitas, UiTheme.RED)
-	if escondido == "engradado": _diz("adilson", A_MEDO, true); _diz("moreira", S_REVISTA)
-	else: _diz("moreira", S_ANDA[1], true)
+func na_hora() -> bool: return not coceira.is_empty() and float(coceira["p"]) >= J0 and float(coceira["p"]) <= J1
 
-func _de_novo() -> void:
-	est = "ronda"; t = 0.0; apertou = false
-	var X := float(SPOTS[escondido]["x"])
-	s_alvo = 40.0 if X > 250.0 else 640.0
-	if suspeitas == 1: _diz("adilson", A_UFA)
-	_avisa("Ele foi dar outra volta. Vai voltar!", UiTheme.YELLOW)
+func _segura() -> void:
+	if fase != "encara" or coceira.is_empty() or distrai > 0.0: return
+	if na_hora():
+		acertos += 1; _seg = 1.0; desconfia = maxf(0.0, desconfia - 8.0)
+		Sfx.play("combo", -5); Input.vibrate_handheld(35)
+		_estoura({"mosca": "NEM PISCOU!", "espirro": "ENGOLIU!", "caramelo": "AGUENTOU!"}[coceira["tipo"]], _cab() + Vector2(0, -34), 26, Color("2fb457"), 0.9)
+		coceira = {}; _avisa("Segurou! Continua paisagem.", UiTheme.GREEN)
+	else: _mexeu(22.0)       # antes da hora também é se mexer
 
-# ------------------------------------------------------------ ADILSON
-func _foge(pra: String) -> void:
-	if escondido != "": ax = float(SPOTS[escondido]["x"])
-	escondido = ""; a_vai = pra; Sfx.play("tombo", -18)
+func _mexeu(pena: float) -> void:
+	falhas += 1; desconfia += pena; _shake = 0.8
+	Sfx.play("meme_bonk", -6)
+	_estoura({"mosca": "TAPA NA MOSCA!", "espirro": "ATCHIM!", "caramelo": "HIHIHI!"}[coceira["tipo"]], _cab() + Vector2(0, -34), 28, Color("ff5a3c"), 1.0)
+	coceira = {}; _avisa("Se mexeu! Ele desconfiou.", UiTheme.RED)
+	if desconfia < 100.0: _diz("moreira", S_SUOU)
+	_confere()
 
-func _corre(d: float) -> void:
-	if a_vai == "": return
-	var X := float(SPOTS[a_vai]["x"])
-	if absf(X - ax) > 2.0: a_dir = signf(X - ax)
-	ax = move_toward(ax, X, 245.0 * d)
-	_passo_t += d
-	if _passo_t > 0.15: _passo_t = 0.0; _po.append({"p": Vector2(ax - a_dir * 10.0, CHAO + 14.0), "t": 0.0})
-	if absf(X - ax) < 1.0:
-		escondido = a_vai; a_vai = ""
-		Sfx.play("porta" if escondido == "banheiro" else "tombo", -12)
-		if est == "costas": _avisa("Escondido %s!" % SPOTS[escondido]["n"], UiTheme.GREEN)
+func _confere() -> void:
+	if volta == 0: desconfia = minf(desconfia, 88.0)       # a primeira volta é pra aprender: assusta, mas não acaba
+	if desconfia >= 100.0 and fase == "encara":
+		desconfia = 100.0; coceira = {}; _vai("pega"); _diz("moreira", S_PEGA[disf], true)
+		_avisa("Ih... ele chegou perto demais.", UiTheme.RED)
 
-func _fim(win: bool) -> void:
+func _passa() -> void:
+	if volta >= VOLTAS.size() - 1:
+		_vai("quepe"); _diz("moreira", S_QUEPE, true); _avisa("Ele gostou do enfeite...", UiTheme.GREEN); return
+	_vai("passou"); _estoura("PASSOU!", Vector2(344, 130), 34, Color("2fb457"), 1.2); Sfx.play("premio", -6)
+	_diz("adilson", A_UFA)
+	if volta == 1: _diz("moreira", S_BANHEIRO)
+	_avisa("Ele foi conferir o banheiro.", UiTheme.GREEN)
+
+func _ajuda() -> void:
+	if fase != "encara" or ajudou or _V()["ajuda"] == "" or distrai > 0.0: return
+	ajudou = true
+	var a: Dictionary = AJUDA[_V()["ajuda"]]
+	_am = {"q": _V()["ajuda"], "t": 0.0}; distrai = 2.8; desconfia = maxf(0.0, desconfia - 28.0)
+	if not coceira.is_empty(): coceira = {}                # de costas, pode coçar à vontade
+	Sfx.play(a["sfx"], -2); _diz(_V()["ajuda"], a["f"], true); _diz("moreira", a["r"])
+	_estoura(a["bum"], Vector2(_livre(), 170), 34, Color("ff9a1f"), 1.1); Input.vibrate_handheld(40)
+	_avisa("DISTRAIU! Ele virou de costas. Coça à vontade!", UiTheme.GREEN)
+
+func _fim() -> void:
 	if done: return
 	done = true
-	finished.emit({"win": win, "rounds": rnd, "suspeitas": suspeitas})
+	finished.emit({"win": win, "rounds": volta + (1 if win else 0), "suspeitas": falhas, "score": acertos, "disfarce": disf})
 
+# ------------------------------------------------------------ TOQUE
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		if e.pressed: _aperta()
+		if e.pressed: _toca(e.position)
+
+func _toca(p: Vector2) -> void:
+	if done: return
+	if fase == "escolhe":
+		if t < 0.25: return                                # toque repetido não escolhe sem querer
+		for i in _rects.size(): if (_rects[i] as Rect2).has_point(p): _escolhe(i); return
+	elif fase == "encara":
+		if not ajudou and _V()["ajuda"] != "" and _btn.grow(6).has_point(p): _ajuda()
+		else: _segura()
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_action_pressed("ui_interact") or e.is_action_pressed("ui_accept"): _aperta(); get_viewport().set_input_as_handled()
+	if e.is_action_pressed("ui_interact") or e.is_action_pressed("ui_accept"): _segura(); get_viewport().set_input_as_handled()
 
 # ------------------------------------------------------------ DESENHO
 func _p(v: Vector2) -> Vector2: return _off + v * _k
-func _r(r: Rect2) -> Rect2: return Rect2(_p(r.position), r.size * _k)
+## cabeça do Adilson, em coordenadas do cenário
+func _cab() -> Vector2:
+	if lugar == "": return Vector2(344, 160)
+	var L: Dictionary = LUGARES[lugar]; var c: Vector2 = DISF[disf]["c"] if disf != "" else Vector2(88, 40)
+	if disf == "cadeira" and pose == 1: c = Vector2(88, 60)
+	return Vector2(float(L["x"]), float(L["y"])) + (c - Vector2(88, 208)) * EA
+
+## lado da tela longe do disfarce (pra quem ajuda e pros estouros não taparem você)
+func _livre() -> float: return 560.0 if lugar == "" or float(LUGARES[lugar]["x"]) < 344.0 else 170.0
 
 func _draw() -> void:
 	var W := size.x; var H := size.y
 	_k = maxf(W / 688.0, H / 384.0)
 	_off = Vector2((W - 688.0 * _k) / 2.0, H - 384.0 * _k)
-	var bw := minf(330.0, W * 0.44); _btn = Rect2(14.0 if zona_c > 330.0 else W - bw - 14, H - 62, bw, 50)      # do lado oposto da zona
-	if est == "anda":      # nunca em cima da zona
-		var za := _off.x + (zona_c - zona_w / 2) * _k; var zb := _off.x + (zona_c + zona_w / 2) * _k
-		if zona_c > 330.0: _btn.size.x = clampf(za - 28.0, 170.0, bw)
-		else: _btn.size.x = clampf(W - zb - 28.0, 170.0, bw); _btn.position.x = W - _btn.size.x - 14
-	var sh := Vector2(randf_range(-4, 4), randf_range(-3, 3)) * _shake; _off += sh
+	# com os cartões abertos a cena sobe só o bastante pra ninguém ficar atrás deles
+	if lugar != "" : _off.y = lerpf(_off.y, minf(_off.y, H - 122.0 - float(LUGARES[lugar]["y"]) * _k), _sobe)
+	var sh := Vector2(randf_range(-5, 5), randf_range(-4, 4)) * _shake; _off += sh
 	draw_rect(Rect2(0, 0, W, H), Color("14100e"))
-	if _tex.has("bg"): draw_texture_rect(_tex["bg"], Rect2(_off, Vector2(688, 384) * _k), false)
-	# atrás do balcão: Osvaldo e, se for a vez, o Adilson agachado
-	_amigo("osvaldo")
-	if escondido == "balcao" and _tex.has("espia"):
-		var ab := 46.0 if _perto() else 76.0 + 2.0 * sin(_t * 3.0)
-		draw_texture_rect_region(_tex["espia"], _r(Rect2(112.0 - 56.0 + _treme(), 236.0 - ab, 112, ab + 6.0)), Rect2(8, 0, 112, ab + 6.0))
-	if _tex.has("balcao"): draw_texture_rect(_tex["balcao"], _r(Rect2(76, 220, 144, 126)), false)
-	# roda de truco: os dois atrás da mesa, o Adilson deitado embaixo
-	_amigo("firmino"); _amigo("gumercindo")
-	if escondido == "mesa" and _tex.has("deitado"): draw_texture_rect(_tex["deitado"], _r(Rect2(328.0 - 66.0 + _treme(), 285, 132, 53)), false, Color(0.80, 0.78, 0.80))
-	if _tex.has("mesa"): draw_texture_rect(_tex["mesa"], _r(Rect2(230, 220, 196, 116)), false)
-	_amigo("genivaldo")
-	# banheiro: porta encostada, fresta escura e dois olhos
-	if escondido == "banheiro":
-		var f := _r(Rect2(591, 150, 15, 166))
-		draw_rect(f, Color("0c0806")); draw_rect(f, Color("2a1a10"), false, 2.0)
-		if fmod(_t, 2.6) > 0.16:
-			for i in 2:
-				var o := _p(Vector2(595.0 + i * 7.0, 200.0)); draw_circle(o, 3.4 * _k, Color.WHITE); draw_circle(o - Vector2(1.2, 0) * _k, 1.6 * _k, Color.BLACK)
-	# engradados: de pé atrás da pilha, espiando pela beirada
-	if escondido == "engradado":
-		var esp := 24.0 if _perto() else 28.0
-		var q := 1 + int(_t * 4.0) % 5
-		draw_set_transform(_p(Vector2(556.0 - esp + _treme(), CHAO - 6.0)), 0, Vector2(-1, 1))
-		draw_texture_rect_region(_tex["a"], Rect2(-CH * 0.5 * _k, -CA * 1.05 * _k, CH * 1.05 * _k, CA * 1.05 * _k), Rect2(q * CH, CA, CH, CA), Color(0.85, 0.82, 0.8))
-		draw_set_transform(Vector2.ZERO)
-	if _tex.has("eng"): draw_texture_rect(_tex["eng"], _r(Rect2(548.0 - 62.0, CHAO - 163.0, 124, 177)), false)
-	_zona()
-	for p: Dictionary in _po: draw_circle(_p(p["p"]), (4.0 + 12.0 * float(p["t"])) * _k, Color(0.8, 0.72, 0.6, 0.4 * (1.0 - float(p["t"]) * 2.0)))
+	draw_texture_rect(_tex["salao"], Rect2(_off, Vector2(688, 384) * _k), false)
+	_adilson()
 	_sargento()
-	if escondido == "": _adilson()
+	if _dog > 0.0: _caramelo()
+	_amigo()
+	_coceira()
 	_off -= sh
-	_etiqueta()
+	if fase == "escolhe" and _passo() == "lugar": _marca_lugares()
 	_baloes()
 	for e: Dictionary in _est: MgUi.estouro(self, _p(e["p"]), e["txt"], e["fs"], e["cor"], e["t"], e["dur"])
 	_hud(W, H)
 
-func _perto() -> bool: return est in ["revista", "achou"] or (est == "anda" and escondido != "" and absf(sx - float(SPOTS[escondido]["x"])) < 110.0)
-func _treme() -> float: return sin(_t * 46.0) * 0.9 if _perto() else 0.0
-
-func _amigo(q: String) -> void:
-	if not _tex.has("am"): return
-	var am: Dictionary = AMIGOS[q]; var pe: Vector2 = am["p"]
-	var at := float(am_t.get(q, 99.0))
-	var c := 0
-	if at < 2.4: c = clampi(int(at * 11.0), 1, 8) if at < 0.8 else ([4, 5, 6, 5] if q != "osvaldo" else [3, 5, 6, 5])[int(at * 7.0) % 4]
-	elif q == "osvaldo": c = 8
-	else: c = [0, 0, 1, 0][int(_t * 1.6 + float(am["l"])) % 4]
-	var pulo := absf(sin(at * 16.0)) * 5.0 if at < 0.9 else 0.0
-	var e := 1.0
-	if q != "genivaldo": _sombra(pe, 20.0)
-	else: _sombra(pe, 24.0)
-	var de := e * _k
-	draw_texture_rect_region(_tex["am"], Rect2(_p(pe - Vector2(80, 141.0 + pulo)), Vector2(160, 144) * de), Rect2(c * 160, int(am["l"]) * 144, 160, 144), Color(0.96, 0.93, 0.9))
-	# quem está pronto pra ajudar pisca
-	if est == "anda" and not apertou and RODADAS[rnd]["q"] == q:
-		var s := _p(pe + Vector2(0, -128.0 + 4.0 * sin(_t * 8.0)))
-		draw_colored_polygon(PackedVector2Array([s + Vector2(-12, -14), s + Vector2(12, -14), s + Vector2(0, 4)]), UiTheme.GREEN if _na_zona() else UiTheme.YELLOW)
-
-func _zona() -> void:
-	if est != "anda" or apertou: return
-	var dentro := _na_zona(); var c := UiTheme.GREEN if dentro else UiTheme.YELLOW
-	var r := _r(Rect2(zona_c - zona_w / 2, CHAO - 9.0, zona_w, 22.0))
-	draw_rect(r, Color(c, 0.32 + 0.14 * sin(_t * 8.0))); draw_rect(r, c, false, 3.0)
-	_text("AGORA!" if dentro else "ZONA", Vector2(r.get_center().x, r.position.y - 7), 16, c)
+func _adilson() -> void:
+	if lugar == "": return
+	var L: Dictionary = LUGARES[lugar]; var pe := Vector2(float(L["x"]), float(L["y"]))
+	_sombra(pe, 26.0)
+	if disf == "":      # ainda de camisa listrada, em pânico
+		var s := 0.95 * _k; var q := 1 + int(_t * 10.0) % 4
+		draw_texture_rect_region(_tex["a"], Rect2(_p(pe) - Vector2(88.0, 141.0) * s, Vector2(176, 144) * s), Rect2(q * 176, 288, 176, 144)); return
+	var c := pose
+	var tr := 0.0
+	if fase == "grito": c = 2 + (clampi(int(t * 11.0), 0, 7) if t < 0.75 else 4 + int(_t * 9.0) % 4)
+	elif not coceira.is_empty(): tr = sin(_t * 52.0) * (0.6 + 2.2 * float(coceira["p"]))
+	var e := EA * _k
+	var o := _p(pe) - Vector2(88.0, 208.0) * e + Vector2(tr, 0)
+	draw_texture_rect_region(_tex[disf], Rect2(o, Vector2(176, 208) * e), Rect2(c * 176, 0, 176, 208), Color.WHITE.lerp(Color(1.3, 1.5, 1.3), _seg * 0.6))
+	if _quepe > 0.0:    # o quepe voa da cabeça dele pra sua
+		var a := Vector2(sx + 2.0, CHAO - 128.0); var b := _cab() + Vector2(0, -27.0)
+		if disf in ["cadeira", "abajur"] : b = pe + Vector2(0, -196.0 * EA)
+		var q2 := a.lerp(b, _quepe) - Vector2(0, 46.0 * sin(_quepe * PI))
+		draw_texture_rect(_tex["quepe"], Rect2(_p(q2) - Vector2(23, 14) * _k, Vector2(46, 20) * _k), false)
 
 func _sargento() -> void:
-	if not _tex.has("s"): return
-	var ln := 0; var q := 0
-	if est == "costas": ln = 1; q = clampi(1 + int(t * 14.0), 1, 8) if t < 0.6 else 6 + int(_t * 2.0) % 3
-	elif est == "revista": ln = 2; q = clampi(int(t * 9.0), 0, 8) if t < 1.0 else 5 + int(_t * 4.0) % 3
-	elif est == "achou": ln = 3; q = clampi(int(t * 11.0), 0, 8) if t < 0.8 else 7 + int(_t * 6.0) % 2
-	elif est == "banheiro": ln = 2; q = 3
-	elif _anda_s(): q = 1 + int(_t * (13.0 if est == "ouviu" else 9.0)) % 8
-	var pe := _p(Vector2(sx, CHAO + 4.0)); var s := 1.08 * _k
+	var s := 1.08 * _k; var pe := _p(Vector2(sx, CHAO + 4.0))
 	_sombra(Vector2(sx, CHAO + 4.0), 32.0)
-	draw_set_transform(pe - Vector2(0, (6.0 * absf(sin(t * 14.0)) * _k) if est == "ouviu" and t < 0.45 else 0.0), 0, Vector2(s_dir if est != "costas" else 1.0, 1))
-	draw_texture_rect_region(_tex["s"], Rect2(-72.0 * s, -133.0 * s, 144.0 * s, 144.0 * s), Rect2(q * 144, ln * 144, 144, 144))
+	var tx: Texture2D = _tex["s"]; var ln := 0; var q := 0
+	var andando := (fase == "escolhe" and sx < 17.0) or fase == "anda" or (fase == "passou" and t > 0.7) or (fase == "quepe" and win)
+	if andando: q = 1 + int(_t * 9.0) % 8
+	elif fase == "encara" and distrai > 0.0: ln = 1; q = clampi(1 + int((2.8 - distrai) * 14.0), 1, 8)
+	elif fase == "encara": ln = 2; q = clampi(int(t * 9.0), 0, 8) if t < 1.0 else 5 + int(_t * 3.0) % 3
+	elif fase == "pega" and disf != "santo": ln = 2; q = 3
+	elif fase == "grito" and t >= 100.0: ln = 3; q = 7 + int(_t * 6.0) % 2
+	elif fase == "grito": ln = 2; q = 3
+	var de := Rect2(q * 144, ln * 144, 144, 144)
+	if _careca: tx = _tex["moreira_careca"]; de = Rect2((int(_t * 9.0) % 8 if andando else 7) * 144, 0, 144, 144)
+	elif disf == "santo" and (fase == "pega" or (fase == "grito" and t < 100.0)): tx = _tex["moreira_vela"]; de = Rect2(0, 0, 144, 144)
+	draw_set_transform(pe, 0, Vector2(s_dir if distrai <= 0.0 else 1.0, 1))
+	draw_texture_rect_region(tx, Rect2(-72.0 * s, -133.0 * s, 144.0 * s, 144.0 * s), de)
+	draw_set_transform(Vector2.ZERO)
+	if tx == _tex["moreira_vela"]: draw_circle(_p(Vector2(sx + s_dir * 50.0, CHAO - 108.0)), (13.0 + 2.0 * sin(_t * 17.0)) * _k, Color(1.0, 0.75, 0.25, 0.25))
+
+func _caramelo() -> void:
+	var L: Dictionary = LUGARES[lugar]
+	var lado := -1.0 if float(L["s"]) > float(L["x"]) else 1.0        # vem do lado contrário do sargento
+	var x := float(L["x"]) + lado * lerpf(260.0, 40.0, _dog)
+	var y := minf(float(L["y"]) + 6.0, CHAO) if lugar != "altar" else CHAO - 18.0
+	draw_set_transform(_p(Vector2(x, y)), 0, Vector2(-lado, 1))
+	draw_texture_rect_region(_tex["caramelo"], Rect2(Vector2(-48, -86) * _k, Vector2(96, 96) * _k), Rect2((int(_t * 11.0) % 8) * 96, 0, 96, 96))
 	draw_set_transform(Vector2.ZERO)
 
-func _adilson() -> void:
-	if not _tex.has("a"): return
-	var s := 1.08 * _k; var y := CHAO + (14.0 if est == "costas" else 0.0)      # passa na frente, nas costas do sargento
-	var ln := 0; var q := 0
-	if a_vai != "": q = 1 + int(_t * 15.0) % 8
-	elif est == "achou": ln = 2; q = 4 + int(_t * 14.0) % 3
-	else: ln = 2; q = 1 + int(_t * 10.0) % 4
-	_sombra(Vector2(ax, y), 24.0)
-	draw_set_transform(_p(Vector2(ax, y)), 0.07 * a_dir if a_vai != "" else 0.0, Vector2(a_dir, 1))
-	draw_texture_rect_region(_tex["a"], Rect2(-CH * s / 2, -(CA - 3.0) * s, CH * s, CA * s), Rect2(q * CH, ln * CA, CH, CA))
-	draw_set_transform(Vector2.ZERO)
+## quem ajuda aparece na frente, por baixo da tela
+func _amigo() -> void:
+	var at := float(_am["t"])
+	if _am["q"] == "" or at > 2.6: return
+	var a: Dictionary = AJUDA[_am["q"]]
+	var sob := clampf(at / 0.18, 0, 1) * clampf((2.6 - at) / 0.25, 0, 1)
+	var c: int = clampi(int(at * 11.0), 1, 8) if at < 0.8 else [4, 5, 6, 5][int(at * 7.0) % 4]
+	var e := 1.35 * _k
+	draw_texture_rect_region(_tex["am"], Rect2(_p(Vector2(_livre(), 430.0 + 170.0 * (1.0 - sob))) - Vector2(80, 144) * e, Vector2(160, 144) * e), Rect2(c * 160, int(a["l"]) * 144, 160, 144))
+
+## a tentação de se mexer: o anel fecha até o nariz; no verde é a hora de tocar
+func _coceira() -> void:
+	if coceira.is_empty(): return
+	var p := float(coceira["p"]); var c := _cab(); var ok := na_hora()
+	var cor := UiTheme.GREEN if ok else UiTheme.YELLOW
+	var alvo := 21.0 * _k
+	draw_arc(_p(c), alvo, 0, TAU, 40, Color(cor, 0.9), 4.0, true)
+	draw_arc(_p(c), alvo + maxf(0.0, (J0 + 0.1 - p)) * 95.0 * _k, 0, TAU, 48, Color(cor, 0.95), 5.0, true)
+	match coceira["tipo"]:
+		"mosca":
+			var r := maxf(0.0, 1.0 - p / J0)
+			var m := c + Vector2(cos(_t * 7.0) * 72.0 * r + 5.0, sin(_t * 9.0) * 40.0 * r + 3.0)
+			draw_texture_rect_region(_tex["mosca"], Rect2(_p(m) - Vector2(12, 12) * _k, Vector2(24, 24) * _k), Rect2((int(_t * 24.0) % 2) * 32, 0, 32, 32))
+		"espirro":
+			var n := clampi(1 + int(p * 5.0), 1, 5)
+			_text("A".repeat(n) + ("..." if p < J0 else "!!!"), _p(c + Vector2(0, -34.0 - 8.0 * p)), 18 + int(18.0 * p), Color.WHITE.lerp(Color("ff8a6a"), p))
+	if ok: _text("TOCA!", _p(c + Vector2(0, 44)), 24, UiTheme.GREEN)
 
 func _sombra(c: Vector2, r: float) -> void:
 	draw_set_transform(_p(c), 0, Vector2(1, 0.26)); draw_circle(Vector2.ZERO, r * _k, Color(0, 0, 0, 0.4)); draw_set_transform(Vector2.ZERO)
 
-func _etiqueta() -> void:
-	if done: return
-	var c := Vector2(ax, CHAO - 150.0)
-	match escondido:
-		"mesa": c = Vector2(328, 346)
-		"balcao": c = Vector2(112, 262)
-		"engradado": c = Vector2(548, 176)
-		"banheiro": c = Vector2(622, 136)
-	var txt := "VOCÊ"; var cor := UiTheme.YELLOW
-	if _perto() and est != "achou": txt = "FICA QUIETO!" if est == "revista" else "ELE VEM AÍ!"; cor = UiTheme.RED
-	var p := _p(c); var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	var r := Rect2(p.x - w / 2 - 7, p.y - 11, w + 14, 21)
-	draw_rect(r, Color(0.05, 0.03, 0.02, 0.8)); draw_rect(r, Color(cor, 0.8), false, 1.5)
-	draw_string(_font, Vector2(p.x - w / 2, p.y + 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cor)
+func _marca_lugares() -> void:
+	_rects.clear()
+	for l in cartas:
+		var L: Dictionary = LUGARES[l]; var x := float(L["x"])
+		var a := _p(Vector2(x - 58.0, float(L["y"]) - 140.0)); var b := _p(Vector2(x + 58.0, float(L["y"]) + 10.0))
+		var r := Rect2(a, b - a); _rects.append(r)
+		var pul := 0.5 + 0.5 * sin(_t * 6.0)
+		draw_rect(r, Color(UiTheme.YELLOW, 0.10 + 0.10 * pul)); draw_rect(r, Color(UiTheme.YELLOW, 0.9), false, 3.0)
+		var s := Vector2(r.get_center().x, r.position.y + 14.0 + 6.0 * pul)
+		draw_colored_polygon(PackedVector2Array([s + Vector2(-13, -12), s + Vector2(13, -12), s + Vector2(0, 8)]), UiTheme.YELLOW)
+		var ls := _duas(L["n"])
+		for i in ls.size(): _text(ls[i], Vector2(r.get_center().x, r.end.y - 8.0 - 18.0 * (ls.size() - 1 - i)), MgUi.cabe(ls[i], r.size.x - 6, 17), Color.WHITE)
+
+func _duas(s: String) -> Array:
+	var i := s.find(" DE "); if i < 0: i = s.find(" DO ")
+	if i < 0: i = s.find(" DA ")
+	if i < 0: i = s.find(" ") if s.length() > 11 else -1
+	return [s] if i < 0 else [s.substr(0, i), s.substr(i + 1)]
 
 func _baloes() -> void:
 	for q: String in _balao:
 		var b: Array = _balao[q]
 		if _t > float(b[2]): continue
-		var c := Vector2(ax, CHAO - 132.0)
-		if q == "moreira": c = Vector2(sx, CHAO - 134.0)
-		elif q == "adilson":
-			match escondido:
-				"mesa": c = Vector2(300, 296)
-				"balcao": c = Vector2(112, 206)
-				"engradado": c = Vector2(530, 200)
-		else: c = Vector2(AMIGOS[q]["p"]) + Vector2(0, -122)
-		c.x = clampf(c.x, 70.0, 618.0)
-		MgUi.balao(self, _p(c), b[0], 230.0, 15, 0, clampf((_t - float(b[1])) / 0.16, 0.0, 1.0), Color("2b3d6b") if q == "moreira" else Color("3a2012"))
+		var c := Vector2(sx, CHAO - 134.0)
+		var lado := 0
+		if q == "adilson":
+			c = _cab() + Vector2(0, -24.0)
+			if lugar == "altar": lado = 1; c = _cab() + Vector2(26.0, 0)      # lá em cima não cabe balão sobre a cabeça
+		elif q == "moreira" and fase == "escolhe": lado = 1; c = Vector2(160.0, 150.0)      # ainda na porta: fala ao lado do altar, sem tampar
+		elif q == "moreira" and fase in ["encara", "pega", "grito"]: c.x -= s_dir * 62.0      # não tampa o disfarce
+		if q in AJUDA: c = Vector2(_livre(), 262.0)
+		c.x = clampf(c.x, 40.0, 640.0)
+		MgUi.balao(self, _p(c), b[0], 230.0, 15, lado, clampf((_t - float(b[1])) / 0.16, 0.0, 1.0), Color("2b3d6b") if q == "moreira" else Color("3a2012"))
 
 func _hud(W: float, H: float) -> void:
-	MgUi.faixa(self, 0, 48, W, 0.72)
-	_text("ESCONDE O ADILSON!", Vector2(W / 2, 21), 19, UiTheme.YELLOW)
-	var fs := MgUi.cabe(msg, W - 210, 15)
-	_text(msg, Vector2(W / 2, 41), fs, msg_cor)
-	for i in RODADAS.size():
-		var c := Vector2(20 + i * 18, 18)
-		draw_circle(c, 7, Color("2a130a")); draw_circle(c, 5, UiTheme.GREEN if i < rnd else (UiTheme.YELLOW if i == rnd else Color("5a4a3a")))
-	for i in 3:
-		var c2 := Vector2(W - 22 - i * 26, 18)
-		draw_circle(c2, 11, Color("2a130a")); draw_circle(c2, 9, Color("e0483a") if i < suspeitas else Color("4a3a30")); _text("!", c2 + Vector2(0, 6), 15, Color.WHITE)
-	if est == "anda" and not apertou:
-		var on := _na_zona()
-		UiTheme.desenha_botao(self, _btn.grow(4.0 * sin(_t * 10.0)) if on else _btn, RODADAS[rnd]["b"], UiTheme.B_OK if on else UiTheme.B_PERIGO, MgUi.cabe(RODADAS[rnd]["b"], _btn.size.x - 24, 18))
+	MgUi.faixa(self, 0, 30, W, 0.75)
+	_text(msg, Vector2(W / 2 - 60.0, 21), MgUi.cabe(msg, W - 170.0, 16), msg_cor)
+	# desconfiança do sargento
+	var bx := Rect2(W - 128, 9, 118, 13)
+	draw_rect(bx.grow(2), Color("2a130a")); draw_rect(bx, Color("4a3a30"))
+	var f := clampf(desconfia / 100.0, 0, 1)
+	draw_rect(Rect2(bx.position, Vector2(bx.size.x * f, bx.size.y)), UiTheme.GREEN.lerp(UiTheme.RED, f))
+	_text("DESCONFIANÇA", Vector2(W - 69, 43), 13, Color.WHITE)
+	for i in 3: draw_circle(Vector2(W - 120 + i * 16, 56), 6, Color("2a130a")); draw_circle(Vector2(W - 120 + i * 16, 56), 4.5, UiTheme.GREEN if i < volta or win else (UiTheme.YELLOW if i == volta else Color("5a4a3a")))
+	if fase == "escolhe":
+		draw_rect(Rect2(0, 30, (W - 142.0) * clampf(tempo / tempo_max, 0, 1), 6), UiTheme.YELLOW if tempo > 2.0 else UiTheme.RED)
+		if _passo() != "lugar": _cartoes(W, H)
+	elif fase == "encara" and _V()["ajuda"] != "" and not ajudou:
+		var tb: String = AJUDA[_V()["ajuda"]]["b"]
+		var bw := minf(280.0, W * 0.4); _btn = Rect2(W - bw - 12 if float(LUGARES[lugar]["x"]) < 344.0 else 12.0, H - 58, bw, 48)
+		UiTheme.desenha_botao(self, _btn, tb, UiTheme.B_PERIGO, MgUi.cabe(tb, bw - 22, 17))
+
+## cartões com o desenho do disfarce (ou da pose)
+func _cartoes(W: float, H: float) -> void:
+	_rects.clear()
+	var n := cartas.size(); var bw := minf(236.0, (W - 20.0 - 8.0 * (n - 1)) / n); var y := H - 112.0
+	draw_rect(Rect2(0, y - 6, W, 118), Color(0.10, 0.07, 0.05, 0.94))
+	for i in n:
+		var r := Rect2((W - n * bw - (n - 1) * 8.0) / 2.0 + i * (bw + 8.0), y, bw, 104)
+		_rects.append(r)
+		RelevoBox.novo(UiTheme.B_CREME).draw(get_canvas_item(), r)
+		var dq: String = cartas[i] if _passo() == "disf" else disf
+		var c: int = 0 if _passo() == "disf" else int(cartas[i])
+		draw_texture_rect_region(_tex[dq], Rect2(r.position + Vector2(4, 2), Vector2(82, 97)), Rect2(c * 176, 0, 176, 208))
+		var nome: String = DISF[dq]["n"] if _passo() == "disf" else DISF[dq]["p"][c]
+		var ls := _duas(nome)
+		for j in ls.size():
+			var fs := MgUi.cabe(ls[j], bw - 98.0, 18); var w := _font.get_string_size(ls[j], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			draw_string(_font, Vector2(r.position.x + 88.0 + (bw - 98.0 - w) / 2.0, r.get_center().y + 4.0 + 22.0 * (j - (ls.size() - 1) * 0.5)), ls[j], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("2a1a10"))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
 	fs = maxi(fs, 13)

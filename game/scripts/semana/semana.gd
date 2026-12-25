@@ -1361,13 +1361,20 @@ func _fuga_brutao() -> void:
 		GS.record("Foi pego pelo Brutão e cantou desculpa na rádio")
 
 ## Quinta à noite: o sargento vem com o mandado da pensão atrasada do Adilson. O bar inteiro ajuda a esconder.
+## como o disfarce caiu (minigame "vira paisagem")
+const PAISAGEM_PERDEU := {
+	"santo": "O sargento acendeu uma vela e o santo gritou. Três senhoras na calçada juram até hoje que foi milagre.",
+	"manequim": "O sargento foi ver o tamanho da camisa e o manequim deu um tapa na mão dele.",
+	"cadeira": "O sargento sentou e a cadeira gemeu. Cadeira de plástico geme, mas não pede pelo amor de Deus.",
+	"abajur": "O sargento puxou a cordinha e o abajur xingou. Não acendeu, mas esclareceu tudo."}
+
 func _pensao() -> void:
 	_sf("pensao_feita", 1)
 	await M.narrate("Quinta, oito da noite. O Adilson entra no bar correndo, branco que nem guardanapo.")
 	await M.say("adilson", "Osvaldo! Me esconde! O sargento tá vindo com o mandado da pensão! Três meses atrasada!", "x02")
 	await M.say("osvaldo", "Três meses? Tu deve mais pra mim do que pra tua ex! ...Tá, entra. Mas isso vai pra caderneta.", "x15")
-	await M.say("genivaldo", "Deita aqui na minha mesa, Adilson. Eu finjo que tô desmaiado em cima. Sou profissional nisso.", "x28")
-	await M.say("firmino", "Ou entra no meio da roda de truco, sô. Eu tampo ocê com o boné.", "x20")
+	await M.say("genivaldo", "Pega a caixa de fantasia do carnaval, Adilson! Vira enfeite. Enfeite ninguém cobra.", "pz_caixa")
+	await M.say("firmino", "Fica durim que nem santo, sô. Se ele chegar perto demais, eu grito truco.", "pz_durim")
 	if float(GS.c("adilson")["money"]) >= 60.0:
 		var cp: int = await M.choose("adilson", "Você tem %s no bolso. A pensão é R$ 60." % GS.brl(float(GS.c("adilson")["money"])), [{"t": "Pagar a pensão. Homem não se esconde!"}, {"t": "Pagar? Me esconde, Osvaldo!", "tag": "METE O LOUCO"}])
 		if cp == 0:
@@ -1377,27 +1384,15 @@ func _pensao() -> void:
 			await M.desfecho("Pensão em dia", "Pagou tudo em nota de cinco e moeda. O sargento contou três vezes, aceitou um cafezinho e foi embora. A ex mandou um 'ok' sem ponto. Vitória.", {"moral": 15, "coragem": 5}, "", "adilson")
 			GS.record("Pagou a pensão em dia (milagre)")
 			return
-	var cfg := {
-		"hunter": "SARGENTO MOREIRA", "titulo": "ESCONDE O ADILSON!", "cor": Color("2b3d6b"),
-		"bg": "res://assets/ui/minigames/fuga_bg2.png", "sprite": "res://assets/ui/minigames/fuga_moreira_v2.png", "chao": 370.0,
-		"spot_rects": [Rect2(78, 214, 142, 126), Rect2(238, 196, 178, 136), Rect2(424, 206, 132, 126), Rect2(586, 140, 80, 166)],
-		"intro": "O sargento da pensão entrou no bar. Toque num esconderijo para trocar o Adilson de lugar antes que ele chegue. O bar ajuda uma vez: DISTRAIR.",
-		"distrai": "O Firmino gritou TRUCO! na cara do sargento. Ele foi conferir as cartas.",
-		"spots": ["Balcão", "Roda de truco", "Mesa do Genivaldo", "Banheiro"],
-		"piadas": {"Balcão": "Atrás do balcão, abraçado no engradado.", "Roda de truco": "O Firmino gritou TRUCO e ninguém olhou pra baixo da mesa.",
-			"Mesa do Genivaldo": "O Genivaldo roncou tão alto que o sargento pediu desculpa.", "Banheiro": "No banheiro do bar. O sargento não teve coragem."},
-		"falas": ["Boa noite. Alguém viu o Adilson? Magrinho, bigode, devendo.", "Senhor, o mandado é da pensão, não é do fiado.", "Eu sinto cheiro de pensão atrasada...", "Isso aí debaixo da mesa é uma perna?"],
-	}
-	cfg.clear()   # a pensão ganhou minigame próprio: sprite inteiro, zona de distração e corrida pro banheiro
 	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/pensao.gd").new())
 	if r.get("win", false):
 		Sfx.play("risada", -4)
 		GS.setf("pensao_escondido", true)
-		await M.desfecho("O bar protege os seus", "O sargento perdeu duas no truco pro Firmino e foi embora achando que o Adilson mudou pro Paraguai. O Osvaldo anotou 'esconderijo' na caderneta.", {"paciencia": 10, "malandragem": 10, "moral": -5})
+		await M.desfecho("O bar protege os seus", "O sargento pendurou o quepe em você, olhou de longe, achou bonito e foi embora careca. O quepe ficou no bar. O Osvaldo anotou 'enfeite' na caderneta e cobrou aluguel.", {"paciencia": 10, "malandragem": 10, "moral": -5})
 		GS.record("Escondeu o Adilson do sargento da pensão")
 	else:
 		Sfx.play("fracasso", -2)
-		await M.desfecho("Pensão não perdoa", "Achado debaixo da mesa do Genivaldo. O bar fez vaquinha e pagou. Agora o Adilson deve pro bar inteiro, e a ex mandou print no grupo da família.", {"paciencia": 5, "moral": 5})
+		await M.desfecho("Pensão não perdoa", String(PAISAGEM_PERDEU.get(String(r.get("disfarce", "")), PAISAGEM_PERDEU["santo"])) + " O bar fez vaquinha e pagou. Agora o Adilson deve pro bar inteiro, e a ex mandou print no grupo da família.", {"paciencia": 5, "moral": 5})
 		GS.record("Viu o Adilson ser achado pelo sargento da pensão")
 
 # ------------------------------------------------------------------ APOSTAS

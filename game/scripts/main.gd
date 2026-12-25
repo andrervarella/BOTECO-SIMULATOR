@@ -152,7 +152,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_lupa", "mg_pensao", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -166,6 +166,8 @@ func _debug_scene(c: String) -> void:
 			state = "busy"
 			var mgs := {"mg_balcao": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 6, false, "genivaldo"),
 				"mg_rush": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 8, true, "nelsinho"),
+				"mg_pensao": func(): var pn = load("res://scripts/minigames/pensao.gd").new(); pn.volta = int(String(JavaScriptBridge.eval("location.search")).get_slice("volta=", 1)) if OS.has_feature("web") else 0; return pn,
+				"mg_lupa": func(): return load("res://scripts/minigames/lupa.gd").new(String(JavaScriptBridge.eval("location.search")).get_slice("item=", 1) if OS.has_feature("web") else "aspirador", 120.0),
 				"mg_desculpa": func(): return preload("res://scripts/minigames/desculpa.gd").new("beto", 3)}
 			if ResourceLoader.exists("res://scripts/minigames/apartar.gd"): mgs["mg_apartar"] = func(): return load("res://scripts/minigames/apartar.gd").new("naldo", "gumercindo", 3)
 			if mgs.has(c):
@@ -1585,7 +1587,7 @@ const MG_PRIMEIRA := {
 	"conserto": ["CONSERTO", "Dois polegares! O ESQUERDO segura o motor: mantenha o ponteiro no verde. O DIREITO puxa a chave. Fora do verde esquenta e estoura: tampe os dois furos. No fim, segure a CHAVE e bombeie o ACELERADOR."],
 	"brasa": ["CHURRASQUINHO", "SEGURE o espeto com um dedo e toque com o OUTRO dedo pra virar. No ponto dos dois lados, arraste pro prato. O Fiado apareceu? Toque nele. Queimou? Dá pra ele."],
 	"fuga": ["FUGA", "O Adilson corre pro seu dedo. Solte em cima de um esconderijo pra se esconder. Pegue suas 3 coisas fora da luz da lanterna e saia pela ESQUERDA."],
-	"pensao": ["SE ESCONDE DO SARGENTO", "Você tá escondido. TOQUE quando o sargento pisar na faixa amarela: um amigo distrai, ele vira de costas e você troca de esconderijo."],
+	"pensao": ["VIRA PAISAGEM", "O sargento tá entrando! Escolha rápido um disfarce que COMBINE com o lugar. Quando a mosca pousar no nariz, TOQUE no verde pra não se mexer."],
 	"apartar": ["APARTAR BRIGA", "Um polegar de cada lado SEGURA os brigões, mas cansa o braço. Quem armar o soco, TOQUE quando o anel ficar verde: ele cai sentado. Cadeira voando? Toque nela."],
 	"balcao": ["BALCÃO", "O balão mostra o pedido. Toque no isopor, na pinga, na estufa ou na churrasqueira, faça o gesto e ARRASTE até o freguês. Garrafa: arraste pra BAIXO pra virar e solte na linha verde."],
 	"atendimento": ["ATENDIMENTO", "Prepare o que está no balão e ARRASTE até o freguês antes da barrinha dele acabar. Espeto: toque quando gritar VIRA."],
@@ -1593,6 +1595,7 @@ const MG_PRIMEIRA := {
 	"buzios": ["BÚZIOS", "A Dona Zuleide joga as conchas na peneira e elas falam numa ordem. Guarde a ordem e toque nelas igual."],
 	"caminho_casa": ["CAMINHO DE CASA", "Leve o Genivaldo pela sarjeta. Toque nos botões pra escorar ele quando pender."],
 	"danca": ["BAILE", "Toque ESQUERDA ou DIREITA quando o passo chegar na linha."],
+	"lupa": ["LUPA NO TICO", "ARRASTE a lupa pelo produto e leia os papeizinhos. O papel desmente o que o Tico falou? Toque em APONTAR e o preço cai. Mas se apontar coisa certa, ele perde a paciência."],
 	"desculpa": ["DESCULPA DO TONHÃO", "Escolha o que o Tonhão vai dizer e veja a cara do cliente. Quando ele encarar, toque nas gotas de suor antes que repare. Desculpa repetida ele lembra!"],
 	"espetinho": ["ESPETINHO", "SEGURE pra andar. Na mesa, PARE, faça carinha de coitado e TOQUE quando a mão do Genivaldo descer. No prato, vá quando o Cícero virar de costas e pare se ele olhar."],
 	"goleiro": ["GOLEIRO", "ARRASTE o dedo e bote a cara do Genivaldo na frente da bola."],

@@ -136,3 +136,6 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 
 # 25/12: Vardeci (pedreiro) reescrito e regravado inteiro (50 falas) falando MUITO mais errado (pobrema, tequinologia, sindicado, nóis fizemo, pra mim fazê), a pedido do André.
 # MESMA voz aprovada 1iqz4vx5bbhE216RFB4P, eleven_v4, 2 takes, escolhido o mais perto do tom antigo. Texto do balão = texto falado. Fala nova dele: seguir este jeito.
+
+# 25/12 noite: tico lp_* (31, lupa), moreira pz_* (10, mesma receita: rubberband pitch=0.72), adilson pz_* (8), genivaldo pz_caixa e firmino pz_durim (no lugar de x28 e x20, que citavam esconderijos que saíram). Vozes de sempre, eleven_v4.
+# Vardeci: NÃO trocar mais nenhum áudio até o André escolher entre a versão do jogo (A) e a amostra da conversa do Fiado (B).

@@ -357,31 +357,64 @@ static func tico(S, M) -> void:
 		return
 	await pechincha(S, M, it)
 
+## "pelo aspirador", "da pizza": concorda com o nome do bagulho
+static func _art(prep: String, it: Dictionary) -> String: return prep + ("a " if String(it["id"]) in ["pizza", "caderneta"] else "o ") + String(it["nome"])
+
+## Preço de um bagulho em que a lupa já achou `furos` coisas (cada uma derruba pra 75%).
+static func preco_lupa(preco: float, furos: int) -> float:
+	for i in maxi(furos, 0): preco = maxf(5.0, round(preco * 0.75))
+	return preco
+
 ## Pechincha do Tico: ele pede caro, você chora o preço, ele desce até quase nada.
 ## Na compra obrigatória (caderneta) não existe "não quero": é pagar caro ou pechinchar.
 static func pechincha(S, M, it: Dictionary) -> void:
 	var me: String = GS.current
 	var obrigado: bool = it.get("obrigado", false)
 	GS.setf("tico_dia", int(GS.f("dia", 2)) * 10 + int(GS.f("turno", 0)))
-	await M.say("tico", String(it["pitch"]), "pitch_" + String(it["id"]))
-	await M.say("tico", "Nem pra mim nem pra você: me dá %s conto e o bagulho é teu." % String(EXTENSO[int(it["preco"])]), "pede_" + String(it["id"]))
+	var kl := "tico_lupa_" + String(it["id"])          # quantos furos a lupa já achou (-1: nunca olhou)
+	var furos: int = int(GS.f(kl, -1))
+	if furos >= 0:
+		await M.say("tico", "Tu de novo? Esse aí tu já olhou até do avesso. Faz teu preço, vai.", "lp_volta")
+	else:
+		await M.say("tico", String(it["pitch"]), "pitch_" + String(it["id"]))
+		await M.say("tico", "Nem pra mim nem pra você: me dá %s conto e o bagulho é teu." % String(EXTENSO[int(it["preco"])]), "pede_" + String(it["id"]))
 	if obrigado:
 		await M.narrate("Se essa caderneta cair na mão do Beto, ele prova que o bar vive de fiado e fecha o bar amanhã. Não tem escolha: ela tem que sair daqui com você. A dúvida é só por quanto.")
-	var preco: float = float(it["preco"])
+	var preco: float = preco_lupa(float(it["preco"]), furos)
 	var fechou := -1.0
 	var perguntou := false
-	for rodada in 3:
-		var opts: Array = [{"t": "Pago dezão.", "id": "dez"}, {"t": "Pago cinquentão, e olhe lá.", "id": "cinq"},
-			{"t": "Tá caro, hein! Tá caro, nossa!", "id": "caro", "tag": "DUVIDO!"},
+	var rodada := -1
+	while rodada < 2:
+		rodada += 1
+		var opts: Array = [{"t": "Tá caro, hein! Tá caro, nossa!", "id": "caro", "tag": "DUVIDO!"},
 			{"t": "Oferecer meio pastel mordido", "id": "pastel", "tag": "METE O LOUCO"}]
+		if preco < 50.0: opts.push_front({"t": "Fechado, %s." % GS.brl(preco), "id": "cheio"})
+		if preco > 10.0: opts.push_front({"t": "Pago dezão.", "id": "dez"})
+		if preco >= 50.0: opts.insert(1, {"t": "Pago cinquentão, e olhe lá.", "id": "cinq"})   # ninguém oferece mais do que ele pede
+		if furos < 0: opts.append({"t": "Conferir com a lupa", "id": "lupa"})
 		if not perguntou: opts.append({"t": "Isso aí não é roubado não, né?", "id": "roubo"})
 		if GS.f("rubao_amigo", false) and String(it["id"]) != "correntao" and not GS.f("tico_encarado_" + String(it["id"]), false):
 			opts.append({"t": "Chamar o Rubão pra dar a encarada", "id": "encarada", "tag": "PARÇA"})
-		if obrigado: opts.append({"t": "Pagar o que ele pediu (%s) e acabar logo com isso" % GS.brl(preco), "id": "cheio"})
-		else: opts.append({"t": "Não quero, Tico.", "id": "nao"})
-		var r: String = await S._menu(me, "O Tico olha pros dois lados e morde a unha. Ele quer %s pelo %s." % [GS.brl(preco), String(it["nome"])], opts)
+		if obrigado and preco >= 50.0: opts.append({"t": "Pagar o que ele pediu (%s) e acabar logo com isso" % GS.brl(preco), "id": "cheio"})
+		if not obrigado: opts.append({"t": "Não quero, Tico.", "id": "nao"})
+		var r: String = await S._menu(me, "O Tico olha pros dois lados e morde a unha. Ele quer %s %s." % [GS.brl(preco), _art("pel", it)], opts)
 		match r:
+			"lupa":
+				if not GS.f("tico_lupa_intro", false):
+					GS.setf("tico_lupa_intro", true)
+					await M.narrate("Você tira do bolso a lupa de ler jornal que o Seu Firmino esqueceu no balcão. O Tico para de roer a unha.")
+				var lr: Dictionary = await M.run_minigame(load("res://scripts/minigames/lupa.gd").new(String(it["id"]), preco))
+				furos = int(lr.get("score", 0)); GS.setf(kl, furos)
+				preco = float(lr.get("preco", preco))
+				rodada -= 1                                  # conferir não gasta uma rodada da pechincha
+				continue
 			"nao":
+				if furos >= 2 and not GS.f("tico_fofoca_" + String(it["id"]), false):      # a fofoca só corre uma vez
+					GS.setf("tico_fofoca_" + String(it["id"]), true)
+					await M.say("tico", "Vai espalhar, né? Vai lá, fofoqueiro! Eu tenho uma reputação a zelar!", "lp_recusa")
+					S._fofoca_add(6)
+					await M.desfecho("Propaganda negativa", "Você não comprou nada, mas contou tudo o que leu na lupa. Em dez minutos a rua inteira já sabia %s do Tico. Ele teve que baixar o preço e a cabeça." % _art("d", it), {S._asp_papo(me): 6, "moral": 2})
+					return
 				await M.say("tico", "Tu gosta de me humilhar, né, mano? Vai, vai. Depois não chora quando o Prefeito comprar.", "n04")
 				return
 			"roubo":
