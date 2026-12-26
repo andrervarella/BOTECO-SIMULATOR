@@ -1,0 +1,3 @@
+# rec.sh <nome> args...
+cd /home/claude/gp/game; n=$1; shift; rm -f ../clip/$n.avi
+timeout 170 xvfb-run -a -s "-screen 0 1280x720x24" /home/claude/tools/godot --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 30 --write-movie ../clip/$n.avi --path . -- --cena=__nada "$@" > ../clip/$n.log 2>&1; grep -aE "MARCA|VOZ|CALA|FIM|SCRIPT|res://grava" ../clip/$n.log | head -60; ls -la ../clip/$n.avi | cut -c20-

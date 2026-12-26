@@ -1,0 +1,154 @@
+extends Node
+## Diretor das gravações do reel: joga de verdade pelo código do jogo e anota quando cada voz começa.
+var M; var fr := 0; var ult = null; var pos := 0.0
+func seg() -> float: return fr / 30.0
+func marca(t: String) -> void: print("MARCA %.2f %s" % [seg(), t])
+func _process(_d: float) -> void:
+	fr += 1
+	Sfx.volumes["Musica"] = 0.0; Sfx.volumes["Master"] = 0.8; Sfx.volumes["Efeitos"] = 0.75
+	var v = Sfx.voice
+	if v and v.playing and v.stream:
+		var p: float = v.get_playback_position()
+		if v.stream != ult or p < pos - 0.05: print("VOZ %.2f %.2f %s" % [seg() - p, v.stream.get_length(), v.stream.resource_path.replace("res://assets/audio/vox/", "")])
+		ult = v.stream; pos = p
+	elif ult != null and v and not v.playing: print("CALA %.2f" % seg()); ult = null; pos = 0.0
+func q(n := 1) -> void:
+	for i in n: await get_tree().process_frame
+func t(s: float) -> void: await q(int(round(s * 30)))
+func ate(c: Callable, m := 30.0) -> bool:
+	var i := 0
+	while not c.call() and i < m * 30: await q(); i += 1
+	if i >= m * 30: marca("ESTOUROU O TEMPO")
+	return i < m * 30
+func calado() -> bool: return not Sfx.voice.playing
+func arg(k: String, d := "") -> String:
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--%s=" % k): return a.split("=")[1]
+	return d
+func poe(mg):
+	M.state = "busy"; M.touch.hide(); GS.setf("mg_handicap", float(arg("hc", "-0.3")))
+	M.overlay.add_child(mg); await q(2); return mg
+func _ready() -> void:
+	await q(3); seed(int(arg("seed", "1")))
+	M = get_tree().current_scene; Lugar.teste = true
+	if Sfx.onomato.is_connected(M._onomato): Sfx.onomato.disconnect(M._onomato)      # palavra automática cobria o texto dos balões
+	GS.new_game(); GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
+	await M._begin()
+	GS.step = "semana"; GS.setf("dia", 3); GS.setf("turno", 1); GS.setf("acoes", 3); GS.setf("amizade", 72)
+	await call("c_" + arg("clipe")); await t(0.6); print("FIM %.2f" % seg()); get_tree().quit()
+
+func c_goleiro() -> void:
+	GS.current = "osvaldo"
+	var g = await poe(load("res://scripts/minigames/goleiro.gd").new()); marca("INICIO")
+	var plano := arg("plano", "dg")
+	for i in plano.length():
+		await ate(func(): return g.fase == "mira"); marca("CHUTE %d" % i)
+		var n: int = g.chute
+		while g.fase == "mira" and g.chute == n:
+			g.quer = clampf(g.tx, 0, 1) if plano[i] == "d" else clampf(g.tx + (0.42 if g.tx < 0.5 else -0.42), 0, 1)
+			await q()
+		marca("RESULTADO defendeu=%s" % str(g.placar[-1]))
+	await t(2.9); marca("SAI")
+
+func c_pensao() -> void:
+	var p = load("res://scripts/minigames/pensao.gd").new(); p.volta = 1; await poe(p)
+	await ate(calado); await t(0.2)
+	p._escolhe(maxi(0, p.cartas.find("altar"))); await t(0.3); await ate(calado); marca("CARTAS"); await t(0.5)
+	p._escolhe(p.cartas.find("santo")); marca("SANTO")
+	await ate(func(): return p.fase == "encara"); marca("ENCARA"); await t(0.1)
+	while not p._calado() or not p.coceira.is_empty():
+		if p.na_hora(): await q(3); p._segura()
+		await q()
+	marca("AJUDA"); p._ajuda()
+	await t(1.0); await ate(func(): return p._calado()); await t(0.4); marca("FIM_FALA"); await t(1.5); marca("SAI")
+
+func c_tijolo() -> void:
+	var T = load("res://scripts/minigames/tijolo.gd").new("OBRA DO VARDECI: assentar tijolo", 3); await poe(T)
+	T.rows = [{"x": 0.22, "w": 0.56}, {"x": 0.22, "w": 0.50}, {"x": 0.30, "w": 0.42}, {"x": 0.30, "w": 0.30}]; T.cur_w = 0.30; T.bons = 0; T.msg = ""; await t(0.5); marca("INICIO")
+	await t(0.8); await ate(func(): return absf(T._pos_x() - 0.30) < 0.012); _sorteia(int(arg("bom", "2"))); T._soltar(); marca("SOLTOU " + T.msg)
+	await t(0.5); await ate(calado); await t(0.1)
+	await ate(func(): return T._pos_x() > 0.61); _sorteia(2); T._soltar(); marca("SOLTOU " + T.msg)
+	await t(0.5); await ate(calado); await t(0.5); marca("SAI"); await t(0.5)
+func _sorteia(i: int) -> void:
+	for s in 200:
+		seed(s)
+		if randi() % 3 == i: seed(s); return
+
+func _c(r: String, s: int) -> Dictionary: return {"r": ["4", "5", "6", "7", "Q", "J", "K", "A", "2", "3"].find(r), "s": s}
+func c_truco() -> void:
+	await M.go_map("bar", "porta", false, false)
+	var T = load("res://scripts/minigames/truco.gd").new(12, false, "Valendo a saideira"); T.score = [6, 5]; T.sem_apagao = true
+	await poe(T); marca("INICIO"); await q(2)
+	T.vira = _c("6", 1); T.manilha = 3; T.hands = [[_c("7", 3), _c("3", 2), _c("K", 0)], [_c("7", 2), _c("3", 0), _c("2", 3)]]; T.queue_redraw()
+	for b in T.card_btns: b.queue_redraw()
+	await ate(func(): return T.waiting_player); await ate(calado); await t(1.6); marca("PEDE")
+	T._act.emit("truco", 0)
+	await ate(func(): return T.resp_box.visible); await ate(calado); await t(0.5); marca("RESPONDE")
+	for b in T.resp_box.get_children(): if "Aceitar" in b.text: b.pressed.emit()
+	await ate(func(): return T.waiting_player); await ate(calado); marca("CARTA")
+	T._act.emit("card", 0)
+	await t(4.5); marca("SAI")
+
+func c_conserto() -> void:
+	GS.current = "tonhao"
+	var C = load("res://scripts/minigames/conserto.gd").new("Consertar o Del Rey", 3, 3); await poe(C); marca("INICIO")
+	await ate(calado); C.calor = 0.36
+	var jeito := 0.0
+	while C.fase == "porca":      # força demais: segura direto e puxa com a agulha no vermelho
+		C.seg_e = true
+		if C._puxa_t > 0.75 and C.agulha > C.verde + C._larg() * 0.55 and C.calor < 0.79: C._puxa(); marca("PUXA %.2f" % C.calor)
+		elif C.calor >= 0.79 and calado() and C._puxa_t > 0.3: C._puxa(); marca("PUXA FINAL")
+		await q()
+	C.seg_e = false; marca("KABUM"); await ate(func(): return C.fase == "furos"); marca("FUROS")
+	await t(1.1); C.seg_e = true; await t(0.15); C.seg_d = true
+	await ate(func(): return C.fase == "porca"); marca("REMENDO"); C.seg_e = false
+	for i in 90: C.seg_e = C.agulha + C._va * 0.25 < C.verde; await q()
+	marca("SAI")
+
+func c_desculpa() -> void:
+	GS.current = "tonhao"
+	var D = load("res://scripts/minigames/desculpa.gd").new(arg("cli", "beto"), 3); await poe(D); marca("INICIO")
+	await ate(func(): return D.fase == "escolhe"); await t(1.0)
+	var k := 0
+	for i in D.ofertas.size(): if int(D.ofertas[i][2]) > int(D.ofertas[k][2]): k = i
+	marca("OPCOES " + str(D.ofertas)); D._escolhe(k); marca("DISSE " + str(D.escolhas[-1]))
+	await ate(func(): return D.fase == "encara"); await t(1.3); marca("SAI"); await t(0.3)
+
+func c_ovo() -> void:
+	await M.go_map("bar", "porta", false, false); await t(0.5)
+	_avanca(); await t(0.1); marca("INICIO"); GS.fiado["Nelsinho Caô"] = 40.0
+	M.story.semana.MO.louco_bar(M.story.semana, M, "nelsinho"); await t(24)
+	marca("SAI")
+func _avanca() -> void:      # toca pra passar a fala só depois que a voz acabou
+	while true:
+		await q()
+		if M.dlg.visible and not M.dlg._choice_mode or (M.dlg.visible and M.dlg.hint_l.visible):
+			await t(0.5); await ate(calado); await t(float(arg("folga", "0.45")))
+			if M.dlg.visible: M.dlg.advanced.emit()
+
+func c_louco() -> void:
+	var pid := arg("quem", "naldo")
+	await M.go_map(arg("mapa", "bar"), arg("onde", "porta"), false, false); GS.setf("turno", int(arg("turno", "2"))); await t(0.3); print("NPCS ", M.npcs.keys())
+	var n = M.npcs.get(pid) if "npcs" in M else null
+	if n: M.player.global_position = n.global_position + Vector2(-46, 6); M.camera.reset_smoothing()
+	await t(0.6); marca("INICIO"); M.story.semana._npc_bar(pid)
+	await ate(func(): return M.dlg._choice_mode and M.dlg.choices_box.get_child_count() > 0); marca("ESCOLHA")
+	await t(1.0); await ate(calado); await t(1.2)
+	seed(int(arg("sorte", "1")))
+	for i in M.dlg.choices_box.get_child_count():
+		var b = M.dlg.choices_box.get_child(i); if b is Button and String(MOL(pid)) in _txt(b): marca("ESCOLHEU %d" % i); M.dlg.chosen.emit(i); break
+	GS.setf("apelido_adilson", "\"Vaiado pelo Fiado\""); GS.setf("apelido_peso_adilson", -20)      # já batizado: sem o aviso que ficava cortado atrás do cartão
+	_avanca(); await t(float(arg("dur", "16"))); marca("SAI")
+func MOL(pid: String) -> String: return M.story.semana.MO.LOUCO_BAR[pid][0]
+func _txt(b) -> String:
+	var s := String(b.text)
+	for c in b.find_children("*", "", true, false): if "text" in c: s += String(c.text)
+	return s
+
+func c_espetinho() -> void:
+	var E = load("res://scripts/minigames/espetinho.gd").new(); await poe(E)
+	E.got = 0; E.x = 0.52; E._plan("costas"); E.t_next = float(arg("costas", "2.6")); E.coitado = 0.0; await t(0.2); marca("INICIO")
+	E._aperta(true); await ate(func(): return E.carrying); marca("NHAC")
+	await ate(func(): return E.fase == ""); E.holding = true
+	await ate(func(): return E.x <= 0.27 or E.sev == "olhando"); E._aperta(false); marca("PAROU %.2f %s" % [E.x, E.sev])
+	await ate(func(): return E.sev == "procurando"); marca("PROCURA"); await t(2.6); E._aperta(true); marca("CORRE")
+	await ate(func(): return E.fase == "come", 8.0); E._aperta(false); marca("COME"); await ate(func(): return E.got >= 1); marca("SAI"); await t(0.3)
