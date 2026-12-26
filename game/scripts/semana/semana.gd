@@ -48,6 +48,7 @@ const FOFOCAS := [
 ]
 const CT := preload("res://scripts/semana/catacao.gd")
 const TZ := preload("res://scripts/semana/tiozada.gd")
+const RL := preload("res://scripts/semana/rolos.gd")
 const VN := preload("res://scripts/semana/vendinha.gd")
 const MO := preload("res://scripts/semana/momentos.gd")
 const TR := preload("res://scripts/semana/trilha.gd")
@@ -657,6 +658,8 @@ func _npc_bar(pid: String) -> void:
 		if MO.camp_truco_pode(): opts.append({"t": "Entrar no campeonato de truco do bar (inscrição R$ 10)" + TR.trava("camp_truco"), "id": "camp_truco", "tag": "CAMPEONATO", "disabled": not TR.livre("camp_truco")})
 	if pid == "nelsinho" and me != "osvaldo":
 		opts.append({"t": "Ver o 'rolo' do dia do Nelsinho", "id": "rolo"})
+	if pid == "beto" and RL.bancada_pode(me):
+		opts.append({"t": "Montar celular na bancada do Beto (paga por aparelho)", "id": "bancada", "tag": "BICO"})
 	if pid == "gumercindo" and M.map_id == "rua":
 		opts.append({"t": "Pedir um conselho de gaúcho", "id": "conselho"})
 		if MO.vaneirao_pode(): opts.append({"t": "Ir no vaneirão das tias (entrada R$ 5)" + TR.trava("vaneirao"), "id": "vaneirao", "tag": "BAILE", "disabled": not TR.livre("vaneirao")})
@@ -705,6 +708,7 @@ func _npc_bar(pid: String) -> void:
 		"politica": await _politica()
 		"truco": await _truco()
 		"rolo": await _rolo()
+		"bancada": await RL.bancada(self, M)
 		"conselho": await _conselho()
 		"ouvir": await _ouvir(pid)
 		"baile": await _baile()
@@ -1096,14 +1100,14 @@ func _obra() -> void:
 	_fundo_cena("res://assets/ui/cenas/obra_casa.png")
 	if VD.pronta() and CA.nivel() >= CA.max_nivel():
 		Sfx.say("vardeci", "pronta")
-		await M.say("vardeci", "A obra tá intregue, patrão. Agora é só manutenção. Os reboco já cumeçaro a caí, mas é normar. É a casa suspirano.")
+		await M.say("vardeci", "As obra já foi entregada, patrão. Agora é só manutenção. Já cumeçô a caí os reboco, mas é normar, é as casa respirano.")
 		_fundo_fora(); Sfx.theme(""); M.state = "play"
 		return
 	var chave := "%d_%d" % [int(_f("dia", 1)), int(_f("turno"))]
 	if _f("obra_turno", "") == chave:
 		var zi := randi() % 2
 		Sfx.say("vardeci", ["almoco", "rede"][zi])
-		await M.say("vardeci", ["Agora num dá, que eu tô no horáro do armoço. Cumeçô às nove.", "Zzz... tô cunferino o prumo da rede, patrão... zzz."][zi])
+		await M.say("vardeci", ["Agora num dá, que nóis tá no horáro do armoço. Cumeçô às nove.", "Zzz... nóis tá conferino os prumo da rede, patrão... zzz."][zi])
 		_fundo_fora(); Sfx.theme(""); M.state = "play"
 		return
 	Sfx.say("vardeci", "oi_" + me)
@@ -1127,7 +1131,7 @@ func _obra() -> void:
 		if me == pagou: broncas.append("...Vardeci. Eu te dei dinheiro pra comprar a coisa CERTA.")
 		await M.say(me, broncas[randi() % broncas.size()])
 		Sfx.say("vardeci", "intencao")
-		await M.say("vardeci", "Materiar é tudo ingual, patrão. O emportante é a intenção.")
+		await M.say("vardeci", "Materiar é materiar, patrão. O que vale é as intenção.")
 	var opts := [
 		{"t": "Pegar um bico de servente: assentar tijolo", "id": "bico"},
 		{"t": "Cobrar: quando é que essa obra termina?", "id": "cobrar", "tag": "PRESSÃO"},
@@ -1137,8 +1141,8 @@ func _obra() -> void:
 	if not ok_kit.is_empty():
 		ok_kit["t"] = "Mandar buscar %s no Zizico (%s, não gasta ação)" % [CA.prox()["kit"], GS.brl(float(CA.prox()["preco"]))]
 		opts.insert(0, ok_kit)
-	var id := await _menu_l("vardeci", "vardeci", ("Obra em %d%%. %s %s" % [VD.pct(), CA.linha_hud(), ["E aí, vai ajudá ou vai fiscolizá?", "O sinhô manda, eu cuchilo.", "Diga lá, que eu já tô quaje acordado.",
-		"Fala ligero, que os cimento seca. Mintira, nem fiz cimento.", "Hoje nóis tá animado. Aproveita, que passa."][Variado.sorteia("obra_q", 5)]]), opts, "__louco")
+	var id := await _menu_l("vardeci", "vardeci", ("Obra em %d%%. %s %s" % [VD.pct(), CA.linha_hud(), ["E aí, vai ajudá ou vai fiscolizá?", "O sinhô manda, nóis cuchila.", "Diga lá, que nóis já tá quaje acordado.",
+		"Fala ligero, que os cimento seca. Mintira, nóis nem fez cimento.", "Hoje nóis tá animado. Aproveita, que passa."][Variado.sorteia("obra_q", 5)]]), opts, "__louco")
 	if id == "casa_kit":
 		await CA.compra_na_obra(self, M)
 		await CA.tenta_subir(self, M)
@@ -1152,7 +1156,7 @@ func _obra() -> void:
 		"bico":
 			_sf("obra_turno", chave)
 			Sfx.say("vardeci", "supervisiono")
-			await M.say("vardeci", "Pega a cuié e assenta aí. Eu supervisoro daqui da rede, que é donde os mestre fica.")
+			await M.say("vardeci", "Pega as cuié e assenta aí. Nóis supervéisiona daqui da rede, que é onde os mestre fica.")
 			var asp := VD.asp(VD.ASP_BICO, me)
 			var r: Dictionary = await M.run_minigame(Tijolo.new("Assentar tijolo no prumo", GS.attr(me, asp)))
 			var n: int = r.get("score", 0)
@@ -1164,7 +1168,7 @@ func _obra() -> void:
 				GS.add_money(paga, me, "bico na obra do Vardeci")
 				Sfx.play("moedas", -4)
 			Sfx.say("vardeci", "comissao")
-			await M.say("vardeci", "Bão silviço! As otra metade é a comissão do mestre. O mestre sô eu.")
+			await M.say("vardeci", "Bão sirviço! As outra metade é as comissão do mestre. O mestre é eu.")
 			if paga > 0: GS.toast.emit("Você ganhou %s (metade foi de 'comissão')" % GS.brl(paga), "money")
 			if r.get("caidos", 0) >= 3:
 				await M.desfecho("Desabou", "A fiada caiu inteira no pé do Vardeci. Ele disse que foi o vento. Não ventava. O Fiado latiu pra parede, em protesto.", {asp: 2, "moral": -3})
@@ -1203,7 +1207,7 @@ func _obra() -> void:
 			_sf("obra_material", true); _sf("obra_material_quem", me)
 			_obra_add(10)
 			Sfx.say("vardeci", "loja")
-			await M.say("vardeci", "Brigado, patrão! Vô na loja agora. Pó dexá que eu sei certim o que é pra mim comprá. Mais ou menas.")
+			await M.say("vardeci", "Brigado, patrão! Nóis vai nas loja agora. Pó dexá que nóis sabe certim o que é pra mim comprá. Mais ou menas.")
 			await M.desfecho("Adiantamento", "O Vardeci saiu de bicicleta com o teu dinheiro e uma lista escrita no papel do pão. Volta 'já já'. Ninguém sabe quando é já já.", {"moral": 1})
 	await CA.tenta_subir(self, M)
 	if VD.pronta() and CA.nivel() >= CA.max_nivel() and not _f("obra_entregue", false):
@@ -1819,6 +1823,7 @@ func _pastel() -> void:
 				await M.desfecho("Churrasqueiro honorário", "Fila zerada. O Cícero te pagou %s, te deu um espetinho de coração e disse que você tem futuro. No espetinho, não na vida." % GS.brl(ganho), {asp: 15, "moral": 8})
 			else:
 				await M.desfecho("Fumaça e lucro pouco", "Metade saiu no ponto, metade virou carvão. O Cícero pagou %s e descontou a fumaça. 'Fumaça diferenciada, papai.'" % GS.brl(ganho), {asp: 5, "moral": 2})
+			await RL.oferece(self, M, ganho)      # antes do _acao: ele pode virar o turno e trocar o personagem
 			await _acao("trabalhou na brasa do Cícero")
 		5:
 			if not _pagar(me, 7.0, "", "um espetinho"):

@@ -76,10 +76,11 @@ func open_title(start := false) -> void:
 	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 150, not GS.has_save())
 	var novo := _btn(v, "Novo jogo", _new_game_pressed, 150)
 	_btn(v, "Opções (som)", open_options_title, 150)
-	_btn(v, "Rádio do Boteco", open_radio, 150)
-	_btn(v, "Minigames (teste)", open_minis, 150)
+	if not GS.demo_jogo:
+		_btn(v, "Rádio do Boteco", open_radio, 150)
+		_btn(v, "Minigames (teste)", open_minis, 150)
 	_btn(v, "Créditos", open_credits, 150)
-	var tag := UiTheme.label("VERSÃO DE TESTE • protótipo", 9, Color(UiTheme.CREAM, 0.75), 3)
+	var tag := UiTheme.label("DEMO" if GS.demo_jogo else "VERSÃO DE TESTE • protótipo", 9, Color(UiTheme.CREAM, 0.75), 3)
 	L.add_child(tag)
 	tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 6)
 	Sfx.music("bar")
@@ -170,6 +171,8 @@ func _minis() -> Array:
 		["Vira paisagem (pensão)", func(): return load(MG % "pensao").new()],
 		["Apartar briga", func(): return load(MG % "apartar").new("genivaldo", "nelsinho", 3)],
 		["Caminho de casa", func(): return load(MG % "caminho_casa").new("osvaldo")],
+		["Bancada do Beto (celular)", func(): return load(MG % "bancada").new(3)],
+		["Dobro ou nada (moeda)", func(): return load(MG % "moeda").new(5.0)],
 		["Lupa no Tico", func(): return load(MG % "lupa").new(["aspirador", "colchao", "caderneta", "correntao", "som", "pizza", "cachorro"][randi() % 7], 120.0)],
 		["Desculpa do Tonhão", func(): return load(MG % "desculpa").new("beto", 3)],
 		["Assentar tijolo", func(): return load(MG % "tijolo").new("Assentar tijolo no prumo", 1)],
@@ -616,3 +619,91 @@ if(navigator.canShare(d)){navigator.share(d).catch(function(){});}else{throw 0;}
 		GS.toast.emit("Imagem salva em Imagens. Manda no grupo do zap!", "level")
 	else:
 		GS.toast.emit("Não consegui salvar a imagem neste aparelho. Tire um print da tela.", "loss")
+
+
+# ------------------------------------------------------------------ FIM DA DEMO: que figura do bairro é você?
+const Demo := preload("res://scripts/demo.gd")
+
+func _demo_txt(p: Control, t: String, r: Rect2, fs: int, col: Color, out := 6) -> Label:
+	var l := UiTheme.label(t, fs, col, out)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.position = r.position; l.size = r.size; l.add_theme_font_size_override("font_size", fs)
+	p.add_child(l); return l
+
+func _demo_img(p: Control, path: String, r: Rect2, mode := TextureRect.STRETCH_KEEP_ASPECT_CENTERED, nitido := true) -> TextureRect:
+	var t := TextureRect.new(); t.texture = load(path)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = mode
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if nitido else CanvasItem.TEXTURE_FILTER_LINEAR
+	t.position = r.position; t.size = r.size; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(t); return t
+
+func open_demo_fim() -> void:
+	main.state = "menu"; main.hud.hide(); main.touch.hide()
+	Sfx.music("bar")
+	# primeiro a pergunta, depois a resposta
+	var perg := _dim(0.97)
+	var pl := _demo_txt(perg, "E você? Que figura do bairro é você?", Rect2(0, 0, 10, 10), 30, UiTheme.YELLOW, 8)
+	pl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Sfx.say("narrador", "dj_quem")
+	await get_tree().create_timer(3.2).timeout
+	var f: String = Demo.figura(); var d: Array = Demo.FIGURAS[f]
+	var L := _dim(0.0)
+	var W: float = L.size.x if L.size.x > 10 else L.get_viewport_rect().size.x
+	var H: float = L.size.y if L.size.y > 10 else L.get_viewport_rect().size.y
+	_demo_img(L, "res://assets/ui/title_keyart.png", Rect2(0, 0, W, H), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	var esc := ColorRect.new(); esc.color = Color(0.07, 0.04, 0.03, 0.86); esc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); esc.mouse_filter = Control.MOUSE_FILTER_IGNORE; L.add_child(esc)
+	var ph := H - 78.0; var pw := minf(ph * 0.92, W * 0.36)
+	var q := PanelContainer.new(); q.add_theme_stylebox_override("panel", UiTheme.box(Color("a8322a"), UiTheme.YELLOW, 4, 10, 1.0)); q.position = Vector2(18, 14); q.size = Vector2(pw, ph); L.add_child(q)
+	var rt := _demo_img(L, "res://assets/portraits/%s.png" % f, Rect2(22, 18, pw - 8, ph - 8), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	rt.clip_contents = true
+	var x := pw + 34.0; var lw := W - x - 16.0
+	_demo_txt(L, "NO MEU GRUPO, EU SOU", Rect2(x, 12, lw, 22), 17, UiTheme.CREAM)
+	_demo_txt(L, d[0], Rect2(x, 32, lw, 56), 44 if String(d[0]).length() < 13 else 36, UiTheme.YELLOW, 9)
+	_demo_txt(L, "\"%s\"" % d[1], Rect2(x, 90, lw, 26), 19, UiTheme.ORANGE)
+	_demo_txt(L, d[2], Rect2(x, 116, lw, 46), 17, UiTheme.CREAM)
+	var nm: Array = Demo.numeros()
+	for i in nm.size(): _demo_txt(L, nm[i], Rect2(x + (i % 2) * lw / 2.0, 168 + (i / 2) * 26, lw / 2.0, 24), 15, UiTheme.GREEN)
+	_demo_txt(L, "O bar fecha no domingo? A história continua: siga @_avgames no Instagram", Rect2(x, 222, lw, 40), 15, Color.WHITE)
+	var b1 := _btn(L, "MANDAR PRO GRUPO", func(): manda_demo(), 240); b1.position = Vector2(x + (lw - 240 - 170) / 2.0, H - 54)
+	var b2 := _btn(L, "Jogar de novo", func(): GS.delete_save(); _clear(); main.new_game(), 160); b2.position = Vector2(x + (lw - 240 - 170) / 2.0 + 250, H - 54)
+	_demo_txt(L, "Tire um print e marque quem é o Tonhão", Rect2(18, H - 58, pw, 44), 14, UiTheme.CREAM)
+	rt.pivot_offset = rt.size / 2.0; rt.scale = Vector2(0.6, 0.6)
+	var tw := rt.create_tween(); tw.tween_property(rt, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK)
+	Sfx.play("vitoria", -4)
+
+## Cartão 1080x1350 pra mandar no grupo.
+func _demo_cartao() -> Control:
+	var f: String = Demo.figura(); var d: Array = Demo.FIGURAS[f]
+	var root := Control.new(); root.theme = UiTheme.make(); root.size = Vector2(1080, 1350)
+	_demo_img(root, "res://assets/ui/title_keyart.png", Rect2(0, 0, 1080, 1350), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	var esc := ColorRect.new(); esc.color = Color(0.07, 0.04, 0.03, 0.84); esc.size = Vector2(1080, 1350); root.add_child(esc)
+	_demo_txt(root, "NO MEU GRUPO, EU SOU", Rect2(40, 40, 1000, 70), 54, UiTheme.CREAM, 14)
+	_demo_txt(root, d[0], Rect2(20, 110, 1040, 150), 128 if String(d[0]).length() < 13 else 108, UiTheme.YELLOW, 24)
+	var q := Panel.new(); q.add_theme_stylebox_override("panel", UiTheme.box(Color("a8322a"), UiTheme.YELLOW, 10, 26, 1.0)); q.position = Vector2(240, 290); q.size = Vector2(600, 560); root.add_child(q)
+	_demo_img(root, "res://assets/portraits/%s.png" % f, Rect2(262, 306, 556, 532))
+	_demo_txt(root, "\"%s\"" % d[1], Rect2(40, 866, 1000, 80), 56, UiTheme.ORANGE, 14)
+	_demo_txt(root, d[2], Rect2(70, 946, 940, 110), 42, UiTheme.CREAM, 12)
+	var nm: Array = Demo.numeros()
+	for i in nm.size(): _demo_txt(root, nm[i], Rect2(40 + (i % 2) * 500, 1066 + (i / 2) * 54, 500, 50), 36, UiTheme.GREEN, 10)
+	_demo_txt(root, "E você, é quem?", Rect2(40, 1180, 1000, 70), 58, Color.WHITE, 14)
+	_demo_txt(root, "BOTECO SIMULATOR, puro suco do Brasil. Joga de graça no celular.", Rect2(40, 1256, 1000, 70), 32, UiTheme.YELLOW, 10)
+	return root
+
+func manda_demo() -> void:
+	var d: Array = Demo.FIGURAS[Demo.figura()]
+	var vp := SubViewport.new(); vp.size = Vector2i(1080, 1350); vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp); vp.add_child(_demo_cartao())
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image(); vp.queue_free()
+	if not OS.has_feature("web"): img.save_jpg("user://demo-cartao.jpg", 0.88); return
+	var txt := "No meu grupo eu sou %s. E você, que figura do bairro é? Joga aqui, é de graça e abre no celular: " % String(d[0])
+	# 1º compartilhar do celular com imagem e link; 2º só texto e link; 3º copia o convite
+	JavaScriptBridge.eval("window.__demo_ok='';(async function(b,t){var link=window.DEMO_LINK||location.href.split('?')[0];try{var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);var f=new File([u],'boteco-simulator.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f],text:t+link})){await navigator.share({files:[f],text:t+link});window.__demo_ok='foi';return;}}catch(e){if(e&&e.name==='AbortError'){window.__demo_ok='foi';return;}}try{await navigator.share({text:t,url:link});window.__demo_ok='foi';return;}catch(e){if(e&&e.name==='AbortError'){window.__demo_ok='foi';return;}}try{await navigator.clipboard.writeText(t+link);window.__demo_ok='copiou';}catch(e){try{var a=document.createElement('textarea');a.value=t+link;document.body.appendChild(a);a.select();window.__demo_ok=document.execCommand('copy')?'copiou':'nao';a.remove();}catch(z){window.__demo_ok='nao';}}})('%s','%s')" % [Marshalls.raw_to_base64(img.save_jpg_to_buffer(0.86)), txt.replace("'", "")], true)
+	for i in 40:
+		await get_tree().create_timer(0.25).timeout
+		var r := String(JavaScriptBridge.eval("window.__demo_ok", true))
+		if r == "copiou": GS.toast.emit("Convite copiado com o link! Cole no grupo e mande junto o print.", "level"); return
+		if r == "nao": GS.toast.emit("Tire um print desta tela e mande no grupo com o link do jogo.", "info"); return
+		if r == "foi": return

@@ -88,6 +88,8 @@ func _ready() -> void:
 	story = StoryScript.new(); story.M = self
 	story.semana = story.SemanaScript.new(); story.semana.M = self; story.semana.S = story
 	hud.hide(); touch.hide()
+	GS.demo_jogo = OS.has_feature("demo") or "--demo-jogo" in OS.get_cmdline_user_args()
+	if OS.has_feature("web") and String(JavaScriptBridge.eval("location.search")).contains("demojogo"): GS.demo_jogo = true
 	var demo_cena := ""
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo": demo = true; GS.demo = true
@@ -106,7 +108,10 @@ func _ready() -> void:
 		if a.begins_with("--walk="):
 			var w := a.split("=")[1].split(","); demo_walk = Vector2(float(w[0]), float(w[1]))
 	if demo_cena != "":
-		if demo_cena == "novo": new_game()
+		if demo_cena.begins_with("dj_"):      # robô: demo a partir de uma etapa
+			GS.demo_jogo = true; GS.new_game(); GS.step = demo_cena; GS.current = "adilson"; GS.give("Cueca da sorte", "adilson")
+			await _begin(); await story.resume()
+		elif demo_cena == "novo": new_game()
 		else: _debug_scene(demo_cena)
 		return
 	for a in OS.get_cmdline_user_args():
@@ -122,7 +127,9 @@ func _ready() -> void:
 	# abertura: vinheta AV Games + vídeo do jogo, depois a tela de START
 	var intro := preload("res://scripts/ui/intro.gd").new()
 	root_ui.add_child(intro)
-	intro.done.connect(func(): menus.open_title(true))
+	intro.done.connect(func():
+		if GS.demo_jogo and not GS.has_save(): new_game()      # demo: da abertura direto pro jogo, sem menu no meio
+		else: menus.open_title(not GS.demo_jogo))
 
 ## Volta pra tela de início sem recarregar a cena.
 func volta_titulo() -> void:
@@ -135,7 +142,7 @@ func volta_titulo() -> void:
 	fader.color.a = 0.0
 	Sfx.theme("")
 	Sfx.music("bar")
-	menus.open_title(true)
+	menus.open_title(not GS.demo_jogo)
 
 ## Atalho de teste visual: ?cena=bar|oficina|truco|atender|conserto|final
 func _debug_scene(c: String) -> void:
@@ -152,7 +159,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_lupa", "mg_pensao", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_lupa", "mg_bancada", "mg_moeda", "mg_pensao", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -167,6 +174,8 @@ func _debug_scene(c: String) -> void:
 			var mgs := {"mg_balcao": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 6, false, "genivaldo"),
 				"mg_rush": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 8, true, "nelsinho"),
 				"mg_pensao": func(): var pn = load("res://scripts/minigames/pensao.gd").new(); pn.volta = int(String(JavaScriptBridge.eval("location.search")).get_slice("volta=", 1)) if OS.has_feature("web") else 0; return pn,
+				"mg_bancada": func(): return load("res://scripts/minigames/bancada.gd").new(3),
+				"mg_moeda": func(): return load("res://scripts/minigames/moeda.gd").new(5.0),
 				"mg_lupa": func(): return load("res://scripts/minigames/lupa.gd").new(String(JavaScriptBridge.eval("location.search")).get_slice("item=", 1) if OS.has_feature("web") else "aspirador", 120.0),
 				"mg_desculpa": func(): return preload("res://scripts/minigames/desculpa.gd").new("beto", 3)}
 			if ResourceLoader.exists("res://scripts/minigames/apartar.gd"): mgs["mg_apartar"] = func(): return load("res://scripts/minigames/apartar.gd").new("naldo", "gumercindo", 3)
@@ -1089,6 +1098,7 @@ func choose(pid: String, text: String, opts: Array) -> int:
 		return k2
 	var i: int = await dlg.chosen
 	dlg.close()
+	if GS.demo_jogo: story.Demo.conta(opts[i])
 	return i
 
 ## Nada some sozinho: espera um toque (ou Enter) pra seguir. No robô e na gravação usa o tempo.
@@ -1576,7 +1586,8 @@ func run_minigame(mg: Control) -> Dictionary:
 	_mg_atual = null; mg.queue_free()
 	touch.show()
 	GS.setf("mgv_" + mk, vezes + 1)
-	if not auto: _mg_recorde(mk, r)
+	if GS.demo_jogo: story.Demo.placar(mk, r)
+	elif not auto: _mg_recorde(mk, r)
 	MO.dopamina(self, mk, r)
 	return r
 
@@ -1595,6 +1606,8 @@ const MG_PRIMEIRA := {
 	"buzios": ["BÚZIOS", "A Dona Zuleide joga as conchas na peneira e elas falam numa ordem. Guarde a ordem e toque nelas igual."],
 	"caminho_casa": ["CAMINHO DE CASA", "Leve o Genivaldo pela sarjeta. Toque nos botões pra escorar ele quando pender."],
 	"danca": ["BAILE", "Toque ESQUERDA ou DIREITA quando o passo chegar na linha."],
+	"bancada": ["BANCADA DA GAMBIARRA", "Dois dedos! Um SEGURA a carcaça, senão ela foge. O outro ARRASTA a peça, que vem balançando: SOLTE no encaixe quando ela ficar reta (verde). Torto também encaixa... e vira defeito."],
+	"moeda": ["DOBRO OU NADA", "Escolha cara ou coroa, DESLIZE o dedo pra girar a moeda e BATA A MÃO quando o seu lado estiver de frente. Demorou demais, ela deita e é do Nelsinho."],
 	"lupa": ["LUPA NO TICO", "ARRASTE a lupa pelo produto e leia os papeizinhos. O papel desmente o que o Tico falou? Toque em APONTAR e o preço cai. Mas se apontar coisa certa, ele perde a paciência."],
 	"desculpa": ["DESCULPA DO TONHÃO", "Escolha o que o Tonhão vai dizer e veja a cara do cliente. Quando ele encarar, toque nas gotas de suor antes que repare. Desculpa repetida ele lembra!"],
 	"espetinho": ["ESPETINHO", "SEGURE pra andar. Na mesa, PARE, faça carinha de coitado e TOQUE quando a mão do Genivaldo descer. No prato, vá quando o Cícero virar de costas e pare se ele olhar."],

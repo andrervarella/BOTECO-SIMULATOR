@@ -149,7 +149,8 @@
   "Quebrou, vai pra caderneta!": "ap2",
   "Ai! Eu só vim separar!": "ap3",
   "Agora aperta a mão, os dois!": "ap4",
-  "Acabou! Fecha a conta e chama a polícia!": "ap5"
+  "Acabou! Fecha a conta e chama a polícia!": "ap5",
+  "Te escondi. Agora tu me deve. O goleiro do time foi num batizado e só sobrou o Genivaldo.": "dj_deve"
  },
  "tonhao": {
   "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01",
@@ -205,7 +206,10 @@
   "Um espetinho, meu rei. Se tiver prego, deixa, que eu sou mecânico.": "bc_espeto",
   "Uma cerveja e um espeto, painho. O conserto do estômago é pra ontem.": "bc_dupla",
   "Oxe, ficou nos trinque! Melhor que serviço meu, meu rei!": "bc_bom",
-  "Oxente, véi! Tá pior que freio do Del Rey, isso aqui!": "bc_ruim"
+  "Oxente, véi! Tá pior que freio do Del Rey, isso aqui!": "bc_ruim",
+  "Adilson! Achei o defeito, meu rei. É a bobina. Me arruma um aspirador velho, que eu tiro o motor e faço uma.": "dj_bobina",
+  "Carro, aspirador... tudo é motor, véi. Só muda a poeira.": "dj_tudo",
+  "Tá puxando, meu rei! Tá puxando até pombo!": "dj_puxa"
  },
  "nelsinho": {
   "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04",
@@ -243,7 +247,8 @@
   "Uma cerva e uma coxinha, sangue bom. Hoje eu pago. Mentira.": "bc_dupla",
   "Marca aí, Osvaldo. Amanhã eu acerto, rapá. Amanhã de qual ano eu não falei.": "bc_fiado",
   "Aí sim, mermão. Tu é brabo no balcão, rapá.": "bc_bom",
-  "Ih, rapá... esse caô aqui eu não engulo não, mermão.": "bc_ruim"
+  "Ih, rapá... esse caô aqui eu não engulo não, mermão.": "bc_ruim",
+  "Coé, sangue bom! Vi que tu ganhou um trocado. Bora no dobro ou nada? Só tu, eu e a moeda.": "dn_chama"
  },
  "naldo": {
   "Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
@@ -329,7 +334,9 @@
   "Ara! Essa foi minha!": "tg1",
   "Pode descer, uai! Eu pago pra ver!": "td1",
   "Olha o zap! Chora, véio!": "tz",
-  "Ara, essa foi por pouco.": "pe01"
+  "Ara, essa foi por pouco.": "pe01",
+  "Aspirador? No meu carro, Tonhão?": "dj_carro",
+  "Tonhão... por que o meu escapamento engoliu o chapéu do Nelsinho?": "dj_chapeu"
  },
  "narrador": {
   "Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",
@@ -348,7 +355,9 @@
   "O bairro faz um abaixo-assinado contra vocês três. Tem 47 assinaturas. 30 são do Nelsinho com letras diferentes. Mesmo assim, ninguém deixa de ir no bar.": "final_malfalado",
   "Virou Beto Celulares & Capinhas. O bairro continuou entrando e pedindo gelada. O Beto botou um freezer atrás das capinhas e contratou o Osvaldo de 'consultor'.": "final_capinhas",
   "Ninguém ficou rico, ninguém foi preso, o Del Rey funciona às terças. O bar fecha às duas, reabre às duas e cinco. O bairro segue lindo.": "final_domingo",
-  "Terça. A ex ficou com a casa, a geladeira e o cachorro. O Adilson ficou com uma mala, um barraco de lona no terreno que era do avô e uma bicicleta que nem é dele.": "cap_terca2"
+  "Terça. A ex ficou com a casa, a geladeira e o cachorro. O Adilson ficou com uma mala, um barraco de lona no terreno que era do avô e uma bicicleta que nem é dele.": "cap_terca2",
+  "E domingo, o bar fecha ou não fecha? Isso aí já é outra rodada.": "dj_fim",
+  "E você? Que figura do bairro é você?": "dj_quem"
  },
  "dico": {
   "Égua, Osvaldo! Tu tá me devendo um pão com mortadela, macho. Vim cobrar.": "vl_zizico"
@@ -386,12 +395,12 @@
   "Caiu o sinal, Osvaldo! Isso aqui saiu do ar faz tempo!": "bc_ruim"
  },
  "vardeci": {
-  "Patrão! O sinhô chegô cedo. Nóis também cheguemo. Na rede.": "vd_1",
-  "Num arrepara as bagunça, patrão. As bagunça é a obra.": "vd_2",
-  "Tonhão! Mimpresta a chave treze? A minha eu usei de prumo e ela caiu pra dentro da parede.": "vd_3",
-  "Seu Osvardo! Se veio por causo da conta, eu tô de capacete. Num tô iscutano.": "vd_4",
-  "Vai assentano aí que eu fico de zóio. Zóio fechado, mas ligero.": "vd_5",
-  "Ficô bão! Metade é tua, metade é do sindicado. O sindicado sô eu.": "vd_6"
+  "Patrão! O sinhô chegô cedo. Nóis tamém chegamo. Nas rede.": "vd_1",
+  "Num arrepara as bagunça, patrão. As bagunça é as obra.": "vd_2",
+  "Tonhão! Mimpresta as chave treze? As minha nóis usô de prumo e ela caiu pra dentro das parede.": "vd_3",
+  "Seu Osvardo! Se veio por causo das conta, nóis tá de capacete. Num tá iscutano nada.": "vd_4",
+  "Vai assentano aí que nóis fica de zóio. Zóio fechado, mas ligero.": "vd_5",
+  "Ficô bão! As metade é tua, as metade é do sindicado. O sindicado é eu.": "vd_6"
  },
  "rubao": {
   "É nóis. Toma pra lata. Tchau brigadu.": "fl_1"

@@ -232,6 +232,34 @@ func _ready() -> void:
 	lp._pos = lp._onde(0); lp._aponta(); ok(lp._ja == [1], "Lupa: não corta o Tico no meio da explicação")
 	lp._expl = false; lp._pos = lp._onde(3); lp._aponta(); lp._expl = false; lp._pos = lp._onde(4); lp._aponta(); ok(lp.done and lp.achados.size() == 1, "Lupa: no segundo erro ele guarda o bagulho")
 	lp.queue_free()
+	# 10d) bancada do Beto e dobro ou nada: vozes, regras e partidas até o fim
+	var BC = load("res://scripts/minigames/bancada.gd"); var MD = load("res://scripts/minigames/moeda.gd")
+	var vz := [["beto", "gb_bico"], ["beto", "gb_oi"], ["beto", "gb_ok0"], ["beto", "gb_ok1"], ["beto", "gb_dev"], ["beto", "gb_quente"], ["beto", "gb_foge"], ["beto", "gb_fim"], ["nelsinho", "dn_chama"]]
+	for pc in BC.PECAS: vz.append(["beto", "gb_d_" + pc])
+	for fr in BC.FREGUES: vz.append([fr, "gf_ok"]); vz.append([fr, "gf_ruim"])
+	for kf in MD.F: vz.append(["nelsinho", MD.F[kf][1]])
+	var mudas_bm := vz.filter(func(x): return not ResourceLoader.exists("res://assets/audio/vox/%s/%s.ogg" % x))
+	ok(mudas_bm.is_empty(), "Beto e Nelsinho: todas as falas gravadas %s" % str(mudas_bm))
+	var bc = BC.new(3); add_child(bc); bc.size = Vector2(780, 360); bc._mede(); bc.fase = "monta"; bc._foge = 0.0; bc.seg_e = true
+	bc.arrasta = true; bc.pos = bc._encaixe("bateria"); bc.ang = 0.05; bc._solta(); ok(bc.perfeitos == 1 and bc.atual() == "tela", "Bancada: peça reta encaixa certo")
+	bc.arrasta = true; bc.pos = bc._encaixe("tela"); bc._foge = 1.0; bc.pos = bc._encaixe("tela"); bc.ang = 0.0; bc._solta(); ok(bc.atual() == "tela", "Bancada: sem segurar a carcaça, escorrega")
+	bc._foge = 0.0; bc.arrasta = true; bc.pos = bc._encaixe("tela"); bc.ang = 0.6; bc._solta(); ok(bc.defeitos == ["tela"] and bc.fase == "fecha", "Bancada: torta encaixa e vira defeito")
+	bc.queue_free()
+	var md = MD.new(5.0); add_child(md); md.size = Vector2(780, 360); md._escolhe(0); md._gira(1.0); md.t = 1.0; md.gir = 0.1; md._hist = []; md._bate(); md._confere()
+	ok(md.valor == 10.0 and md.fase == "ganhou", "Moeda: bateu na sua face, dobrou")
+	md._decide(true); ok(md.rodada == 1 and md.tem_fiado(), "Moeda: na segunda o Fiado quer a nota")
+	md._escolhe(1); md._gira(1.0); md.segura = false
+	for q in 40: md._girando(0.05)
+	ok(md.como == "fiado", "Moeda: largou a nota, o Fiado comeu")
+	md.queue_free()
+	for semente in 6:
+		seed(semente)
+		for pj in [BC.new(3), MD.new(5.0)]:
+			pj.autoplay = true; add_child(pj); pj.size = Vector2(780, 360); var res := []; pj.finished.connect(func(x): res.append(x))
+			for q in 6000:
+				if not res.is_empty(): break
+				pj._process(0.05)
+			ok(res.size() == 1, "Bancada/moeda: partida %d chega ao fim (%s)" % [semente, str(res)]); pj.queue_free()
 	# 10c) vira paisagem: cada lugar tem um disfarce, arte e voz de tudo; combinar desconfia menos; tocar fora da hora é se mexer
 	var PS = load("res://scripts/minigames/pensao.gd")
 	var ds := []

@@ -6,6 +6,7 @@ const Equilibra := preload("res://scripts/minigames/equilibra.gd")
 const Conserto := preload("res://scripts/minigames/conserto.gd")
 const Atendimento := preload("res://scripts/minigames/atendimento.gd")
 const Balcao := preload("res://scripts/minigames/balcao.gd")
+const Demo := preload("res://scripts/demo.gd")
 const Truco := preload("res://scripts/minigames/truco.gd")
 
 var M   # main
@@ -19,6 +20,7 @@ static func R(x: float, y: float) -> Vector2: return Vector2(x * K, y * K)
 func chapter_title() -> String:
 	var s := GS.step
 	if s == "semana": return "A Semana no Bairro"
+	if s.begins_with("dj_"): return String(Demo.TITULOS.get(s, "Demo"))
 	if s == "fim_semana": return "Fim da semana"
 	if s.begins_with("a1"): return "Capítulo 1 — Adilson: Seis meses sem carro"
 	if s.begins_with("t"): return "Capítulo 2 — Tonhão: Tá pronto, só falta montar"
@@ -89,7 +91,7 @@ func layout(map: String) -> Array:
 	var act1 := s.begins_with("a1")
 	var act2 := s.begins_with("t")
 	var act3 := s.begins_with("o")
-	var fin := s.begins_with("f") or s == "livre"
+	var fin := s.begins_with("f") or s == "livre" or s.begins_with("dj_")
 	if map == "rua":
 		if act1 and not GS.f("bike"):
 			L.append({"pid": "nelsinho", "pos": Vector2(330, 576), "face": "w"})
@@ -143,7 +145,7 @@ func decorate(map: String, ys: Node2D) -> void:
 		if s.begins_with("t") and not GS.f("beto_levou"):
 			Maps.prop(ys, "picape_beto", Vector2(1150, 470), 1.0)
 			Maps.wall(M.map_data["node"], Rect2(1046, 432, 210, 38))
-		if (s == "livre" or s == "semana") and GS.f("delrey_ok") and not M.in_car and not GS.f("dr_guinchado"):
+		if (s == "livre" or s == "semana" or s.begins_with("dj_")) and GS.f("delrey_ok") and not M.in_car and not GS.f("dr_guinchado"):
 			Maps.prop(ys, "delrey", Vector2(1010, 470), K)
 			Maps.wall(M.map_data["node"], Rect2(908, 432, 206, 38)).name = "delrey_wall"
 		if s.begins_with("a1") and not GS.f("bike"):
@@ -246,6 +248,7 @@ func resume() -> void:
 	if s == "semana" or s == "fim_semana":
 		await semana.resume()
 		return
+	if s.begins_with("dj_"): await Demo.retoma(self, M); return
 	var map := "rua"; var spawn := "inicio"
 	if s == "a1_cueca": spawn = "inicio"
 	elif s.begins_with("t"): map = "oficina"; spawn = "porta"
@@ -645,6 +648,10 @@ func _cobrar_tonhao() -> void:
 			await M.desfecho("BUM!", "Metade do bairro achou que era fogos. A outra metade se abaixou. E o Fiado fugiu com a chave 13 na boca.", {"coragem": 30, "malandragem": 5, "moral": -10})
 	await M.say("adilson", "Eu volto mais tarde. E volto com testemunha.", "v19_20")
 	GS.advance_time(30)
+	if GS.demo_jogo:      # na demo a história segue pelos melhores momentos
+		GS.add_xp(20, "fim do capítulo", "adilson")
+		await Demo.segue(self, M)
+		return
 	GS.step = "t1_beto"
 	GS.add_xp(20, "fim do capítulo", "adilson")
 	await M.switch_to("tonhao", "oficina", "porta", "Adilson saiu bufando. Agora o problema é seu — e tem cliente chegando.")

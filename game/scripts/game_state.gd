@@ -7,7 +7,10 @@ signal level_up(pid: String, level: int, perk: String)
 signal money_changed(pid: String, delta: float)
 signal toast(text: String, kind: String)
 
-const SAVE_PATH := "user://boteco_save.json"
+## A demo (link separado) tem save próprio: nunca mexe no jogo principal.
+var demo_jogo := false
+var SAVE_PATH: String:
+	get: return "user://boteco_demo.json" if demo_jogo else "user://boteco_save.json"
 
 ## Curva de XP geral (hipótese de protótipo): XP acumulado para cada nível (1 a 10).
 const LEVELS := [0, 60, 150, 260, 400, 560, 750, 980, 1250, 1600]

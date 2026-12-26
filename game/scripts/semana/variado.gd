@@ -6,19 +6,19 @@ class_name Variado
 
 const FALA := {
 	# Vardeci
-	"Ô patrão! Chegou na hora. Tô fazendo a medição da obra de zóio fechado. É técnica nova, vi na televisão.": [
-		"Patrão! O sinhô chegô cedo. Nóis também cheguemo. Na rede.",
-		"Num arrepara as bagunça, patrão. As bagunça é a obra."],
-	"Tonhão! Tu que é mecânico: betonera pega no tranco? Porque a minha só pega rezando.": [
-		"Tonhão! Mimpresta a chave treze? A minha eu usei de prumo e ela caiu pra dentro da parede.",
+	"Ô patrão! Chegasse na hora. Nóis tá medino as obra de zóio fechado. É ténica nova, nóis viu nas televisão.": [
+		"Patrão! O sinhô chegô cedo. Nóis tamém chegamo. Nas rede.",
+		"Num arrepara as bagunça, patrão. As bagunça é as obra."],
+	"Tonhão! Ocê que é mecanco: as betonera pega nos tranco? Que as minha só pega rezano.": [
+		"Tonhão! Mimpresta as chave treze? As minha nóis usô de prumo e ela caiu pra dentro das parede.",
 		"Tonhão, meu fio! Dá uma oiada nessa parede. Tá fazeno o mesmo baruio do teu Del Rey."],
-	"Seu Osvaldo! Veio cobrá a cerveja ou trazê uma? Se fô trazê, a obra anda mais rápido.": [
-		"Seu Osvardo! Se veio por causo da conta, eu tô de capacete. Num tô iscutano.",
+	"Seu Osvardo! Veio cobrá as cerveja ou trazê umas? Se fô trazê, as obra anda mais rápido.": [
+		"Seu Osvardo! Se veio por causo das conta, nóis tá de capacete. Num tá iscutano nada.",
 		"Ô Seu Osvaldo! Tava falano do sinhô agorinha. Bem. Quer dizê... tava falano."],
-	"Pega a colher e assenta aí. Eu supervisiono daqui da rede, que é onde o mestre fica.": [
-		"Vai assentano aí que eu fico de zóio. Zóio fechado, mas ligero."],
-	"Bom serviço! A outra metade é a comissão do mestre. O mestre sô eu.": [
-		"Ficô bão! Metade é tua, metade é do sindicado. O sindicado sô eu."],
+	"Pega as cuié e assenta aí. Nóis supervéisiona daqui da rede, que é onde os mestre fica.": [
+		"Vai assentano aí que nóis fica de zóio. Zóio fechado, mas ligero."],
+	"Bão sirviço! As outra metade é as comissão do mestre. O mestre é eu.": [
+		"Ficô bão! As metade é tua, as metade é do sindicado. O sindicado é eu."],
 	# Tonhão
 	"TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": [
 		"TRIIIIM! É a Nalva de novo. Até o toque do telefone tá bravo, meu rei.",

@@ -13,42 +13,42 @@ const ASP_PRENSA := {"adilson": "coragem", "tonhao": "marra", "osvaldo": "pulso"
 const ASP_BICO := {"adilson": "coragem", "tonhao": "gambiarra", "osvaldo": "paciencia"}
 
 const OI := {
-	"adilson": "Ô patrão! Chegô na hora. Tô fazeno a midição da obra de zóio fechado. É tequinologia nova, eu vi na televisão.",
-	"tonhao": "Tonhão! Tu que é mecâno: a bitonera pega no tranco? Purque a minha só pega rezano.",
-	"osvaldo": "Seu Osvardo! Veio cobrá as cerveja ou trazê uma? Se fô pra mim bebê, a obra anda mais dipressa.",
+	"adilson": "Ô patrão! Chegasse na hora. Nóis tá medino as obra de zóio fechado. É ténica nova, nóis viu nas televisão.",
+	"tonhao": "Tonhão! Ocê que é mecanco: as betonera pega nos tranco? Que as minha só pega rezano.",
+	"osvaldo": "Seu Osvardo! Veio cobrá as cerveja ou trazê umas? Se fô trazê, as obra anda mais rápido.",
 }
 
 const DESCULPAS := [
-	"Fica bão, patrão! A parede tá torta, mas é de preposto. É pra mode a chuva iscorregá.",
-	"A porta abre pra dentro da parede. É porta de sigurança, patrão. Ladrão num entra. Nem nóis.",
-	"Eu ia vim onte, mas minha vó morreu. Dinovo. É a tercera esse ano, patrão. Nóis é uma famía grande.",
-	"A tomada ficô dentro dos bóquis do chuvero. É mudernidade, patrão! O sinhô toma banho e carrega os celulá.",
-	"Os piso tem caimento pro quarto. Quando chuvê, o sinhô nem percisa alevantá pra bebê água.",
-	"A jinela do banhero dá pra sala do vizinho. Mas ó: eles também num gostaro.",
-	"Sobrô um cano, patrão. Num sei da donde. Mas se num tá vazano, é que num era emportante.",
-	"O nívi tava certo. Quem tava torto era eu. Sesta-fera é ansim memo.",
+	"Tem pobrema não, patrão! As parede tá tudo torta, mas é de proprósito. É pras chuva escorrê.",
+	"As porta abre pra dentro das parede, patrão. É porta de sigurança. Os ladrão num entra. Nem o sinhô.",
+	"Nóis ia vim onti, mas a véia minha vó morreu. Di novo. É as tercera esse ano, patrão. Famía grande só dá pobrema.",
+	"As tomada ficô dentro do bóquis do chuvero. É mudérno, patrão. Ocê toma banho e carrega os celulá, tudo junto.",
+	"Os piso tem caimento pros quarto. Quando chovê, o sinhô nem carece alevantá pra bebê as água.",
+	"As janela do banhero dá pras sala do vizinho. Mas ó: ele tamém num gostô.",
+	"Sobrô uns cano, patrão. Nóis num sabe da onde. Mas se num tá vazano, é porque num era importantche.",
+	"Os nívi tava certo, patrão. Quem tava torto era eu. Sesta-fera é assim memo.",
 ]
 
 const MATERIAL_ERRADO := [
-	"Comprei os azuleijo! É de pincina, com gorfinho. Teu banhero vai sê o único do bairro com vida marítma.",
-	"Num tinha tijolo de seis furo. Truxe de oito. Vai menas massa e fica mais ventilado, patrão.",
-	"Truxe a pia! É de lanchonete, mas cabe três pessoa lavano as mão junto.",
-	"As teia é quaje de barro. É de isopô. Mas nóis pinta e ninguém arrepara.",
-	"Comprei a porta. É de geladera, mas fecha que é uma beleza. E ainda acende a lampra.",
+	"Comprei os azuleijo! É de pissina, com os gorfinho. Teu banhero vai sê os único do bairro com vida marítma.",
+	"Num tinha tijolo de seis furo. Nóis truxe de oito. Fica mais ventilado, patrão.",
+	"Nóis truxe as pia! É de lanchonete, mas cabe três pessoa lavano as mão junto.",
+	"As têia é quase de barro. É de isopô, mas pintado ninguém arrepara.",
+	"Comprei as porta. É de geladera, mas fecha que é uma beleza. E acende as luzinha.",
 ]
 
 ## A prensa colou: ele trabalha (um pouco).
 const PRENSA_OK := [
-	"Tá bão, tá bão! Num percisa gritá comigo. Vô batê a massa agora. Dispois do cafezim.",
-	"Carma, patrão! Óia eu pegano a cuié. Tá veno? Isso aqui é trabaio, num é brinquedo.",
+	"Tá bão, tá bão! Carece de gritá não. Nóis vai batê as massa agorinha... dispois do cafezim.",
+	"Carma, patrão! Óia nóis pegano as cuié. Tá veno? Isso aqui é trabaio.",
 ]
 ## A prensa não colou: ele se ofende.
 const PRENSA_FALHA := [
-	"Ah, é ansim? Entonce vô tirá uns dia pra mim cuidá da minha saúde mentar. Lá no bar do Osvardo.",
-	"Ofendeu o profissionar! Pedrero também tem sintimento, viu? Hoje eu num ponho mais ninhum tijolo.",
+	"Ah, é ansim? Então nóis vai tirá uns dia pra cuidá das saúde mentar. No bar do Osvardo.",
+	"Ofendeu os profissionar! Pedrero tamém tem sentimento, viu? Hoje nóis num bota mais um tijolo.",
 ]
 
-const ENTREGA := "Pronto, patrão! Obra intregue! Só num abre a jinela do banhero, que ela dá pra sala. E as iscada termina no teto, mas isso é charme."
+const ENTREGA := "Prontim, patrão! As obra tá tudo entregada! Só num abre as janela do banhero, que ela dá pras sala. E as escada acaba nos teto, mas isso aí é xarme."
 
 static func pct() -> int:
 	return int(GS.f("obra_pct", PCT_INICIO))

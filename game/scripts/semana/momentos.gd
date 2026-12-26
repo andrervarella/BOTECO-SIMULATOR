@@ -427,6 +427,7 @@ static func uelinton(S, M) -> void:
 		await M.desfecho("Entrega meia-boca", "Acertou %d de 3. A marmita que foi pro lugar errado virou almoço do Fiado. Ele deu cinco estrelas." % certas, {"moral": 0, String(CORAGEM[me]): 5})
 	else:
 		await M.desfecho("Entrega no endereço errado", "Errou as três. Uma pizza foi parar na missa, outra no ferro-velho e a terceira ninguém sabe. O Uélinton te bloqueou.", {"moral": -8, String(CORAGEM[me]): 2})
+	await S.RL.oferece(S, M, grana)
 	await S._acao("fez entrega com o Uélinton")
 
 # ================================================================== SEU LOURIVAL E O UNIDOS DO FIADO F.C.
@@ -641,7 +642,7 @@ static func apagao_truco(S, M, valor: float) -> void:
 
 # ================================================================== DOPAMINA NOS MINIGAMES (sequência, bico do dia, prêmio surpresa, recorde do bairro)
 const MG_NOME := {"truco": "Truco", "sinuca": "Sinuca", "atendimento": "Balcão do bar", "conserto": "Conserto na oficina", "tijolo": "Obra do Vardeci",
-	"espetinho": "Espetinho", "danca": "Baile", "bingo": "Bingo da quermesse", "buzios": "Búzios", "penalti": "Pênalti", "goleiro": "Genivaldo no gol", "brasa": "Brasa", "lupa": "Lupa no Tico"}
+	"espetinho": "Espetinho", "danca": "Baile", "bingo": "Bingo da quermesse", "buzios": "Búzios", "penalti": "Pênalti", "goleiro": "Genivaldo no gol", "brasa": "Brasa", "lupa": "Lupa no Tico", "bancada": "Bancada do Beto", "moeda": "Dobro ou nada", "pensao": "Vira paisagem"}
 const BICOS_DIA := ["atendimento", "conserto", "tijolo", "bingo", "sinuca", "truco"]
 const RECORDE_BAIRRO := {"penalti": ["o Nelsinho", 3], "goleiro": ["o Genivaldo sóbrio", 2], "bingo": ["a Dona Cotinha", 5], "buzios": ["o Padre Quirino", 2],
 	"conserto": ["o Tonhão de ressaca", 2], "tijolo": ["o Vardeci", 6], "atendimento": ["o Seu Osvaldo", 8]}
@@ -661,7 +662,7 @@ static func dopamina(M, mk: String, r: Dictionary) -> void:
 	var me: String = GS.current
 	var pts: int = int(r.get("score", r.get("gols", 0)))
 	var win: bool = bool(r.get("win", pts > 0))
-	if r.get("apagao", false): return
+	if r.get("apagao", false) or mk == "moeda": return      # aposta não é bico: não conta pro "embalado"
 	var seq: int = int(GS.f("mg_seq", 0))
 	if win:
 		seq += 1; GS.setf("mg_seq", seq)
