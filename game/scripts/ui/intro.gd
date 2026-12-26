@@ -70,6 +70,11 @@ func _tap_screen() -> void:
 	l.name = "tap"
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if GS.demo_jogo:      # demo: quem abriu o link vê a arte do jogo, não uma tela preta
+		var capa := _full("res://assets/ui/title_keyart.png")
+		capa.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; capa.name = "capa"
+		l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -76; l.offset_bottom = -18
+		l.add_theme_font_size_override("font_size", 26)
 	add_child(l)
 	var tw := l.create_tween().set_loops()
 	tw.tween_property(l, "modulate:a", 0.35, 0.9); tw.tween_property(l, "modulate:a", 1.0, 0.9)
@@ -82,6 +87,8 @@ func _gui_input(ev: InputEvent) -> void:
 	if _stage == "tap":
 		var l := get_node_or_null("tap")
 		if l: l.queue_free()
+		var capa := get_node_or_null("capa")
+		if capa: capa.queue_free()
 		_play_av()
 		return
 	if Time.get_ticks_msec() - _t0 > 400:

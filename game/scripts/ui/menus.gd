@@ -664,8 +664,8 @@ func open_demo_fim() -> void:
 	_demo_txt(L, d[2], Rect2(x, 116, lw, 46), 17, UiTheme.CREAM)
 	var nm: Array = Demo.numeros()
 	for i in nm.size(): _demo_txt(L, nm[i], Rect2(x + (i % 2) * lw / 2.0, 168 + (i / 2) * 26, lw / 2.0, 24), 15, UiTheme.GREEN)
-	_demo_txt(L, "O bar fecha no domingo? A história continua: siga @_avgames no Instagram", Rect2(x, 222, lw, 40), 15, Color.WHITE)
-	var b1 := _btn(L, "MANDAR PRO GRUPO", func(): manda_demo(), 240); b1.position = Vector2(x + (lw - 240 - 170) / 2.0, H - 54)
+	var av := _demo_txt(L, "O bar fecha no domingo? A história continua: siga @_avgames no Instagram", Rect2(x, 222, lw, 40), 15, Color.WHITE)
+	var b1 := _btn(L, "MANDAR PRO GRUPO", func(): manda_demo(av), 240); b1.position = Vector2(x + (lw - 240 - 170) / 2.0, H - 54)
 	var b2 := _btn(L, "Jogar de novo", func(): GS.delete_save(); _clear(); main.new_game(), 160); b2.position = Vector2(x + (lw - 240 - 170) / 2.0 + 250, H - 54)
 	_demo_txt(L, "Tire um print e marque quem é o Tonhão", Rect2(18, H - 58, pw, 44), 14, UiTheme.CREAM)
 	rt.pivot_offset = rt.size / 2.0; rt.scale = Vector2(0.6, 0.6)
@@ -690,7 +690,7 @@ func _demo_cartao() -> Control:
 	_demo_txt(root, "BOTECO SIMULATOR, puro suco do Brasil. Joga de graça no celular.", Rect2(40, 1256, 1000, 70), 32, UiTheme.YELLOW, 10)
 	return root
 
-func manda_demo() -> void:
+func manda_demo(aviso: Label) -> void:
 	var d: Array = Demo.FIGURAS[Demo.figura()]
 	var vp := SubViewport.new(); vp.size = Vector2i(1080, 1350); vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp); vp.add_child(_demo_cartao())
@@ -704,6 +704,6 @@ func manda_demo() -> void:
 	for i in 40:
 		await get_tree().create_timer(0.25).timeout
 		var r := String(JavaScriptBridge.eval("window.__demo_ok", true))
-		if r == "copiou": GS.toast.emit("Convite copiado com o link! Cole no grupo e mande junto o print.", "level"); return
-		if r == "nao": GS.toast.emit("Tire um print desta tela e mande no grupo com o link do jogo.", "info"); return
+		if r == "copiou": aviso.text = "CONVITE COPIADO! Cole no grupo e mande junto o print desta tela."; return
+		if r == "nao": aviso.text = "Tire um print desta tela e mande no grupo com o link do jogo."; return
 		if r == "foi": return

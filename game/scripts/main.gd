@@ -108,10 +108,7 @@ func _ready() -> void:
 		if a.begins_with("--walk="):
 			var w := a.split("=")[1].split(","); demo_walk = Vector2(float(w[0]), float(w[1]))
 	if demo_cena != "":
-		if demo_cena.begins_with("dj_"):      # robô: demo a partir de uma etapa
-			GS.demo_jogo = true; GS.new_game(); GS.step = demo_cena; GS.current = "adilson"; GS.give("Cueca da sorte", "adilson")
-			await _begin(); await story.resume()
-		elif demo_cena == "novo": new_game()
+		if demo_cena == "novo": new_game()
 		else: _debug_scene(demo_cena)
 		return
 	for a in OS.get_cmdline_user_args():
@@ -148,6 +145,9 @@ func volta_titulo() -> void:
 func _debug_scene(c: String) -> void:
 	Lugar.teste = true   # cena de teste não mexe no tempo de boteco salvo
 	GS.new_game()
+	if c.begins_with("dj_"):      # demo a partir de uma etapa
+		GS.demo_jogo = true; GS.step = c; GS.current = "adilson"; GS.give("Cueca da sorte", "adilson")
+		await _begin(); await story.resume(); return
 	match c:
 		"oficina": GS.current = "tonhao"; GS.step = "t2_chave"
 		"bar", "atender": GS.current = "osvaldo"; GS.step = "o1_atender"

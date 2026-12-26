@@ -177,6 +177,7 @@ func _tit(t: String, fs: int, cor: Color) -> Label:
 	return l
 
 func refresh() -> void:
+	pause_btn.visible = not (GS.demo_jogo and GS.step.begins_with("dj_"))      # na parte corrida da demo o menu não abre
 	var pid := GS.current
 	var ch: Dictionary = GS.c()
 	var ap: String = String(GS.f("apelido_" + pid, ""))

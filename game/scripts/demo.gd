@@ -48,6 +48,7 @@ static func segue(S, M, de := "dj_desculpa") -> void:
 ## Continuar uma demo salva: volta no começo da etapa.
 static func retoma(S, M) -> void:
 	M.fader.color.a = 0.0
+	if GS.f("dj_fim", false): M.menus.open_demo_fim(); return      # já terminou: direto pro resultado
 	if GS.step != "dj_desculpa" and GS.current != "adilson":
 		GS.current = "adilson"; M._make_player("adilson")
 	await M.go_map("oficina" if GS.step in ["dj_desculpa", "dj_conserto"] else ("bar" if GS.step in ["dj_goleiro", "dj_moeda"] else "rua"), "porta" if GS.step in ["dj_desculpa", "dj_conserto", "dj_goleiro", "dj_moeda"] else "oficina", false, false)
@@ -107,7 +108,9 @@ static func _tico(_S, M) -> void:
 		await M.say("tico", "Não tem? Nem isso? Me dá o que tiver, cachorro, eu aceito até moeda.", "n07")
 	var paga: float = maxf(0.0, minf(pr, maxf(0.0, tem - 5.0)))      # sempre sobra o dinheiro da passagem
 	if paga > 0.0: GS.add_money(-paga, "adilson", "comprou o aspirador do Tico")
-	if furos >= 2:
+	if paga <= 0.0:
+		await M.desfecho("Comprou no fiado do Tico", "O Tico olhou o seu bolso, suspirou e te deu o aspirador. 'Leva, cachorro. Me paga em respeito.' Você acaba de dever até pra quem não tem nota.", {"malandragem": 8, "moral": 2})
+	elif furos >= 2:
 		await M.desfecho("Perito em porcaria", "Você provou, com documento e lupa, que o aspirador não presta. E comprou. %s por uma máquina que só sopra. O Tico chorou, mas era alergia ao pó que ela espalhou." % GS.brl(paga), {"malandragem": 12, "moral": 3})
 	else:
 		await M.desfecho("Freguês ideal", "Você pagou %s, agradeceu e ainda recomendou pros amigos. O Tico tirou uma foto sua pra colocar na parede. Ele não tem parede." % GS.brl(paga), {"moral": 2, "malandragem": 3})
@@ -171,6 +174,7 @@ static func _moeda(_S, M) -> void:
 static func _conserto(_S, M) -> void:
 	await M.switch_to("tonhao", "oficina", "porta", "Fim de tarde na oficina. Uma bobina feita de aspirador, fita isolante e fé.")
 	M.state = "busy"
+	if GS.f("dog_key", false): await M.narrate("O Fiado devolveu a chave treze. Mastigada, mas devolveu.")
 	var r: Dictionary = await M.run_minigame(load(MG % "conserto").new("Botar o motor do aspirador no Del Rey", 3, 3))
 	GS.setf("conserto_bom", int(r.get("score", 0)) >= 3)
 	await M.fade_out()
@@ -221,7 +225,7 @@ static func _final(S, M) -> void:
 	await M.narrate("E domingo, o bar fecha ou não fecha? Isso aí já é outra rodada.")
 	await M.fade_out()
 	M.fader.color.a = 0.0
-	GS.setf("dj_fim", true)
+	GS.setf("dj_fim", true); GS.save_game()
 	M.menus.open_demo_fim()
 
 # ------------------------------------------------------------------ QUE FIGURA DO BAIRRO É VOCÊ?
@@ -236,7 +240,7 @@ const FIGURAS := {
 static func figura() -> String:
 	var j: int = maxi(1, n("jogos")); var v: float = float(n("vitorias")) / j
 	var p := {"adilson": n("louco") * 2.0, "nelsinho": n("pilha") * 1.8 + (2.0 if GS.f("dj_moeda", false) else 0.0), "osvaldo": n("calmo") * 1.3,
-		"tonhao": n("louco") + n("pilha") * 0.8 + (1.5 if v < 0.7 else 0.0), "firmino": 9.0 if v >= 0.86 else 0.0, "genivaldo": 11.0 if v <= 0.34 else 0.0}
+		"tonhao": n("louco") + n("pilha") * 0.8 + (1.5 if v < 0.7 else 0.0), "firmino": 9.0 if v >= 0.85 else 0.0, "genivaldo": 11.0 if v <= 0.34 else 0.0}
 	var m := "adilson"
 	for k in p: if float(p[k]) > float(p[m]): m = k
 	return m

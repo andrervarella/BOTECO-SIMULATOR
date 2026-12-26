@@ -5,7 +5,7 @@ extends SceneTree
 const PRIMEIRO := ["vox/narrador/", "vox/adilson/", "vox/nelsinho/", "music/bar.", "music/rua."]
 ## Na demo ficam só as vozes e músicas que ela usa (abre mais rápido): --demo
 const DEMO_FORA := ["vox/vardeci/","vox/zemaria/","vox/dirceu/","vox/expedito/","vox/cicero/","vox/zuleide/","vox/padre/","vox/dico/","vox/lourival/","vox/uelinton/","vox/prefeito/","vox/rubao/","vox/paredao/","vox/jurandir/","vox/trigemeos/","vox/ovo/","vox/neide/","vox/katia/","vox/severino/",
-	"music/rubao","music/forro","music/flashback","music/dupla","music/vaneirao","music/viola","music/rancheira","music/sofrencia","music/motoboy","music/igreja","music/modao","music/praca","music/benzedeira","music/brega"]
+	"music/rubao","music/forro","music/flashback","music/dupla","music/vaneirao","music/viola","music/rancheira","music/sofrencia","music/motoboy","music/igreja","music/modao","music/benzedeira","music/brega"]
 var demo := "--demo" in OS.get_cmdline_user_args()
 var pk := PCKPacker.new()
 var n := 0

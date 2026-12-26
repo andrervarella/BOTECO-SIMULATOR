@@ -118,7 +118,7 @@ func layout(map: String) -> Array:
 			L.append({"pid": "genivaldo", "pos": R(166, 96), "face": "s"})
 			L.append({"pid": "naldo", "pos": R(214, 122), "face": "w"})
 			if not (s == "livre"): L.append({"pid": "nelsinho", "pos": R(132, 210), "face": "w"})
-			L.append({"pid": "tonhao", "pos": R(58, 94), "face": "s"})
+			if not s.begins_with("dj_"): L.append({"pid": "tonhao", "pos": R(58, 94), "face": "s"})
 	elif map == "oficina":
 		if act1:
 			L.append({"pid": "tonhao", "pos": R(186, 118), "face": "w"})
