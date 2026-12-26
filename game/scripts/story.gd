@@ -570,7 +570,11 @@ func _pay_adilson() -> void:
 			GS.record("Pegou R$ 40 de crédito no bar")
 			await M.desfecho("Saldo positivo", "Você é o primeiro freguês com crédito na história do bar. Seu Osvaldo pensou em emoldurar a página.", {"malandragem": 10, "moral": 10})
 		2:
-			if _check_labia():
+			# ele cai ou não conforme a entrega: garrafa inteira dá moral, caco tira (25/12, dúvida do André: antes era só sorte e lábia)
+			if gp >= 0.85: await M.narrate("O Osvaldo olhou pros engradados, tudo inteiro. Depois olhou pra garrafa de pinga. Depois pro Firmino. Começou a suar.")
+			elif gp < 0.5: await M.narrate("O Osvaldo olhou pro chão, cheio de caco. Depois olhou pra você. Quem quebra a cerveja não ameaça a pinga.")
+			else: await M.narrate("O Osvaldo olhou pro Firmino. O Firmino olhou pro copo. O copo não quis se envolver.")
+			if _check_labia(0.2 if gp >= 0.85 else (-0.2 if gp < 0.5 else 0.0), " + garrafas inteiras" if gp >= 0.85 else (" - cacos" if gp < 0.5 else "")):
 				await M.say("osvaldo", "Fala baixo, desgraça! Toma cinquenta e cala essa boca.", "x08")
 				GS.add_money(base + 20, "adilson", "chantagem de leve")
 				GS.setf("osvaldo_bravo")
@@ -1385,10 +1389,10 @@ func leave_car() -> void:
 	Sfx.play("porta", -6)
 
 # --------------------------------------------------------------- REGRAS
-func _check_labia() -> bool:
-	var chance := 0.35 + 0.1 * GS.attr("adilson", "labia")
+func _check_labia(extra := 0.0, motivo := "") -> bool:
+	var chance := clampf(0.35 + 0.1 * GS.attr("adilson", "labia") + extra, 0.05, 0.95)
 	var ok := randf() < chance
-	GS.toast.emit("DUVIDO! (Lábia %d → %d%%): %s" % [GS.attr("adilson", "labia"), int(chance * 100), "convenceu!" if ok else "não colou"], "xp" if ok else "loss")
+	GS.toast.emit("DUVIDO! (Lábia %d%s → %d%%): %s" % [GS.attr("adilson", "labia"), motivo, int(round(chance * 100)), "convenceu!" if ok else "não colou"], "xp" if ok else "loss")
 	return ok
 
 

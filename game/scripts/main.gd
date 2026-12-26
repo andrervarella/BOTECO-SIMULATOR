@@ -159,7 +159,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_lupa", "mg_bancada", "mg_moeda", "mg_pensao", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
+	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_lupa", "dd_carne", "dd_grau", "dd_bandeja", "dd_chorar", "mg_cobrador", "mg_pneu", "mg_massa", "dd_massa", "dd_pneu", "mg_grau", "mg_bandeja", "mg_chorar", "mg_bancada", "mg_moeda", "mg_pensao", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -174,6 +174,12 @@ func _debug_scene(c: String) -> void:
 			var mgs := {"mg_balcao": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 6, false, "genivaldo"),
 				"mg_rush": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 8, true, "nelsinho"),
 				"mg_pensao": func(): var pn = load("res://scripts/minigames/pensao.gd").new(); pn.volta = int(String(JavaScriptBridge.eval("location.search")).get_slice("volta=", 1)) if OS.has_feature("web") else 0; return pn,
+				"mg_cobrador": func(): return load("res://scripts/minigames/cobrador.gd").new(),
+				"mg_grau": func(): return load("res://scripts/minigames/grau.gd").new(),
+				"mg_bandeja": func(): return load("res://scripts/minigames/bandeja.gd").new(),
+				"mg_chorar": func(): return load("res://scripts/minigames/chorar.gd").new(),
+				"mg_pneu": func(): return load("res://scripts/minigames/pneu.gd").new(),
+				"mg_massa": func(): return load("res://scripts/minigames/massa.gd").new(),
 				"mg_bancada": func(): return load("res://scripts/minigames/bancada.gd").new(3),
 				"mg_moeda": func(): return load("res://scripts/minigames/moeda.gd").new(5.0),
 				"mg_lupa": func(): return load("res://scripts/minigames/lupa.gd").new(String(JavaScriptBridge.eval("location.search")).get_slice("item=", 1) if OS.has_feature("web") else "aspirador", 120.0),
@@ -183,6 +189,18 @@ func _debug_scene(c: String) -> void:
 				var r: Dictionary = await run_minigame(mgs[c].call())
 				print("RESULTADO ", c, ": ", r)
 			return
+		if c.begins_with("dd_"):   # bicos de dedo dentro da história (25/12)
+			state = "busy"; if auto: Engine.time_scale = 12.0
+			var se = story.semana; var qm := {"dd_bandeja": "osvaldo", "dd_grau": "tonhao"}
+			GS.current = qm.get(c, "adilson"); GS.setf("dia", 4); GS.c(GS.current)["money"] = 40.0
+			if c == "dd_bandeja": await go_map("bar", "porta", false, false)
+			if c == "dd_carne": await se.DD.carne(se, self)
+			elif c == "dd_massa": await se.DD.massa(se, self, "coragem")
+			elif c == "dd_pneu": GS.current = "tonhao"; GS.setf("dia", 5); await go_map("oficina", "porta", false, false); demo_prefer = "honesto"; await se._cliente_oficina("firmino")
+			elif c == "dd_grau": await se.DD.grau(se, self)
+			elif c == "dd_bandeja": await se.DD.bandeja(se, self)
+			else: await se.DD.chorar(se, self)
+			print("FIM ", c, " ", GS.c(GS.current)["money"]); return
 		if c == "xpbar":   # teste visual: barrinhas de XP no desfecho
 			state = "busy"; GS.current = "adilson"
 			await desfecho("Malandro deu a volta no malandro", "O Nelsinho saiu andando de costas olhando pros dois lados da rua.", {"malandragem": 25, "labia": 10, "moral": 3}, "", "adilson")
@@ -1607,6 +1625,12 @@ const MG_PRIMEIRA := {
 	"caminho_casa": ["CAMINHO DE CASA", "Leve o Genivaldo pela sarjeta. Toque nos botões pra escorar ele quando pender."],
 	"danca": ["BAILE", "Toque ESQUERDA ou DIREITA quando o passo chegar na linha."],
 	"bancada": ["BANCADA DA GAMBIARRA", "Dois dedos! Um SEGURA a carcaça, senão ela foge. O outro ARRASTA a peça, que vem balançando: SOLTE no encaixe quando ela ficar reta (verde). Torto também encaixa... e vira defeito."],
+	"cobrador": ["FUGA DO CARNÊ", "Os polegares são as pernas: ESQUERDA, DIREITA, ESQUERDA, DIREITA. Repetiu a mesma perna, tropeça. DESLIZE PRA CIMA pra pular o que tiver na calçada."],
+	"grau": ["GRAU COM A MARMITA", "SEGURE o polegar direito pra empinar e SOLTE pra descer: fique no VERDE. Lombada se passa com a roda no alto. Gato na frente? BUZINA no polegar esquerdo."],
+	"bandeja": ["BANDEJA DO SAMBA", "Cada polegar é uma mão do Osvaldo: deslize pra CIMA e pra BAIXO e deixe a bandeja reta. Apareceu a mão do Genivaldo? LEVANTE as duas."],
+	"chorar": ["CHORAR A CARTA", "Com a direita, PUXE o 7 pro lado, devagar, pra ver a carta de trás. Alguém espiou? SEGURE a esquerda pra TAPAR. Depois decida: truco ou correr."],
+	"pneu": ["PNEU NA LADEIRA", "Polegar ESQUERDO: sobe e desce pra bombear o macaco, e não deixe ele baixar. Polegar DIREITO: gire em CÍRCULO pra soltar e apertar. Parafuso caiu? TOQUE nele."],
+	"massa": ["MASSA NA PAREDE", "PUXE o dedo pra cima e SOLTE: quanto mais longo, mais alto a massa vai. Cubra os tijolos. Depois passe a régua: os DOIS polegares descem JUNTOS."],
 	"moeda": ["DOBRO OU NADA", "Escolha cara ou coroa, DESLIZE o dedo pra girar a moeda e BATA A MÃO quando o seu lado estiver de frente. Demorou demais, ela deita e é do Nelsinho."],
 	"lupa": ["LUPA NO TICO", "ARRASTE a lupa pelo produto e leia os papeizinhos. O papel desmente o que o Tico falou? Toque em APONTAR e o preço cai. Mas se apontar coisa certa, ele perde a paciência."],
 	"desculpa": ["DESCULPA DO TONHÃO", "Escolha o que o Tonhão vai dizer e veja a cara do cliente. Quando ele encarar, toque nas gotas de suor antes que repare. Desculpa repetida ele lembra!"],

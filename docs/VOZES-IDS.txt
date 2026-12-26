@@ -140,3 +140,5 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # 25/12 noite: tico lp_* (31, lupa), moreira pz_* (10, mesma receita: rubberband pitch=0.72), adilson pz_* (8), genivaldo pz_caixa e firmino pz_durim (no lugar de x28 e x20, que citavam esconderijos que saíram). Vozes de sempre, eleven_v4.
 # Vardeci: em 25/12 às 21h06 o André escolheu o JEITO 2 (erra ainda mais). Todas as 50 falas regravadas na MESMA voz aprovada (1iqz4vx5bbhE216RFB4P).
 # 25/12 noite: beto gb_* (bancada), nelsinho dn_* (dobro ou nada), genivaldo/firmino/cotinha gf_ok e gf_ruim, demo dj_* (tonhao, adilson, osvaldo, narrador). Tudo nas vozes aprovadas; tom medido, não ouvido.
+
+# 25/12 noite, lote de dedo: expedito cb_*, adilson cb_*, uelinton gr_*, osvaldo cp_*, genivaldo cp_geni, firmino cc_*, nelsinho cc_nel, vardeci ma_* (jeito 2), tonhao pn_*. Vozes aprovadas, eleven_v4; tom medido, não ouvido. Gritos saem mais agudos (pn_macaco, pn_roda).

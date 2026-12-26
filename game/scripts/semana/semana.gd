@@ -49,6 +49,7 @@ const FOFOCAS := [
 const CT := preload("res://scripts/semana/catacao.gd")
 const TZ := preload("res://scripts/semana/tiozada.gd")
 const RL := preload("res://scripts/semana/rolos.gd")
+const DD := preload("res://scripts/semana/dedos.gd")
 const VN := preload("res://scripts/semana/vendinha.gd")
 const MO := preload("res://scripts/semana/momentos.gd")
 const TR := preload("res://scripts/semana/trilha.gd")
@@ -404,6 +405,7 @@ func _abertura(t: int) -> void:
 	if t == 0 and d > 2: await BetoRondas.cena(M, d)   # o Beto ronda o bar, na tela (era um aviso escrito)
 	if t == 0 and d == 2:
 		await M.narrate("Adilson de manhã, Tonhão à tarde, Osvaldo à noite. 3 ações cada um. Conversar é de graça.")
+	if t == 0 and DD.carne_pode(d): await DD.carne(self, M)
 	if t == 0 and d == 7: await NL.bicicleta(self, M)
 	if t == 0 and d == 7 and GS.f("aposta_delrey") and not GS.f("truco_venceu"):
 		await M.narrate("Domingo. O Seu Firmino passa buzinando no Del Rey a caminho da missa, cumprindo a aposta do truco. A missa atrasou.")
@@ -655,6 +657,7 @@ func _npc_bar(pid: String) -> void:
 			var ftr: bool = MO.firmino_passo() == 0 and not TR.livre("dentadura")
 			opts.append({"t": String(MO.FIRMINO_MISSAO[MO.firmino_passo()]) + (TR.trava("dentadura") if ftr else ""), "id": "firmino_m", "tag": "MISSÃO", "disabled": ftr})
 		opts.append({"t": "Truco valendo grana", "id": "truco"})
+		if M.map_id == "bar" and int(_f("dia")) >= 3 and not DD._hoje("chorar_dia"): opts.append({"t": "Chorar a carta: três mãos sem deixar ninguém ver", "id": "chorar"})
 		if MO.camp_truco_pode(): opts.append({"t": "Entrar no campeonato de truco do bar (inscrição R$ 10)" + TR.trava("camp_truco"), "id": "camp_truco", "tag": "CAMPEONATO", "disabled": not TR.livre("camp_truco")})
 	if pid == "nelsinho" and me != "osvaldo":
 		opts.append({"t": "Ver o 'rolo' do dia do Nelsinho", "id": "rolo"})
@@ -667,6 +670,7 @@ func _npc_bar(pid: String) -> void:
 		opts.append({"t": "Puxar uma fofoca", "id": "ouvir"})
 	if pid == "genivaldo" and M.map_id == "bar":
 		opts.append({"t": "Botar uma sofrência pro Genivaldo chorar", "id": "sofrencia"})
+	if pid == "naldo" and M.map_id == "bar" and DD.bandeja_pode(me): opts.append({"t": "Levar seis chopes até a mesa do samba", "id": "bandeja", "tag": "BICO"})
 	if pid == "naldo" and M.map_id == "bar" and int(_f("turno")) == 2 and not _f("baile_feito"):
 		opts.append({"t": "Ingresso do baile flashback (R$ 10) e abrir a pista", "id": "baile", "tag": "METE O LOUCO"})
 	if MO.LOUCO_BAR.has(pid) and int(_f("louco_" + pid, 0)) != int(_f("dia")) and (pid != "nelsinho" or GS.fiado.get("Nelsinho Caô", 0.0) > 0.0):
@@ -709,6 +713,8 @@ func _npc_bar(pid: String) -> void:
 		"truco": await _truco()
 		"rolo": await _rolo()
 		"bancada": await RL.bancada(self, M)
+		"chorar": await DD.chorar(self, M)
+		"bandeja": await DD.bandeja(self, M)
 		"conselho": await _conselho()
 		"ouvir": await _ouvir(pid)
 		"baile": await _baile()
@@ -1133,7 +1139,7 @@ func _obra() -> void:
 		Sfx.say("vardeci", "intencao")
 		await M.say("vardeci", "Materiar é materiar, patrão. O que vale é as intenção.")
 	var opts := [
-		{"t": "Pegar um bico de servente: assentar tijolo", "id": "bico"},
+		{"t": "Pegar um bico de servente: jogar massa na parede" if DD.massa_hoje() else "Pegar um bico de servente: assentar tijolo", "id": "massa" if DD.massa_hoje() else "bico"},
 		{"t": "Cobrar: quando é que essa obra termina?", "id": "cobrar", "tag": "PRESSÃO"},
 		{"t": "Dar adiantamento pro material (%s)" % GS.brl(VD.ADIANTAMENTO), "id": "adiant", "disabled": GS.c(me)["money"] < VD.ADIANTAMENTO and me != "osvaldo"},
 		{"t": "Deixar o homem descansar na rede", "id": "nada"}]
@@ -1153,6 +1159,10 @@ func _obra() -> void:
 			await M.say(me, ["Vou deixar. Se eu acordar ele, ele cobra hora extra.", "Bom descanso, Vardeci. Tu merece. De algum jeito."][randi() % 2])
 			_fundo_fora(); Sfx.theme(""); M.state = "play"
 			return
+		"massa":
+			_sf("obra_turno", chave)
+			var tm: int = await DD.massa(self, M, VD.asp(VD.ASP_BICO, me))
+			_obra_add(tm)
 		"bico":
 			_sf("obra_turno", chave)
 			Sfx.say("vardeci", "supervisiono")
@@ -1992,15 +2002,20 @@ func _cliente_oficina(pid: String) -> void:
 	]
 	var fof := _sabe_de(pid)
 	if fof != "": opts.append({"t": "Cobra o dobro e solta a fofoca no ouvido dele", "tag": "FOFOCA", "id": "fofoca"})
-	var id := await _menu_l("cliente", pid, "Tonhão, trouxe %s. Faz um precinho?" % qual, opts, "__louco")
+	var furou: bool = DD.pneu_hoje()      # 25/12: dia sim, dia não, é pneu furado na ladeira
+	var id := await _menu_l("cliente", pid, ("Tonhão, o carro da minha cunhada furou o pneu ali na ladeira. Faz um precinho?" if furou else "Tonhão, trouxe %s. Faz um precinho?" % qual), opts, "__louco")
 	var sexta := 1.5 if int(_f("dia")) == 5 else 1.0
 	match id:
 		"honesto":
-			var r: Dictionary = await M.run_minigame(Conserto.new("Consertar %s" % qual, 3, GS.attr("tonhao", "gambiarra")))
+			var r: Dictionary = await DD.pneu(M) if furou else await M.run_minigame(Conserto.new("Consertar %s" % qual, 3, GS.attr("tonhao", "gambiarra")))
 			if int(r["score"]) >= 2:
 				var ganho: float = (40.0 if r["score"] >= 3 else 25.0) * sexta
 				GS.add_money(ganho, "tonhao", "serviço honesto")
-				await M.desfecho("Cliente satisfeito", "O %s saiu buzinando e prometeu indicar a oficina. Ele indica pra todo mundo. Inclusive pra quem não tem carro." % GS.NAMES[pid], {"honestidade": 15, "gambiarra": 10, "moral": 5})
+				if furou: await M.desfecho("Roda no lugar", "O %s foi embora com um estepe tão careca que dava pra ver o ar de dentro. Agradeceu. Freou na esquina e só parou na outra." % GS.NAMES[pid], {"honestidade": 10, "gambiarra": 15, "moral": 5})
+				else: await M.desfecho("Cliente satisfeito", "O %s saiu buzinando e prometeu indicar a oficina. Ele indica pra todo mundo. Inclusive pra quem não tem carro." % GS.NAMES[pid], {"honestidade": 15, "gambiarra": 10, "moral": 5})
+			elif furou:
+				await M.desfecho("A roda chegou primeiro", "A roda desceu a ladeira, virou a esquina sozinha, deu seta e entrou no quintal da Dona Cotinha. Ela já plantou uma samambaia dentro. O %s foi buscar o resto do carro a pé." % GS.NAMES[pid], {"gambiarra": 4, "moral": -4})
+				await _desculpa_tonhao(pid, sexta)
 			else:
 				await M.say("tonhao", "(O carro tá pior do que chegou. Sobrou um parafuso e faltou uma roda. Hora da desculpa.)")
 				await _desculpa_tonhao(pid, sexta)

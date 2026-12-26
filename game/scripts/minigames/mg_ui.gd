@@ -97,6 +97,9 @@ static func balao(ci: CanvasItem, ponta: Vector2, txt: String, maxw := 260.0, fs
 	if lado == 1:
 		r.position = Vector2(ponta.x + 13, ponta.y - minf(bh / 2, 22.0))
 		rabo = PackedVector2Array([ponta, ponta + Vector2(16, -9), ponta + Vector2(16, 9)])
+	elif lado == -1:      # balão à esquerda de quem fala
+		r.position = Vector2(maxf(8.0, ponta.x - 13 - bw), ponta.y - minf(bh / 2, 22.0))
+		rabo = PackedVector2Array([ponta, ponta + Vector2(-16, -9), ponta + Vector2(-16, 9)])
 	else:
 		r.position.x = clampf(r.position.x, 8, maxf(8.0, ci.get_viewport_rect().size.x - bw - 8))
 	r.position.y = maxf(r.position.y, 4.0)

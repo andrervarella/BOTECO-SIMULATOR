@@ -389,12 +389,14 @@ static func uelinton(S, M) -> void:
 	if int(GS.f("entrega_dia", 0)) != d:
 		opts.append({"t": "Fazer 3 entregas de bicicleta (R$ 6 cada)", "id": "bico", "tag": "BICO"})
 		opts.append({"t": "Fazer as 3 entregas de olho fechado, valendo o dobro", "id": "louco", "tag": "METE O LOUCO"})
+	if int(GS.f("dia", 2)) >= 4 and not S.DD._hoje("grau_dia"): opts.append({"t": "Levar três marmitas no grau", "id": "grau", "tag": "BICO"})
 	opts.append({"t": "Só mandando um salve.", "id": "nada"})
 	Sfx.say("uelinton", "menu")
 	var id: String = await S._menu("uelinton", "E aí, tio? Quer pegar umas entregas? O endereço é meio na base da fé.", opts)
 	if id == "nada":
 		await M.say("uelinton", "Valeu, tio! Se precisar de atalho, eu sei um que passa por dentro da casa do Firmino.", "tchau")
 		return
+	if id == "grau": await S.DD.grau(S, M); return
 	GS.setf("entrega_dia", d)
 	var louco := (id == "louco")
 	var lista: Array = ENTREGAS.duplicate(); lista.shuffle()
@@ -642,7 +644,7 @@ static func apagao_truco(S, M, valor: float) -> void:
 
 # ================================================================== DOPAMINA NOS MINIGAMES (sequência, bico do dia, prêmio surpresa, recorde do bairro)
 const MG_NOME := {"truco": "Truco", "sinuca": "Sinuca", "atendimento": "Balcão do bar", "conserto": "Conserto na oficina", "tijolo": "Obra do Vardeci",
-	"espetinho": "Espetinho", "danca": "Baile", "bingo": "Bingo da quermesse", "buzios": "Búzios", "penalti": "Pênalti", "goleiro": "Genivaldo no gol", "brasa": "Brasa", "lupa": "Lupa no Tico", "bancada": "Bancada do Beto", "moeda": "Dobro ou nada", "pensao": "Vira paisagem"}
+	"espetinho": "Espetinho", "danca": "Baile", "bingo": "Bingo da quermesse", "buzios": "Búzios", "penalti": "Pênalti", "goleiro": "Genivaldo no gol", "brasa": "Brasa", "lupa": "Lupa no Tico", "bancada": "Bancada do Beto", "moeda": "Dobro ou nada", "cobrador": "Fuga do carnê", "grau": "Grau com a marmita", "bandeja": "Bandeja do samba", "chorar": "Chorar a carta", "pneu": "Pneu na ladeira", "massa": "Massa na parede", "pensao": "Vira paisagem"}
 const BICOS_DIA := ["atendimento", "conserto", "tijolo", "bingo", "sinuca", "truco"]
 const RECORDE_BAIRRO := {"penalti": ["o Nelsinho", 3], "goleiro": ["o Genivaldo sóbrio", 2], "bingo": ["a Dona Cotinha", 5], "buzios": ["o Padre Quirino", 2],
 	"conserto": ["o Tonhão de ressaca", 2], "tijolo": ["o Vardeci", 6], "atendimento": ["o Seu Osvaldo", 8]}

@@ -260,6 +260,38 @@ func _ready() -> void:
 				if not res.is_empty(): break
 				pj._process(0.05)
 			ok(res.size() == 1, "Bancada/moeda: partida %d chega ao fim (%s)" % [semente, str(res)]); pj.queue_free()
+	# 10e) lote de dedo: cobrador, grau, bandeja e chorar a carta
+	var L2 := {}
+	for nm in ["cobrador", "grau", "bandeja", "chorar", "pneu", "massa"]: L2[nm] = load("res://scripts/minigames/%s.gd" % nm)
+	var cb = L2["cobrador"].new(); add_child(cb); cb.size = Vector2(780, 360); cb.fase = "corre"; cb._t = 1.0
+	cb._perna(0); cb._t = 1.2; cb._perna(1); var v2: float = cb.v; cb._t = 1.4; cb._perna(1); ok(v2 > 1.5 and cb.v < v2, "Cobrador: trocar de perna acelera, repetir tropeça")
+	cb._pula(); ok(cb.ar >= 0.0, "Cobrador: pula"); cb.queue_free()
+	var gr = L2["grau"].new(); add_child(gr); gr.size = Vector2(780, 360); gr.fase = "vai"; gr.segura = true
+	for q in 200:
+		if gr.fase == "tombo": break
+		gr._anda(0.03)
+	ok(gr.tombos == 1 and gr.marmitas == 2, "Grau: segurar demais vira a moto e perde marmita"); gr.queue_free()
+	var bj = L2["bandeja"].new(); add_child(bj); bj.size = Vector2(780, 360); bj.fase = "anda"; bj.ev = []
+	for q in 60: bj._fisica(0.05)
+	ok(bj.vivos() == 6, "Bandeja reta: nenhum copo anda"); bj.mao = [0.9, 0.2]
+	for q in 120: bj._fisica(0.05)
+	ok(bj.vivos() == 0, "Bandeja torta: caem todos"); bj.queue_free()
+	var ch = L2["chorar"].new(); add_child(ch); ch.size = Vector2(780, 360); ch.minha = 9; ch.visto = 0.0; ch._decide(true); ok(ch.pontos == 3 and ch.dele < ch.minha, "Chorar: escondeu a boa e pediu truco, +3")
+	ch.pontos = 0; ch.minha = 1; ch.visto = 0.9; ch._decide(true); ok(ch.pontos == -3 and ch.dele > ch.minha, "Chorar: viram a carta ruim, -3"); ch.queue_free()
+	var pnl = L2["pneu"].new(); add_child(pnl); pnl.size = Vector2(780, 360); pnl.fase = "sobe"; pnl.alto = 1.0; pnl._passo(0.01)
+	for q in 130: pnl._gira_por(0.4)
+	ok(pnl.fase == "tira" and not pnl.fuga.is_empty(), "Pneu: girar em círculo solta os quatro e um escapa")
+	pnl.fase = "solta"; pnl.alto = 0.004; pnl._passo(0.05); pnl._passo(0.05); pnl._passo(0.05); ok(pnl.quedas == 1, "Pneu: macaco sem bombear desaba"); pnl.queue_free()
+	var mz = L2["massa"].new(); add_child(mz); mz.size = Vector2(780, 360); mz._monta(); mz.fase = "joga"; mz._bate(Vector2(200, 150)); ok(mz.cobertura() > 0.03, "Massa: o que gruda cobre a parede")
+	mz.vd = {"t": 1.0, "dur": 3.0, "massa": false}; mz._bate(mz._janela().get_center()); ok(mz.zoio == 1, "Massa: na janela acerta o Vardeci"); mz.queue_free()
+	for semente in 5:
+		seed(semente)
+		for nm2 in L2:
+			var pj2 = L2[nm2].new(); pj2.autoplay = true; add_child(pj2); pj2.size = Vector2(780, 360); var rs := []; pj2.finished.connect(func(x): rs.append(x))
+			for q in 6000:
+				if not rs.is_empty(): break
+				pj2._process(0.05)
+			ok(rs.size() == 1, "Lote de dedo: %s %d chega ao fim (%s)" % [nm2, semente, str(rs)]); pj2.queue_free()
 	# 10c) vira paisagem: cada lugar tem um disfarce, arte e voz de tudo; combinar desconfia menos; tocar fora da hora é se mexer
 	var PS = load("res://scripts/minigames/pensao.gd")
 	var ds := []

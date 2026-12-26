@@ -48,7 +48,14 @@
   "Trem bão demais da conta, sô! Já posso morrer. Mas só amanhã.": "bc_bom",
   "Uai, em setenta e dois ano eu nunca vi trem tão ruim, sô!": "bc_ruim",
   "Vou beber onde me respeitam, sô! Se eu lembrar onde é.": "bc_fora",
-  "Anota aí no caderninho, sô. Se eu morrer, tá perdoado.": "bc_fiado"
+  "Anota aí no caderninho, sô. Se eu morrer, tá perdoado.": "bc_fiado",
+  "Senta aí, meu fio. Chora essa carta devagarim, que a pressa mostra o jogo.": "cc_oi",
+  "Num tô oiando não, sô. É torcicolo.": "cc_espia",
+  "Ih, cê tem um trem bão aí, hein? O bar inteiro já sabe.": "cc_viu",
+  "Calma, sô! Carta num é curativo pra puxar de uma vez.": "cc_pressa",
+  "Uai... cê escondeu bem demais da conta. Toma, sô. Dói, mas toma.": "cc_ganhou",
+  "Ô meu fio, essa cara sua entrega mais que motoboy.": "cc_perdeu",
+  "Correu? Eu tava com um quatro, sô. Um quatro!": "cc_correu"
  },
  "genivaldo": {
   "Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.": "n21_01",
@@ -88,7 +95,8 @@
   "Calma, que eu tô só descansando a vista.": "cm08",
   "Ô, piazada do capeta! Eu conheço o pai de vocês!": "cm09",
   "Errou! Eu desviei sem querer, daí.": "cm10",
-  "Brigado, piá... amanhã eu pago tudo.": "cm11"
+  "Brigado, piá... amanhã eu pago tudo.": "cm11",
+  "Só um golinho, Osvaldo... é pra equilibrar o peso.": "cp_geni"
  },
  "uelinton": {
   "ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na segunda e te alugou. Tô fazendo entrega A PÉ desde segunda! Perdi quatro quilos e dois clientes!": "n21_01",
@@ -98,7 +106,14 @@
   "Uma coxinha pra viagem, tio! A viagem é daqui até a minha boca.": "bc_coxinha",
   "Uma cerveja e uma coxinha, tio! Rápido, que o cliente tá esperando desde ontem!": "bc_dupla",
   "Cinco estrelas, tio! Vou até avaliar no aplicativo!": "bc_bom",
-  "Uma estrela, tio! E olha que eu fui bonzinho!": "bc_ruim"
+  "Uma estrela, tio! E olha que eu fui bonzinho!": "bc_ruim",
+  "Eu piloto e o senhor manda no grau, tio! O cliente só paga inteiro se chegar com emoção!": "gr_oi",
+  "Olha o grau, tio! Olha o grau!": "gr_grau0",
+  "Só na roda de trás! Nem multa pega a gente!": "gr_grau1",
+  "Caiu a marmita! Não olha, tio. Finge que não viu.": "gr_caiu",
+  "Eita! Esse chão chegou rápido, hein, tio?": "gr_tomba",
+  "Chegou quente, chegou inteira e chegou bonito! Cinco estrelas!": "gr_ok",
+  "Chegou, né? O feijão ficou na rua, mas o arroz veio.": "gr_meia"
  },
  "beto": {
   "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito, porra!": "n21_01",
@@ -150,7 +165,14 @@
   "Ai! Eu só vim separar!": "ap3",
   "Agora aperta a mão, os dois!": "ap4",
   "Acabou! Fecha a conta e chama a polícia!": "ap5",
-  "Te escondi. Agora tu me deve. O goleiro do time foi num batizado e só sobrou o Genivaldo.": "dj_deve"
+  "Te escondi. Agora tu me deve. O goleiro do time foi num batizado e só sobrou o Genivaldo.": "dj_deve",
+  "Seis chope pra mesa do samba. Se derramar, eu desconto do samba.": "cp_oi",
+  "Dá licença! Olha o chope! Olha o chope!": "cp_licenca",
+  "Tira a mão daí, Genivaldo!": "cp_ladrao",
+  "Esse já era. Põe na conta do pandeiro.": "cp_caiu",
+  "Seis de seis! Nem eu acredito, e olha que eu não acredito em nada.": "cp_ok",
+  "Tá cheio, sim. Meio cheio. Depende do otimismo do freguês.": "cp_meio",
+  "Isso aqui é bandeja com cheiro de chope. Vou cobrar pelo cheiro.": "cp_ruim"
  },
  "tonhao": {
   "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01",
@@ -209,7 +231,14 @@
   "Oxente, véi! Tá pior que freio do Del Rey, isso aqui!": "bc_ruim",
   "Adilson! Achei o defeito, meu rei. É a bobina. Me arruma um aspirador velho, que eu tiro o motor e faço uma.": "dj_bobina",
   "Carro, aspirador... tudo é motor, véi. Só muda a poeira.": "dj_tudo",
-  "Tá puxando, meu rei! Tá puxando até pombo!": "dj_puxa"
+  "Tá puxando, meu rei! Tá puxando até pombo!": "dj_puxa",
+  "Pneu furado na ladeira? Fica tranquilo. Eu só derrubei dois carros este ano.": "pn_oi",
+  "Gira, gira, gira! Parafuso enferrujado é igual cliente: só vai no grito!": "pn_gira",
+  "O macaco tá descendo! O macaco tá descendo!": "pn_macaco",
+  "Esse estepe já foi do meu pai. E já era careca na época.": "pn_estepe",
+  "Aperta bem! Da última vez a roda chegou antes do dono.": "pn_aperta",
+  "Prontinho! Se balançar, é que o carro tá feliz.": "pn_ok",
+  "A roda! Segura a roda! Ela tá indo pra casa da Dona Cotinha!": "pn_roda"
  },
  "nelsinho": {
   "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04",
@@ -248,7 +277,8 @@
   "Marca aí, Osvaldo. Amanhã eu acerto, rapá. Amanhã de qual ano eu não falei.": "bc_fiado",
   "Aí sim, mermão. Tu é brabo no balcão, rapá.": "bc_bom",
   "Ih, rapá... esse caô aqui eu não engulo não, mermão.": "bc_ruim",
-  "Coé, sangue bom! Vi que tu ganhou um trocado. Bora no dobro ou nada? Só tu, eu e a moeda.": "dn_chama"
+  "Coé, sangue bom! Vi que tu ganhou um trocado. Bora no dobro ou nada? Só tu, eu e a moeda.": "dn_chama",
+  "Ô, Adilson, que cartinha feia, hein, rapá!": "cc_nel"
  },
  "naldo": {
   "Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
@@ -336,7 +366,10 @@
   "Olha o zap! Chora, véio!": "tz",
   "Ara, essa foi por pouco.": "pe01",
   "Aspirador? No meu carro, Tonhão?": "dj_carro",
-  "Tonhão... por que o meu escapamento engoliu o chapéu do Nelsinho?": "dj_chapeu"
+  "Tonhão... por que o meu escapamento engoliu o chapéu do Nelsinho?": "dj_chapeu",
+  "Geladeira?! Eu não tenho nem água gelada!": "cb_corre",
+  "Ai, minha canela!": "cb_canela",
+  "Desculpa, dona! É emergência financeira!": "cb_dona"
  },
  "narrador": {
   "Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",
@@ -368,7 +401,14 @@
   "Plantão da fome: uma coxinha, meu rapaz! E o recheio eu não revelo a fonte.": "bc_coxinha",
   "Notícia em dobro: uma pinga e uma coxinha pro Expedito! Voltamos já.": "bc_dupla",
   "Exclusivo! Osvaldo serve direito, e o bairro entra em choque!": "bc_bom",
-  "Denúncia! Isso aqui vai virar manchete, Osvaldo!": "bc_ruim"
+  "Denúncia! Isso aqui vai virar manchete, Osvaldo!": "bc_ruim",
+  "Atenção, minha gente! Estamos ao vivo com o Adilson, que deve quarenta e cinco parcelas de uma geladeira que ficou com a ex!": "cb_intro",
+  "Devedor em fuga! Eu repito: devedor em fuga, e de chinelo!": "cb_le0",
+  "Parcela três de quarenta e oito! Geladeira duas portas! E ele não tem nem a porta de casa!": "cb_le1",
+  "Dona Cotinha, a senhora é testemunha! Ele correu ou não correu?": "cb_le2",
+  "O juro tá correndo mais que ele, minha gente!": "cb_le3",
+  "Pegamos! Adilson, fala aqui pro povo: vai ser no Pix ou na vergonha?": "cb_pega",
+  "Cortamos... a transmissão... O repórter... precisa... de água.": "cb_cansa"
  },
  "lourival": {
   "Bah, eu procurei a noite inteira quem fez aquele golaço. Tu tava lá, tchê. Me diz o nome do guri!": "vl_craque",
@@ -400,7 +440,15 @@
   "Tonhão! Mimpresta as chave treze? As minha nóis usô de prumo e ela caiu pra dentro das parede.": "vd_3",
   "Seu Osvardo! Se veio por causo das conta, nóis tá de capacete. Num tá iscutano nada.": "vd_4",
   "Vai assentano aí que nóis fica de zóio. Zóio fechado, mas ligero.": "vd_5",
-  "Ficô bão! As metade é tua, as metade é do sindicado. O sindicado é eu.": "vd_6"
+  "Ficô bão! As metade é tua, as metade é do sindicado. O sindicado é eu.": "vd_6",
+  "Joga as massa na parede aí, patrão! Cum força, que as parede num sente.": "ma_oi",
+  "Nos zóio não! Nos zóio não, que é os zóio que nóis usa pra durmí!": "ma_zoio",
+  "As massa tá tudo nos chão! Os chão já tava pronto, home!": "ma_chao",
+  "Aí sim! Grudô que nem os fiado nos bar do Osvardo!": "ma_ok",
+  "Agora passa os régua! Dereitim, que nóis é proficional.": "ma_regua",
+  "Ficô retim! Óia só, dá inté vontade de num derrubá.": "ma_reto",
+  "Ficô meio torto, mais é os estilo. É as arquitetura muderna.": "ma_torto",
+  "Ô meu Deus dos céu! Isso aí num é parede, é os queijo!": "ma_queijo"
  },
  "rubao": {
   "É nóis. Toma pra lata. Tchau brigadu.": "fl_1"
