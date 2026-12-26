@@ -16,6 +16,11 @@ const TITULOS := {"dj_desculpa": "Tá pronto, só falta montar", "dj_tico": "Pro
 const HORAS := [930, 960, 990, 1020, 1060, 1070, 420]      # minutos do dia: tudo na mesma tarde, e a manhã seguinte
 static func R(x: float, y: float) -> Vector2: return Vector2(x * 1.5, y * 1.5)
 
+# ------------------------------------------------------------------ CONTADOR (26/12/2026, igual ao da demo do Fiado, BF-DEC-046)
+## Passos: "jogou" (tocou em começar), "terminou", "compartilhou", "de-novo". Anônimo; a página soma cada um 1 vez por visita.
+static func marca(passo: String) -> void:
+	if GS.demo_jogo and OS.has_feature("web"): JavaScriptBridge.eval("window.demoMarca&&demoMarca('%s')" % passo, true)
+
 # ------------------------------------------------------------------ PLACAR (pra dizer que figura do bairro é o jogador)
 static func soma(k: String, n := 1) -> void: GS.setf("dj_n_" + k, int(GS.f("dj_n_" + k, 0)) + n)
 static func n(k: String) -> int: return int(GS.f("dj_n_" + k, 0))
@@ -225,7 +230,7 @@ static func _final(S, M) -> void:
 	await M.narrate("E domingo, o bar fecha ou não fecha? Isso aí já é outra rodada.")
 	await M.fade_out()
 	M.fader.color.a = 0.0
-	GS.setf("dj_fim", true); GS.save_game()
+	GS.setf("dj_fim", true); GS.save_game(); marca("terminou")
 	M.menus.open_demo_fim()
 
 # ------------------------------------------------------------------ QUE FIGURA DO BAIRRO É VOCÊ?

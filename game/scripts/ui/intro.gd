@@ -89,6 +89,7 @@ func _gui_input(ev: InputEvent) -> void:
 		if l: l.queue_free()
 		var capa := get_node_or_null("capa")
 		if capa: capa.queue_free()
+		load("res://scripts/demo.gd").marca("jogou")      # contador da demo
 		_play_av()
 		return
 	if Time.get_ticks_msec() - _t0 > 400:
