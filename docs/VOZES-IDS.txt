@@ -149,3 +149,6 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # O André apagou a voz da Zuleide no ElevenLabs para abrir vaga. NÃO gravar fala nova dela, NÃO recriar a voz e NÃO usar outra no lugar.
 # O que já está gravado continua no jogo e NÃO pode ser apagado nem trocado (não dá para gravar de novo):
 # 24 falas em game/assets/audio/vox/zuleide/ e mais game/assets/ui/minigames/balcao/vox/zuleide_n02.ogg.
+# 23/12 (17h): 40 falas novas da Vassourada (vs_*) nas vozes aprovadas, eleven_v4, texto puro. Textos em game/scripts/minigames/vassourada.gd (FALAS).
+#   Medição contra as aprovadas: timbre dentro da faixa em todos. Tom: Naldo cantando +1%, gemidos/gritos do Naldo +29% (de propósito, está apanhando),
+#   Osvaldo +17% (gritando), Firmino +16%, Genivaldo +5%, Gumercindo +10%, Zé Maria -1%. Naldo (canto) e Genivaldo foram regravados mais calmos.

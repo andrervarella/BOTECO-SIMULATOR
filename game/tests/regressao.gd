@@ -499,6 +499,18 @@ func _ready() -> void:
 	for i in 30: est._process(1.0 / 60.0)
 	ok(est.lives == 2, "espetinho: andar na cara do Cícero custa chance")
 	est.queue_free()
+	# vassourada no Naldo (23/12, 2ª versão): largar o dedo perde; quem se posiciona expulsa as 3 vezes
+	for modo in ["parado", "joga", "joga", "joga", "joga"]:
+		var vs = load("res://scripts/minigames/vassourada.gd").new()
+		vs.autoplay = modo == "joga"
+		add_child(vs)
+		var gv := 0
+		while not vs._fim and gv < 9000: vs._passo(1.0 / 60.0); gv += 1
+		print("  vassourada ", modo, ": ", vs.rodada, " expulsões, ", vs.golpes, " golpes, música ", snappedf(vs.cantou, 0.1), " em ", gv / 60.0, " s")
+		ok(vs._fim, "vassourada sempre termina")
+		if modo == "joga": ok(vs.rodada >= 3, "vassourada: quem se posiciona expulsa o Naldo")
+		else: ok(vs.rodada == 0, "vassourada: parado perde")
+		vs.queue_free()
 	# dedo que nunca sai da tela continua mandando nas viagens 2 e 3 (achado do revisor)
 	var eqd = load("res://scripts/minigames/equilibra.gd").new([1, 2, 3])
 	add_child(eqd); eqd.size = Vector2(780, 360)
