@@ -68,9 +68,14 @@ Páginas `store/assets`, `standard`, `libraryassets`, `community`, `rules` e `ev
 
 ### Pendências antes de publicar
 1. André aprovar as imagens.
-2. **Capturas são gameplay real, mas da versão de celular** (textos "toque", "polegares", botões na tela). Refazer quando a versão de PC tiver teclado/mouse.
-3. **Fiado diferente:** nas capas e no retrato ele é caramelo com branco e orelhas grandes; no sprite do jogo é todo amarelo. Alinhar o sprite do jogo ao retrato.
+2. ~~Capturas da versão de celular~~ RESOLVIDO em 27/12: refeitas na versão de PC (ver abaixo).
+3. ~~Fiado diferente~~ RESOLVIDO em 27/12: sprite do jogo igual ao retrato.
 4. O logo original tem só 470 px de largura. Na biblioteca (1280 px) fica bom, com leve serrilhado de pixel. Se existir um original maior, trocar.
 5. Fora da parte gráfica: conta Steamworks, taxa, textos da página, classificação de conteúdo e trailer. Nada foi publicado nem pago.
 
 Refazer: `steam/montagem/` (`recorta.py`, `logo.py`, `monta.py`).
+
+## Capturas refeitas na versão de PC (27/12/2026, 18h30)
+**Usar só estas:** 16 imagens em `steam/FINAL/capturas/` e na pasta do Drive "CAPTURAS PC (27-12-2026, usar estas)": https://drive.google.com/drive/folders/1LyUoeKk-YPv7VF62mzNpInP9UwXDJ0MV
+As 12 da tabela acima (celular) ficaram no Drive só como histórico. Entraram: laço do Cícero, vassourada, passinho do Rubão e bar cheio; a 11 agora é o Olho na janela.
+Gameplay real do jogo se jogando sozinho (`?pc=1&robo=1`), sem retoque. Falta a aprovação do André.

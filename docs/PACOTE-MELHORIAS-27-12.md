@@ -17,7 +17,7 @@ Regressão automática, emulação de celular no navegador, mouse e teclado no n
 
 ## Pendências
 - André ouvir as vozes novas (lista em `VOZES-IDS.txt`), principalmente a da Nalva.
-- No PC, algumas falas gravadas ainda dizem "toque" e "dedo" (narrador no primeiro balcão e Vardeci). O texto segue a gravação.
+- RESOLVIDO: no PC o narrador (balcão) e o Vardeci têm gravação própria, com mouse.
 
 ## Revisão independente (27/12) e o que mudou
 - Laço: soltar com o aro em cima agora acerta (antes a galinha rápida andava e o laço errava). Aro só fica verde se for pegar galinha, nunca o Fiado.
@@ -25,4 +25,4 @@ Regressão automática, emulação de celular no navegador, mouse e teclado no n
 - Janela: pular o bilhete cala a Cotinha; a cortina fecha se o app perde o foco.
 - Teatrinho: palavra inteira, ignora frase negada, sem festa em velório, finais com cena fixa, sem a Dona Zuleide.
 - Regressão com 0 falhas e duas semanas inteiras jogadas pelo robô com 0 erros.
-- Pendência: três trocas de personagem da demo ainda sem voz do narrador.
+- RESOLVIDO: as três trocas de personagem da demo têm voz do narrador.
