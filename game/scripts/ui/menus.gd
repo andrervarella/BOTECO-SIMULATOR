@@ -119,13 +119,18 @@ func _fit_title_bg(bg: TextureRect) -> void:
 	bg.size = sz
 	bg.position = Vector2((vs.x - sz.x) * 0.5, (vs.y - sz.y) * 0.3)
 
+const CARA := preload("res://scripts/semana/caramelo.gd")
 func _new_game_pressed() -> void:
+	if CARA.zerou():
+		_confirm("Jogar de novo com o seu título (%s) e as conquistas, ou começar do zero?%s" % [GS.FAMA_TITLES[GS.nivel_da_fama(int(CARA.meta().get("fama", 0))) - 1], " O jogo salvo será apagado." if GS.has_save() else ""],
+			func(): GS.delete_save(); _clear(); main.new_game_plus(), "Com meu título", func(): GS.delete_save(); _clear(); main.new_game(), "Do zero")
+		return
 	if GS.has_save():
 		_confirm("Começar do zero? O jogo salvo será apagado.", func(): GS.delete_save(); _clear(); main.new_game())
 	else:
 		_clear(); main.new_game()
 
-func _confirm(text: String, yes: Callable) -> void:
+func _confirm(text: String, yes: Callable, t_sim := "Sim", outro := Callable(), t_outro := "") -> void:
 	var cc := CenterContainer.new(); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(cc)
 	var box := PanelContainer.new()
@@ -134,8 +139,9 @@ func _confirm(text: String, yes: Callable) -> void:
 	var l := UiTheme.label(text, 13); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(260, 0)
 	v.add_child(l)
 	var h := HBoxContainer.new(); v.add_child(h)
-	_btn(h, "Sim", yes, 120)
-	_btn(h, "Não", func(): cc.queue_free(), 120)
+	_btn(h, t_sim, yes, 120)
+	if outro.is_valid(): _btn(h, t_outro, outro, 120)
+	_btn(h, "Não" if not outro.is_valid() else "Voltar", func(): cc.queue_free(), 120)
 
 func open_credits() -> void:
 	var L := _dim(0.97)
@@ -442,10 +448,11 @@ func open_ending(lines: Array, titulo := "FIM DO PRIMEIRO DIA") -> void:
 	L.add_child(h)
 	if GS.step == "livre":
 		_btn(h, "Começar a semana", func(): _clear(); main.story.semana.comecar(), 170)
-	_btn(h, "Cartão EU VIREI", func(): open_share(), 150)
+	_btn(h, "Cartão EU VIREI" if GS.f("final_nome", "") != CARA.FINAL else "Contar pro grupo", func(): open_share(), 150)
 	if GS.step == "livre":
 		_btn(h, "Explorar", func(): _clear(); main.state = "play"; main.refresh_objective(), 110)
-	_btn(h, "Jogar de novo", func(): GS.delete_save(); main.volta_titulo(), 140)
+	if GS.step == "fim_semana": _btn(h, "Jogar de novo", func(): GS.delete_save(); _clear(); main.new_game_plus(), 140)
+	else: _btn(h, "Jogar de novo", func(): GS.delete_save(); main.volta_titulo(), 140)
 	await get_tree().process_frame
 	if not is_instance_valid(h): return
 	h.reset_size()
@@ -481,6 +488,13 @@ func _share_compose() -> Control:
 		l.add_theme_constant_override("outline_size", 10)
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		box.add_child(l)
+	if GS.f("final_nome", "") == CARA.FINAL:
+		mk.call("EU DESCOBRI O", 58, UiTheme.CREAM); mk.call("FINAL SECRETO", 96, UiTheme.YELLOW); mk.call("DO BOTECO SIMULATOR", 58, UiTheme.CREAM)
+		var f := TextureRect.new(); var at := AtlasTexture.new(); at.atlas = load("res://assets/chars/fiado.png"); at.region = Rect2(0, 0, 48, 48)
+		f.texture = at; f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		f.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; f.custom_minimum_size = Vector2(840, 250); box.add_child(f)
+		mk.call("Não conto qual é. Só digo: respeita o caramelo.", 36, UiTheme.CREAM)
+		return root
 	mk.call("EU VIREI", 58, UiTheme.CREAM)
 	mk.call(GS.fama_title().to_upper(), 92, UiTheme.YELLOW)
 	var fin: String = GS.f("final_nome", "")
@@ -521,7 +535,7 @@ func _save_share() -> void:
 	var img := vp.get_texture().get_image()
 	vp.queue_free()
 	var buf := img.save_png_to_buffer()
-	var nome := "eu-virei-boteco-simulator.png"
+	var nome := "eu-virei-boteco-simulator.png" if GS.f("final_nome", "") != CARA.FINAL else "eu-descobri-o-final-secreto.png"
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(buf, nome, "image/png")
 		GS.toast.emit("Imagem baixada! Procure em Downloads.", "level")

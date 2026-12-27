@@ -55,7 +55,8 @@
   "Calma, sô! Carta num é curativo pra puxar de uma vez.": "cc_pressa",
   "Uai... cê escondeu bem demais da conta. Toma, sô. Dói, mas toma.": "cc_ganhou",
   "Ô meu fio, essa cara sua entrega mais que motoboy.": "cc_perdeu",
-  "Correu? Eu tava com um quatro, sô. Um quatro!": "cc_correu"
+  "Correu? Eu tava com um quatro, sô. Um quatro!": "cc_correu",
+  "Uai! E eu que já toquei o dono do bairro pra fora do bar com o chinelo!": "ng_f1"
  },
  "genivaldo": {
   "Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.": "n21_01",
@@ -142,7 +143,10 @@
   "Uma cerveja e um espeto, ôrra! Faz os dois pelo preço de um, que eu te arrumo um rolo.": "bc_dupla",
   "Ôrra, meu! Isso aqui eu revendia pelo triplo!": "bc_bom",
   "Cê tá doido, véio? Isso aqui nem eu consigo passar pra frente!": "bc_ruim",
-  "Pendura essa, véio, que sexta eu recebo. De quem, eu inda não sei.": "bc_fiado"
+  "Pendura essa, véio, que sexta eu recebo. De quem, eu inda não sei.": "bc_fiado",
+  "Bom dia, doutor. O relatório do mês tá aqui, com cheirinho de linguiça... Ôrra! Que cê tá olhando, véio? Tava falando sozinho, porra!": "ng_b1",
+  "Eu... eu sou só o administrador, porra! O dono não gosta de aparecer!": "ng_b2",
+  "Doutor Fiado, perdoa! Eu ia contar! Eu juro pela minha caminhonete que eu ia contar!": "ng_b3"
  },
  "osvaldo": {
   "Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?": "n21_01",
@@ -172,7 +176,9 @@
   "Esse já era. Põe na conta do pandeiro.": "cp_caiu",
   "Seis de seis! Nem eu acredito, e olha que eu não acredito em nada.": "cp_ok",
   "Tá cheio, sim. Meio cheio. Depende do otimismo do freguês.": "cp_meio",
-  "Isso aqui é bandeja com cheiro de chope. Vou cobrar pelo cheiro.": "cp_ruim"
+  "Isso aqui é bandeja com cheiro de chope. Vou cobrar pelo cheiro.": "cp_ruim",
+  "Beto, antes de contar a lata: no papel... esse bar é de quem?": "ng_o1",
+  "Trinta anos pagando aluguel pro Beto. E o dono dormindo no meu tapete!": "ng_o2"
  },
  "tonhao": {
   "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01",
@@ -390,7 +396,30 @@
   "Ninguém ficou rico, ninguém foi preso, o Del Rey funciona às terças. O bar fecha às duas, reabre às duas e cinco. O bairro segue lindo.": "final_domingo",
   "Terça. A ex ficou com a casa, a geladeira e o cachorro. O Adilson ficou com uma mala, um barraco de lona no terreno que era do avô e uma bicicleta que nem é dele.": "cap_terca2",
   "E domingo, o bar fecha ou não fecha? Isso aí já é outra rodada.": "dj_fim",
-  "E você? Que figura do bairro é você?": "dj_quem"
+  "E você? Que figura do bairro é você?": "dj_quem",
+  "É. De novo. O mesmo ônibus, a mesma mala, os mesmos doze e cinquenta. Só o caramelo te olha diferente. Como quem já sabia.": "ng_ini",
+  "O Fiado te puxou pela barra da calça até o terreno baldio. Na coleira dele tem uma chave. Velha, pesada, com uma etiqueta: número um, tudo.": "ng_p1",
+  "O Fiado cavou, cavou e desenterrou uma lata de biscoito. Dentro, quarenta anos de recibo: recebi um espetinho, referente ao aluguel. Assinado com uma pata.": "ng_p2",
+  "Atrás do poste, o Beto do Rolo tá de cabeça baixa, falando fininho. Com o cachorro.": "ng_p3",
+  "O Beto parou a calculadora. O bar inteiro olhou pro Beto. O Beto olhou pro chão. E do chão, alguém olhou de volta.": "ng_fim1",
+  "O Fiado cheirou a ordem de despejo, levantou a perninha e deu o parecer: indeferido.": "ng_fim2",
+  "Contou olhando no olho, sem piscar, e ainda disse o dia e a hora.": "fv0",
+  "Falou baixinho e mostrou a foto. Tremida, mas mostrou.": "fv1",
+  "Contou com detalhe até da cor da cueca. Ninguém inventa uma cueca daquela.": "fv2",
+  "Disse que ouviu do primo do cunhado de um vizinho.": "ff0",
+  "Jurou pela alma da sogra. A sogra tá viva e mora na esquina.": "ff1",
+  "Contou coçando a orelha e mudou o final duas vezes.": "ff2",
+  "O bilhete tem data, assinatura e mancha de café. Parece coisa séria.": "fvb",
+  "O bilhete não tem nome. E a letra é igualzinha à do Nelsinho.": "ffb",
+  "Na coleira do Fiado tem uma chave velha. Deve ser de algum cadeado que ele comeu.": "cp0",
+  "O Fiado passou pelo Beto, e o Beto tirou o boné. Deve ser o calor.": "cp1",
+  "O Fiado faz xixi em todo poste, um por um, na ordem. Parece que tá conferindo.": "cp2",
+  "O Cícero deu um espetinho pro Fiado, sem ele roubar. E anotou num caderno: pago.": "cp3",
+  "O Fiado dormiu em cima da placa de aluga-se. Ninguém teve coragem de acordar.": "cp4",
+  "O Fiado tá sentado na porta do bar, de peito estufado, olhando a rua inteira. Parece fiscal.": "cp5",
+  "O Fiado saiu com um espetinho na boca. O Cícero viu tudo e nem correu atrás.": "cp6",
+  "O bairro inteiro era do Fiado. O aluguel caiu pra um espetinho por mês, mal passado. O Seu Osvaldo tirou a placa de proibido cachorro. E o Beto agora leva o patrão pra passear duas vezes por dia, com saquinho.": "cp7",
+  "O Osvaldo paga o aluguel em dia pela primeira vez em trinta anos: um espetinho, toda sexta, direto na boca do dono. O dono confere cheirando.": "cp8"
  },
  "dico": {
   "Égua, Osvaldo! Tu tá me devendo um pão com mortadela, macho. Vim cobrar.": "vl_zizico"
@@ -448,7 +477,43 @@
   "Agora passa os régua! Dereitim, que nóis é proficional.": "ma_regua",
   "Ficô retim! Óia só, dá inté vontade de num derrubá.": "ma_reto",
   "Ficô meio torto, mais é os estilo. É as arquitetura muderna.": "ma_torto",
-  "Ô meu Deus dos céu! Isso aí num é parede, é os queijo!": "ma_queijo"
+  "Ô meu Deus dos céu! Isso aí num é parede, é os queijo!": "ma_queijo",
+  "Bate os dedo nas tela que os tijolo cai, patrão! Mira bem nos meio.": "tj_oi",
+  "Retim, retim! Nem os ingenhero que istudô faiz ansim!": "tj_perf3",
+  "Tá nos prumo! Tira foto, que isso nunca conteceu aqui!": "tj_perf4",
+  "Óia, nóis inté se arrupiô! Isso é tijolo de gente rica!": "tj_perf5",
+  "Ocê é bão demais! Num conta pra ninguém, senão eles manda nóis trabaiá tamém.": "tj_perf6",
+  "Num tá torto não! É as parede que tá relaxano.": "tj_ok3",
+  "Os reboco esconde! Os reboco esconde tudo, inté casamento ruim.": "tj_ok4",
+  "Dexa ansim! Quem oiá torto, vê retim.": "tj_ok5",
+  "Pra quem é, tá bão. E nóis nem sabe pra quem é!": "tj_ok6",
+  "Ai, meu Jisuis! Quage nos dedão do pé!": "tj_caiu3",
+  "Num foi nóis! Foi os vento! Foi os servente! Nóis nem tem servente!": "tj_caiu4",
+  "Pronto! Lá se foi os lucro e as marmita!": "tj_caiu5",
+  "Cuidado, home! Esses tijolo é mais caro que nóis!": "tj_caiu6",
+  "Óia que belezura! Pode falá pros vizinho que foi nóis.": "tj_fim0",
+  "Tá de pé! Torta, mais de pé. Que nem nóis nos sábado.": "tj_fim1",
+  "Caiu tudo! Nóis vai tê que cobrá dobrado: as parede e os susto.": "tj_fim2",
+  "Opa! Nóis só veio vê se tem café.": "ma_jan0",
+  "Ocê joga massa que nem nóis paga conta: só pros lado!": "ma_jan1",
+  "Capricha nos canto! Nos canto é onde mora as aranha.": "ma_jan2",
+  "Bonito, hein? Parece inté que ocê sabe o que tá fazeno!": "ma_jan3",
+  "Deu cinco hora! O que fez, fez. O que num fez, fica de decoração.": "tj_papo0",
+  "Os dotôr cobra quinhentos conto pra oiá a garganta e num assenta um tijolo!": "tj_papo1",
+  "Trabaiá nos sábado? Nóis tem alergia. É das unha pra riba.": "tj_papo2",
+  "Orçamento é ansim: se o carro é novo, os preço sobe. O seu é bicicreta? Tem disconto.": "tj_papo3",
+  "As bancada ficô arta demais? É pras visita num botá os cutuvelo!": "tj_papo4",
+  "Farta só os acabamento. Faiz dois ano que farta só os acabamento.": "tj_papo5",
+  "Nóis num tá deitado não. Nóis tá tirano os nívi com as costa.": "tj_papo6",
+  "Massa boa é que nem sogra: grudô, num sai mais!": "tj_papo7",
+  "Nóis num atrasô não, patrão. As obra é que cumeçô cedo demais.": "desc8",
+  "O orçamento era quinhentos. Aí nóis viu que o sinhô tem geladera de duas porta. Agora é mil.": "desc9",
+  "As parede tá fora dos esquadro? Vira as cabeça, patrão. Viu? Retinha.": "desc10",
+  "Nóis esqueceu de pô as porta dos banhero. Mas ó: entra pelas janela, que é mais ventilado.": "desc11",
+  "Os servente foi buscá os cimento na segunda-fera. De qual ano, nóis num perguntô.": "desc12",
+  "Fartô água, fartô luz e fartô vergonha. As duas primera já vortô.": "desc13",
+  "Cinco hora, patrão! As cuié caiu das mão sozinha. Nóis nem percebe, é os corpo que sabe.": "desc14",
+  "Se nóis terminá as obra, o sinhô num vorta mais. Nóis vai ficá cum sodade.": "desc15"
  },
  "rubao": {
   "É nóis. Toma pra lata. Tchau brigadu.": "fl_1"
@@ -486,5 +551,13 @@
   "Ó o bêbo! Ó o bêbo!": "cg2",
   "Olé, tio! Quase!": "cg3",
   "Bolada no tio! Valeu dois!": "cg4"
+ },
+ "cicero": {
+  "Robano? Robano nada, visse! Esse aí só leva o que é dele. Todo dia, seis da tarde em ponto, desde o tempo de painho.": "ng_c1",
+  "Ele nunca robou espetinho, papai! Ele cobrava ALUGUEL!": "ng_c2"
+ },
+ "dirceu": {
+  "Quarenta anos de cartório, eu vi cada coisa. A Dona Filomena era dona de tudo isso aqui. Morreu sem filho e deixou o bairro inteiro pro cachorro.": "ng_d1",
+  "E cachorro tem filho, né? O filho teve filho. Esse caramelo aí é a quinta geração. Eu mesmo carimbei a patinha.": "ng_d2"
  }
 }

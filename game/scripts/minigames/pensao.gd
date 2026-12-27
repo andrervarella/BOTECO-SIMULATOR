@@ -110,6 +110,7 @@ func _ready() -> void:
 	_font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 	for q in ["salao", "santo", "manequim", "cadeira", "abajur", "moreira_careca", "moreira_vela", "quepe", "mosca", "caramelo"]: _tex[q] = load(D + q + ".png")
 	_tex["s"] = load(M + "pensao_moreira.png"); _tex["am"] = load(M + "pensao_amigos.png"); _tex["a"] = load(M + "fuga_adilson_v2.png")
+	_bgv = Vivo.fundo(self, _tex["salao"], "paisagem")
 	lugar = LUGARES.keys()[randi() % 4]
 	Sfx.play("porta", -4)
 	_diz("moreira", S_ENTRA)
@@ -327,6 +328,8 @@ func _cab() -> Vector2:
 ## lado da tela longe do disfarce (pra quem ajuda e pros estouros não taparem você)
 func _livre() -> float: return 560.0 if lugar == "" or float(LUGARES[lugar]["x"]) < 344.0 else 170.0
 
+var _bgv: Vivo.Fundo
+static func t0v() -> float: return Time.get_ticks_msec() / 1000.0
 func _draw() -> void:
 	var W := size.x; var H := size.y
 	_k = maxf(W / 688.0, H / 384.0)
@@ -334,8 +337,8 @@ func _draw() -> void:
 	# com os cartões abertos a cena sobe só o bastante pra ninguém ficar atrás deles
 	if lugar != "" : _off.y = lerpf(_off.y, minf(_off.y, H - 122.0 - float(LUGARES[lugar]["y"]) * _k), _sobe)
 	var sh := Vector2(randf_range(-5, 5), randf_range(-4, 4)) * _shake; _off += sh
-	draw_rect(Rect2(0, 0, W, H), Color("14100e"))
-	draw_texture_rect(_tex["salao"], Rect2(_off, Vector2(688, 384) * _k), false)
+	_bgv.poe(_off, _k); Vivo.ventilador(self, _k, _off, Vector2(199, 78), t0v(), 36.0, 5.0); Vivo.ventilador(self, _k, _off, Vector2(453, 86), t0v(), 36.0, 6.0)
+	Vivo.poeira(self, Rect2(150, 110, 380, 170), _k, _off, t0v()); Vivo.mosca(self, _k, _off, Vector2(330, 170), t0v())
 	_adilson()
 	_sargento()
 	if _dog > 0.0: _caramelo()

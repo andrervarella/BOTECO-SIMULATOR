@@ -42,6 +42,7 @@ static func anota(title: String, moral: int, pid: String) -> void:
 static func edicao(d: int, final := false) -> Dictionary:
 	if final:
 		var ok := bool(GS.f("bar_salvo", false))
+		if GS.f("dono_bairro", false): return {"m": "VIRA-LATA É DONO DE TUDO", "s": "Bairro inteiro deve aluguel a cachorro. Moradores correm pra comprar espetinho. O Cícero dobrou o preço.", "art": "res://assets/endings/desfecho_dono_do_bairro.jpg", "quem": "osvaldo"}
 		return {"m": FINAL[ok][0], "s": FINAL[ok][1], "art": "res://assets/endings/desfecho_bar_salvo.jpg" if ok else "res://assets/endings/desfecho_beto_capinhas.jpg", "quem": "osvaldo"}
 	var b: Dictionary = GS.f("burrada", {})
 	var p: Dictionary = GS.f("proeza", {})

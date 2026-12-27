@@ -169,6 +169,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	clip_contents = true
+	_bgv = Vivo.fundo(self, load("res://assets/ui/minigames/balcao/salao.png"), "salao")
 	_font = ThemeDB.fallback_font
 	_tit = UiTheme.title_font() if UiTheme.title_font() != null else _font
 	_hc = float(GS.f("mg_handicap", 0.0))
@@ -944,13 +945,13 @@ func _gota(p: Vector2, v: Vector2, c: Color, dur := 0.6, grav := 260.0, r := 2.0
 ## altura do sprite (célula de 64) conforme a distância: quem tá na porta é menor
 func _alt(y: float) -> float: return lerpf(80.0, 134.0, clampf((y - 230.0) / 77.0, 0.0, 1.0))
 
+var _bgv: Vivo.Fundo
 func _draw() -> void:
 	if size.x <= 0.0: return
 	var guarda := _off
 	if _shake > 0.0: _off += Vector2(randf_range(-4, 4), randf_range(-3, 3)) * _shake
 	var W := size.x; var H := size.y
-	draw_rect(Rect2(0, 0, W, H), Color("16100c"))
-	draw_texture_rect(_tex["salao"], Rect2(_off, Vector2(688, 384) * _k), false)
+	_bgv.poe(_off, _k); Vivo.rua_da_porta(self, _k, _off, _t)
 	# TV ligada: o jogo pisca na parede
 	draw_colored_polygon(PackedVector2Array([_p(Vector2(574, 52)), _p(Vector2(624, 41)), _p(Vector2(630, 80)), _p(Vector2(580, 95))]), Color(0.5, 1.0, 0.55, 0.08 + 0.06 * sin(_t * 9.0)))
 	# gente, cachorro e mesas por profundidade

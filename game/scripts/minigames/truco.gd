@@ -98,6 +98,62 @@ const FALAS_GEN := {
 }
 const APELIDO := ["PICA-FUMO!", "ESPADILHA!", "COPETA!", "ZAP!"]   # manilha de ouros, espadas, copas e paus
 
+## SITUAÇÕES SORTEADAS (27/12, ideia do Juan): o jeito do adversário e a honestidade do peru mudam a cada partida.
+## O jeito nunca é dito: só dá pra desconfiar pela frase de abertura e pelo que ele faz.
+const JEITOS := ["blefador", "medroso", "invocado", "sono"]
+const JEITO_FIRMINO := {
+	"blefador": ["Hoje eu tô só na verdade, uai.", "Pode confiar em mim, sô. Eu fui coroinha.", "O zap? Nem lembro mais a cara dele."],
+	"medroso": ["Vai com calma, que esse coração é de segunda mão.", "O doutor falou pra eu num passar raiva, sô.", "Num grita, não, que a dentadura solta."],
+	"invocado": ["A véia roncou a noite inteira. Vem que hoje eu tô bão, sô!", "Hoje eu num corro nem de cachorro.", "Meu time perdeu. Cê que vai pagar, uai."],
+	"sono": ["Cochilei três hora e acordei com mais sono, sô.", "Se eu roncar, me cutuca na minha vez.", "Que dia é hoje, uai? Já é minha vez?"],
+}
+const JEITO_GERAL := {
+	"blefador": ["Eu nunca menti na vida. Só hoje, umas duas vezes.", "Olha bem na minha cara: isso é cara de quem mente?", "Pela alma da minha sogra, que tá viva: vim jogar limpo."],
+	"medroso": ["Aposta baixa, hein? Tenho três pensão pra pagar.", "É só brincadeirinha, né? Né?", "Se gritar comigo eu conto pra minha mãe."],
+	"invocado": ["Pisaram no meu pé vindo pra cá. Alguém vai pagar.", "Hoje até o vento eu encaro.", "Tô sem almoço. Não me provoca."],
+	"sono": ["Virei a noite. Nem sei em qual jogo eu tô.", "Isso aqui é truco ou é buraco?", "Peraí que eu tô vendo quatro mão. E só duas é minha."],
+}
+var jeito := "invocado"
+## O PERU: quem fica em volta da mesa dando palpite. verdade = chance de o palpite ser certo (sorteada por partida).
+const PERUS := {"tonhao": 0, "beto": 1, "gumercindo": 2, "nelsinho": 3, "osvaldo": 5}
+const PERU_CHEIO := {
+	"tonhao": ["Ó o sorriso dele, véi. Ali tem carta.", "Corre, painho, que o homem tá armado!"], "beto": ["Psiu: ele tá montado na carta, porra.", "Essa aí eu não botava um real, véio."],
+	"gumercindo": ["Bah, guri, ali tem coisa grande.", "Tá com a mão mais cheia que churrasco de domingo."], "nelsinho": ["Mermão, o cara tá sinistro de carta.", "Papo reto: sai dessa, rapá."],
+	"osvaldo": ["Ele tá com carta. Conheço essa cara de quem não paga.", "Corre, que essa é cara igual cerveja."]}
+const PERU_SECO := {
+	"tonhao": ["Vai na fé, meu rei, que ele tá liso!", "Ali só tem papel, véi. Papel!"], "beto": ["Tá liso igual meu crédito, véio. Mete o truco.", "Psiu: ali não tem porra nenhuma."],
+	"gumercindo": ["Mete relho, guri, que ele tá seco!", "Bah, aquela mão tá mais vazia que mate lavado."], "nelsinho": ["Vai que é tua, rapá, o cara tá duro!", "Mermão, ele tá com quatro na mão. Quatro!"],
+	"osvaldo": ["Tá mais duro que o pão de ontem. Vai!", "Aquilo ali não vale um fiado."]}
+var peru := ""
+var peru_verdade := 0.5
+var peru_fala := ""
+var _pf_t := 99.0
+var _peru_h := "torce"
+var _ph_t := 0.0
+var _t := 0.0
+var _bgv: Vivo.Fundo
+
+func _sorteia_mesa() -> void:
+	jeito = JEITOS[randi() % JEITOS.size()]
+	var ps: Array = PERUS.keys().filter(func(p): return p != opp_pid and p != GS.current)
+	peru = ps[randi() % ps.size()]
+	peru_verdade = [0.92, 0.55, 0.15][randi() % 3]
+
+func _frase_jeito() -> String:
+	var d: Dictionary = JEITO_FIRMINO if opp_pid == "firmino" else JEITO_GERAL
+	return d[jeito][randi() % 3]
+
+## Palpite do peru no começo de algumas mãos. Pode ser verdade, engano ou sacanagem.
+func _palpite() -> void:
+	if randf() > 0.45: return
+	var tem := _ai_strength() > 0.6
+	if randf() > peru_verdade: tem = not tem
+	var l: Array = (PERU_CHEIO if tem else PERU_SECO)[peru]
+	peru_fala = l[randi() % l.size()]; _pf_t = 0.0
+
+func _peru_reage(h: String) -> void:
+	_peru_h = h; _ph_t = 0.0
+
 var fala_opp := ""       # balão do adversário
 var fala_eu := ""        # balão do jogador
 var _fo_t := 99.0
@@ -197,15 +253,8 @@ func _ready() -> void:
 	resp_box.offset_top = 30
 	add_child(resp_box)
 	resp_box.hide()
-	var pt := TextureRect.new()
-	pt.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pt.texture = load("res://assets/portraits/%s.png" % opp_pid) if ResourceLoader.exists("res://assets/portraits/%s.png" % opp_pid) else load("res://assets/portraits/firmino.png")
-	pt.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pt.position = Vector2(18, 16); pt.size = Vector2(60, 60)
-	add_child(pt)
+	_sorteia_mesa()
+	_bgv = Vivo.fundo(self, load("res://assets/ui/minigames/truco_bg.png"), "truco")
 	_cima = Control.new(); _cima.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_cima.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_cima)
 	_cima.draw.connect(_draw_cima)
@@ -252,6 +301,11 @@ func _hand_decided() -> int:
 
 func _run() -> void:
 	_fala(1, "ini")
+	await _wait(0.6)
+	await _espera_voz(4.0)
+	await _wait(0.5)
+	_escreve(_frase_jeito())
+	await _wait(1.9)
 	while score[0] < target and score[1] < target:
 		# faltou luz bem na mão decisiva (uma vez por partida, às vezes)
 		if not sem_apagao and not _apagou and maxi(score[0], score[1]) >= target - 1 and randf() < 0.3:
@@ -270,6 +324,7 @@ func _run() -> void:
 		queue_redraw()
 		_say_msg("Nova mão! Vira: %s de %s. Manilha: %s." % [RANKS[vira["r"]], SUITS[vira["s"]], RANKS[manilha]], UiTheme.YELLOW)
 		await _wait(0.9)
+		_palpite()
 		onze = -1
 		if target >= 12:
 			if score[0] == target - 1 and score[1] == target - 1: onze = 2
@@ -329,6 +384,7 @@ func _run() -> void:
 		var fim: bool = score[hand_winner] >= target
 		if hand_winner == 0:
 			cseq += 1; cseq_t = 0.0
+			_peru_reage("festa")
 			if cseq >= 2: Sfx.play("combo", -6)
 			_estoura("+%d" % value, "PONTO SEU!" if value == 1 else "PONTOS SEUS!", Color("2fb457"), Vector2(size.x * 0.5, size.y * 0.42), 44)
 			_say_msg("Você ganhou a mão! +%d" % value, UiTheme.GREEN)
@@ -339,6 +395,7 @@ func _run() -> void:
 				elif not hand_over: _fala(1, "perdeu")
 		else:
 			cseq = 0
+			_peru_reage("triste")
 			_estoura("+%d" % value, "PRO %s" % opp_nome.to_upper(), Color("ff5a3c"), Vector2(size.x * 0.5, size.y * 0.42), 44)
 			_say_msg("%s ganhou a mão. +%d pra ele" % [opp_nome, value], UiTheme.RED)
 			if not fim and not hand_over: _fala(1, "ganhou")
@@ -478,6 +535,7 @@ func _truco_flow(caller: int) -> void:
 		if resto.contains("!"): resto = resto.substr(0, resto.find("!") + 1)
 		_estoura(shout, resto if resto.length() <= 22 else "", {3: Color("ff5a3c"), 6: Color("8a4ce0"), 9: Color("3aa0f0"), 12: Color("ff3f86")}[proposed],
 			Vector2(size.x * 0.5, size.y * (0.56 if proposer == 0 else 0.34)), 46, 1.7)
+		_peru_reage("tenso")
 		_say_msg("%s pediu %s" % ["Você" if proposer == 0 else opp_nome, shout], UiTheme.RED)
 		Sfx.play("soco_mesa", -5)
 		queue_redraw()
@@ -567,6 +625,10 @@ func _ai_strength() -> float:
 func _ai_wants_truco() -> bool:
 	var s := _ai_strength()
 	var bluff := 0.25 if tilt else 0.1
+	match jeito:
+		"blefador": bluff += 0.2
+		"medroso": bluff = 0.02; s -= 0.08
+		"invocado": bluff += 0.06; s += 0.06
 	if value > 1:
 		return s > 0.85 or randf() < bluff * 0.4
 	return s > 0.7 or randf() < bluff
@@ -579,8 +641,13 @@ func _ai_respond(proposed: int) -> String:
 		acc += 0.07 * bebado
 	var rai := 0.68 if tilt else 0.8
 	acc += (proposed - 3) * 0.03
+	var paga := 0.3 if tilt else 0.18
+	match jeito:
+		"blefador": acc += 0.06; rai -= 0.08      # grita muito, mas não aguenta grito
+		"medroso": acc += 0.13; rai += 0.08; paga = 0.04
+		"invocado": acc -= 0.14; rai -= 0.08; paga += 0.15
 	# leitura de blefe: às vezes paga pra ver
-	if s < acc and randf() < (0.3 if tilt else 0.18):
+	if s < acc and randf() < paga:
 		return "accept"
 	if s >= rai and proposed < 12:
 		return "raise"
@@ -591,6 +658,7 @@ func _ai_respond(proposed: int) -> String:
 func _ai_pick_card() -> int:
 	var h: Array = hands[1]
 	var order := range(h.size())
+	if jeito == "sono" and randf() < 0.28: return randi() % h.size()      # jogou dormindo
 	order.sort_custom(func(a, b): return power(h[a]) < power(h[b]))
 	if played[0] != null:
 		# responde: menor carta que ganha; senão a menor
@@ -623,7 +691,8 @@ func _wait(t: float) -> void:
 	await get_tree().create_timer(t).timeout
 
 func _process(_d: float) -> void:
-	cseq_t += _d; _fo_t += _d; _fe_t += _d
+	cseq_t += _d; _fo_t += _d; _fe_t += _d; _t += _d; _pf_t += _d; _ph_t += _d
+	if _peru_h != "torce" and _ph_t > 2.6: _peru_h = "torce"
 	for e in _est: e["t"] = float(e["t"]) + _d
 	_est = _est.filter(func(e): return float(e["t"]) <= float(e["dur"]))
 	queue_redraw()
@@ -631,25 +700,60 @@ func _process(_d: float) -> void:
 	if bebado >= 3:
 		for b in card_btns: b.queue_redraw()
 
+## Quem está do outro lado: fala mexendo a boca, pisca, respira, e fica tenso quando o jogo aperta.
+func _oponente() -> void:
+	var fala: bool = _fo_t < 0.4 or (_fo_t < 6.0 and Sfx.voice.playing and _fe_t > _fo_t) or (_fo_t < 1.6 and not Sfx.voice.playing and fala_opp != "")
+	var by := sin(_t * 1.9) * 1.6; var r := Rect2(8, 42 + by, 108, 108 - by)
+	var tex: Texture2D = null; var src := Rect2()
+	match opp_pid:
+		"firmino": tex = Vivo.tx("res://assets/ui/minigames/truco/firmino_fala.png"); src = Rect2(([1, 2, 3, 2, 4, 5][int(_t * 9.0) % 6] if fala else (7 if fmod(_t, 3.4) < 0.18 else ([0, 8][int(_t / 2.7) % 2]))) * 256, 0, 256, 256)
+		"nelsinho": tex = Vivo.tx("res://assets/ui/minigames/moeda/nelsinho.png"); src = Rect2((int(_t * 9.0) % 9 if fala else [0, 6, 7, 6][int(_t * 1.3) % 4]) * 224, 0, 224, 224)
+		_:
+			tex = Vivo.tx("res://assets/portraits/%s.png" % opp_pid)
+			if tex == null: tex = Vivo.tx("res://assets/portraits/firmino.png")
+			src = Rect2(Vector2.ZERO, tex.get_size())
+			if fala: r.position.y -= absf(sin(_t * 11.0)) * 3.0; r.position.x += sin(_t * 7.0) * 1.5
+			else: r.position.x += sin(_t * 0.8) * 2.0
+	draw_texture_rect_region(tex, r, src)
+
+func _peru_desenha(W: float) -> void:
+	# busto do palpiteiro, na beira da mesa, entre o placar das rodadas e os botões
+	var q: int = PERUS[peru]; var a: Array = [0, [0, 1, 2, 1][int(_t * 4.0) % 4], 0.0]
+	match _peru_h:
+		"festa": a = [0, mini(int(_ph_t * 14.0), 4) if _ph_t < 0.36 else 4 + int(_ph_t * 9.0) % 5, absf(sin(_ph_t * 7.0)) * 6.0]
+		"triste": a = [1, mini(int(_ph_t * 10.0), 8) if _ph_t < 1.4 else 7 + int(_t * 2.0) % 2, 0.0]
+		"tenso": a = [1, 3, absf(sin(_t * 16.0)) * 1.5]
+		_: if q == 5: a = [0, [3, 8, 3, 7][int(_t * 3.0) % 4], 0.0]
+	draw_texture_rect_region(Vivo.tx("res://assets/ui/minigames/torcida.png"), Rect2(W - 156, 172 - float(a[2]), 150, 98), Rect2(int(a[1]) * 160, (q * 2 + int(a[0])) * 144, 160, 104))
+
 var _bg: Texture2D
 func _draw() -> void:
 	var W := size.x; var H := size.y
 	if _bg == null: _bg = load("res://assets/ui/minigames/truco_bg.png")
-	MgUi.cover(self, _bg, W, H)
+	var kf: Array = Vivo.cobre(_bgv, W, H); var k: float = kf[0]; var off: Vector2 = kf[1]
+	# sombra do ventilador de teto girando em cima da mesa, fumaça do cinzeiro e a mosca da casa
+	for i in 3:
+		var an := _t * 1.7 + TAU * i / 3.0; var c0 := off + Vector2(344, 190) * k
+		draw_colored_polygon(PackedVector2Array([c0, c0 + Vector2.from_angle(an) * 230.0 * k, c0 + Vector2.from_angle(an + 0.2) * 230.0 * k]), Color(0, 0, 0, 0.10))
+	Vivo.fumaca(self, off + Vector2(462, 288) * k, k, _t, Color(0.9, 0.88, 0.85), 6, 60.0)
+	Vivo.poeira(self, Rect2(0, 60, 688, 300), k, off, _t, 12)
+	Vivo.mosca(self, k, off, Vector2(330, 150), _t, 60.0)
 	draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, 0.12))
 	MgUi.faixa(self, 0, 52, W)
 	# placar
 	_text("VOCÊ %d  x  %d %s" % [score[0], score[1], opp_nome.to_upper()], Vector2(W / 2 + 40, 26), 18, UiTheme.YELLOW)
 	_text("Partida até %d  •  Valendo %d  •  Prêmio: %s" % [target, value, stake], Vector2(W / 2 + 40, 44), 11, UiTheme.CREAM)
 	# Firmino
-	_text_left("Seu Firmino" if opp_pid == "firmino" else opp_nome, Vector2(84, 30), 13, UiTheme.YELLOW)
+	_text_left("Seu Firmino" if opp_pid == "firmino" else opp_nome, Vector2(12, 34), 15, UiTheme.YELLOW)
+	_oponente()
+	_peru_desenha(W)
 	for i in hands[1].size():
 		_card_back(Rect2(W / 2 - 52 + i * 36, 52, 30, 44))
 	# vira
 	if not vira.is_empty():
-		_text("Vira", Vector2(60, H / 2 - 44), 11, UiTheme.CREAM)
-		_card(Rect2(34, H / 2 - 38, 52, 74), vira, false)
-		_text("Manilha: %s" % RANKS[manilha], Vector2(60, H / 2 + 52), 12, UiTheme.YELLOW)
+		_text("Vira", Vector2(60, H / 2 - 20), 11, UiTheme.CREAM)
+		_card(Rect2(34, H / 2 - 15, 52, 74), vira, false)
+		_text("Manilha: %s" % RANKS[manilha], Vector2(60, H / 2 + 76), 12, UiTheme.YELLOW)
 	_rodadas(W)
 	# cartas na mesa
 	if played[1] != null: _carta_mesa(Rect2(W / 2 + 6, 117, 54, 78), played[1], opp_nome.to_upper())
@@ -709,7 +813,9 @@ func onde_onomato() -> Vector2: return Vector2(-1, -1)
 func _draw_cima() -> void:
 	var W := size.x; var H := size.y
 	if fala_opp != "" and _fo_t < 4.2:
-		MgUi.balao(_cima, Vector2(80, 62), fala_opp, 215.0, 15, 1, clampf(_fo_t / 0.16, 0.0, 1.0), Color("a8322a"))
+		MgUi.balao(_cima, Vector2(118, 84), fala_opp, 215.0, 15, 1, clampf(_fo_t / 0.16, 0.0, 1.0), Color("a8322a"))
+	if peru_fala != "" and _pf_t < 3.6 and _fe_t > 0.0:
+		MgUi.balao(_cima, Vector2(W - 124, 208), peru_fala, 170.0, 14, -1, clampf(_pf_t / 0.16, 0.0, 1.0), Color("6a5a3a"))
 	if fala_eu != "" and _fe_t < 3.4:
 		MgUi.balao(_cima, Vector2(W * 0.5 - 235, H - 52), fala_eu, 165.0, 15, 0, clampf(_fe_t / 0.16, 0.0, 1.0), Color("2f78a8"))
 	for e in _est: MgUi.estouro(_cima, e["c"], e["txt"], e["fs"], e["cor"], e["t"], e["dur"], e["sub"])

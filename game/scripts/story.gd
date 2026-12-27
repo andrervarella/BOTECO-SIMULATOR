@@ -234,7 +234,8 @@ func start() -> void:
 	M.fader.color.a = 1.0
 	await Abre.chegada(M)   # a cena vem antes do texto: ônibus, mala na cabeça, Fiado
 	M.fader.color.a = 0.0
-	await M.narrate("Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.")
+	if GS.f("ng_plus", false): await M.narrate(preload("res://scripts/semana/caramelo.gd").ABRE)
+	else: await M.narrate("Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.")
 	M.player.face("e")
 	await M.say("adilson", "Seis meses. Seis meses que meu Del Rey tá na oficina do Tonhão. E eu aqui, de ônibus, divorciado e com doze e cinquenta no bolso.", "x01")
 	Abre.mala(M)

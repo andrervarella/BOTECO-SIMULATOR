@@ -216,12 +216,30 @@ func _end_shot() -> void:
 		phase = "aim"; t = 0.0
 		msg = "Sua vez: puxa o taco pra trás e solta."
 
+var _bgv: Vivo.Fundo
+var _hum := "torce"            # a roda em volta da mesa: torce | tenso | festa | triste
+var _hum_t := 0.0
+var _pl := [0, 0]
+## Quem joga contra e quem peruá: gente de verdade em volta da mesa, reagindo a cada bola.
+func _roda(k: float, off: Vector2) -> void:
+	var d := get_process_delta_time(); _hum_t += d
+	if _pl != [me_pts, opp_pts]: _hum = "festa" if me_pts > int(_pl[0]) else "triste"; _hum_t = 0.0; _pl = [me_pts, opp_pts]
+	elif _hum_t > 2.4: _hum = "tenso" if phase in ["drag", "roll", "opp"] else "torce"
+	var tt := Time.get_ticks_msec() / 1000.0; var i: int = {"Nelsinho Caô": 3, "Seu Firmino": 4, "Gumercindo do Galpão": 2, "Beto do Rolo": 1}.get(opp_name, -1)
+	var contra: String = {"festa": "triste", "triste": "festa"}.get(_hum, _hum)
+	if i >= 0: Vivo.torcedor(self, i, Vector2(56, 262), 0.86, k, off, tt, contra, _hum_t)
+	else: Vivo.gente(self, "naldo" if opp_name.begins_with("Naldo") else "genivaldo", Vector2(56, 262), 1.7, k, off, tt, 0, 64.0, Color.WHITE, {"festa": "festa", "triste": "susto"}.get(contra, ""))
+	var ca := -0.18 + 0.03 * sin(tt * 2.0); var cp := off + Vector2(84, 262) * k; draw_line(cp, cp + Vector2(sin(ca), -cos(ca)) * 128.0 * k, Color("5a2f1a"), 4.0 * k); draw_line(cp + Vector2(sin(ca), -cos(ca)) * 50.0 * k, cp + Vector2(sin(ca), -cos(ca)) * 128.0 * k, Color("c8a46a"), 3.0 * k)
+	Vivo.torcedor(self, 5 if GS.current != "osvaldo" else 0, Vector2(646, 196), 0.74, k, off, tt, _hum, _hum_t, true)
+	Vivo.gente(self, "bira", Vector2(640, 268), 1.5, k, off, tt, 3, 64.0, Color.WHITE, "festa" if _hum == "festa" else "")
+	Vivo.fiado(self, 366.0, 130.0, 560.0, 1.0, k, off, tt)
 func _draw() -> void:
 	if _shk > 0.0: draw_set_transform(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shk * 6.0)
 	else: draw_set_transform(Vector2.ZERO)
 	var W := size.x; var H := size.y
-	if _bg: MgUi.cover(self, _bg, W, H)
-	else: draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.05, 0.05, 0.9))
+	if _bg == null: return
+	if _bgv == null: _bgv = Vivo.fundo(self, _bg, "sinuca")
+	var kk: Array = Vivo.cobre(_bgv, W, H); _roda(kk[0], kk[1])
 	MgUi.faixa(self, 0, H * 0.1 + 30, W)
 	_text("SINUCA — valendo %s" % stake, Vector2(W / 2, H * 0.1), 17, UiTheme.YELLOW)
 	_text("Você %d  x  %d %s   (primeiro a %d)" % [me_pts, opp_pts, opp_name, need], Vector2(W / 2, H * 0.1 + 20), 12, UiTheme.CREAM)

@@ -14,7 +14,10 @@
 
 
 ## Pedidos pendentes do dono (26/12/2026)
-Ler e aplicar `pedidos-do-dono/2026-12-26_ideias_gamedev_juan.md` (itens PENDENTES, marcar FEITO ao terminar). Capas da Steam em camadas: `steam/CAPAS_STEAM.md` (o ChatGPT gera as camadas; esta conversa monta as 10 imagens).
+`pedidos-do-dono/2026-12-26_ideias_gamedev_juan.md`: FEITO em 27/12. Capas da Steam em camadas: `steam/CAPAS_STEAM.md` (o ChatGPT gera as camadas; esta conversa monta as 10 imagens).
 
 ## Aprendizados de game dev (ler antes de trabalhar)
 Antes de mexer neste jogo, ler `aprendizados/RECOMENDACOES-DESTE-JOGO.md` (o que aplicar aqui, em ordem de prioridade) e `aprendizados/APRENDIZADOS-GAME-DEV.md` (base completa de 20/12/2026: sensação de jogo, design, pixel art, chefes, recompensas, método com IA e venda). Aplicar uma recomendação por entrega, testada no Android, e registrar no arquivo de decisões do jogo o que foi aplicado ou por que não.
+
+## Nada com cara de foto (27/12/2026, regra do dono)
+Todo minigame e toda cena nasce com personagem e cenário vivos: quem fala mexe a boca e gesticula, o fundo tem gente, bicho, pano e luz se mexendo. Usar `Vivo` (`game/scripts/minigames/vivo.gd`). Ver `docs/CENARIO-VIVO-E-NOVO-JOGO-27-12.md`.

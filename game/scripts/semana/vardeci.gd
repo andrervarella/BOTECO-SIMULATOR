@@ -27,6 +27,14 @@ const DESCULPAS := [
 	"As janela do banhero dá pras sala do vizinho. Mas ó: ele tamém num gostô.",
 	"Sobrô uns cano, patrão. Nóis num sabe da onde. Mas se num tá vazano, é porque num era importantche.",
 	"Os nívi tava certo, patrão. Quem tava torto era eu. Sesta-fera é assim memo.",
+	"Nóis num atrasô não, patrão. As obra é que cumeçô cedo demais.",
+	"O orçamento era quinhentos. Aí nóis viu que o sinhô tem geladera de duas porta. Agora é mil.",
+	"As parede tá fora dos esquadro? Vira as cabeça, patrão. Viu? Retinha.",
+	"Nóis esqueceu de pô as porta dos banhero. Mas ó: entra pelas janela, que é mais ventilado.",
+	"Os servente foi buscá os cimento na segunda-fera. De qual ano, nóis num perguntô.",
+	"Fartô água, fartô luz e fartô vergonha. As duas primera já vortô.",
+	"Cinco hora, patrão! As cuié caiu das mão sozinha. Nóis nem percebe, é os corpo que sabe.",
+	"Se nóis terminá as obra, o sinhô num vorta mais. Nóis vai ficá cum sodade.",
 ]
 
 const MATERIAL_ERRADO := [

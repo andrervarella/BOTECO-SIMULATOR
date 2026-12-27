@@ -90,6 +90,7 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	tempo_max = clampf(34.0 - 7.0 * float(GS.f("mg_handicap", 0.0)), 22.0, 40.0); tempo = tempo_max
 	for n in ["beco", "lupa", "tico"]: _tx[n] = load("res://assets/ui/minigames/lupa/%s.png" % n)
+	_bgv = Vivo.fundo(self, _tx["beco"], "beco", Color(0.76, 0.74, 0.73))
 	_tx["item"] = load("res://assets/ui/minigames/lupa/%s.png" % item)
 	_mede()
 	_pos = _io + Vector2(150, 40) * _s; _alvo = _pos
@@ -223,11 +224,13 @@ func _estoura(txt: String, p: Vector2, fs: int, cor: Color, dur := 1.1) -> void:
 	_est.append({"txt": txt, "p": p, "fs": fs, "cor": cor, "t": 0.0, "dur": dur})
 
 # ------------------------------------------------------------ DESENHO
+var _bgv: Vivo.Fundo
 func _draw() -> void:
 	var W := size.x; var H := size.y
-	draw_rect(Rect2(0, 0, W, H), Color("1a120c"))
-	draw_texture_rect(_tx["beco"], Rect2(_off, Vector2(688, 384) * _k), false)
-	draw_rect(Rect2(0, 0, W, H), Color(0.08, 0.04, 0.02, 0.28))     # fundo recua, produto salta
+	_bgv.poe(_off, _k)      # fundo recua (mais escuro), produto salta
+	Vivo.passaros(self, _k, _off, _t, 30.0, Color(0.2, 0.12, 0.1, 0.7)); Vivo.poeira(self, Rect2(300, 60, 340, 220), _k, _off, _t)
+	Vivo.passante(self, "dico", 236.0, 0.95, _k, _off, _t, 8.0, 30.0, 520.0, 720.0, Color(0.7, 0.66, 0.66), 64.0, Rect2(498, 90, 190, 160))
+	Vivo.fiado(self, 268.0, 520.0, 660.0, 1.0, _k, _off, _t)
 	# Tico: nega tudo quando fala, olha pros lados quando espera
 	var fala := _falando()
 	var q: int = int(_t * 9.0) % 9 if fala else [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 0][int(_t * (9.0 if _pressa else 5.0)) % 12]

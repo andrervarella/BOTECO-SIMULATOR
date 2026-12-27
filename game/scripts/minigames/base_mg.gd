@@ -117,5 +117,11 @@ func _rua(tex: Texture2D, x: float) -> float:
 	while px < size.x:
 		if posmod(i, 2) == 0: draw_texture_rect(tex, Rect2(px, 0, w + 1, size.y), false)
 		else: draw_texture_rect(tex, Rect2(px, 0, -w - 1, size.y), false)
-		px += w; i += 1
+		_vizinhos(px, k, i); px += w; i += 1
 	return size.y * 0.915
+## O bairro assiste a corrida: em cada trecho tem gente na calçada torcendo (e sumindo pra trás).
+func _vizinhos(px: float, k: float, i: int) -> void:
+	var L := ["rosi", "dirceu", "jurandir", "zuleide", "genivaldo", "padre", "bira", "nalva", "gumercindo", "lourival", "dico"]
+	for j in 3:
+		var pid: String = L[posmod(i * 3 + j * 5, L.size())]; Vivo.gente(self, pid, Vector2([205.0, 470.0, 640.0][j] + 14.0 * float(posmod(i * 7 + j, 3)), 285.0), 1.15, k, Vector2(px, 0), _t, i + j, 64.0, Color(0.92, 0.90, 0.92), "festa" if posmod(i + j, 2) == 0 and fmod(_t + j, 4.0) < 1.8 else "")
+	Vivo.passaros(self, k, Vector2(px * 0.2, 0), _t + i, 30.0, Color(0.1, 0.12, 0.2, 0.6))

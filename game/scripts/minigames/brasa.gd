@@ -60,6 +60,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_font = ThemeDB.fallback_font
 	_bg = load("res://assets/ui/minigames/brasa_bg.png")
+	_bgv = Vivo.fundo(self, _bg, "brasa")
 	_mao = load("res://assets/ui/minigames/mao_pegador.png")
 	_prato = load("res://assets/ui/minigames/prato_espetinho.png")
 	_dog = load("res://assets/ui/minigames/fiado_frente.png")
@@ -342,11 +343,13 @@ func _chama(i: int, f: float) -> void:
 			var q := float(n) / maxf(1.0, h / 4.0)
 			draw_rect(Rect2(_img(Vector2(roundf(x + 2.0 * sin(_t * 14.0 + n + j)), 262.0 - n * 4.0)), Vector2(8.0 - 4.0 * q, 4.2) * k), Color("ffe27a").lerp(Color("f0401a"), q) * Color(1, 1, 1, 0.85 * (1.0 - q * 0.5)))
 
+var _bgv: Vivo.Fundo
 func _draw() -> void:
 	var W := size.x; var H := size.y
 	var x := _xf(); var k: float = x[0]; var off: Vector2 = x[1]
-	draw_rect(Rect2(0, 0, W, H), Color("120b08"))
-	if _bg: draw_texture_rect(_bg, Rect2(off, Vector2(688, 384) * k), false)
+	_bgv.poe(off, k)
+	Vivo.passante(self, "naldo", 150.0, 1.5, k, off, _t, 6.0, 34.0, 60.0, 640.0, Color(0.36, 0.30, 0.34), 64.0, Rect2(84, 42, 520, 120)); Vivo.passante(self, "rosi", 150.0, 1.5, k, off, _t + 11.0, 9.0, 26.0, 60.0, 640.0, Color(0.36, 0.30, 0.34), 64.0, Rect2(84, 42, 520, 120))
+	for i in 3: Vivo.fumaca(self, off + Vector2(190 + i * 130, 190) * k, k, _t + i * 1.3, Color(0.9, 0.86, 0.82), 6, 120.0)
 	# o Fiado, de frente, atrás da churrasqueira: as patas ficam na beirada
 	if float(cao["vis"]) > 0.02 and _dog:
 		var v: float = cao["vis"]; var q := int(_t * 8.0) % 9; var ln := 0

@@ -306,6 +306,7 @@ func _gui_input(e: InputEvent) -> void:
 # ------------------------------------------------------------ DESENHO
 func _p(v: Vector2) -> Vector2: return _off + v * _k
 
+var _bgv: Vivo.Fundo
 func _draw() -> void:
 	var W := size.x; var H := size.y
 	_k = maxf(W / 688.0, H / 384.0)
@@ -313,7 +314,11 @@ func _draw() -> void:
 	_btn = Rect2(12, 54, 140, 40)
 	var sh := Vector2(randf_range(-5, 5), randf_range(-3, 3)) * _shake
 	draw_set_transform(sh)
-	if _tex.has("bg"): draw_texture_rect(_tex["bg"], Rect2(_off, Vector2(688, 384) * _k), false, Color(1.12, 1.08, 1.04))
+	if _bgv == null and _tex.has("bg"): _bgv = Vivo.fundo(self, _tex["bg"], "fuga1", Color(1.12, 1.08, 1.04))
+	if _bgv: _bgv.poe(_off + sh, _k)
+	Vivo.poeira(self, Rect2(110, 90, 420, 210), _k, _off, _t); Vivo.mosca(self, _k, _off, Vector2(600, 190), _t)
+	var rx := fposmod(_t * 60.0, 1500.0)      # barata atravessando o chão
+	if rx < 690.0: draw_circle(_off + Vector2(rx, 352 + 3.0 * sin(_t * 9.0)) * _k, 3.0 * _k, Color("3a1c10")); draw_line(_off + Vector2(rx + 2, 351) * _k, _off + Vector2(rx + 8, 347 + sin(_t * 30.0) * 2.0) * _k, Color("3a1c10"), _k)
 	# porta da rua (saída): acende quando pegou tudo
 	var pr := Rect2(_p(Vector2(0, 150)), Vector2(20, 206) * _k)
 	if pegos >= 3: draw_rect(pr, Color(1.0, 0.85, 0.4, 0.35 + 0.25 * sin(_t * 7.0)))

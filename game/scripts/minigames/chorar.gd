@@ -37,6 +37,7 @@ var _ja := false
 func _abre() -> void:
 	_pega("chorar", ["mesa", "firmino"]); _tex["nelsinho"] = load("res://assets/ui/minigames/moeda/nelsinho.png")
 	_tex["mao"] = load("res://assets/ui/minigames/bancada/%s.png" % ("mao" if GS.current == "adilson" else "mao2"))
+	_bgv = Vivo.fundo(self, _tex["mesa"], "mesa_firmino"); _tex["ff"] = load("res://assets/ui/minigames/truco/firmino_fala.png"); _gente = BarFundo.sorteia(["firmino", "nelsinho", GS.current], 5)
 	_da(); _diz("firmino", F["oi"][0], F["oi"][1])
 
 func _da() -> void:
@@ -127,9 +128,14 @@ func _tecla(k: int, on: bool) -> void:
 	elif k == KEY_D and on and not tapa: puxa = minf(ABRE_TUDO, puxa + 5.0)
 
 # ------------------------------------------------------------ DESENHO
+var _bgv: Vivo.Fundo
+var _gente: Array = []
 func _draw() -> void:
 	var W := size.x; var H := size.y; var k := maxf(W / 688.0, H / 384.0)
-	draw_texture_rect(_tex["mesa"], Rect2(Vector2((W - 688 * k) / 2.0, H - 384 * k), Vector2(688, 384) * k), false)
+	var bo := Vector2((W - 688 * k) / 2.0, H - 384 * k); _bgv.poe(bo, k)
+	Vivo.rua_da_porta(self, k, bo, _t, [Rect2(245, 135, 100, 88)])
+	for i in _gente.size(): Vivo.gente(self, _gente[i], [Vector2(150, 262), Vector2(560, 262), Vector2(216, 244), Vector2(500, 244), Vector2(60, 286)][i], [0.95, 0.95, 0.78, 0.78, 1.1][i], k, bo, _t, i, 44.0, Color(0.82, 0.76, 0.76), "festa" if fase in ["mostra", "fim"] and ganhou_mao > 0 else "")
+	Vivo.fumaca(self, bo + Vector2(506, 338) * k, k, _t); Vivo.mosca(self, k, bo, Vector2(230, 300), _t, 40.0)
 	# Firmino do outro lado; quando espia, estica o pescoço por cima da mesa
 	var ef := 0.0; var en := 0.0
 	if not espia.is_empty():
@@ -138,7 +144,10 @@ func _draw() -> void:
 		else: en = v
 	var q := 2 if ef > 0.3 else (5 if fase in ["mostra", "fim"] and ganhou_mao < 0 else (3 if fase == "mostra" else (4 if ef > 0.02 else 0)))
 	var fy := H * 0.60; var fs := 214.0 * (1.0 + 0.16 * ef); draw_set_transform(Vector2(W * 0.5 + 70 * ef, fy + 14.0 * ef), 0.10 * ef, Vector2.ONE)
-	_quadro("firmino", q, 256, Rect2(-fs / 2, -fs, fs, fs)); draw_set_transform(Vector2.ZERO)
+	var resp := 2.0 * sin(_t * 2.0)      # respira
+	if not _calado() and _bal.has("firmino"): _quadro("ff", 1 + int(_t * 10.0) % 8, 256, Rect2(-fs / 2, -fs - resp, fs, fs + resp))
+	else: _quadro("firmino", q if q != 0 else [0, 0, 0, 1, 0, 0, 3, 0, 2, 2][int(_t * 1.6) % 10], 256, Rect2(-fs / 2, -fs - resp, fs, fs + resp))
+	draw_set_transform(Vector2.ZERO)
 	draw_texture_rect_region(_tex["mesa"], Rect2(W * 0.5 - 130 * k, fy - 2, 260 * k, 30), Rect2(344 - 130, 384 - (H - fy + 2) / k, 260, 30 / k))      # a beira da mesa por cima dele
 	if en > 0.0:
 		var ns := 230.0; draw_set_transform(Vector2(W + 90 - 200 * en, H * 0.86), -0.16 * en, Vector2.ONE)

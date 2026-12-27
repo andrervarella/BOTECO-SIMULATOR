@@ -157,9 +157,9 @@ func _debug_scene(c: String) -> void:
 		"escolha": GS.current = "adilson"; GS.step = "a1_cobrar"
 		"cobrar": GS.current = "adilson"; GS.step = "a1_cobrar"
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud":
+		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "ngprova", "ngnoite", "ngshare":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c in ["semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_lupa", "dd_carne", "dd_grau", "dd_bandeja", "dd_chorar", "mg_cobrador", "mg_pneu", "mg_massa", "dd_massa", "dd_pneu", "mg_grau", "mg_bandeja", "mg_chorar", "mg_bancada", "mg_moeda", "mg_pensao", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
+	if c in ["ngprova", "ngnoite", "ngshare", "semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_lupa", "dd_carne", "dd_grau", "dd_bandeja", "dd_chorar", "mg_cobrador", "mg_pneu", "mg_massa", "dd_massa", "dd_pneu", "mg_grau", "mg_bandeja", "mg_chorar", "mg_bancada", "mg_moeda", "mg_pensao", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -204,6 +204,16 @@ func _debug_scene(c: String) -> void:
 		if c == "xpbar":   # teste visual: barrinhas de XP no desfecho
 			state = "busy"; GS.current = "adilson"
 			await desfecho("Malandro deu a volta no malandro", "O Nelsinho saiu andando de costas olhando pros dois lados da rua.", {"malandragem": 25, "labia": 10, "moral": 3}, "", "adilson")
+			return
+		if c in ["ngprova", "ngnoite"]:   # jogar de novo: as provas do Fiado e o final secreto (n = quantas provas já viu)
+			GS.setf("ng_plus", true); GS.step = "semana"
+			var se = story.semana; GS.setf("lata_bar", 260.0); GS.setf("dia", 6)
+			if c == "ngprova":
+				await go_map("rua", "inicio", false, false); state = "busy"
+				player.global_position = Vector2(930, 660); await get_tree().process_frame
+				for i in 5: GS.setf("dia", 2 + i); await se.CARA.fala(se, self)
+			else:
+				GS.setf("ng_provas", 5); GS.setf("dia", 7); await se._final()
 			return
 		if c in ["nalva", "domino", "noitelata"]:
 			state = "busy"
@@ -553,6 +563,7 @@ func _debug_scene(c: String) -> void:
 		state = "play"; refresh_objective()
 		if c == "mapa": open_map()
 		if c == "sinuca": await run_minigame(load("res://scripts/minigames/sinuca.gd").new("Nelsinho Caô", 0.45, 3, "R$ 10,00"))
+		if c == "ngshare": GS.setf("final_nome", story.semana.CARA.FINAL); menus.open_ending(["FINAL"], "FIM DA SEMANA"); menus.open_share(); return
 		if c == "share": menus.open_ending(["FINAL: IRMÃOS DE GRAXA"], "FIM DA SEMANA"); menus.open_share()
 		if c == "cap":
 			var A = load("res://scripts/semana/arco.gd")
@@ -615,6 +626,12 @@ func _debug_scene(c: String) -> void:
 # ================================================================= FLUXO
 func new_game() -> void:
 	GS.new_game()
+	await _begin()
+	await story.start()
+
+## Jogar de novo depois de zerar: título e conquistas ficam (ver caramelo.gd).
+func new_game_plus() -> void:
+	preload("res://scripts/semana/caramelo.gd").recomeca()
 	await _begin()
 	await story.start()
 

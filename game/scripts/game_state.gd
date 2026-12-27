@@ -96,10 +96,12 @@ const FAMA_TITLES := ["Turista de Boteco", "Frequentador de Sexta", "Sócio do F
 	"Lenda Viva da Malandragem"]
 signal fama_up(title: String)
 
-func fama_level() -> int:
+func fama_level() -> int: return nivel_da_fama(fama)
+
+func nivel_da_fama(f_: int) -> int:
 	var lv := 1
 	for i in FAMA_LEVELS.size():
-		if fama >= FAMA_LEVELS[i]: lv = i + 1
+		if f_ >= FAMA_LEVELS[i]: lv = i + 1
 	return lv
 
 func fama_title() -> String:

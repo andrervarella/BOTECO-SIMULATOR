@@ -40,6 +40,7 @@ var _som := 0.0
 
 func _abre() -> void:
 	_pega("pneu", ["rua", "carro", "furado", "estepe", "cruz", "macaco"])
+	_bgv = Vivo.fundo(self, _tex["rua"], "rua")
 	_diz("tonhao", F_OI[0], F_OI[1])
 
 func _roda_c() -> Vector2: return Vector2(size.x * 0.56, size.y * 0.66 - alto * 26.0)
@@ -152,9 +153,13 @@ func _sprite(n: String, c: Vector2, k: float, rot := 0.0, mod := Color.WHITE) ->
 	var s := (_tex[n] as Texture2D).get_size() * k
 	draw_set_transform(c, rot, Vector2.ONE); draw_texture_rect(_tex[n], Rect2(-s / 2, s), false, mod); draw_set_transform(Vector2.ZERO)
 
+var _bgv: Vivo.Fundo
 func _draw() -> void:
 	var W := size.x; var H := size.y
-	var kr := maxf(W / 688.0, H / 358.0); draw_texture_rect(_tex["rua"], Rect2(0, H - 358 * kr, 688 * kr, 358 * kr), false)
+	var kr := maxf(W / 688.0, H / 358.0); var bo := Vector2(0, H - 358 * kr); _bgv.poe(bo, kr)
+	Vivo.passaros(self, kr, bo, _t, 24.0, Color(0.1, 0.12, 0.2, 0.7))
+	Vivo.gente(self, "rosi", Vector2(620, 296), 1.1, kr, bo, _t, 1); Vivo.gente(self, "dirceu", Vector2(666, 302), 1.1, kr, bo, _t, 2)
+	Vivo.passante(self, "uelinton", 300.0, 1.15, kr, bo, _t, 7.0, 40.0)
 	var c := _roda_c(); var treme := Vector2(0, sin(_t * 40.0) * 1.5) if alto < 0.42 and fase in ["solta", "tira", "poe", "aperta"] else Vector2.ZERO
 	var pula := Vector2(0, -absf(sin(t * 9.0)) * 7.0) if fase == "fim" and nota >= 2 else Vector2.ZERO
 	var chao := H * 0.66 + 112.0

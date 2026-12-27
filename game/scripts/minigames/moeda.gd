@@ -59,6 +59,7 @@ func _ready() -> void:
 	_font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 	for q in ["nelsinho", "cara", "coroa", "nota"]: _tex[q] = load(D + q + ".png")
 	_tex["bg"] = load("res://assets/ui/minigames/balcao_vazio_bg.png"); _tex["mao"] = load("res://assets/ui/minigames/bancada/%s.png" % ("mao" if GS.current == "adilson" else "mao2"))
+	_bgv = Vivo.fundo(self, _tex["bg"], "salao"); _gente = BarFundo.sorteia(["nelsinho", GS.current], 4)
 	_tex["fiado"] = load("res://assets/ui/minigames/fiado_frente.png")
 	_diz("nega")
 
@@ -197,13 +198,15 @@ func _notification(q: int) -> void:
 	if q == NOTIFICATION_APPLICATION_FOCUS_OUT or q == NOTIFICATION_WM_WINDOW_FOCUS_OUT: _dedo_n = -99; _dedo_p = -99; segura = false
 
 # ------------------------------------------------------------ DESENHO
+var _bgv: Vivo.Fundo
+var _gente: Array = []
 func _draw() -> void:
 	var W := size.x; var H := size.y; var sh := Vector2(0, randf_range(-5, 5)) * _tr
-	draw_rect(Rect2(0, 0, W, H), Color("1a120c"))
 	draw_set_transform(sh)
 	var bk := maxf(W / 688.0, H / 384.0) * 688.0 / float(_tex["bg"].get_width())
 	var bs: Vector2 = Vector2(_tex["bg"].get_size()) * bk
-	draw_texture_rect(_tex["bg"], Rect2(Vector2((W - bs.x) / 2.0, H - bs.y), bs), false)
+	var bo := Vector2((W - bs.x) / 2.0, H - bs.y); _bgv.poe(bo + sh, bk)
+	Vivo.rua_da_porta(self, bk, bo, _t); BarFundo.desenha(self, bk, bo, _t, _gente, "festa" if fase == "ganhou" else "", t)
 	# Nelsinho do outro lado do balcão
 	var perdeu_ele := fase == "ganhou" or (fase == "decide")
 	var q: int = (clampi(int(t * 9.0), 0, 8) if fase == "ganhou" else 8) if perdeu_ele else (int(_t * 9.0) % 9 if not _calado() else [0, 0, 6, 7, 0, 0, 8, 7][int(_t * 3.0) % 8])

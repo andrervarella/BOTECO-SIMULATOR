@@ -10,6 +10,10 @@ const F_REGUA := ["Agora passa os régua! Dereitim, que nóis é proficional.", 
 const F_RETO := ["Ficô retim! Óia só, dá inté vontade de num derrubá.", "ma_reto"]
 const F_TORTO := ["Ficô meio torto, mais é os estilo. É as arquitetura muderna.", "ma_torto"]
 const F_QUEIJO := ["Ô meu Deus dos céu! Isso aí num é parede, é os queijo!", "ma_queijo"]
+## Ele sobe na janela pra dar palpite (27/12).
+const F_JAN := [["Opa! Nóis só veio vê se tem café.", "ma_jan0"], ["Ocê joga massa que nem nóis paga conta: só pros lado!", "ma_jan1"], ["Capricha nos canto! Nos canto é onde mora as aranha.", "ma_jan2"],
+	["Bonito, hein? Parece inté que ocê sabe o que tá fazeno!", "ma_jan3"]]
+const Variado := preload("res://scripts/semana/variado.gd")
 const JAN := Rect2(458, 64, 149, 142)      # a janela na imagem
 const C := 26.0                            # lado da casinha de cobertura
 const RAIO := 64.0
@@ -40,7 +44,7 @@ var auto_mira := 1.0           # robô: 1 mira bem, 0 joga ao acaso
 var nota := 0
 
 func _abre() -> void:
-	_pega("massa", ["parede", "colher", "bolo", "bolo2", "voa", "vmassa", "regua"]); _tex["vd"] = load("res://assets/portraits/vardeci.png")
+	_pega("massa", ["parede", "colher", "bolo", "bolo2", "voa", "vmassa", "regua"]); _tex["vd"] = load("res://assets/ui/minigames/massa/vd_fala.png")
 	_monta(); resized.connect(_monta); _diz("vardeci", F_OI[0], F_OI[1])
 
 func _k() -> float: return maxf(size.x / 688.0, size.y / 384.0)
@@ -75,7 +79,9 @@ func _passo(d: float) -> void:
 			if autoplay or jogadas > 0 or (t > 0.8 and _calado()): fase = "joga"; t = 0.0
 		"joga":
 			resta -= d; _pvd -= d
-			if _pvd <= 0.0 and vd.is_empty(): vd = {"t": 0.0, "dur": 3.4, "massa": false}; _pvd = randf_range(6.0, 9.0)
+			if _pvd <= 0.0 and vd.is_empty(): 
+				vd = {"t": 0.0, "dur": 4.4, "massa": false}; _pvd = randf_range(6.0, 9.0)
+				if _calado(): var fj: Array = F_JAN[Variado.sorteia("ma_jan", F_JAN.size())]; _diz("vardeci", fj[0], fj[1], false)
 			if autoplay: _auto(d)
 			if resta <= 0.0 or cobertura() >= 0.94: fase = "vira"; t = 0.0; mira = -99; vd = {}; _dedos.clear(); _diz("vardeci", F_REGUA[0], F_REGUA[1])
 		"vira":
@@ -165,9 +171,10 @@ func _draw() -> void:
 			draw_rect(r, Color("a09a90").lerp(Color("a59f94"), h)); draw_rect(Rect2(r.position + Vector2(h * 14.0, h * 18.0), Vector2(7, 2)), Color("8b857b"))
 			if tr > 0.35: draw_line(r.position + Vector2(0, 6 + 10 * h), r.position + Vector2(C, 12 + 12 * h * tr), Color("6f6a62"), 2.0)
 	draw_texture_rect_region(_tex["parede"], j, JAN)      # o vão fica na frente da massa que escorreu
+	Vivo.mosca(self, k, Vector2(0, j.position.y - JAN.position.y * k), Vector2(170, 120), _t, 60.0); Vivo.poeira(self, Rect2(30, 40, 420, 300), k, Vector2.ZERO, _t, 18)
 	if not vd.is_empty():      # o Vardeci sobe na janela (recortado pelo vão)
 		var tv := float(vd["t"]); var sb := clampf(minf(tv / 0.35, (float(vd["dur"]) - tv) / 0.3), 0, 1); var ch := j.size.y * sb
-		draw_texture_rect_region(_tex["vmassa" if vd["massa"] else "vd"], Rect2(j.position.x + 4, j.end.y - ch, j.size.x - 14, ch), Rect2(20, 0, 216, 216 * sb))
+		draw_texture_rect_region(_tex["vmassa" if vd["massa"] else "vd"], Rect2(j.position.x + 4, j.end.y - ch, j.size.x - 14, ch), Rect2(20 + (0 if vd["massa"] else 256 * ((1 + int(_t * 9.0) % 8) if VardeciRede.falando() else [0, 0, 0, 7, 0, 0, 3, 0][int(_t * 2.0) % 8])), 2.0 * sin(_t * 3.0) + 2.0, 216, 214 * sb))
 	if fase == "regua":
 		var a := _area(); var p0 := Vector2(a.position.x - 14, _linha(a.position.x)); var p1 := Vector2(a.end.x + 14, _linha(a.end.x)); var dv := p1 - p0
 		draw_set_transform(p0, dv.angle(), Vector2.ONE); draw_texture_rect(_tex["regua"], Rect2(0, -13, dv.length(), 28), false); draw_set_transform(Vector2.ZERO)

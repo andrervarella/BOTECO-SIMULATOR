@@ -29,9 +29,30 @@ var _bg: Texture2D
 var _tij: Texture2D
 var _auto_t := 0.0
 
-const FALAS_PERFEITO := ["Nos prumo, patrão! Nem os nívi acha defeito!", "Isso é arte! Põe nas parede do museu!", "Mestre de obra! Nóis vai te pagá... semana que vem."]
-const FALAS_OK := ["Torto, mas é estilo.", "Passa massa que ninguém vê.", "Tá bão. Pras parede do vizinho tá ótemo."]
-const FALAS_CAIU := ["Caiu! Os tijolo pediu as conta!", "Óia os pé! Óia os pé!", "Esses tijolo era de oito furo, tá expricado."]
+## Falas do Vardeci (27/12: lote novo, humor de obra do povo). Saco sem repetição: só volta quando todas já saíram.
+const FALAS_PERFEITO := [["Nos prumo, patrão! Nem os nívi acha defeito!", "tj_perf0"], ["Isso é arte! Põe nas parede do museu!", "tj_perf1"], ["Mestre de obra! Nóis vai te pagá... semana que vem.", "tj_perf2"],
+	["Retim, retim! Nem os ingenhero que istudô faiz ansim!", "tj_perf3"], ["Tá nos prumo! Tira foto, que isso nunca conteceu aqui!", "tj_perf4"], ["Óia, nóis inté se arrupiô! Isso é tijolo de gente rica!", "tj_perf5"],
+	["Ocê é bão demais! Num conta pra ninguém, senão eles manda nóis trabaiá tamém.", "tj_perf6"]]
+const FALAS_OK := [["Torto, mas é estilo.", "tj_ok0"], ["Passa massa que ninguém vê.", "tj_ok1"], ["Tá bão. Pras parede do vizinho tá ótemo.", "tj_ok2"],
+	["Num tá torto não! É as parede que tá relaxano.", "tj_ok3"], ["Os reboco esconde! Os reboco esconde tudo, inté casamento ruim.", "tj_ok4"], ["Dexa ansim! Quem oiá torto, vê retim.", "tj_ok5"],
+	["Pra quem é, tá bão. E nóis nem sabe pra quem é!", "tj_ok6"]]
+const FALAS_CAIU := [["Caiu! Os tijolo pediu as conta!", "tj_caiu0"], ["Óia os pé! Óia os pé!", "tj_caiu1"], ["Esses tijolo era de oito furo, tá expricado.", "tj_caiu2"],
+	["Ai, meu Jisuis! Quage nos dedão do pé!", "tj_caiu3"], ["Num foi nóis! Foi os vento! Foi os servente! Nóis nem tem servente!", "tj_caiu4"], ["Pronto! Lá se foi os lucro e as marmita!", "tj_caiu5"],
+	["Cuidado, home! Esses tijolo é mais caro que nóis!", "tj_caiu6"]]
+## Papo da rede: sai quando a obra fica quieta.
+const FALAS_PAPO := [["Deu cinco hora! O que fez, fez. O que num fez, fica de decoração.", "tj_papo0"], ["Os dotôr cobra quinhentos conto pra oiá a garganta e num assenta um tijolo!", "tj_papo1"],
+	["Trabaiá nos sábado? Nóis tem alergia. É das unha pra riba.", "tj_papo2"], ["Orçamento é ansim: se o carro é novo, os preço sobe. O seu é bicicreta? Tem disconto.", "tj_papo3"],
+	["As bancada ficô arta demais? É pras visita num botá os cutuvelo!", "tj_papo4"], ["Farta só os acabamento. Faiz dois ano que farta só os acabamento.", "tj_papo5"],
+	["Nóis num tá deitado não. Nóis tá tirano os nívi com as costa.", "tj_papo6"], ["Massa boa é que nem sogra: grudô, num sai mais!", "tj_papo7"]]
+const FALA_FIM := [["Óia que belezura! Pode falá pros vizinho que foi nóis.", "tj_fim0"], ["Tá de pé! Torta, mais de pé. Que nem nóis nos sábado.", "tj_fim1"], ["Caiu tudo! Nóis vai tê que cobrá dobrado: as parede e os susto.", "tj_fim2"]]
+const Variado := preload("res://scripts/semana/variado.gd")
+var _bgv: Vivo.Fundo
+var _vd := VardeciRede.new()
+var _msg_t := 0.0
+var _papos := 0
+
+func _fala(lista: Array, chave: String, humor: String) -> void:
+	var f: Array = lista[Variado.sorteia(chave, lista.size())]; msg = f[0]; _msg_t = 0.0; _vd.sente(humor); Sfx.say("vardeci", f[1])
 
 func _init(p_title: String, p_bonus: int) -> void:
 	title = p_title; bonus = p_bonus
@@ -41,11 +62,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_font = ThemeDB.fallback_font
-	_bg = load("res://assets/ui/minigames/tijolo_bg.png")
+	_bg = load("res://assets/ui/minigames/obra_vazia.png")
+	_bgv = Vivo.fundo(self, _bg, "obra_vazia")
 	_tij = load("res://assets/ui/minigames/tijolo.png")
 	rows = [{"x": 0.22, "w": 0.56}]          # a fiada que já tava lá
 	_novo()
-	msg = "Toque na tela (ou E) pra soltar o tijolo em cima da fiada!"
+	msg = "Bate os dedo nas tela que os tijolo cai, patrão! Mira bem nos meio."; Sfx.say("vardeci", "tj_oi")
 
 func _novo() -> void:
 	t = randf() * 2.0
@@ -58,6 +80,8 @@ func _pos_x() -> float:
 
 func _process(delta: float) -> void:
 	_shk = maxf(0.0, _shk - delta * 4.0)
+	_vd.passo(delta); _msg_t += delta
+	if not done and rows.size() > 1 and _msg_t > 5.5 and _papos < 3 and not Sfx.voice.playing: _papos += 1; _fala(FALAS_PAPO, "tj_papo", "fala")
 	if not done:
 		t += delta * speed
 	_flash = maxf(0, _flash - delta * 3)
@@ -101,7 +125,7 @@ func _soltar() -> void:
 		_cut.append({"x": x, "w": cur_w, "y": 0.0, "vy": 0.0, "row": lvl})
 		Sfx.play("tombo", -6)
 		_impacto(1.0)
-		var ic := randi() % FALAS_CAIU.size(); msg = FALAS_CAIU[ic]; Sfx.say("vardeci", "tj_caiu%d" % ic)
+		_fala(FALAS_CAIU, "tj_caiu", "susto")
 		_flash = 1.0; _flash_col = UiTheme.RED
 		cseq = 0
 	else:
@@ -111,12 +135,12 @@ func _soltar() -> void:
 		if perfeito:
 			w = base["w"]; l = base["x"]     # encaixe perfeito não perde nada
 			bons += 1
-			var ip := randi() % FALAS_PERFEITO.size(); msg = FALAS_PERFEITO[ip]; Sfx.say("vardeci", "tj_perf%d" % ip)
+			_fala(FALAS_PERFEITO, "tj_perf", "ri")
 			_flash_col = UiTheme.GREEN
 			Sfx.play("chave", -2)
 			_impacto(0.6)
 		else:
-			var io := randi() % FALAS_OK.size(); msg = FALAS_OK[io]; Sfx.say("vardeci", "tj_ok%d" % io)
+			_fala(FALAS_OK, "tj_ok", "fala")
 			_flash_col = UiTheme.YELLOW
 			Sfx.play("soco_mesa", -10)
 		_flash = 1.0
@@ -128,10 +152,13 @@ func _soltar() -> void:
 	if rows.size() - 1 >= TOTAL or caidos >= 3:
 		done = true
 		var assentados := rows.size() - 1
-		if caidos >= 3: msg = "Desabou a fiada! O Vardeci disse que foi o vento."
-		elif bons >= 4: msg = "Parede no prumo! O Vardeci vai dizer que foi ele."
-		else: msg = "Tá de pé. Torta, mas de pé."
-		await get_tree().create_timer(1.2).timeout
+		if not autoplay: await get_tree().create_timer(0.9).timeout
+		var ff: Array = FALA_FIM[2 if caidos >= 3 else (0 if bons >= 4 else 1)]
+		msg = ff[0]; _msg_t = 0.0; _vd.sente("susto" if caidos >= 3 else ("ri" if bons >= 4 else "fala")); Sfx.say("vardeci", ff[1])
+		await get_tree().create_timer(0.3).timeout
+		var esp := 0.0
+		while Sfx.voice.playing and esp < 5.0 and not autoplay: await get_tree().process_frame; esp += get_process_delta_time()
+		await get_tree().create_timer(0.4).timeout
 		finished.emit({"score": assentados, "bons": bons, "caidos": caidos, "prumo": cur_w / 0.56})
 
 ## Coordenadas do cenário (tijolo_bg.png, 688x384): o baldrame onde a parede sobe.
@@ -139,14 +166,14 @@ const BG_X0 := 215.0
 const BG_X1 := 455.0
 const BG_CHAO := 270.0
 const BG_TIJ_H := 16.0
-const VARDECI := Vector2(560, 158)   # cabeça do Vardeci na rede (para o balão)
 
 func _draw() -> void:
 	if _shk > 0.0: draw_set_transform(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shk * 6.0)
 	else: draw_set_transform(Vector2.ZERO)
 	var W := size.x; var H := size.y
-	var kk: Array = MgUi.cover(self, _bg, W, H) if _bg else [1.0, Vector2.ZERO]
+	var kk: Array = Vivo.cobre(_bgv, W, H)
 	var k: float = kk[0]; var off: Vector2 = kk[1]
+	VardeciRede.obra(self, k, off, _vd.t); _vd.desenha(self, k, off); Vivo.fiado(self, 352.0, 250.0, 470.0, 1.0, k, off, _vd.t + 4.0)
 	var px := off.x + BG_X0 * k
 	var pw := (BG_X1 - BG_X0) * k
 	var ground := off.y + BG_CHAO * k
@@ -174,15 +201,15 @@ func _draw() -> void:
 	var assent := rows.size() - 1
 	_text("Tijolos %d/%d   •   No prumo %d   •   Caíram %d/3" % [assent, TOTAL, bons, caidos], Vector2(W / 2, 42), 12, UiTheme.CREAM)
 	# o Vardeci comenta lá da rede
-	if msg != "":
-		MgUi.balao(self, off + VARDECI * k, msg, minf(260.0, W * 0.35), 13)
+	if msg != "" and (_msg_t < 4.2 or _vd.falando() or rows.size() < 2):
+		MgUi.balao(self, _vd.boca(k, off), msg, minf(280.0, W * 0.36), 15, -1)
 	if _flash > 0.0:
 		draw_rect(Rect2(0, 0, W, H), Color(_flash_col, 0.12 * _flash))
 	MgUi.faixa(self, H - 26, 26, W, 0.45)
-	_text("TOQUE EM QUALQUER LUGAR PRA SOLTAR O TIJOLO", Vector2(W / 2, H - 8), 11, Color(UiTheme.CREAM, 0.8))
+	_text("TOQUE PRA SOLTAR O TIJOLO", Vector2(W / 2, H - 8), 11, Color(UiTheme.CREAM, 0.8))
 
 ## Uma fiada: tijolos do sprite lado a lado (sem esticar), cortada na largura da fiada, com massa embaixo.
-	MgUi.combo(self, Vector2(size.x * 0.82, size.y * 0.40), cseq, cseq_t)
+	MgUi.combo(self, Vector2(size.x * 0.17, size.y * 0.34), cseq, cseq_t)
 
 func _fiada(x: float, y: float, w: float, h: float, alpha := 1.0, base := false) -> void:
 	if w <= 1.0: return
@@ -210,3 +237,5 @@ var _shk := 0.0
 func _impacto(forca: float) -> void:
 	_shk = maxf(_shk, 0.6 * forca)
 	Impacto.hit_stop(get_tree(), 0.035 * forca)
+
+func onde_onomato() -> Vector2: return Vector2(size.x * 0.17, size.y * 0.55)      # longe do balão do Vardeci

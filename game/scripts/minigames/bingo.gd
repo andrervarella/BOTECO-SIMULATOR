@@ -115,10 +115,25 @@ func _fim(win: bool, m: String) -> void:
 	for b in mark: if b: n += 1
 	finished.emit({"win": win, "score": n})
 
+var _bgv: Vivo.Fundo
+var _cg := 9.0                 # tempo desde a última pedra
+var _ui := -1
+## A quermesse cheia: gente nos bancos conferindo a cartela, padre no comando, bolinha girando na gaiola.
+func _povo(k: float, off: Vector2) -> void:
+	var tt := Time.get_ticks_msec() / 1000.0; _cg += get_process_delta_time()
+	if idx != _ui: _ui = idx; _cg = 0.0
+	var sus := "susto" if _cg < 0.5 else ""; var fim := "festa" if done else ""
+	var B := [["firmino", 184.0, 222.0, 0.8], ["nalva", 228.0, 222.0, 0.8], ["rosi", 152.0, 248.0, 1.0], ["zuleide", 206.0, 248.0, 1.0], ["genivaldo", 258.0, 248.0, 1.0]]
+	for i in B.size(): Vivo.gente(self, B[i][0], Vector2(B[i][1], B[i][2]), B[i][3], k, off, tt, i, 34.0, Color(0.86, 0.80, 0.80), fim if fim != "" else (sus if i % 2 == 0 else ""))
+	Vivo.gente(self, "padre", Vector2(533, 264), 1.15, k, off, tt, 7, 46.0, Color.WHITE, fim)
+	var gi := tt * (9.0 if _cg < 1.0 else 2.6)
+	for i in 9:      # as pedras rolando dentro da gaiola
+		var a := gi + i * 0.7; var r := 8.0 + 9.0 * absf(sin(i * 2.1 + gi * 0.4)); draw_circle(off + (Vector2(489, 238) + Vector2(cos(a), sin(a) * 0.9) * r) * k, 3.0 * k, Color("f4e6cb")); draw_circle(off + (Vector2(489, 238) + Vector2(cos(a), sin(a) * 0.9) * r) * k, 1.3 * k, Color("a8322a"))
+	Vivo.fiado(self, 330.0, 470.0, 640.0, 1.1, k, off, tt); Vivo.poeira(self, Rect2(250, 90, 320, 170), k, off, tt)
 func _draw() -> void:
 	var W := size.x; var H := size.y
-	if _bg: MgUi.cover(self, _bg, W, H, Color(0.55, 0.5, 0.5))
-	else: draw_rect(Rect2(0, 0, W, H), Color("3a2a22"))
+	if _bgv == null: _bgv = Vivo.fundo(self, _bg, "igreja_quermesse", Color(0.80, 0.76, 0.76))
+	var kk: Array = Vivo.cobre(_bgv, W, H); _povo(kk[0], kk[1])
 	MgUi.faixa(self, 0, 46, W)
 	_text("BINGO DA QUERMESSE  •  feche uma linha", Vector2(W / 2, 20), 16, UiTheme.YELLOW)
 	_text("Pedra %d  •  a Dona Cotinha tá quase..." % maxi(idx + 1, 0), Vector2(W / 2, 38), 11, UiTheme.CREAM)

@@ -131,14 +131,16 @@ func _draw() -> void:
 	# o repórter
 	var rx := ax - 62.0 - folga * m * 0.72
 	_sombra(rx, chao, 46)
+	# parado também respira e gesticula: quem fala balança mais
+	var par := v <= 0.4 and fase != "ganhou"; var rb := (absf(sin(_t * 7.0)) * 5.0 if Sfx.voice.playing else 1.5 + 1.5 * sin(_t * 2.6)) if par else 0.0; var ab := 1.5 + 1.5 * sin(_t * 3.4 + 1.0) if par and ar < 0.0 else 0.0
 	if fase == "ganhou": _quadro("cansado", int(_t * 5.0) % 6, 192, Rect2(rx - 96, chao - 172, 192, 192))
-	else: _quadro("reporter", (int(_anim_e) % 8) if v > 0.4 or fase == "corre" else 3, 192, Rect2(rx - 96, chao - 172, 192, 192))
+	else: _quadro("reporter", (int(_anim_e) % 8) if v > 0.4 or fase == "corre" else 3, 192, Rect2(rx - 96, chao - 172 + rb, 192, 192 - rb))
 	# o Adilson
 	var al := altura() * 74.0
 	_sombra(ax, chao, 34 - al * 0.15)
 	var q := 2 if ar >= 0.0 else (int(_anim) % 8 if v > 0.4 else 3)
 	draw_set_transform(Vector2(ax, chao + 6 - al), (0.35 * sin(_t * 26.0) if tropeca > 0.15 else 0.0) + (-0.12 if ar >= 0.0 else 0.0), Vector2.ONE)
-	_quadro("adilson", q, 144, Rect2(-72, -146, 151, 151)); draw_set_transform(Vector2.ZERO)
+	_quadro("adilson", q, 144, Rect2(-72, -146 + ab, 151, 151 - ab)); draw_set_transform(Vector2.ZERO)
 	_fala_em("expedito", Vector2(clampf(rx + 20, 90, W - 120), chao - 168), 268.0, 0, Color("2f78a8")); _fala_em("adilson", Vector2(ax + 20, chao - 150 - al), 200.0, 0, Color("c8692a"))
 	_por_cima()
 	# HUD: a corrida numa linha, do carnê até o bar

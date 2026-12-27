@@ -57,6 +57,7 @@ const AB := preload("res://scripts/semana/abertura.gd")
 const FAM := preload("res://scripts/semana/familia_tonhao.gd")
 const DOM := preload("res://scripts/semana/domino.gd")
 const NL := preload("res://scripts/semana/noite_lata.gd")
+const CARA := preload("res://scripts/semana/caramelo.gd")
 const GAG := preload("res://scripts/semana/gags.gd")
 const RB := preload("res://scripts/semana/rubao.gd")
 const CA := preload("res://scripts/semana/casa.gd")
@@ -365,6 +366,7 @@ func _comecar_turno() -> void:
 	GS.save_game()
 	M.state = "play"
 	M.refresh_objective()
+	CARA.aviso()
 
 func _ponte(t: int) -> String:
 	var dia: String = DIAS.get(int(_f("dia")), "Dia")
@@ -633,7 +635,7 @@ func _interact(id: String) -> bool:
 		"tico": await TZ.tico(self, M); return true
 		"rubao": await RB.rubao(self, M); return true
 		"fiado":
-			await M.say(me, ["O Fiado abana o rabo. Ele sabe de tudo, mas não fala. O único discreto do bairro.", "O Fiado te olha como quem diz: 'eu sei o que você fez'."][randi() % 2])
+			await CARA.fala(self, M)
 			return true
 	if id in ["firmino", "gumercindo", "genivaldo", "naldo", "nelsinho", "beto"]:
 		if me == "tonhao" and id == _f("cliente") and M.map_id == "oficina" and not _f("cliente_feito"):
@@ -739,6 +741,27 @@ func _fofocas_novas(me: String, fonte := "") -> Array:
 		if not known().has(x["id"]) and x["alvo"] != me and (fonte == "" or x["alvo"] != fonte): out.append(x)
 	return out
 
+## A verdade de cada fofoca é SORTEADA por semana (27/12, ideia do Juan): quem joga de novo não decora qual é mentira.
+## Save antigo: fofoca que já estava guardada continua com a verdade de antes.
+func _verdade(id: String) -> bool:
+	var d: Dictionary = GS.f("fof_v", {})
+	if not d.has(id):
+		var x := _fofoca(id)
+		d = d.duplicate(); d[id] = bool(x["v"]) if known().has(id) else randf() < (0.8 if int(x.get("r", 0)) == 2 else 0.65)
+		GS.setf("fof_v", d)
+	return bool(d[id])
+
+## Quem conta entrega um sinal (quase sempre certo, nunca garantido): dá pra desconfiar antes de espalhar.
+const SINAL := {
+	"v": ["Contou olhando no olho, sem piscar, e ainda disse o dia e a hora.", "Falou baixinho e mostrou a foto. Tremida, mas mostrou.", "Contou com detalhe até da cor da cueca. Ninguém inventa uma cueca daquela."],
+	"m": ["Disse que ouviu do primo do cunhado de um vizinho.", "Jurou pela alma da sogra. A sogra tá viva e mora na esquina.", "Contou coçando a orelha e mudou o final duas vezes."],
+	"bv": "O bilhete tem data, assinatura e mancha de café. Parece coisa séria.", "bm": "O bilhete não tem nome. E a letra é igualzinha à do Nelsinho."}
+func _sinal(id: String, fonte: String) -> void:
+	var v := _verdade(id)
+	if randf() < 0.15: v = not v
+	if fonte == "": await M.narrate(SINAL["bv" if v else "bm"])
+	else: await M.narrate(SINAL["v" if v else "m"][randi() % 3])
+
 func _ouvir(fonte: String, r := 0, gasta_acao := true) -> void:
 	var todas := _fofocas_novas(GS.current, fonte)
 	var novas := todas.filter(func(x): return int(x.get("r", 0)) == r)
@@ -752,6 +775,7 @@ func _ouvir(fonte: String, r := 0, gasta_acao := true) -> void:
 	if fonte != "": await M.say(fonte, "Chega mais, que é segredo... " + x["t"])
 	else: await M.narrate("Um bilhete amassado no meio do lixo: \"" + x["t"] + "\"")
 	Sfx.play("ooh", -4)
+	await _sinal(x["id"], fonte)
 	var k: Array = known().duplicate(); k.append(x["id"]); GS.setf("fofocas", k)
 	_fofoca_add(5 * CT.RARO_MULT[rr])
 	if rr > 0: M._banner("FOFOCA %s!" % CT.RARO[rr], "Vale %dx na Bira FM e no Plantão" % CT.RARO_MULT[rr])
@@ -782,21 +806,25 @@ func _espalhar() -> void:
 	esp.append(id); GS.setf("fofocas_espalhadas", esp)
 	_inc("st_fofocas")
 	await M.say("bira", "ATENÇÃO, BAIRRO! URGENTE! " + x["t"], "urgente")
-	if x["v"]:
+	if _verdade(id):
 		Sfx.play("ooh", -2)
-		_fofoca_add(25 * CT.RARO_MULT[raridade(id)])
+		_fofoca_add(randi_range(20, 30) * CT.RARO_MULT[raridade(id)])
 		var dd := {"moral": 5}
 		dd["resenha" if GS.current == "osvaldo" else ("labia" if GS.current == "tonhao" else "malandragem")] = 15
 		if x["alvo"] == "tonhao" and GS.current == "adilson": _amz(-8)
 		if x["alvo"] == "adilson" and GS.current == "tonhao": _amz(-8)
-		await M.desfecho("Furo de reportagem", "A fofoca correu o bairro antes do pão de queijo esfriar. %s já sabe que foi você. Mas a audiência... a audiência foi linda." % (GS.NAMES[x["alvo"]] if x["alvo"] != "" else "O Prefeito"), dd)
+		await M.desfecho("Furo de reportagem", String(["A fofoca correu o bairro antes do pão de queijo esfriar. %s já sabe que foi você. Mas a audiência... a audiência foi linda.",
+			"Em dez minutos a rua inteira tava na janela. %s fechou a cortina. O varal ficou vendo.",
+			"A padaria parou pra ouvir. O padeiro queimou o pão. %s mandou a conta do pão pra você."][Variado.sorteia("bira_furo", 3)]) % (GS.NAMES[x["alvo"]] if x["alvo"] != "" else "O Prefeito"), dd)
 	else:
 		Sfx.play("tombo", -2)
 		_fofoca_add(8)
 		_inc("st_mentiras")
 		var dd2 := {"moral": -15}
 		dd2["resenha" if GS.current == "osvaldo" else ("labia" if GS.current == "tonhao" else "malandragem")] = 5
-		await M.desfecho("Desmentido ao vivo", "Era mentira! %s ligou na rádio, desmentiu tudo e ainda mandou um abraço pra sua mãe. O bairro riu. De você." % (GS.NAMES[x["alvo"]] if x["alvo"] != "" else "O Prefeito"), dd2)
+		await M.desfecho("Desmentido ao vivo", String(["Era mentira! %s ligou na rádio, desmentiu tudo e ainda mandou um abraço pra sua mãe. O bairro riu. De você.",
+			"Era mentira! %s apareceu no estúdio com três testemunhas e um comprovante de residência. Você saiu pela janela do banheiro.",
+			"Era mentira! %s pediu direito de resposta e cantou. Cantou mal. Por sua culpa, o bairro ouviu até o fim."][Variado.sorteia("bira_mico", 3)]) % (GS.NAMES[x["alvo"]] if x["alvo"] != "" else "O Prefeito"), dd2)
 	await _acao("espalhou fofoca na Bira FM")
 
 func _bira() -> void:
@@ -958,7 +986,7 @@ func _expedito() -> void:
 			Sfx.say("expedito", "atencao")
 			await M.say("expedito", "ATENÇÃO, BAIRRO! " + x["t"] + " ...É verdade?")
 			var nome: String = GS.NAMES.get(x["alvo"], "O Prefeito") if x["alvo"] != "" else "O Prefeito"
-			if x["v"]:
+			if _verdade(fid2):
 				var na_pauta: bool = x["alvo"] == _pauta()
 				var valor: float = (EX.CACHE_PAUTA if na_pauta else EX.CACHE) * CT.RARO_MULT[raridade(fid2)]
 				GS.add_money(valor, me, "cachê do Plantão do Expedito")
@@ -1103,7 +1131,7 @@ func _obra() -> void:
 	var me := GS.current
 	M.state = "busy"
 	Sfx.theme("obra")
-	_fundo_cena("res://assets/ui/cenas/obra_casa.png")
+	_fundo_vivo(VardeciRede.Cena.new())
 	if VD.pronta() and CA.nivel() >= CA.max_nivel():
 		Sfx.say("vardeci", "pronta")
 		await M.say("vardeci", "As obra já foi entregada, patrão. Agora é só manutenção. Já cumeçô a caí os reboco, mas é normar, é as casa respirano.")
@@ -1243,8 +1271,16 @@ func _fundo_cena(path: String) -> void:
 		_fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		M._root_ui.move_child(_fundo, M.dlg.get_index())   # por baixo do diálogo, por cima do mundo e do HUD
 	_fundo.texture = load(path)
+	_fundo.material = Vivo.tinta(_fundo.texture, path.get_file().get_basename())      # a cena respira: gente, roupa no varal, luz
 	_fundo.modulate.a = 0.0
 	M.create_tween().tween_property(_fundo, "modulate:a", 1.0, 0.3)
+
+## Cena desenhada na hora (em vez de imagem) atrás do diálogo.
+func _fundo_vivo(c: Control) -> void:
+	_fundo_fora(); var f := TextureRect.new(); f.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_fundo = f; M._root_ui.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); M._root_ui.move_child(f, M.dlg.get_index())
+	f.add_child(c); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	f.modulate.a = 0.0; M.create_tween().tween_property(f, "modulate:a", 1.0, 0.3)
 
 func _fundo_fora() -> void:
 	if _fundo and is_instance_valid(_fundo):
@@ -2301,7 +2337,7 @@ func _final() -> void:
 	for pid in ORDER: moral += int(GS.chars[pid]["asp"].get("moral", 0))
 	# Cada final tem uma "pontuação"; vence a maior que passar de 1.0. Senão, final comum.
 	var cand := {
-		"LENDA DO BAIRRO": (GS.fama_level() / 7.0) * (1.0 if amizade() >= 70 else 0.8),
+		"LENDA DO BAIRRO": (GS.nivel_da_fama(GS.fama - int(GS.f("ng_fama0", 0))) / 7.0) * (1.0 if amizade() >= 70 else 0.8),
 		"CENTRAL DE NOTÍCIAS": fofoca_pts() / 150.0,
 		"IRMÃOS DE GRAXA": amizade() / 88.0,
 		"CPF EM RECUPERAÇÃO": adf / 220.0,
@@ -2328,6 +2364,8 @@ func _final() -> void:
 	bar_salvo = await NL.noite(self, M)
 	M.cam_alvo = Vector2.INF
 	nome = nome_sem_despejo if bar_salvo else "BETO CELULARES & CAPINHAS"
+	var secreto: bool = GS.f("dono_bairro", false)
+	if secreto: nome = CARA.FINAL; FINAIS[nome] = [CARA.TEXTO_FINAL, "res://assets/endings/desfecho_dono_do_bairro.jpg"]
 	var txt: String = FINAIS[nome][0]
 	var art: String = FINAIS[nome][1]
 	# artes próprias dos finais (lote 02), quando existirem
@@ -2339,7 +2377,7 @@ func _final() -> void:
 	_sf("final_nome", nome)
 	_sf("bar_salvo", bar_salvo)
 	# a fala do Beto termina antes do narrador ler o final (mesmo canal de voz: um cortava o outro)
-	Sfx.say("beto", "fica" if bar_salvo else "capinhas")
+	if not secreto: Sfx.say("beto", "fica" if bar_salvo else "capinhas")
 	Sfx.play("vitoria", -2)
 	if not M.auto and Sfx.voice and Sfx.voice.playing and Sfx.voice.stream: await M.wait(minf(6.0, Sfx.voice.stream.get_length() + 0.3))
 	M.DESFECHO_ART_EXTRA[nome] = art
@@ -2347,6 +2385,7 @@ func _final() -> void:
 	await NL.epilogos(self, M)
 	await Jornal.mostra(M, 7, true)
 	await MO.caderneta_tela(M)
+	CARA.terminou()
 	GS.save_game()
 	M.menus.open_ending(_linhas_final(), "FIM DA SEMANA")
 
@@ -2374,6 +2413,7 @@ func _linhas_final() -> Array:
 	var adf: float = GS.fiado.get("Adilson", 0.0)
 	var lines := []
 	lines.append("FINAL: " + String(_f("final_nome", "")))
+	if not GS.demo_jogo and CARA.recado() != "": lines.append(CARA.recado())
 	var falta := _ficou_pra_proxima()
 	if falta.size() > 0:
 		lines.append("FICOU PRA PRÓXIMA SEMANA:")

@@ -9,6 +9,7 @@ extends RefCounted
 
 const Truco := preload("res://scripts/minigames/truco.gd")
 const DP := preload("res://scripts/semana/despejo.gd")
+const CARA := preload("res://scripts/semana/caramelo.gd")
 const FAM := preload("res://scripts/semana/familia_tonhao.gd")
 
 static func pistas() -> int: return int(GS.f("beto_pistas", 0))
@@ -134,8 +135,12 @@ static func noite(S, M) -> bool:
 		opts.append({"t": "Entregar a chave do bar", "id": "chave"})
 	if pistas() >= 2:
 		opts.insert(0, {"t": "Jogar na cara: 'e a Brasília que tu deve pro Firmino?'", "id": "brasilia", "tag": "BOMBA"})
+	if CARA.tem_pergunta(): opts.insert(randi() % (opts.size() + 1), {"t": "Perguntar pro Beto de quem é o bar no papel", "id": "dono"})
 	var id: String = String(opts[await M.choose("osvaldo", "O bar ficou em silêncio. Até o freezer parou de fazer barulho pra ouvir.", opts)].get("id", ""))
 	match id:
+		"dono":
+			await CARA.dono(S, M)
+			salvo = true
 		"brasilia":
 			await M.say("osvaldo", "Tu quer meu bigode? Então cadê a BRASÍLIA que tu apostou com o Firmino naquela mesma noite, caloteiro?")
 			await M.say("firmino", "A BRASÍLIA! É MINHA, UAI! Eu lembrei agora! Amarela, banco de couro, cheiro de cigarro! MINHA!")
@@ -199,6 +204,7 @@ static func epilogos(S, M) -> void:
 	elif GS.f("bigode_raspado", false): o += "o bigode voltou a crescer em três semanas, mais ralo e mais branco. Ele diz que agora é 'bigode de vitória'. Ninguém contesta, por medo."
 	elif GS.f("brasilia_firmino", false): o += "o bigode ficou, o Firmino ganhou a Brasília e agora leva o Osvaldo pra pescar todo domingo. Andam a 20 por hora. Chegam na segunda."
 	else: o += "o bigode continua intacto, penteado com pente de bolso toda manhã, na frente do espelho do banheiro, onde agora mora o letreiro do Beto."
+	if GS.f("dono_bairro", false): o = CARA.EPILOGO
 	await M.narrate(o)
 	var fe: String = preload("res://scripts/semana/gags.gd").epilogo()
 	if fe != "": await M.narrate(fe)

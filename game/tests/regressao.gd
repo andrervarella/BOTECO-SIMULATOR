@@ -524,6 +524,43 @@ func _ready() -> void:
 	trc.free()
 	eqd.queue_free()
 	GS.new_game()
+	# 27/12: jogar de novo + final secreto do caramelo, truco e fofoca sorteados, cenário vivo
+	var CA_ = load("res://scripts/semana/caramelo.gd"); var guardado: Dictionary = CA_.meta()
+	GS.new_game(); GS.fama = 700; GS.achieve("Teste"); GS.setf("final_nome", "IRMÃOS DE GRAXA"); CA_.terminou()
+	ok(CA_.zerou(), "zerar libera o Jogar de novo")
+	CA_.recomeca()
+	ok(GS.fama >= 700 and GS.achievements.has("Teste") and CA_.ng() and GS.chars["adilson"]["money"] == 12.5, "jogar de novo guarda título e conquistas e recomeça o resto")
+	GS.step = "semana"; GS.setf("dia", 3)
+	ok(CA_.pode() and not CA_.tem_pergunta(), "jogando de novo o Fiado mostra uma prova por dia e a pergunta ainda não existe")
+	GS.setf("ng_provas", 4); ok(CA_.tem_pergunta(), "com quatro provas a pergunta aparece")
+	GS.setf("ng_plus", false); ok(not CA_.tem_pergunta() and not CA_.pode(), "na primeira semana o final secreto não existe")
+	CA_._guarda(guardado)
+	var mudos := []
+	for tx_ in CA_.PLANTADA.values() + [CA_.ABRE, CA_.TEXTO_FINAL, CA_.EPILOGO]:
+		if Sfx.vox_do_texto("narrador", tx_) == "": mudos.append(tx_)
+	var VD_ = load("res://scripts/semana/vardeci.gd")
+	for i in VD_.DESCULPAS.size():
+		if not ResourceLoader.exists("res://assets/audio/vox/vardeci/desc%d.ogg" % i) or (i > 7 and Sfx.vox_do_texto("vardeci", VD_.DESCULPAS[i]) != "desc%d" % i): mudos.append(VD_.DESCULPAS[i])
+	var TJ_ = load("res://scripts/minigames/tijolo.gd"); var MA_ = load("res://scripts/minigames/massa.gd")
+	for L_ in [TJ_.FALAS_PERFEITO, TJ_.FALAS_OK, TJ_.FALAS_CAIU, TJ_.FALAS_PAPO, TJ_.FALA_FIM, MA_.F_JAN]:
+		for par in L_:
+			if not ResourceLoader.exists("res://assets/audio/vox/vardeci/%s.ogg" % par[1]): mudos.append(par[1])
+	ok(mudos.is_empty(), "falas novas têm gravação com o mesmo texto: " + str(mudos))
+	GS.new_game(); var sem_ = load("res://scripts/semana/semana.gd").new(); var a_ := {}; var b_ := {}; var dif := false
+	for rod in 6:
+		GS.setf("fof_v", {})
+		for x_ in sem_.FOFOCAS: a_[x_["id"]] = sem_._verdade(x_["id"])
+		if not b_.is_empty() and b_ != a_: dif = true
+		b_ = a_.duplicate()
+	ok(dif and sem_._verdade("beto_galo") == a_["beto_galo"], "a verdade da fofoca muda de uma semana pra outra e não muda no meio")
+	if not sem_ is RefCounted: sem_.free()
+	var jeitos := {}; var perus := {}
+	for i in 60:
+		var tqx = load("res://scripts/minigames/truco.gd").new(6, false, "x"); tqx._sorteia_mesa(); jeitos[tqx.jeito] = 1; perus[tqx.peru] = 1
+		if tqx.peru == GS.current or tqx.peru == "firmino": falhas += 1
+		tqx.free()
+	ok(jeitos.size() == 4 and perus.size() >= 4, "truco sorteia o jeito do adversário e quem fica dando palpite")
+	GS.new_game()
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)
 
