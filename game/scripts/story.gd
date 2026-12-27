@@ -659,7 +659,7 @@ func _cobrar_tonhao() -> void:
 		return
 	GS.step = "t1_beto"
 	GS.add_xp(20, "fim do capítulo", "adilson")
-	await M.switch_to("tonhao", "oficina", "porta", "Adilson saiu bufando. Agora o problema é seu — e tem cliente chegando.")
+	await M.switch_to("tonhao", "oficina", "porta", "Adilson saiu bufando. Agora o problema é seu. E tem cliente chegando.")
 	M.player.global_position = R(186, 130)
 	M.player.face("s")
 	await _beto_chega()
@@ -912,7 +912,7 @@ func _to_osvaldo() -> void:
 	GS.advance_time(25)
 	GS.step = "o1_atender"
 	GS.add_xp(20, "fim do capítulo", "tonhao")
-	await M.switch_to("osvaldo", "bar", "balcao", "Tonhão entrou no seu bar com cara de quem vai pedir. Mas antes: fregueses com sede.")
+	await M.switch_to("osvaldo", "bar", "balcao", "Tonhão entrou no seu bar com cara de quem vai pedir. Mas antes, fregueses com sede.")
 	M.player.global_position = R(96, 84)
 	M.player.face("s")
 	await M.say("osvaldo", "Cinco da tarde. Hora de faturar. E o freezer... tá fazendo um barulho esquisito.", "v19_18")
@@ -1206,7 +1206,7 @@ func _adilson_chega() -> void:
 	GS.add_xp(20, "fim do capítulo", "osvaldo")
 	GS.advance_time(60)
 	GS.step = "f1_truco"
-	await M.switch_to("adilson", "bar", "porta", "Sete e meia da noite. Você volta ao bar para cobrar o Tonhão — e acha todo mundo junto.")
+	await M.switch_to("adilson", "bar", "porta", "Sete e meia da noite. Você volta ao bar para cobrar o Tonhão. E acha todo mundo junto.")
 	await M.say("adilson", "Tonhão! Achei! Tá aqui bebendo enquanto meu carro...", "v19_23")
 	await M.say("tonhao", "Calma! Só falta a bobina. E a bobina...", "v19_31")
 	if GS.f("conta_adilson"):

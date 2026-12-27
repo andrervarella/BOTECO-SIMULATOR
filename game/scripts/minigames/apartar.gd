@@ -88,7 +88,7 @@ func _estoura(txt: String, x: float, y: float, fs: int, cor: Color, dur := 1.0) 
 func _dizer(quem: int, pid: String, par: Array, dur := 2.4) -> void:
 	_balao = {"quem": quem, "txt": par[1], "t": 0.0, "dur": dur}
 	if par[0] != "": Sfx.say(pid, par[0])
-func _avisa(s: String) -> void: _dica = s; _dica_t = _t
+func _avisa(s: String) -> void: _dica = Pc.t(s); _dica_t = _t
 
 func _process(delta: float) -> void:
 	var resto := minf(delta, 1.0)
@@ -276,7 +276,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventMouse and e.device == InputEvent.DEVICE_ID_EMULATION: return      # eco do toque: o Godot manda o "clique" antes do toque
 	if e is InputEventScreenTouch: _so_toque = true; _toque(e.index, e.position, e.pressed)
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not _so_toque: _toque(-1, e.position, e.pressed)
-	elif e is InputEventKey and not e.echo and e.keycode in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_L]:
+	elif e is InputEventKey and not e.echo and e.keycode in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_L]:
 		var i := 0 if e.keycode in [KEY_LEFT, KEY_A] else 1
 		_tecla[i] = e.pressed
 		if e.pressed: _aperta(i)
@@ -392,7 +392,7 @@ func _polegar(i: int, W: float, H: float) -> void:
 	draw_circle(c, 43, Color(0.08, 0.05, 0.03, 0.75))
 	draw_circle(c, 32 if on else 35, Color("b8452f") if b["cansou"] else (Color("2f8f46") if on else Color("c98a2a")))
 	draw_arc(c, 39, -PI / 2, -PI / 2 + TAU * float(b["folego"]), 40, Color("ff4a30") if float(b["folego"]) < 0.3 else Color("7fe08a"), 6.0, true)
-	_text("CANSOU" if b["cansou"] else "SEGURA", c + Vector2(0, 5), 14, Color.WHITE)
+	_text("CANSOU" if b["cansou"] else "SEGURA", c + Vector2(0, 5), 14, Color.WHITE); Pc.tecla(self, c - Vector2(0, 52), ["A", "D"][i])
 	_text("fôlego", c + Vector2(0, 21), 13, Color(1, 1, 1, 0.8))
 
 func _hud(W: float, H: float) -> void:
@@ -411,6 +411,7 @@ func _hud(W: float, H: float) -> void:
 		draw_string(_font, Vector2(W / 2 - w / 2, H - 12), _dica, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.CREAM)
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))

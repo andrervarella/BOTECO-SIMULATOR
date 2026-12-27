@@ -235,6 +235,7 @@ func _solta() -> void:
 		msg = "Não solta! SEGURA com um dedo e toca com o OUTRO pra virar."; msg_col = UiTheme.CREAM
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_SPACE and seg_i >= 0: _dedo(-77, Vector2.ZERO, true); _dedo(-77, Vector2.ZERO, false); get_viewport().set_input_as_handled(); return
 	for i in 4:
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_1 + i:
 			_toque(i); get_viewport().set_input_as_handled()
@@ -425,7 +426,7 @@ func _draw() -> void:
 			draw_arc(bc2, 32, a0, a0 + 2.1, 14, Color.WHITE, 5.0, true)
 			var pt := bc2 + Vector2.from_angle(a0 + 2.1) * 32.0; var tg := Vector2.from_angle(a0 + 2.1 + PI / 2)
 			draw_colored_polygon(PackedVector2Array([pt + tg * 12.0, pt + tg.orthogonal() * 9.0, pt - tg.orthogonal() * 9.0]), Color.WHITE)
-		_text("VIRA", bc2 + Vector2(0, 7), 18, Color.WHITE)
+		_text("VIRA", bc2 + Vector2(0, 7), 18, Color.WHITE); Pc.tecla(self, bc2 - Vector2(0, 58), "ESPAÇO")
 	if cao["est"] == "quer":
 		MgUi.cap(self, _cao_rect().position + Vector2(_cao_rect().size.x * 1.0, 58.0 * k), 25, Color("c8402e"), 0.0, fposmod(_t * 2.0, 1.0), "hand", "XÔ!")
 	# HUD
@@ -439,6 +440,7 @@ func _draw() -> void:
 	for e in _est: MgUi.estouro(self, _img(e["p"]), e["txt"], e["fs"], e["cor"], e["t"], e["dur"])
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.85))

@@ -227,6 +227,7 @@ static func cicero(S, M) -> void:
 	opts.append({"t": "Espeto de carne normal (R$ 4)", "id": "carne"})
 	if d >= 3 and not GS.f("cicero_capeta", false): opts.append({"t": "Encarar o ESPETO DO CAPETA", "id": "capeta", "tag": "METE O LOUCO"})
 	if d >= 4 and not GS.f("cicero_bueiro", false): opts.append({"t": "Perguntar por que ele tá deitado no bueiro", "id": "bueiro"})
+	if S.DD.laco_pode(): opts.append({"t": "Ajudar a pegar a encomenda que fugiu", "id": "laco", "tag": "BICO"})
 	opts.append({"t": "Tchau e obrigado, Cícero.", "id": "nada"})
 	var id: String = await S._menu("cicero", "Bora dar no que é bom, papai! Vai querer o quê? Hoje tá diferenciado!", opts)
 	match id:
@@ -239,6 +240,7 @@ static func cicero(S, M) -> void:
 				await M.say("cicero", "Sem dinheiro? Eita, chama! Toma esse pedacinho de pão de alho que caiu no chão. Caiu do lado limpo.", "n05")
 				S._comer(me, 1)
 		"capeta": await capeta(S, M)
+		"laco": await S.DD.laco(S, M)
 		"bueiro": await bueiro(S, M)
 		_:
 			await M.say("cicero", "Tchau e obrigado! Volta quando tiver coragem, papai!", "n06")

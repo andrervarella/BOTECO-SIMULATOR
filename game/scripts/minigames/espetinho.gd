@@ -393,8 +393,8 @@ func _draw() -> void:
 	if sev == "perseguindo":
 		draw_rect(Rect2(W * 0.3, 100, W * 0.4, 12), Color("120f0d"))
 		draw_rect(Rect2(W * 0.3, 100, W * 0.4 * chase, 12), UiTheme.RED)
-		draw_string(_font, Vector2(0, 132), "TOQUE RÁPIDO! TOQUE RÁPIDO!", HORIZONTAL_ALIGNMENT_CENTER, W, 18, UiTheme.YELLOW)
-	draw_string(_font, Vector2(0, 30), msg, HORIZONTAL_ALIGNMENT_CENTER, W, 24, UiTheme.YELLOW)
+		draw_string(_font, Vector2(0, 132), Pc.t("TOQUE RÁPIDO! TOQUE RÁPIDO!"), HORIZONTAL_ALIGNMENT_CENTER, W, 18, UiTheme.YELLOW)
+	draw_string(_font, Vector2(0, 30), Pc.t(msg), HORIZONTAL_ALIGNMENT_CENTER, W, 24, UiTheme.YELLOW)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 54), sub, HORIZONTAL_ALIGNMENT_CENTER, W - 40, MgUi.cabe(sub, W - 44, 14), UiTheme.CREAM)
 	draw_string(_font, Vector2(16, 84), "Espetinhos: %d/%d" % [got, need], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiTheme.GREEN)
 	draw_string(_font, Vector2(W - 120, 84), "Chances: %d" % lives, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiTheme.RED)

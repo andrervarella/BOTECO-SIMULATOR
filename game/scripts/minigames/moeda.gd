@@ -280,6 +280,7 @@ func _hud(W: float, H: float) -> void:
 			draw_string(_font, Vector2(r.get_center().x + dx - lw / 2.0, r.get_center().y + 7), tx[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("2a1a10"))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var lw := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(lw / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))

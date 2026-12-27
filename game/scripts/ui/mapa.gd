@@ -118,7 +118,7 @@ func _draw() -> void:
 	# fechar
 	MgUi.cap(self, Vector2(W - 30, 30), 20, Color("c8402e"), 0.0, 0.0, "", "")
 	_text("X", Vector2(W - 30, 37), 18, Color.WHITE)
-	_text("Toque num lugar pra ir até lá", Vector2(W / 2, H - 10), 12, UiTheme.CREAM)
+	_text(Pc.t("Toque num lugar pra ir até lá"), Vector2(W / 2, H - 10), 12, UiTheme.CREAM)
 	if _msg_t > 0.0:
 		_plaque(_msg, Vector2(W / 2, H * 0.5), 13)
 

@@ -126,3 +126,37 @@ static func massa(S, M, asp: String) -> int:
 	elif n == 1: await M.desfecho("Arte moderna", "A parede ficou com onda. O Expedito quis cobrar ingresso.%s Rendeu %s e uma dor no pescoço em quem olha." % [oi, GS.brl(g)], {asp: 4})
 	else: await M.desfecho("Queijo suíço", "Cobriu %d%% da parede. O resto cobriu o chão, a sua bota e o Fiado, que endureceu sentado e ficou bonito no jardim por dez minutos.%s Rendeu %s." % [int(cb * 100), oi, GS.brl(g)], {asp: 2, "moral": -3})
 	return [1, 3, 6, 9][n]
+
+# ------------------------------------------------------------------ OLHO NA JANELA (Dona Cotinha, a partir de quarta)
+static func janela_pode() -> bool: return int(GS.f("dia", 2)) >= 3 and not _hoje("janela_dia")
+static func janela(S, M) -> void:
+	_marca("janela_dia")
+	var me: String = GS.current
+	var r: Dictionary = await M.run_minigame(load(MG % "janela").new())
+	var asp: String = {"adilson": "labia", "tonhao": "labia", "osvaldo": "resenha"}[me]
+	var mch: String = String(r.get("manchete", ""))
+	if r.get("win", false):
+		GS.setf("fofoca_pts", int(GS.f("fofoca_pts", 0)) + 12)
+		await M.desfecho("Repórter de cortina", "A Dona Cotinha anotou tudo, plastificou e te deu um crachá de papelão. Manchete do dia: \"%s\"" % mch, {asp: 12, "moral": 4})
+	elif int(r.get("pegos", 0)) >= 2:
+		await M.desfecho("Ia chover", "Te viram atrás da cortina mais de uma vez. Nas duas você disse que tava olhando o tempo. Fazia sol. Agora a rua inteira fala baixo quando você passa.", {asp: 3, "moral": -5})
+	else:
+		await M.desfecho("Edição criativa", "Faltou pedaço, sobrou imaginação. A Dona Cotinha espalhou assim: \"%s\" Metade do bairro acreditou. A outra metade pediu detalhes." % mch, {asp: 5, "moral": -2})
+	await S._acao("espiou com a Dona Cotinha")
+
+# ------------------------------------------------------------------ LAÇO DO CÍCERO (bico, uma vez por dia)
+static func laco_pode() -> bool: return not _hoje("laco_dia")
+static func laco(S, M) -> void:
+	_marca("laco_dia")
+	var me: String = GS.current
+	await M.narrate("O moço da granja deixou a gaiola aberta. As galinhas olharam pra churrasqueira, fizeram a conta e foram embora a pé.")
+	var r: Dictionary = await M.run_minigame(load(MG % "laco").new())
+	var n: int = int(r.get("score", 0)); var g := 2.5 * n
+	var asp: String = {"adilson": "coragem", "tonhao": "marra", "osvaldo": "pulso"}[me]
+	if g > 0.0: GS.add_money(g, me, "laçou galinha pro Cícero"); Sfx.play("moedas", -4)
+	if r.get("win", false):
+		await M.desfecho("Vaqueiro de asfalto", "Você laçou %d bichos no meio da rua. O Cícero tirou o chapéu, chorou de saudade do sertão e pagou %s. Uma galinha pediu pra voltar." % [n, GS.brl(g)], {asp: 12, "moral": 4})
+	else:
+		await M.desfecho("Pão diferenciado", "As galinhas atravessaram na faixa, olhando pros dois lados. O Cícero serviu espeto de pão com farofa e vendeu tudo. Ninguém reclamou, por medo.%s" % (" Você ainda ganhou %s." % GS.brl(g) if g > 0.0 else ""), {asp: 4, "moral": -2})
+	if g > 0.0: await S.RL.oferece(S, M, g)
+	await S._acao("laçou galinha com o Cícero")

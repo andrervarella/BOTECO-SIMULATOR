@@ -102,7 +102,7 @@ static func mostra(M, d: int, final := false) -> void:
 	else:
 		_bloco(c, "NOTA DA REDAÇÃO", "O Linguarudo volta segunda. Se o jornaleiro receber.", Color("6a5638"))
 	v.add_child(_fio(1))
-	var h := _l("toque para continuar", 10, Color("6a5638")); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(h)
+	var h := _l(Pc.t("toque para continuar"), 10, Color("6a5638")); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(h)
 	_solta(card)
 	# o jornal chega girando, como em filme antigo
 	card.modulate.a = 0.0

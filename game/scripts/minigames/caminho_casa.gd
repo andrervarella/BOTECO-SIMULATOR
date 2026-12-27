@@ -453,6 +453,7 @@ func _des_bola(b: Dictionary, ox: float, gy: float, m2px: float, k: float) -> vo
 	_redonda(ch - Vector2(0, alt + 5.0 * k), 6.0 * k, int(float(b["t"]) * 22.0))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.85))

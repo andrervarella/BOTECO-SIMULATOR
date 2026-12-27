@@ -159,7 +159,7 @@ func _debug_scene(c: String) -> void:
 		"livre": GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
 		"semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "ngprova", "ngnoite", "ngshare":
 			GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok")
-	if c.begins_with("mg_") or c in ["ngprova", "ngnoite", "ngshare", "semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_lupa", "dd_carne", "dd_grau", "dd_bandeja", "dd_chorar", "mg_cobrador", "mg_pneu", "mg_massa", "dd_massa", "dd_pneu", "mg_grau", "mg_bandeja", "mg_chorar", "mg_bancada", "mg_moeda", "mg_pensao", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
+	if c.begins_with("mg_") or c.begins_with("dd_") or c in ["ngprova", "ngnoite", "ngshare", "semana", "sinuca", "share", "praca", "fim", "bike", "cotinha", "mapa", "hud", "zemaria", "zebar", "primas", "expedito", "obra", "tijolo", "tijoloauto", "zapcard", "cap", "latas", "vendinha", "prefeito", "padre", "zuleide", "lourival", "uelinton", "velorio", "jogo", "zap", "caderneta", "ovo", "novos", "vassoura", "disjuntor", "pensao", "camptruco", "louconel", "loucofir", "loucogum", "loucogen", "louconal", "loucobet", "andam", "loucomenu", "loucomenu2", "entrega", "desfile", "vaneirao", "menu8", "evpagode", "evforro", "evcamp", "louco", "firmino1", "firmino2", "firmino3", "tiozada", "dirceu", "cicero", "tico", "vt_tico", "vt_dirceu", "vt_cicero", "nivel", "mg_balcao", "mg_rush", "mg_desculpa", "mg_lupa", "dd_carne", "dd_grau", "dd_bandeja", "dd_chorar", "mg_cobrador", "mg_pneu", "mg_massa", "dd_massa", "dd_pneu", "mg_grau", "mg_bandeja", "mg_chorar", "mg_bancada", "mg_moeda", "mg_pensao", "mg_apartar", "nalva", "domino", "noitelata", "xpbar", "barnoite", "album", "radio", "chegada", "cueca", "cuecaauto", "cerveja", "cerveja3", "bum", "betodesc", "revira", "epilogo", "cards", "terca", "vida", "noiterua", "loucos", "voltas", "seta", "rubao", "rubaomenu", "rubaodanca", "casa", "casav0", "casav1", "casav2", "casav3", "casav4", "casav5", "casad0", "casad2", "casad4", "mutirao", "mutirao2", "nivelcard", "melhoria", "barcheio", "ruamissao", "lugar", "lugarcard", "lugarficha", "ronda3", "ronda4", "ronda5", "ronda6", "ronda7", "fila", "jornal", "jornalfim", "recap", "reage", "manha", "finaltodo"]:
 		await _begin()
 		if c == "semana":
 			await story.semana.comecar(); return
@@ -169,7 +169,7 @@ func _debug_scene(c: String) -> void:
 		await go_map("rua", "inicio", false)
 		if c == "praca": player.global_position = Vector2(2050, 640); camera.reset_smoothing()
 		if c == "bike": GS.setf("bike"); set_bike(true)
-		if c.begins_with("mg_"):   # teste visual dos minigames novos (21/12)
+		if c.begins_with("mg_") and c != "mg_teatro":   # teste visual dos minigames novos (21/12)
 			state = "busy"
 			var mgs := {"mg_balcao": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 6, false, "genivaldo"),
 				"mg_rush": func(): return preload("res://scripts/minigames/balcao.gd").new(3, 8, true, "nelsinho"),
@@ -188,7 +188,9 @@ func _debug_scene(c: String) -> void:
 			var arq := "res://scripts/minigames/%s.gd" % c.trim_prefix("mg_")
 			if not mgs.has(c) and ResourceLoader.exists(arq): mgs[c] = func(): return load(arq).new()
 			if mgs.has(c):
-				var r: Dictionary = await run_minigame(mgs[c].call())
+				var mgo = mgs[c].call()
+				if OS.has_feature("web") and "robo=1" in String(JavaScriptBridge.eval("location.search")): mgo.set("autoplay", true)
+				var r: Dictionary = await run_minigame(mgo)
 				print("RESULTADO ", c, ": ", r)
 			return
 		if c.begins_with("dd_"):   # bicos de dedo dentro da história (25/12)
@@ -197,12 +199,19 @@ func _debug_scene(c: String) -> void:
 			GS.current = qm.get(c, "adilson"); GS.setf("dia", 4); GS.c(GS.current)["money"] = 40.0
 			if c == "dd_bandeja": await go_map("bar", "porta", false, false)
 			if c == "dd_carne": await se.DD.carne(se, self)
+			elif c == "dd_janela": await se.DD.janela(se, self)
+			elif c == "dd_laco": await se.DD.laco(se, self)
 			elif c == "dd_massa": await se.DD.massa(se, self, "coragem")
 			elif c == "dd_pneu": GS.current = "tonhao"; GS.setf("dia", 5); await go_map("oficina", "porta", false, false); demo_prefer = "honesto"; await se._cliente_oficina("firmino")
 			elif c == "dd_grau": await se.DD.grau(se, self)
 			elif c == "dd_bandeja": await se.DD.bandeja(se, self)
 			else: await se.DD.chorar(se, self)
 			print("FIM ", c, " ", GS.c(GS.current)["money"]); return
+		if c == "mg_teatro":   # teste visual: todas as ações do teatrinho dos cartões, lado a lado
+			state = "busy"; var gr := GridContainer.new(); gr.columns = 4; gr.scale = Vector2(0.72, 0.72); gr.z_index = 200; ui.add_child(gr)
+			for x in [["Beto e Tonhão no soco", "tonhao", 1], ["O Adilson caiu no buraco. A Nalva viu.", "adilson", -1], ["Naldo saiu correndo atrás do Adilson e o Fiado foi junto", "adilson", 1], ["O Bira dançou", "osvaldo", 1], ["O Prefeito quis foto", "tonhao", 1], ["O Firmino chorou", "osvaldo", 1], ["O Genivaldo tomou a cerveja", "osvaldo", 1], ["O Gumercindo gritou", "adilson", -1], ["O Nelsinho pagou", "adilson", 1], ["O Padre bateu palmas", "tonhao", 1], ["Ninguém entendeu nada", "osvaldo", -1], ["O Jurandir concordou com a Rosimeire. O Dirceu não.", "tonhao", 1]]:
+				gr.add_child(Teatrinho.monta("", x[0], x[1], ["rua", "bar", "oficina"][gr.get_child_count() % 3], x[2]))
+			return
 		if c == "xpbar":   # teste visual: barrinhas de XP no desfecho
 			state = "busy"; GS.current = "adilson"
 			await desfecho("Malandro deu a volta no malandro", "O Nelsinho saiu andando de costas olhando pros dois lados da rua.", {"malandragem": 25, "labia": 10, "moral": 3}, "", "adilson")
@@ -433,7 +442,7 @@ func _debug_scene(c: String) -> void:
 					await desfecho("Dedicatória no ar", "Às sete da noite o bairro inteiro vai saber. Inclusive o atual namorado da Sandra, que é segurança.", {"paquera": 20, "coragem": 10})
 					await desfecho("Bagual de coleira", "O Gumercindo saiu ligeirinho, segurando o chapéu. Você aprendeu os mandamentos do macho bagual e viu, ao vivo, que a coleira dele toca no celular com o nome PATROA.", {"labia": 10, "moral": 5, "coragem": -4, "paquera": 8})
 					await desfecho("BUM!", "Metade do bairro achou que era fogos. A outra metade se abaixou. E o Fiado fugiu com a chave 13 na boca.", {"coragem": 30, "malandragem": 5, "moral": -10})
-					await switch_to("tonhao", "oficina", "porta", "Adilson saiu bufando. Agora o problema é seu, e tem cliente chegando.")
+					await switch_to("tonhao", "oficina", "porta", "Adilson saiu bufando. Agora o problema é seu. E tem cliente chegando.")
 				"ronda3", "ronda4", "ronda5", "ronda6", "ronda7":
 					GS.setf("dia", int(c.right(1))); await go_map("rua", "", false); state = "busy"; await BetoRondas.cena(self, int(c.right(1))); state = "play"; print("RONDA OK")
 				"fila":
@@ -975,6 +984,9 @@ func _check_near() -> void:
 		touch.set_labels("AÇÃO", aux)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Pc.on() and not OS.has_feature("web") and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F11:
+		var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN); return
 	if state == "play":
 		if event.is_action_pressed("ui_interact") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ENTER):
 			_on_action()
@@ -1148,7 +1160,7 @@ func espera_toque(t_auto := 2.0) -> void:
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.add_child(c)
-	var l := UiTheme.label("toque pra continuar  »", 14, UiTheme.YELLOW, 4)
+	var l := UiTheme.label(Pc.t("toque pra continuar  »"), 14, UiTheme.YELLOW, 4)
 	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); l.position.y -= 34
 	c.add_child(l)
 	var ok := [false]
@@ -1251,6 +1263,8 @@ func switch_to(pid: String, map: String, spawn: String, line: String) -> void:
 	var tw := create_tween(); tw.tween_property(card, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 	Sfx.play("carta")
 	await fade_in()
+	var nv := Sfx.vox_do_texto("narrador", line)      # o narrador conta a passagem
+	if nv != "": Sfx.say("narrador", nv)
 	await espera_toque(2.6)
 	var tw2 := create_tween(); tw2.tween_property(card, "modulate:a", 0.0, 0.3)
 	await tw2.finished
@@ -1344,6 +1358,12 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 		var kb := art.create_tween().set_loops(2)
 		kb.tween_property(art, "scale", Vector2(1.08, 1.08), 3.5).set_trans(Tween.TRANS_SINE)
 		kb.tween_property(art, "scale", Vector2.ONE, 3.5).set_trans(Tween.TRANS_SINE)
+	else:      # sem ilustração: o cartão ganha uma ceninha animada
+		var moldura := PanelContainer.new(); var est := UiTheme.box(Color("4a3426"), UiTheme.YELLOW, 2, 6, 1.0); est.set_content_margin_all(2)
+		moldura.add_theme_stylebox_override("panel", est); moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE; moldura.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var saldo := 0
+		for l in lines: saldo += int(l[1])
+		moldura.add_child(Teatrinho.monta(title, text, pid if pid != "" else GS.current, map_id, saldo)); row.add_child(moldura)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); row.add_child(v)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# letra grande e grossa; a tirada final vem maior ainda e em amarelo, porque é nela que está a graça
@@ -1372,7 +1392,7 @@ func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid
 		if l.size() >= 5: barras.append(_barra_xp(cel, int(l[3]), int(l[4]), col))
 	var niv := UiTheme.label("%s, nível %d: %s" % [GS.NAMES[pid if pid != "" else GS.current], GS.c(pid)["level"], GS.title(pid)], 14, UiTheme.BLUE, 3)
 	v.add_child(niv); textos.append([niv, 14, 13])
-	var hint := UiTheme.label("toque pra continuar  »", 13, Color(UiTheme.YELLOW, 0.8), 3)
+	var hint := UiTheme.label(Pc.t("toque pra continuar  »"), 13, Color(UiTheme.YELLOW, 0.8), 3)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(hint)
 	for tx in textos:
 		tx[0].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1657,6 +1677,9 @@ const MG_PRIMEIRA := {
 	"goleiro": ["GOLEIRO", "ARRASTE o dedo e bote a cara do Genivaldo na frente da bola."],
 	"equilibra": ["CERVEJA NA CABEÇA", "ARRASTE o dedo pra deixar o Adilson bem embaixo da pilha. Torceu demais, cai garrafa. E garrafa quebrada sai do seu bolso."],
 	"vassourada": ["VASSOURADA", "ARRASTE o dedo pra correr com o Osvaldo. Perto do Naldo ele bate sozinho, e o Naldo voa pro lado contrário: mande ele pela PORTA antes da música acabar."],
+	"janela": ["OLHO NA JANELA", "SEGURE o dedo pra abrir a cortina e leve o binóculo até quem tá FALANDO. Alguém olhou pra janela? SOLTE! O que você não ouvir, a Dona Cotinha inventa."],
+	"laco": ["LAÇO DO CÍCERO", "GIRE o dedo em círculo: quanto mais gira, mais longe o laço vai. SOLTE com o aro em cima da galinha e DESLIZE pra puxar. O Fiado não!"],
+	"passinho": ["PASSINHO DO RUBÃO", "O Rubão mostra os passos e você repete DE CABEÇA, na mesma ordem. Cada passo é um gesto: toque, deslize, esfregue ou segure."],
 	"tijolo": ["OBRA", "Toque na tela pra soltar o tijolo bem em cima da fiada de baixo."],
 	"truco": ["TRUCO", "Cada mão tem até 3 rodadas: a carta maior ganha, e quem fizer 2 leva o ponto. Ganhou as duas primeiras? Acabou, nem tem a 3ª. Mão boa, peça TRUCO; mão fraca, corra."],
 }
@@ -1672,8 +1695,8 @@ func _mg_primeira(mk: String) -> void:
 	v.add_theme_constant_override("separation", 8); root.add_child(v)
 	var a := UiTheme.label("PRIMEIRA VEZ", 15, UiTheme.YELLOW, 3)
 	var b := UiTheme.label(String(info[0]), 22, UiTheme.CREAM, 4)
-	var c := UiTheme.label(String(info[1]), 17, UiTheme.CREAM, 4); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var d := UiTheme.label("Hoje tá mais fácil, pra pegar o jeito. Toque pra começar.", 15, UiTheme.GREEN, 4); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var c := UiTheme.label(Pc.como(mk, String(info[1])), 17, UiTheme.CREAM, 4); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var d := UiTheme.label(Pc.t("Hoje tá mais fácil, pra pegar o jeito. Toque pra começar."), 15, UiTheme.GREEN, 4); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for x in [a, b, c, d]: v.add_child(x)
 	root.modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(root, "modulate:a", 1.0, 0.3)

@@ -86,7 +86,7 @@ func _ready() -> void:
 	_bfala(FALAS[0])
 
 func _hand() -> float: return float(GS.f("mg_handicap", 0.0))
-func _avisa(t: String, c: Color, d := 2.2) -> void: _msg = t; _msg_cor = c; _msg_t = -d
+func _avisa(t: String, c: Color, d := 2.2) -> void: _msg = Pc.t(t); _msg_cor = c; _msg_t = -d
 func _bfala(t: String) -> void: b_fala = t; b_fala_t = 0.0
 func _estoura(txt: String, x: float, y: float, fs: int, cor: Color, dur := 0.9) -> void:
 	_est.append({"txt": txt, "p": Vector2(x, y), "fs": fs, "cor": cor, "t": 0.0, "dur": dur})
@@ -461,6 +461,7 @@ func _etiqueta(c: Vector2, t: String, cor: Color) -> void:
 	draw_string(_font, Vector2(c.x - w / 2, c.y + 5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cor)
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))

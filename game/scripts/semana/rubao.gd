@@ -147,9 +147,8 @@ static func rubao(S, M) -> void:
 
 static func _danca(S, M) -> void:
 	var me: String = GS.current
-	var est := String(ESTILO[musica_do_dia()])
 	var asp: String = {"adilson": "paquera", "tonhao": "marra", "osvaldo": "resenha"}[me]
-	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/danca.gd").new(me, GS.attr(me, asp), "rubao", est))
+	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/passinho.gd").new(me))
 	Sfx.music(musica_do_dia())
 	if r.get("win", false):
 		GS.setf("rubao_amigo", true)
@@ -158,7 +157,7 @@ static func _danca(S, M) -> void:
 		GS.achieve("Parça do passinho")
 	else:
 		await diz(M, "errou")
-		await M.desfecho("Passinho reprovado", "Você dançou no tempo de outra música. O Rubão balançou a cabeça devagar, como quem vê um filho perdido, e voltou pro passinho dele sem dizer nada. Só o \"tchau brigadu\".", {asp: 4, "moral": -2})
+		await M.desfecho("Passinho reprovado", "Você limpou o vidro na hora de pisar na barata. O Rubão balançou a cabeça devagar, como quem vê um filho perdido, e voltou pro passinho dele sem dizer nada. Só o \"tchau brigadu\".", {asp: 4, "moral": -2})
 
 static func _encara(S, M) -> void:
 	var me: String = GS.current

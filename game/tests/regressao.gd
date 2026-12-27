@@ -511,6 +511,23 @@ func _ready() -> void:
 		if modo == "joga": ok(vs.rodada >= 3, "vassourada: quem se posiciona expulsa o Naldo")
 		else: ok(vs.rodada == 0, "vassourada: parado perde")
 		vs.queue_free()
+	# Cotinha, Cícero e Rubão (27/12): sempre terminam, parado perde e quem joga ganha
+	for nm in ["janela", "laco", "passinho"]:
+		for modo in ["parado", "joga", "joga", "joga"]:
+			var nv3 = load("res://scripts/minigames/%s.gd" % nm).new(); nv3.autoplay = modo == "joga"
+			var res3 := []; nv3.finished.connect(func(r): res3.append(r))
+			add_child(nv3); nv3.size = Vector2(844, 390); var g3 := 0
+			while not nv3.done and g3 < 18000: nv3._process(1.0 / 60.0); g3 += 1
+			print("  ", nm, " ", modo, ": ", res3, " em ", g3 / 60.0, " s")
+			ok(nv3.done, nm + " sempre termina")
+			if not res3.is_empty(): ok(bool(res3[0].get("win", false)) == (modo == "joga"), "%s %s: resultado certo" % [nm, modo])
+			nv3.queue_free()
+	# todo minigame do cartão PRIMEIRA VEZ tem texto de PC
+	for mk in load("res://scripts/main.gd").MG_PRIMEIRA:
+		var tx3 := String(Pc.COMO.get(mk, load("res://scripts/main.gd").MG_PRIMEIRA[mk][1])).to_lower()
+		if not Pc.COMO.has(mk): ok(not ("dedo" in tx3 or "polegar" in tx3 or "deslize" in tx3), "versão PC: instrução de %s sem falar de dedo (%s)" % [mk, tx3])
+	# narrador: texto da virada igual à gravação
+	for kp in story_pontes(): ok(Sfx.vox_do_texto("narrador", kp) != "", "narrador tem a voz da virada: " + kp.left(40))
 	# dedo que nunca sai da tela continua mandando nas viagens 2 e 3 (achado do revisor)
 	var eqd = load("res://scripts/minigames/equilibra.gd").new([1, 2, 3])
 	add_child(eqd); eqd.size = Vector2(780, 360)
@@ -593,3 +610,5 @@ class _FalsoMain extends RefCounted:
 	var sessao := 0
 	var _mostrando_nivel := false
 	var _niveis := []
+
+func story_pontes() -> Array: return load("res://scripts/semana/semana.gd").PONTES.values()

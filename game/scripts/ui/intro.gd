@@ -42,7 +42,7 @@ func _ready() -> void:
 	arc.add_child(_vp)
 	_still = _full(AV_STILL); _still.visible = false
 	_text = _full(AV_TEXT); _text.modulate.a = 0.0
-	_hint = UiTheme.label("toque para pular", 10, Color(1, 1, 1, 0.55), 2)
+	_hint = UiTheme.label(Pc.t("toque para pular"), 10, Color(1, 1, 1, 0.55), 2)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
 	_hint.visible = false
 	add_child(_hint)
@@ -66,7 +66,7 @@ func _full(path: String) -> TextureRect:
 
 func _tap_screen() -> void:
 	_stage = "tap"
-	var l := UiTheme.label("TOQUE PARA COMEÇAR", 20, UiTheme.CREAM, 3)
+	var l := UiTheme.label(Pc.t("TOQUE PARA COMEÇAR"), 20, UiTheme.CREAM, 3)
 	l.name = "tap"
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

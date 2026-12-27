@@ -278,7 +278,7 @@ func _cena_monta(W: float, H: float) -> void:
 	elif fase == "monta":
 		var pul := fmod(_t * 1.4, 1.0)
 		draw_arc(hx, 26.0 + 14.0 * pul, 0, TAU, 32, Color(UiTheme.YELLOW, 1.0 - pul), 4.0, true); draw_circle(hx, 22, Color(UiTheme.YELLOW, 0.35))
-		_text("AI!" if queimou > 0.0 else "SEGURE", hx + Vector2(0, 6), 16, Color.WHITE)
+		_text("AI!" if queimou > 0.0 else "SEGURE", hx + Vector2(0, 6), 16, Color.WHITE); Pc.tecla(self, hx - Vector2(0, 46), "ESPAÇO")
 	# HUD
 	MgUi.faixa(self, 0, 32, W, 0.75)
 	var msg := "SEGURE a carcaça com um dedo" if not seg_e else ("ARRASTE a peça com o OUTRO dedo" if not arrasta else ("SOLTE!" if (perto() and reta()) else "Leve até o encaixe e solte quando ela ficar RETA"))
@@ -318,6 +318,7 @@ func _cena_teste(W: float, H: float) -> void:
 	MgUi.faixa(self, 0, 32, W, 0.75); var tt: String = "O FREGUÊS TESTA O APARELHO" if _passo < 2 else ("FUNCIONA!" if ds.is_empty() else "DEFEITO: " + String(PECAS[ds[0]]["d"])); _text(tt, Vector2(W / 2, 22), 18, UiTheme.YELLOW)
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))

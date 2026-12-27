@@ -56,6 +56,7 @@ func _passo(d: float) -> void:
 
 func _anda(d: float) -> void:
 	if autoplay: _auto()
+	_teclas(d)
 	prog = minf(1.0, prog + d / DUR)
 	while not ev.is_empty() and t >= float(ev[0]["em"]):
 		var e: Dictionary = ev.pop_front()
@@ -124,13 +125,11 @@ func _arrasta(id: int, p: Vector2) -> void:
 	var r: Array = _ref[id]; var n: float = clampf(float(r[2]) + (float(r[1]) - p.y) / 165.0, 0.0, 1.0); quer[int(r[0])] = n
 	if n == 0.0 or n == 1.0: r[1] = p.y; r[2] = n      # passou do limite: a mão volta na hora que o dedo volta
 func _solta(id: int, _p: Vector2) -> void: _ref.erase(id)
-func _tecla(k: int, on: bool) -> void:
-	if not on: return
-	match k:
-		KEY_W: quer[0] = minf(1.0, float(quer[0]) + 0.1)
-		KEY_S: quer[0] = maxf(0.0, float(quer[0]) - 0.1)
-		KEY_UP: quer[1] = minf(1.0, float(quer[1]) + 0.1)
-		KEY_DOWN: quer[1] = maxf(0.0, float(quer[1]) - 0.1)
+## Teclado: segurar move a mão sem parar (W/S a esquerda, setas a direita).
+func _teclas(d: float) -> void:
+	if autoplay: return
+	quer[0] = clampf(float(quer[0]) + 0.9 * d * (float(Input.is_physical_key_pressed(KEY_W)) - float(Input.is_physical_key_pressed(KEY_S))), 0.0, 1.0)
+	quer[1] = clampf(float(quer[1]) + 0.9 * d * (float(Input.is_physical_key_pressed(KEY_UP)) - float(Input.is_physical_key_pressed(KEY_DOWN))), 0.0, 1.0)
 
 # ------------------------------------------------------------ DESENHO
 func _esc() -> float: return size.x * 0.80 / 344.0

@@ -80,6 +80,7 @@ func open_title(start := false) -> void:
 		_btn(v, "Rádio do Boteco", open_radio, 150)
 		_btn(v, "Minigames (teste)", open_minis, 150)
 	_btn(v, "Créditos", open_credits, 150)
+	if Pc.on() and not OS.has_feature("web"): _btn(v, "Sair", func(): get_tree().quit(), 150)
 	var tag := UiTheme.label("DEMO" if GS.demo_jogo else "VERSÃO DE TESTE • protótipo", 9, Color(UiTheme.CREAM, 0.75), 3)
 	L.add_child(tag)
 	tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 6)
@@ -87,7 +88,7 @@ func open_title(start := false) -> void:
 	if start:
 		# tela de START: só a arte e "TOQUE PARA COMEÇAR"; o toque (ou qualquer tecla) abre o menu
 		v.visible = false; t3.visible = false; shade.visible = false
-		var go := UiTheme.label("TOQUE PARA COMEÇAR", 18, UiTheme.YELLOW, 4)
+		var go := UiTheme.label(Pc.t("TOQUE PARA COMEÇAR"), 18, UiTheme.YELLOW, 4)
 		go.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		go.anchor_left = 0.0; go.anchor_right = 1.0; go.anchor_top = 1.0; go.anchor_bottom = 1.0
 		go.offset_top = -64; go.offset_bottom = -30
@@ -165,6 +166,9 @@ func _minis() -> Array:
 	return [
 		["Espetinho: rouba com o Fiado", func(): return load(MG % "espetinho").new()],
 		["Espetinho: bico na brasa", func(): return load(MG % "brasa").new(8, 3)],
+		["Olho na janela (Cotinha)", func(): return load(MG % "janela").new()],
+		["Laço do Cícero", func(): return load(MG % "laco").new()],
+		["Passinho do Rubão", func(): return load(MG % "passinho").new("adilson")],
 		["Vassourada no Naldo", func(): return load(MG % "vassourada").new()],
 		["Cerveja na cabeça", func(): return load(MG % "equilibra").new()],
 		["Balcão do Osvaldo", func(): return load(MG % "balcao").new(3, 6)],
@@ -382,7 +386,7 @@ func _page_opcoes() -> Control:
 	var vx := CheckButton.new(); vx.text = "Vozes dos personagens"; vx.button_pressed = Sfx.voices_on
 	vx.toggled.connect(func(b): Sfx.voices_on = b); v.add_child(vx)
 	_radio_list(v)
-	_wl(v, "Controles: analógico à esquerda, AÇÃO à direita. Teclado: WASD/setas, E ou Espaço, B = bicicleta, Esc = pausa.", 11)
+	_wl(v, "Controles: WASD ou setas andam, E ou ESPAÇO fala, B bicicleta, ESC menu, F11 tela cheia." if Pc.on() else "Controles: analógico à esquerda, AÇÃO à direita. Teclado: WASD/setas, E ou Espaço, B = bicicleta, Esc = pausa.", 11)
 	_btn(v, "Reiniciar do começo", func(): _confirm("Apagar o progresso e recomeçar?", func(): GS.delete_save(); main.volta_titulo()), 220)
 	return r[0]
 

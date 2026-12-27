@@ -369,6 +369,8 @@ func _comecar_turno() -> void:
 	M.refresh_objective()
 	CARA.aviso()
 
+## O narrador conta a virada pra tarde (t) e pra noite (n) de cada dia. Texto igual à gravação (vox/narrador/pt_*).
+const PONTES := {"t2": "Terça à tarde. Enquanto o Adilson aprende o preço das coisas, o Tonhão ensaia a desculpa do dia. Ele tem três. Vai precisar de quatro.", "n2": "Cai a noite. Quem trabalhou bebe. Quem não trabalhou bebe fiado. O Seu Osvaldo levanta a porta do bar.", "t3": "Quarta à tarde. Na Oficina Deus Dará tem cinco carros esperando. O mais novo chegou em março. Não foi deste ano.", "n3": "Quarta à noite. O Beto passou na calçada e contou os passos da porta até o balcão. Ninguém mede o que não quer levar.", "t4": "Quinta à tarde. Sol na moleira, graxa no cotovelo. O Tonhão jura que hoje entrega um carro. Nem o carro acreditou.", "n4": "Quinta à noite. O sargento vem aí, o bar tá cheio, e todo mundo ali já deveu pensão, aluguel ou explicação.", "t5": "Sexta à tarde. Enterraram o devedor, mas o fiado ficou vivo. O Tonhão voltou pra oficina com terra na botina e sono.", "n5": "Sextou. O bairro inteiro tem sede e ninguém tem troco. O Seu Osvaldo apontou o lápis.", "t6": "Sábado à tarde. O Tonhão trabalha com um olho no motor e o outro na feijoada do bar. O motor percebeu.", "n6": "Sábado à noite. Amanhã o Beto vem buscar a chave do bar. Hoje ninguém fala nisso. Todo mundo dança olhando pra lata.", "t7": "Domingo à tarde. A lata tá com fome. O Tonhão abriu só meia porta da oficina, que é pra Deus não ver tudo.", "n7": "Domingo à noite. É agora. Uma lata, uma porta de ferro e um bairro inteiro fingindo que só veio tomar uma."}
 func _ponte(t: int) -> String:
 	var dia: String = DIAS.get(int(_f("dia")), "Dia")
 	var ult: String = _f("ponte", "")
@@ -377,10 +379,8 @@ func _ponte(t: int) -> String:
 			var l := "%s de manhã. Adilson acorda %s, com %s no bolso." % [dia, CA.onde_dorme(), GS.brl(GS.c("adilson")["money"])]
 			if _f("dr_pendente"): l += " O Del Rey amanheceu %s." % _f("dr_defeito")
 			return l
-		1:
-			return ("Enquanto o Adilson %s, " % ult if ult != "" else "Enquanto isso, ") + "na Oficina Deus Dará o Tonhão ensaia a desculpa do dia."
 		_:
-			return "Cai a noite. Quem trabalhou bebe. Quem não trabalhou bebe fiado. O Seu Osvaldo levanta a porta do bar."
+			return PONTES[("t" if t == 1 else "n") + str(clampi(int(_f("dia")), 2, 7))]
 
 func _abertura(t: int) -> void:
 	var d: int = _f("dia")
@@ -1392,6 +1392,9 @@ func _cotinha() -> void:
 			"Credo! O Genivaldo foi visto tomando ÁGUA. Deve tá doente.",
 			"Credo! O Tonhão entregou um carro no prazo. Ninguém acreditou, nem o dono."]
 		await M.say("cotinha", t[randi() % t.size()], "credo")
+	if DD.janela_pode():
+		var q: String = await _menu("cotinha", "Ela olhou pros dois lados e tirou um binóculo de dentro do vaso de planta.", [{"t": "Pegar o binóculo e espiar com ela", "id": "sim"}, {"t": "Ir embora antes que alguém veja", "id": "nao"}])
+		if q == "sim": await DD.janela(self, M)
 
 ## Quem também ouviu a rádio: o Brutão, namorado da Sandra, segurança de 1,98 m.
 func _fuga_brutao() -> void:

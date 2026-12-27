@@ -644,7 +644,7 @@ static func apagao_truco(S, M, valor: float) -> void:
 
 # ================================================================== DOPAMINA NOS MINIGAMES (sequência, bico do dia, prêmio surpresa, recorde do bairro)
 const MG_NOME := {"truco": "Truco", "sinuca": "Sinuca", "atendimento": "Balcão do bar", "conserto": "Conserto na oficina", "tijolo": "Obra do Vardeci",
-	"espetinho": "Espetinho", "danca": "Baile", "bingo": "Bingo da quermesse", "buzios": "Búzios", "penalti": "Pênalti", "goleiro": "Genivaldo no gol", "brasa": "Brasa", "lupa": "Lupa no Tico", "bancada": "Bancada do Beto", "moeda": "Dobro ou nada", "cobrador": "Fuga do carnê", "grau": "Grau com a marmita", "bandeja": "Bandeja do samba", "chorar": "Chorar a carta", "pneu": "Pneu na ladeira", "massa": "Massa na parede", "pensao": "Vira paisagem"}
+	"espetinho": "Espetinho", "danca": "Baile", "bingo": "Bingo da quermesse", "buzios": "Búzios", "penalti": "Pênalti", "goleiro": "Genivaldo no gol", "brasa": "Brasa", "lupa": "Lupa no Tico", "bancada": "Bancada do Beto", "moeda": "Dobro ou nada", "cobrador": "Fuga do carnê", "grau": "Grau com a marmita", "bandeja": "Bandeja do samba", "chorar": "Chorar a carta", "pneu": "Pneu na ladeira", "massa": "Massa na parede", "pensao": "Vira paisagem", "vassourada": "Vassourada", "janela": "Olho na janela", "laco": "Laço do Cícero", "passinho": "Passinho do Rubão"}
 const BICOS_DIA := ["atendimento", "conserto", "tijolo", "bingo", "sinuca", "truco"]
 const RECORDE_BAIRRO := {"penalti": ["o Nelsinho", 3], "goleiro": ["o Genivaldo sóbrio", 2], "bingo": ["a Dona Cotinha", 5], "buzios": ["o Padre Quirino", 2],
 	"conserto": ["o Tonhão de ressaca", 2], "tijolo": ["o Vardeci", 6], "atendimento": ["o Seu Osvaldo", 8]}

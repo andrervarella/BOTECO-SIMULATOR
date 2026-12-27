@@ -80,6 +80,7 @@ func _notification(w: int) -> void:
 
 # ------------------------------------------------------------ DESENHO
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))
@@ -89,7 +90,7 @@ func _quadro(n: String, i: int, lado: float, r: Rect2, mod := Color.WHITE) -> vo
 	draw_texture_rect_region(_tex[n], r, Rect2(i * lado, 0, lado, float((_tex[n] as Texture2D).get_height())), mod)
 
 func _topo(msg: String, cor := UiTheme.CREAM) -> void:
-	MgUi.faixa(self, 0, 32, size.x, 0.75); _text(msg, Vector2(size.x / 2, 22), MgUi.cabe(msg, size.x - 60, 17), cor)
+	msg = Pc.t(msg); MgUi.faixa(self, 0, 32, size.x, 0.75); _text(msg, Vector2(size.x / 2, 22), MgUi.cabe(msg, size.x - 60, 17), cor)
 
 ## Botão redondo de polegar (canto de baixo): anel, ícone opcional e nome.
 func _polegar(c: Vector2, r: float, cor: Color, nome: String, on: bool, icone: Texture2D = null) -> void:
@@ -100,6 +101,7 @@ func _polegar(c: Vector2, r: float, cor: Color, nome: String, on: bool, icone: T
 		var s := icone.get_size() * (k * 1.05 / float(maxi(icone.get_width(), icone.get_height())))
 		draw_texture_rect(icone, Rect2(c - s / 2.0 - Vector2(0, 7), s), false)
 	_text(nome, c + Vector2(0, k * 0.62 if icone else 6.0), MgUi.cabe(nome, k * 1.7, 16), Color.WHITE)
+	Pc.tecla(self, c - Vector2(0, k + 4.0), String(Pc.TECLA.get(nome, "")))
 
 func _barra(r: Rect2, v: float, cor: Color) -> void:
 	draw_rect(r.grow(3), Color("2a130a")); draw_rect(r, Color("4a3a30")); draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(v, 0, 1), r.size.y)), cor)

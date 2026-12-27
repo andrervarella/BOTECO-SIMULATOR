@@ -1,0 +1,215 @@
+extends "res://scripts/minigames/base_mg.gd"
+## OLHO NA JANELA (27/12/2026): a Dona Cotinha empresta o binóculo. SEGURE e siga quem está FALANDO pra ouvir o pedaço da fofoca;
+## quando alguém olhar pra janela, SOLTE que a cortina fecha. O que não deu pra ouvir, a Cotinha completa do jeito dela.
+## Uma novidade por rodada: parados; andando e desconfiados; andando rápido e desconfiados duas vezes.
+
+## [quem, quem, [verdade, invenção] x3] — qualquer mistura forma uma frase
+const CONVERSAS := [
+	["tonhao", "beto", [["O Tonhão vendeu", "O Tonhão enterrou"], ["três pneus carecas", "três padres carecas"], ["pra pagar o dentista.", "pra fugir com o circo."]]],
+	["firmino", "gumercindo", [["O Firmino perdeu", "O Firmino engoliu"], ["a chave de casa", "o radinho do vizinho"], ["na fila do postinho.", "no meio da missa."]]],
+	["naldo", "rosi", [["O Naldo escreveu", "O Naldo roubou"], ["uma música nova", "uma peruca usada"], ["pra ex do Adilson.", "pra revender na feira."]]],
+	["nelsinho", "dirceu", [["O Nelsinho alugou", "O Nelsinho sequestrou"], ["uma bicicleta", "uma bisavó"], ["até sexta-feira.", "até ela confessar."]]],
+	["genivaldo", "padre", [["O Genivaldo pediu", "O Genivaldo batizou"], ["um copo d'água", "um garrafão de pinga"], ["em nome da saúde.", "em nome da sogra."]]],
+	["expedito", "bira", [["O Expedito filmou", "O Expedito casou com"], ["a antena da rádio", "a sogra do Prefeito"], ["pra matéria das seis.", "pra não pagar aluguel."]]],
+]
+const V := {"oi": "Segura esse binóculo, meu filho. É pra ver passarinho. O passarinho tá ali, de boné, falando mal dos outros.", "viu": "Fecha, fecha, fecha! Rega a planta!",
+	"pego": "Eu tava só vendo se ia chover! Dentro da sua casa!", "ok": "Ai, que coisa boa! Digo... que coisa horrível!", "inv": "Essa parte eu não ouvi, mas eu completo. É experiência, meu filho.",
+	"fim_ok": "Fofoca completa, com começo, meio e vergonha! Vou ligar pra minha irmã.", "fim_ruim": "Ouviu pouco? Melhor. Sobra espaço pra minha criatividade."}
+const DUR := 4.0               # segundos de cada pedaço
+const RAIO := 58.0
+const PE := 318.0
+
+var fase := "oi"               # oi | espia | nota | fim
+var rod := 0
+var ped := 0
+var tp := 0.0
+var prog := 0.0
+var ouviu := []                # rodada -> [bool, bool, bool]
+var total := 0
+var pegos := 0
+var fala_i := 0                # quem fala agora: 0 ou 1
+var olha := -1.0               # >=0: alguém desconfiou (0-1 avisa, 1-2 encara)
+var _olhadas := 0
+var _castigo := 0.0
+var lente := Vector2(344, 230)
+var aberta := false
+var cort := 1.0
+var px := [270.0, 420.0]
+var _lista := []
+var _bgv: Vivo.Fundo
+var k := 1.0
+var off := Vector2.ZERO
+var _ho := 0.0
+
+func _abre() -> void:
+	_pega("janela", ["moldura"]); _tex["cot"] = load("res://assets/portraits/cotinha.png")
+	_lista = range(CONVERSAS.size()); _lista.shuffle()
+	_bgv = Vivo.fundo(self, load("res://assets/ui/minigames/calcada_bg.png"), "calcada")
+	_mede(); _c("oi")
+
+func _c(q: String, fura := true) -> void: _diz("cotinha", V[q], "jn_" + q, fura)
+func _mede() -> void:
+	k = maxf(size.x / 688.0, size.y / 384.0); off = Vector2((size.x - 688.0 * k) / 2.0, (size.y - 384.0 * k) / 2.0)
+func conversa() -> Array: return CONVERSAS[_lista[rod]]
+func precisa() -> float: return 1.45 + 0.35 * _hand()
+func _x(i: int) -> float: return px[i]
+func espiando() -> bool: return aberta and _castigo <= 0.0 and fase == "espia"
+
+func _passo(d: float) -> void:
+	_mede(); _castigo = maxf(0.0, _castigo - d); _ho += d
+	cort = move_toward(cort, 0.0 if (espiando() or fase == "nota" and false) else 1.0, d * 5.0)
+	if autoplay: _robo()
+	match fase:
+		"oi":
+			if t > 0.8 and (_calado() or aberta): _nova()
+		"espia": _espia(d)
+		"nota":
+			if t > 1.2 and (_calado() and t > 3.2 or autoplay):
+				rod += 1
+				if rod >= 3: _fecha()
+				else: _nova()
+		"fim":
+			if t > 1.5 and (_calado() or autoplay): _acaba({"win": total >= 6, "score": total, "pegos": pegos, "manchete": frase(2)})
+
+func _nova() -> void:
+	if aberta and not _calado(): Sfx.cala(); _voz_ate = 0.0; _bal.clear()      # abriu a cortina no meio da explicação: ela cala e o jogo começa limpo
+	fase = "espia"; t = 0.0; ped = 0; _olhadas = 0; ouviu.append([false, false, false]); px = [262.0, 428.0]; _pedaco()
+func _pedaco() -> void:
+	tp = 0.0; prog = 0.0; fala_i = ped % 2 if rod == 0 else (1 - fala_i if randf() < 0.7 else fala_i)
+
+func _espia(d: float) -> void:
+	# quem conversa também anda, da 2ª rodada em diante
+	var v: float = [0.0, 30.0, 52.0][rod]
+	if v > 0.0 and olha < 0.0:
+		px[0] = 262.0 + sin(_t * v / 60.0) * 60.0; px[1] = 428.0 + sin(_t * v / 47.0 + 1.3) * (60.0 if rod == 1 else 84.0)
+	if olha >= 0.0:
+		olha += d
+		if olha >= 1.0 and olha < 2.0 and espiando():
+			pegos += 1; prog = -9.0; _castigo = 0.9; olha = 2.0; Input.vibrate_handheld(90)
+			Sfx.play("meme_scratch", -4); _estoura("TE VI, COTINHA!", _pt(Vector2(344, 120)), 30, Color("ff5a3c"), 1.3); _c("pego")
+		if olha >= 2.0: olha = -1.0
+		return
+	tp += d
+	if _olhadas < rod and tp > 1.0 + 0.6 * float(ped) and ped >= _olhadas and randf() < d * 1.6:
+		olha = 0.0; _olhadas += 1; Sfx.play("ooh", -8); _estoura("!", _pt(Vector2(px[fala_i], 190)), 44, UiTheme.YELLOW, 0.9)
+		if rod == 1: _c("viu", false)
+		return
+	if espiando() and prog >= 0.0 and Vector2(lente.x - px[fala_i], (lente.y - 262.0) * 0.6).length() < RAIO:
+		var antes := prog; prog = minf(1.0, prog + d / precisa())
+		if antes < 1.0 and prog >= 1.0: Sfx.play("combo", -8); _estoura("OUVI!", _pt(Vector2(px[fala_i], 170)), 24, Color("2fb457"), 0.7)
+	if tp >= DUR or prog >= 1.0 and tp > 1.2:
+		var ok := prog >= 1.0; ouviu[rod][ped] = ok; total += 1 if ok else 0; ped += 1
+		if ped >= 3:
+			fase = "nota"; t = 0.0; Sfx.play("carta", -4); _c("ok" if false not in ouviu[rod] else "inv")
+		else: _pedaco()
+
+func frase(r: int) -> String:
+	if r >= ouviu.size(): return ""
+	var L := []
+	for i in 3: L.append(CONVERSAS[_lista[r]][2][i][0 if ouviu[r][i] else 1])
+	return " ".join(L)
+
+func _fecha() -> void:
+	fase = "fim"; t = 0.0; _est.clear()
+	Sfx.play("vitoria" if total >= 6 else "meme_trombone", -6); _c("fim_ok" if total >= 6 else "fim_ruim")
+
+func _robo() -> void:
+	aberta = olha < 0.0; lente = Vector2(px[fala_i], 262)
+func _leva(p: Vector2) -> void: lente = ((p - Vector2(0, 34)) - off) / k
+func _aperta(_id: int, p: Vector2) -> void:
+	aberta = true; _leva(p)
+	if fase == "nota" and t > 0.8: t = 9.0; _voz_ate = 0.0
+func _arrasta(_id: int, p: Vector2) -> void: _leva(p)
+func _solta(_id: int, _p: Vector2) -> void: aberta = not _dedos.is_empty()
+
+# ------------------------------------------------------------ DESENHO
+func _pt(p: Vector2) -> Vector2: return off + p * k
+
+func _draw() -> void:
+	var W := size.x; var H := size.y
+	_bgv.poe(off + Vector2(-52, 8) * k, k)
+	Vivo.passaros(self, k, off, _t, 48.0)
+	Vivo.passante(self, "uelinton", 300.0, 1.35, k, off, _t, 8.0, 44.0, 40.0, 660.0, Color(0.9, 0.9, 0.94))
+	Vivo.fiado(self, 332.0, 170.0, 520.0, 1.0, k, off, _t, 30.0)
+	if fase != "oi" and fase != "fim":
+		var c := conversa()
+		for i in 2: _pessoa(c[i], px[i], i)
+	# binóculo
+	if espiando():
+		var q := _pt(lente)
+		# só o contorno de fora das duas lentes, pra não riscar a cara de quem fala; o resto da rua escurece
+		var ab := acos(34.0 / 58.0); var cont := PackedVector2Array()
+		for i in 29: cont.append(q + (Vector2(34, 0) + Vector2.from_angle(lerpf(-(PI - ab), PI - ab, i / 28.0)) * 58.0) * k)
+		for i in 29: cont.append(q + (Vector2(-34, 0) + Vector2.from_angle(lerpf(ab, TAU - ab, i / 28.0)) * 58.0) * k)
+		cont.append(cont[0]); draw_polyline(cont, Color(0.06, 0.05, 0.05, 0.96), 9.0 * k, true)
+		for s: float in [-1.0, 1.0]: draw_arc(q + Vector2(34.0 * s, 0) * k, 51.0 * k, PI * 1.15, PI * 1.42, 14, Color(1, 1, 1, 0.55), 2.5 * k, true)
+	# cortina e janela
+	if cort > 0.01:
+		var lw := (lerpf(110.0, 306.0, cort)) * k
+		_pano(Rect2(_pt(Vector2(48, 28)), Vector2(lw, 326.0 * k)), 1.0); _pano(Rect2(_pt(Vector2(640, 28)) - Vector2(lw, 0), Vector2(lw, 326.0 * k)), -1.0)
+	draw_texture_rect(_tex["moldura"], Rect2(off, Vector2(688, 384) * k), false)
+	for i in 3:
+		var u := fposmod(_t * 0.4 + i / 3.0, 1.0); _text("z", _pt(Vector2(588 + 14 * u + i * 3, 318 - 34 * u)), int((10 + 7 * u) * k), Color(1, 1, 1, 1.0 - u))
+	if fase == "nota": _bilhete(W, H)
+	# a Cotinha ali do lado, falando
+	var fala := Sfx.voice.playing and not _calado(); var b := (absf(sin(_t * 11.0)) * 5.0 if fala else 1.5 + 1.5 * sin(_t * 2.2)); var s := minf(H * 0.34, 132.0)
+	draw_texture_rect(_tex["cot"], Rect2(W - s - 6, H - s + b, s, s - b), false)
+	_fala_em("cotinha", Vector2(W - s * 0.55, H - s - 2), 175.0 if fase == "espia" else 250.0, 0, Color("a03a6a"))
+	_por_cima()
+	var msg := "SEGURE e bote o binóculo em quem tá FALANDO"
+	var cor := UiTheme.CREAM
+	if olha >= 0.0: msg = "OLHOU PRA CÁ! SOLTE!"; cor = Color("ff7a5a") if int(_t * 8.0) % 2 == 0 else UiTheme.YELLOW
+	elif fase == "nota": msg = "O que a Cotinha vai contar por aí:"; cor = UiTheme.YELLOW
+	elif fase == "fim": msg = "Pedaços ouvidos: %d de 9" % total; cor = UiTheme.YELLOW
+	elif _castigo > 0.0: msg = "Disfarça..."
+	_topo(msg, cor)
+	if fase in ["espia", "nota"]:
+		for i in 9:
+			var r := i / 3; var j := i % 3; var ja: bool = r < rod or r == rod and (j < ped or fase == "nota"); var ok: bool = ja and r < ouviu.size() and ouviu[r][j]
+			var c2 := Vector2(18 + i * 15 + r * 8, 46); draw_circle(c2, 6.5, Color("2a130a")); draw_circle(c2, 5.0, Color("2fb457") if ok else (Color("c8442a") if ja else Color(1, 1, 1, 0.35)))
+
+## Cortina de renda: pregas que respiram, bordado repetido e barrado. A rua aparece só de leve por trás.
+func _pano(r: Rect2, lado: float) -> void:
+	var px2 := 2.0 * k; var n := int(r.size.x / (px2 * 2.0)); var lg := r.size.x / maxf(1.0, n)
+	for i in n:
+		var u := (i + 0.5) / n; var pr := 0.5 + 0.5 * sin(u * 34.0 + lado * 1.3 + 0.5 * sin(_t * 0.9 + u * 5.0))
+		var x := r.position.x + i * lg; draw_rect(Rect2(x, r.position.y, lg + 0.6, r.size.y), Color(lerpf(0.60, 0.95, pr), lerpf(0.57, 0.92, pr), lerpf(0.56, 0.87, pr), 0.95))
+	var passo := 22.0 * k; var cor := Color(0.44, 0.40, 0.42, 0.42)
+	for j in int(r.size.y / passo):
+		for i in int(r.size.x / passo):
+			var c := r.position + Vector2((i + (0.5 if j % 2 == 0 else 0.9)) * passo, (j + 0.5) * passo)
+			if c.x > r.end.x - 5.0 * k: continue
+			for d: Vector2 in [Vector2(0, -2), Vector2(2, 0), Vector2(0, 2), Vector2(-2, 0)]: draw_rect(Rect2(c + d * px2 - Vector2(px2, px2) / 2.0, Vector2(px2, px2)), cor)
+	var by := r.end.y - 26.0 * k; draw_rect(Rect2(r.position.x, by, r.size.x, px2), cor); draw_rect(Rect2(r.position.x, by + 6.0 * k, r.size.x, px2), cor)
+	for i in int(r.size.x / (12.0 * k)): draw_rect(Rect2(r.position.x + (i * 12.0 + 4.0) * k, by + 12.0 * k, 4.0 * k, 4.0 * k), cor)
+	var borda := r.end.x if lado > 0.0 else r.position.x; draw_rect(Rect2(borda - (px2 if lado > 0.0 else 0.0), r.position.y, px2, r.size.y), Color(0.35, 0.31, 0.33, 0.8))
+
+func _pessoa(pid: String, x: float, i: int) -> void:
+	var tex := Vivo.tx("res://assets/chars/%s.png" % pid); var esc := 1.75 * k; var fala := fala_i == i and fase == "espia"
+	var row := 1 if i == 0 else 3
+	if olha >= 0.0 and i == fala_i: row = 0
+	var col := (1 + int(_t * 7.0) % 4) if rod > 0 and olha < 0.0 and fase == "espia" else 0
+	var bob := absf(sin(_t * 10.0)) * 2.4 if fala and olha < 0.0 else (0.8 + 0.8 * sin(_t * 2.6 + i))
+	var p := _pt(Vector2(x, PE)); Vivo.elipse(self, p, 15.0 * esc, 4.0 * esc)
+	draw_texture_rect_region(tex, Rect2(p.x - 32.0 * esc, p.y - 63.0 * esc + bob * k, 64.0 * esc, 64.0 * esc - bob * k), Rect2(col * 64, row * 64, 64, 64))
+	if fala and olha < 0.0:
+		var txt: String = conversa()[2][ped][0]; var n := int(txt.length() * clampf(prog, 0.0, 1.0))
+		var s: String = txt.substr(0, n) + ("" if n >= txt.length() else ("..." if int(_t * 3.0) % 2 == 0 else ".."))
+		if cort < 0.5 or prog > 0.0: MgUi.balao(self, _pt(Vector2(x, PE - 112.0)), s, 220.0, 16, 0, 1.0, Color("2f78a8") if i == 0 else Color("c8692a"))
+		else: MgUi.balao(self, _pt(Vector2(x, PE - 112.0)), "psiu psiu", 160.0, 16)
+	elif olha >= 1.0 and i == fala_i:
+		for s2: float in [-1.0, 1.0]:      # olhar de quem percebeu
+			var o := p + Vector2(5.0 * s2, -47.0) * esc; draw_circle(o, 4.4 * k, Color(1, 0.95, 0.6, 0.85)); draw_circle(o, 1.8 * k, Color(0.5, 0.05, 0.05))
+
+func _bilhete(W: float, H: float) -> void:
+	var pop := clampf(t / 0.18, 0.0, 1.0); var r := Rect2(W * 0.5 - 235, H * 0.24, 470, 150)
+	draw_set_transform(r.get_center() * (1.0 - pop), 0, Vector2(pop, pop))
+	draw_rect(Rect2(r.position + Vector2(5, 7), r.size), Color(0, 0, 0, 0.4)); draw_rect(r, Color("fff3c4")); draw_rect(r, Color("5a3a1a"), false, 3.0)
+	for i in 4: draw_line(r.position + Vector2(14, 40 + i * 32), r.position + Vector2(r.size.x - 14, 40 + i * 32), Color(0.4, 0.6, 0.85, 0.5), 1.5)
+	var f := ThemeDB.fallback_font
+	for i in 3:
+		if t < 0.3 + i * 0.5 and not autoplay: break
+		var ok: bool = ouviu[rod][i]; var s: String = conversa()[2][i][0 if ok else 1]; var y := r.position.y + 35 + i * 32
+		draw_string(f, Vector2(r.position.x + 22, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("22334a") if ok else Color("c0281a"))
+		if not ok: draw_string(f, Vector2(r.position.x + 30 + f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x, y), "(ela acha)", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.75, 0.16, 0.1, 0.8))
+	draw_set_transform(Vector2.ZERO)

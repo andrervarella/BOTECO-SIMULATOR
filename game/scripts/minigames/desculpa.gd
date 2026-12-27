@@ -350,6 +350,7 @@ func _hud(W: float, H: float) -> void:
 		_text("ENXUGA O SUOR! Toque na gota antes que ele veja.", Vector2(W / 2, H - 14), 17, Color("aee4ff"))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))

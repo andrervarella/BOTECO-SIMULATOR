@@ -56,7 +56,17 @@
   "Uai... cê escondeu bem demais da conta. Toma, sô. Dói, mas toma.": "cc_ganhou",
   "Ô meu fio, essa cara sua entrega mais que motoboy.": "cc_perdeu",
   "Correu? Eu tava com um quatro, sô. Um quatro!": "cc_correu",
-  "Uai! E eu que já toquei o dono do bairro pra fora do bar com o chinelo!": "ng_f1"
+  "Uai! E eu que já toquei o dono do bairro pra fora do bar com o chinelo!": "ng_f1",
+  "Osvaldo, eu pedi uma gelada e veio um copo de espuma. Num tô reclamando não, sô. Só tô informando.": "f28_00",
+  "Num olha pra mim, Osvaldo. Eu pago à vista, uai. A vista cansada, mas à vista.": "f28_01",
+  "Valendo o Del Rey?! Aceito, sô! Faz vinte anos que eu num dirijo e quero começar com um trem que num é meu.": "f28_02",
+  "Sorte de principiante... e de divorciado, uai. É o único sortudo que existe.": "f28_03",
+  "E domingo o Del Rey é meu, uai! Vou na missa buzinando.": "f28_04",
+  "Toma a bobina, sô. Ganhou, levou. Palavra de véio.": "f28_05",
+  "...Ah, toma essa bobina também. Teu desespero me deu pena. Eu tô velho, não tô morto, mas também não sou ruim.": "f28_06",
+  "Inscrição é dez real, sô. Sem dez real cê assiste em pé, que cadeira é pra jogador.": "f28_07",
+  "Visionário, sô? Ele prometeu poste e entregou foi o retrato do poste!": "f28_08",
+  "Sem um trocado não tem graça, sô. Volta quando tiver o que perder.": "f28_09"
  },
  "genivaldo": {
   "Hic! Vou te contar uma que ninguém sabe... naquela mesma noite o Beto apostou a mesma Brasília com o Firmino. E perdeu. E nunca entregou. A Brasília tá lá na garagem dele até hoje, coberta com lona.": "n21_01",
@@ -97,7 +107,10 @@
   "Ô, piazada do capeta! Eu conheço o pai de vocês!": "cm09",
   "Errou! Eu desviei sem querer, daí.": "cm10",
   "Brigado, piá... amanhã eu pago tudo.": "cm11",
-  "Só um golinho, Osvaldo... é pra equilibrar o peso.": "cp_geni"
+  "Só um golinho, Osvaldo... é pra equilibrar o peso.": "cp_geni",
+  "Tá bom... vinte. Era do gás. O gás espera. Você não.": "f28_00",
+  "Que música linda... toma trinta. Era do aluguel. Vale a pena.": "f28_01",
+  "Ô Adilson... o Tonhão é bom mecânico. O problema é que ele é melhor ainda contando desculpa.": "f28_02"
  },
  "uelinton": {
   "ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na segunda e te alugou. Tô fazendo entrega A PÉ desde segunda! Perdi quatro quilos e dois clientes!": "n21_01",
@@ -146,7 +159,11 @@
   "Pendura essa, véio, que sexta eu recebo. De quem, eu inda não sei.": "bc_fiado",
   "Bom dia, doutor. O relatório do mês tá aqui, com cheirinho de linguiça... Ôrra! Que cê tá olhando, véio? Tava falando sozinho, porra!": "ng_b1",
   "Eu... eu sou só o administrador, porra! O dono não gosta de aparecer!": "ng_b2",
-  "Doutor Fiado, perdoa! Eu ia contar! Eu juro pela minha caminhonete que eu ia contar!": "ng_b3"
+  "Doutor Fiado, perdoa! Eu ia contar! Eu juro pela minha caminhonete que eu ia contar!": "ng_b3",
+  "E que BUM foi aquele agora há pouco? Tu tá consertando carro ou fazendo bomba?": "f28_00",
+  "Amanhã eu volto. E volto com advogado. Que é meu cunhado, mas é advogado.": "f28_01",
+  "Esqueceu?! ...Pelo menos é sincero. Vai, faz. Tô olhando.": "f28_02",
+  "Tá roncando mais que o Osvaldo depois do almoço... mas anda. Trinta e cinco e olhe lá.": "f28_03"
  },
  "osvaldo": {
   "Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?": "n21_01",
@@ -178,7 +195,8 @@
   "Tá cheio, sim. Meio cheio. Depende do otimismo do freguês.": "cp_meio",
   "Isso aqui é bandeja com cheiro de chope. Vou cobrar pelo cheiro.": "cp_ruim",
   "Beto, antes de contar a lata: no papel... esse bar é de quem?": "ng_o1",
-  "Trinta anos pagando aluguel pro Beto. E o dono dormindo no meu tapete!": "ng_o2"
+  "Trinta anos pagando aluguel pro Beto. E o dono dormindo no meu tapete!": "ng_o2",
+  "Então é isso. Que o Beto conte devagar.": "f28_00"
  },
  "tonhao": {
   "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01",
@@ -244,7 +262,10 @@
   "Esse estepe já foi do meu pai. E já era careca na época.": "pn_estepe",
   "Aperta bem! Da última vez a roda chegou antes do dono.": "pn_aperta",
   "Prontinho! Se balançar, é que o carro tá feliz.": "pn_ok",
-  "A roda! Segura a roda! Ela tá indo pra casa da Dona Cotinha!": "pn_roda"
+  "A roda! Segura a roda! Ela tá indo pra casa da Dona Cotinha!": "pn_roda",
+  "Teu carro? Tá no pátio do guincho, meu rei. Pela primeira vez a culpa não é minha.": "f28_00",
+  "Deixa lá. É o único lugar do bairro onde ninguém mexe nele.": "f28_01",
+  "Ventilador de Del Rey, meu rei! Refresca, faz barulho e vaza óleo. Completo!": "mu"
  },
  "nelsinho": {
   "PROCURA-SE BILHETE DO AVESTRUZ! Recompensa: amizade eterna!": "n21_04",
@@ -284,7 +305,15 @@
   "Aí sim, mermão. Tu é brabo no balcão, rapá.": "bc_bom",
   "Ih, rapá... esse caô aqui eu não engulo não, mermão.": "bc_ruim",
   "Coé, sangue bom! Vi que tu ganhou um trocado. Bora no dobro ou nada? Só tu, eu e a moeda.": "dn_chama",
-  "Ô, Adilson, que cartinha feia, hein, rapá!": "cc_nel"
+  "Ô, Adilson, que cartinha feia, hein, rapá!": "cc_nel",
+  "Ô, mermão! Tua mala tá aberta ali, rapá. O cachorro já tá voltando.": "f28_00",
+  "Vinte agora. O resto... quando o rolo render.": "f28_01",
+  "Relógio original. Original do Paraguai, mas original. Vale a conta toda.": "f28_02",
+  "...Sessenta e dois. Exatos. Achei na rua. Juro.": "f28_03",
+  "Mas pra aprender a respeitar, vai com o pneu meio murcho. Calibra quando tiver dinheiro.": "f28_04",
+  "Tu tá doido? Tua chave abre um carro que nem anda! Vou pendurar no retrovisor da bike, isso sim.": "f28_05",
+  "Pega a magrela e some, vai. Antes que eu me arrependa.": "f28_06",
+  "Caiu do caminhão, rapá. Com nota, com controle e com o caminhão andando.": "mu"
  },
  "naldo": {
   "Tonhão, meu irmão: a caixa liga, mas só pega rádio evangélica. Dá um jeito? Eu pago em show.": "n21_01",
@@ -296,10 +325,16 @@
   "Uma pinga, uai. Pra limpar a garganta e sujar o juízo.": "bc_pinga",
   "Uma cerveja chorando, sô. Que nem eu, toda segunda-feira.": "bc_cerveja",
   "Uma cerveja e uma pinga, uai. Uma pra cada ex. E ainda ficou faltando.": "bc_dupla",
-  "Nó, Osvaldo! Isso aqui me traiu mais que a Creusa, sô!": "bc_ruim"
+  "Nó, Osvaldo! Isso aqui me traiu mais que a Creusa, sô!": "bc_ruim",
+  "Boa noite, minha gente! Hoje o pagode é beneficente: cada garfada salva um copo americano!": "f28_00",
+  "Ingresso é dez conto, meu bem. Flashback não é casa da mãe Joana. Vai fazer um bico e volta!": "f28_01",
+  "Larga essa sofrência, povo! Hoje é FLASHBACK! Afasta as mesas que a pista é nossa!": "f28_02"
  },
  "tico": {
-  "Tonhão, dá uma revisada nessa caixa? Vou vender pro Naldo por oitenta. Procedência? Caiu do caminhão. O caminhão era o Adilson.": "n21_01"
+  "Tonhão, dá uma revisada nessa caixa? Vou vender pro Naldo por oitenta. Procedência? Caiu do caminhão. O caminhão era o Adilson.": "n21_01",
+  "Tu gosta de me humilhar, né, mano?": "f28_00",
+  "Meio pastel?! Mordido?! Tá me achando com cara de quê, mano?": "f28_01",
+  "...Dez. Tá. DEZ. Vou chorar no ônibus, cachorro. Mas é nós.": "f28_02"
  },
  "padre": {
   "Tonhão, meu filho: o liquidificador da paróquia tá possuído, uai. Gira sozinho, de madrugada, e só pra trás.": "n21_01",
@@ -309,13 +344,22 @@
   "Me vê uma água benta, sô. Daquela de quarenta graus.": "bc_pinga",
   "Uma coxinha e uma pinguinha, meu filho. Uma pro corpo, outra pro sermão.": "bc_dupla",
   "Milagre, meu filho! O Osvaldo acertou o pedido!": "bc_bom",
-  "Meu filho, isso aqui é penitência. E olha que hoje eu nem pequei.": "bc_ruim"
+  "Meu filho, isso aqui é penitência. E olha que hoje eu nem pequei.": "bc_ruim",
+  "Vocês acusaram inocente por causa de vassoura. Eu vim só abençoar. De longe.": "fl28_10"
  },
  "cotinha": {
   "Tonhão, você que é mecânico entende de remendo. Isso aqui no meu bolo foi remendado? Credo, tem pão de forma no recheio!": "n21_01",
   "Seu Osvaldo! Eu exijo justiça!": "n21_02",
   "É pro rapaz que entregou meu bolo inteiro. Inteiro! Hoje em dia ninguém entrega nada inteiro.": "fl_1",
-  "Eu ia dar dez reais. Aí eu lembrei do pão de forma. Boa noite.": "fl_2"
+  "Eu ia dar dez reais. Aí eu lembrei do pão de forma. Boa noite.": "fl_2",
+  "Essa luzinha é do Natal de noventa e oito. Metade acende. A outra metade sabe segredo demais.": "mu",
+  "Segura esse binóculo, meu filho. É pra ver passarinho. O passarinho tá ali, de boné, falando mal dos outros.": "jn_oi",
+  "Fecha, fecha, fecha! Rega a planta!": "jn_viu",
+  "Eu tava só vendo se ia chover! Dentro da sua casa!": "jn_pego",
+  "Ai, que coisa boa! Digo... que coisa horrível!": "jn_ok",
+  "Essa parte eu não ouvi, mas eu completo. É experiência, meu filho.": "jn_inv",
+  "Fofoca completa, com começo, meio e vergonha! Vou ligar pra minha irmã.": "jn_fim_ok",
+  "Ouviu pouco? Melhor. Sobra espaço pra minha criatividade.": "jn_fim_ruim"
  },
  "gumercindo": {
   "Mas bah, tchê! Repete isso aqui fora, vivente, que eu te ensino o que é um bagual!": "n21_01",
@@ -347,7 +391,13 @@
   "Uma loira gelada e um espetinho, vivente! Que homem vazio não para em pé, bah!": "bc_dupla",
   "Barbaridade, vivente! Meu cavalo recusava isso aqui!": "bc_ruim",
   "Que demora, tchê! Meu cavalo já foi embora sozinho!": "bc_fora",
-  "Bah, mas tá macanudo, tchê. Nem parece que foi tu.": "bc_bom"
+  "Bah, mas tá macanudo, tchê. Nem parece que foi tu.": "bc_bom",
+  "Primeiro mandamento do bagual: carro e mulher, nunca deixa na mão de outro por mais de seis meses.": "f28_00",
+  "Pois então. Eu disse que era mandamento, não disse que tu ia cumprir.": "f28_01",
+  "Vai com Deus, guri. E vai de bicicleta, que Deus anda devagar.": "f28_02",
+  "Baile sem entrada, tchê? Cinco pila. Nem gaúcho dança de graça.": "f28_03",
+  "Te prepara, vivente. A Dona Zuleide dança desde antes de inventarem o vaneirão. E ela não solta.": "f28_04",
+  "Bah, o bairro inteiro viu o Tonhão consertar um carro. Isso merece registro e cinco pila, tchê.": "fl28_13"
  },
  "adilson": {
   "E isso funciona, Seu Gumercindo?": "n23_02",
@@ -375,7 +425,8 @@
   "Tonhão... por que o meu escapamento engoliu o chapéu do Nelsinho?": "dj_chapeu",
   "Geladeira?! Eu não tenho nem água gelada!": "cb_corre",
   "Ai, minha canela!": "cb_canela",
-  "Desculpa, dona! É emergência financeira!": "cb_dona"
+  "Desculpa, dona! É emergência financeira!": "cb_dona",
+  "Tonhão, o Del Rey tá no pátio do guincho. Me ajuda a tirar ele de lá.": "f28_00"
  },
  "narrador": {
   "Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",
@@ -419,10 +470,26 @@
   "O Fiado tá sentado na porta do bar, de peito estufado, olhando a rua inteira. Parece fiscal.": "cp5",
   "O Fiado saiu com um espetinho na boca. O Cícero viu tudo e nem correu atrás.": "cp6",
   "O bairro inteiro era do Fiado. O aluguel caiu pra um espetinho por mês, mal passado. O Seu Osvaldo tirou a placa de proibido cachorro. E o Beto agora leva o patrão pra passear duas vezes por dia, com saquinho.": "cp7",
-  "O Osvaldo paga o aluguel em dia pela primeira vez em trinta anos: um espetinho, toda sexta, direto na boca do dono. O dono confere cheirando.": "cp8"
+  "O Osvaldo paga o aluguel em dia pela primeira vez em trinta anos: um espetinho, toda sexta, direto na boca do dono. O dono confere cheirando.": "cp8",
+  "Terça à tarde. Enquanto o Adilson aprende o preço das coisas, o Tonhão ensaia a desculpa do dia. Ele tem três. Vai precisar de quatro.": "pt_t2",
+  "Cai a noite. Quem trabalhou bebe. Quem não trabalhou bebe fiado. O Seu Osvaldo levanta a porta do bar.": "pt_n2",
+  "Quarta à tarde. Na Oficina Deus Dará tem cinco carros esperando. O mais novo chegou em março. Não foi deste ano.": "pt_t3",
+  "Quarta à noite. O Beto passou na calçada e contou os passos da porta até o balcão. Ninguém mede o que não quer levar.": "pt_n3",
+  "Quinta à tarde. Sol na moleira, graxa no cotovelo. O Tonhão jura que hoje entrega um carro. Nem o carro acreditou.": "pt_t4",
+  "Quinta à noite. O sargento vem aí, o bar tá cheio, e todo mundo ali já deveu pensão, aluguel ou explicação.": "pt_n4",
+  "Sexta à tarde. Enterraram o devedor, mas o fiado ficou vivo. O Tonhão voltou pra oficina com terra na botina e sono.": "pt_t5",
+  "Sextou. O bairro inteiro tem sede e ninguém tem troco. O Seu Osvaldo apontou o lápis.": "pt_n5",
+  "Sábado à tarde. O Tonhão trabalha com um olho no motor e o outro na feijoada do bar. O motor percebeu.": "pt_t6",
+  "Sábado à noite. Amanhã o Beto vem buscar a chave do bar. Hoje ninguém fala nisso. Todo mundo dança olhando pra lata.": "pt_n6",
+  "Domingo à tarde. A lata tá com fome. O Tonhão abriu só meia porta da oficina, que é pra Deus não ver tudo.": "pt_t7",
+  "Domingo à noite. É agora. Uma lata, uma porta de ferro e um bairro inteiro fingindo que só veio tomar uma.": "pt_n7",
+  "Adilson saiu bufando. Agora o problema é seu. E tem cliente chegando.": "pt_d1",
+  "Tonhão entrou no seu bar com cara de quem vai pedir. Mas antes, fregueses com sede.": "pt_d2",
+  "Sete e meia da noite. Você volta ao bar para cobrar o Tonhão. E acha todo mundo junto.": "pt_d3"
  },
  "dico": {
-  "Égua, Osvaldo! Tu tá me devendo um pão com mortadela, macho. Vim cobrar.": "vl_zizico"
+  "Égua, Osvaldo! Tu tá me devendo um pão com mortadela, macho. Vim cobrar.": "vl_zizico",
+  "Égua! Seis balas! Isso aqui é moeda forte. Chega aqui, que quem compra fiado conta a vida toda...": "f28_00"
  },
  "expedito": {
   "Secretário! O povo quer saber: cadê o metrô? A Dona Cotinha já comprou o bilhete!": "vl_metro",
@@ -437,7 +504,9 @@
   "Dona Cotinha, a senhora é testemunha! Ele correu ou não correu?": "cb_le2",
   "O juro tá correndo mais que ele, minha gente!": "cb_le3",
   "Pegamos! Adilson, fala aqui pro povo: vai ser no Pix ou na vergonha?": "cb_pega",
-  "Cortamos... a transmissão... O repórter... precisa... de água.": "cb_cansa"
+  "Cortamos... a transmissão... O repórter... precisa... de água.": "cb_cansa",
+  "Rapaz, o bairro tá tão parado que hoje eu vou entrevistar o Fiado.": "f28_00",
+  "PARA TUDO! O Zé Maria?! O homem que zoa o bairro inteiro?! Atenção, bairro... o feitiço virou contra o feiticeiro! Toma, cachê de furo!": "f28_01"
  },
  "lourival": {
   "Bah, eu procurei a noite inteira quem fez aquele golaço. Tu tava lá, tchê. Me diz o nome do guri!": "vl_craque",
@@ -446,10 +515,17 @@
   "Uma cerveja e um espeto, tchê! Esquema com dois atacante!": "bc_dupla",
   "Golaço, tchê! Contigo no meio de campo, nós era campeão!": "bc_bom",
   "Cartão vermelho! Isso aí é jogada de várzea, guri!": "bc_ruim",
-  "Perna de pau até no balcão! Tô fora, tchê!": "bc_fora"
+  "Perna de pau até no balcão! Tô fora, tchê!": "bc_fora",
+  "Uma bola redonda! Faz trinta anos que eu não vejo uma. Guarda longe do Fiado.": "f28_00",
+  "Sem dinheiro? Então a gente joga com a de sempre: a de capotão remendada com fita isolante.": "f28_01",
+  "Prometer churrasco sem dinheiro? Isso é coisa do Prefeito. Aqui não.": "f28_02",
+  "...Rapaz. Nunca ninguém tinha pensado nisso. Vamo tentar.": "f28_03",
+  "Tá de gracinha? Vai aquecer! Dez voltas no campo! No campo, não, no bairro!": "f28_04"
  },
  "prefeito": {
-  "Meu povo! Eu soube que a prefeitura tem conta neste bar. Vim usar!": "vl_contapref"
+  "Meu povo! Eu soube que a prefeitura tem conta neste bar. Vim usar!": "vl_contapref",
+  "EMENDA?! Falou a palavra mágica, maninho! Emenda eu sei fazer! Chama o rapaz da câmera! A gente não veio pra ajudar, a gente veio pra filmar!": "f28_00",
+  "FOTO, maninho? Falou a minha língua! Programa 'Minha Telha, Minha Vida'! Só tem uma condiçãozinha...": "f28_01"
  },
  "jurema": {
   "Oxe! É TU que tá com a minha bicicreta? Vôte! Eu nem SEI andar de bicicreta, hômi! Aquele meu genro é um cabra safado, um sem-vergonha da molesta!": "vl_jurema"
@@ -461,7 +537,12 @@
   "E atenção pra hora certa: hora da pinga! Uma dose, meu amigo.": "bc_pinga",
   "Uma cerveja e uma pinga, num oferecimento do meu fígado!": "bc_dupla",
   "Sucesso absoluto! Essa vai pro topo da parada, Osvaldo!": "bc_bom",
-  "Caiu o sinal, Osvaldo! Isso aqui saiu do ar faz tempo!": "bc_ruim"
+  "Caiu o sinal, Osvaldo! Isso aqui saiu do ar faz tempo!": "bc_ruim",
+  "Dona mãe do Adilson, ele tá vivo! Magro, mas vivo!": "f28_00",
+  "Sem inscrição não entra, meu ouvinte. A Bira FM vive de amor, mas o gerador vive de gasolina.": "f28_01",
+  "Atenção, bairro! Uma dedicatória do Adilson... ex-Del Rey, ex-marido, ex-tudo... pra Sandra Furacão: 'te espero no flashback'. Que lindo. Que triste. Que lindo.": "f28_02",
+  "Fofoca velha não dá audiência! Traz coisa nova!": "f28_03",
+  "Meu ouvinte, essa jukebox só toca sofrência. A ficha entra, a lágrima sai.": "mu"
  },
  "vardeci": {
   "Patrão! O sinhô chegô cedo. Nóis tamém chegamo. Nas rede.": "vd_1",
@@ -513,10 +594,22 @@
   "Os servente foi buscá os cimento na segunda-fera. De qual ano, nóis num perguntô.": "desc12",
   "Fartô água, fartô luz e fartô vergonha. As duas primera já vortô.": "desc13",
   "Cinco hora, patrão! As cuié caiu das mão sozinha. Nóis nem percebe, é os corpo que sabe.": "desc14",
-  "Se nóis terminá as obra, o sinhô num vorta mais. Nóis vai ficá cum sodade.": "desc15"
+  "Se nóis terminá as obra, o sinhô num vorta mais. Nóis vai ficá cum sodade.": "desc15",
+  "As obra já foi entregada, patrão. Agora é só manutenção. Já cumeçô a caí os reboco, mas é normar, é as casa respirano.": "f28_00",
+  "Materiar é materiar, patrão. O que vale é as intenção.": "f28_01",
+  "Pega as cuié e assenta aí. Nóis supervéisiona daqui da rede, que é onde os mestre fica.": "f28_02",
+  "Bão sirviço! As outra metade é as comissão do mestre. O mestre é eu.": "f28_03",
+  "Brigado, patrão! Nóis vai nas loja agora. Pó dexá que nóis sabe certim o que é pra mim comprá. Mais ou menas.": "f28_04",
+  "Caprichemo nas letra, patrão! Os erro é de propósito, que é pra chamar as atenção.": "mu"
  },
  "rubao": {
-  "É nóis. Toma pra lata. Tchau brigadu.": "fl_1"
+  "É nóis. Toma pra lata. Tchau brigadu.": "fl_1",
+  "Limpa o vidro!": "ps_m0",
+  "Puxa a cueca!": "ps_m1",
+  "Pisa na barata!": "ps_m2",
+  "Segura o ônibus!": "ps_m3",
+  "Catou a moeda!": "ps_m4",
+  "Agora é a sequência proibida, piá. Tchau brigadu.": "ps_dupla"
  },
  "jurandir": {
   "Uma pinguinha, patrão. E guarda a garrafa pra mim, que vale dez centavo.": "bc_pinga",
@@ -554,10 +647,31 @@
  },
  "cicero": {
   "Robano? Robano nada, visse! Esse aí só leva o que é dele. Todo dia, seis da tarde em ponto, desde o tempo de painho.": "ng_c1",
-  "Ele nunca robou espetinho, papai! Ele cobrava ALUGUEL!": "ng_c2"
+  "Ele nunca robou espetinho, papai! Ele cobrava ALUGUEL!": "ng_c2",
+  "Óia, papai, a encomenda criou perna! Gira o braço e laça, que vaqueiro num corre atrás de galinha, visse!": "la_oi",
+  "Eita, laço bonito! No sertão isso dá casamento, papai!": "la_ok0",
+  "Chama! Vem pro pai, penosa!": "la_ok1",
+  "Laçou foi o vento, papai! E o vento num dá espeto!": "la_erro",
+  "Esse aí é o Fiado, hômi! Solta, que ele cobra multa!": "la_fiado",
+  "Valei-me! O bode do Prefeito! Esse puxa mais que imposto!": "la_bode",
+  "Tudo laçado! Hoje tem espeto diferenciado e história pra contar!": "la_fim_ok",
+  "Fugiu tudo, papai. Hoje o espeto é de pão. Pão diferenciado.": "la_fim_ruim"
  },
  "dirceu": {
   "Quarenta anos de cartório, eu vi cada coisa. A Dona Filomena era dona de tudo isso aqui. Morreu sem filho e deixou o bairro inteiro pro cachorro.": "ng_d1",
   "E cachorro tem filho, né? O filho teve filho. Esse caramelo aí é a quinta geração. Eu mesmo carimbei a patinha.": "ng_d2"
+ },
+ "nalva": {
+  "TONHÃO! Em casa a gente conversa. Conversa eu, você escuta.": "f28_00",
+  "TONHÃO! Cadê a mistura? Os meninos tão comendo arroz com Ki-Suco. O Wanderson já tá chamando o Ki-Suco de 'carne de uva'!": "li0",
+  "A Kellyane tá aqui do lado chorando. A excursão da escola pro zoológico é amanhã e custa vinte. Ela disse que se não for, vai morar com a tia em Cuiabá.": "li1",
+  "A diretora ligou. O Tonhão Júnior desmontou o ventilador da sala 'pra ver como funciona'. Igualzinho você. Vai lá buscar esse menino AGORA.": "li2",
+  "Os trigêmeos quebraram a janela do Seu Dirceu jogando bola. Ele tá aqui na porta dizendo que no tempo dele janela durava trinta anos. Qual dos três foi? NÃO SEI, TONHÃO, ELES SÃO IGUAIS!": "li3",
+  "Tonhão, que dia é hoje? Pensa bem antes de responder. Pensa MUITO bem. Eu tô com um bolo na mão, e bolo também voa.": "li4",
+  "É do cofrinho dos trigêmeos. Eles não sabem. E NINGUÉM aqui vai contar.": "fl28_11",
+  "Vim só ver se tem túnel aqui também, Tonhão.": "fl28_12"
+ },
+ "zemaria": {
+  "Ô, olha quem voltou! O que caiu ontem! Hoje tu tá mais esperto, é, meu fíi?": "f28_00"
  }
 }

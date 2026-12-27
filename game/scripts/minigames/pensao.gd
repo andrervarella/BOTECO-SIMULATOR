@@ -500,6 +500,7 @@ func _cartoes(W: float, H: float) -> void:
 			draw_string(_font, Vector2(r.position.x + 88.0 + (bw - 98.0 - w) / 2.0, r.get_center().y + 4.0 + 22.0 * (j - (ls.size() - 1) * 0.5)), ls[j], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("2a1a10"))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))

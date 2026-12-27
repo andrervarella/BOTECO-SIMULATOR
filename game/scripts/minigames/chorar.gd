@@ -124,7 +124,7 @@ func _solta(id: int, _p: Vector2) -> void:
 	if id == _dedo: _dedo = -99
 	if id == _dedo_t: _dedo_t = -99; tapa = false
 func _tecla(k: int, on: bool) -> void:
-	if k == KEY_A: tapa = on
+	if k in [KEY_A, KEY_SPACE]: tapa = on
 	elif k == KEY_D and on and not tapa: puxa = minf(ABRE_TUDO, puxa + 5.0)
 
 # ------------------------------------------------------------ DESENHO

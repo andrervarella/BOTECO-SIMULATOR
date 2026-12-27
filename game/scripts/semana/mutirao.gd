@@ -125,6 +125,7 @@ static func abre_quadro(S, M) -> void:
 	await M.mostra_mutirao()
 
 ## Os três cumpriram: o vizinho aparece com a melhoria.
+const ENTREGA := {"cotinha": "Essa luzinha é do Natal de noventa e oito. Metade acende. A outra metade sabe segredo demais.", "tonhao": "Ventilador de Del Rey, meu rei! Refresca, faz barulho e vaza óleo. Completo!", "nelsinho": "Caiu do caminhão, rapá. Com nota, com controle e com o caminhão andando.", "bira": "Meu ouvinte, essa jukebox só toca sofrência. A ficha entra, a lágrima sai.", "vardeci": "Caprichemo nas letra, patrão! Os erro é de propósito, que é pra chamar as atenção."}
 static func premio(S, M) -> void:
 	if hoje().is_empty() or feitos() < 3 or bool(hoje().get("premio", false)): return
 	var d := hoje(); d["premio"] = true; GS.setf("mut_hoje", d)
@@ -134,6 +135,7 @@ static func premio(S, M) -> void:
 	GS.setf("mut_melhorias", L)
 	if M.map_id == "bar": Maps.poe_melhorias(M.map_data["node"])
 	Sfx.play("vitoria", -3)
+	if ENTREGA.has(m[2]): await M.say(String(m[2]), String(ENTREGA[m[2]]))
 	await M.cartao_melhoria(m)
 	GS.mexe({"moral": 6}, "mutirão completo", "osvaldo")
 

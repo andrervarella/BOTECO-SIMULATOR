@@ -54,7 +54,7 @@ func _ready() -> void:
 	text_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	text_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(text_l)
-	hint_l = UiTheme.label("toque pra continuar  »", 13, UiTheme.YELLOW, 3)
+	hint_l = UiTheme.label(Pc.t("toque pra continuar  »"), 13, UiTheme.YELLOW, 3)
 	hint_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(hint_l)
 	# Retrato em moldura, saltando para fora da caixa (como foto de parede de bar).
@@ -212,7 +212,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		tap()
 
-## A caixa inteira deixa o toque passar: "toque pra continuar" vale em cima dela também (antes só valia fora).
+## A caixa inteira deixa o toque passar: Pc.t("toque pra continuar") vale em cima dela também (antes só valia fora).
 func _solta_toque(n: Node) -> void:
 	if n is Control and not (n is BaseButton): (n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for c in n.get_children(): _solta_toque(c)

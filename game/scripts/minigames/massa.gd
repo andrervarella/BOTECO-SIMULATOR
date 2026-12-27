@@ -122,6 +122,9 @@ func _bate(p: Vector2) -> void:
 	if cobertura() - antes > 0.055 and not _boa and jogadas > 3: _boa = _diz("vardeci", F_BOA[0], F_BOA[1], false)
 
 func _regua(d: float) -> void:
+	if not autoplay:      # teclado: S desce a ponta esquerda, seta pra baixo a direita
+		if Input.is_physical_key_pressed(KEY_S): mao[0] = minf(1.0, float(mao[0]) + d * 0.42)
+		if Input.is_physical_key_pressed(KEY_DOWN): mao[1] = minf(1.0, float(mao[1]) + d * 0.42)
 	if autoplay:
 		for i in 2: mao[i] = minf(1.0, float(mao[i]) + d * (0.4 + (0.1 * sin(_t * 3.0) if i == 0 else 0.0) * (2.0 - auto_mira)))
 	var m := (float(mao[0]) + float(mao[1])) / 2.0
@@ -148,9 +151,6 @@ func _solta(id: int, p: Vector2) -> void:
 func _tecla(k: int, on: bool) -> void:
 	if not on: return
 	if fase in ["abre", "joga"] and k == KEY_SPACE: _joga(Vector2(randf_range(-120, 120), randf_range(-90, -20)))
-	elif fase == "regua" and k in [KEY_DOWN, KEY_S]: for i in 2: mao[i] = minf(1.0, float(mao[i]) + 0.06)
-	elif fase == "regua" and k in [KEY_A, KEY_LEFT]: mao[0] = minf(1.0, float(mao[0]) + 0.06)
-	elif fase == "regua" and k in [KEY_D, KEY_RIGHT]: mao[1] = minf(1.0, float(mao[1]) + 0.06)
 
 func _linha(x: float) -> float:
 	var a := _area(); return a.position.y - 12.0 + lerpf(float(mao[0]), float(mao[1]), clampf((x - a.position.x) / a.size.x, 0, 1)) * (a.size.y + 24.0)

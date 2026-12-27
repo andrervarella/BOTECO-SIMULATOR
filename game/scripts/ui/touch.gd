@@ -37,7 +37,7 @@ func set_labels(a: String, b: String) -> void:
 		queue_redraw()
 
 func _input(event: InputEvent) -> void:
-	if not active or not visible:
+	if not active or not visible or Pc.on():      # no PC quem anda é o teclado
 		return
 	if event is InputEventScreenTouch:
 		_touch(event.index, event.position, event.pressed)
@@ -116,9 +116,21 @@ func _offset(pts: PackedVector2Array, o: Vector2) -> PackedVector2Array:
 	for q in pts: out.append(q + o)
 	return out
 
+## PC: em vez dos botões, as teclas que valem agora, no rodapé.
+func _teclas_pc() -> void:
+	var L := [["WASD", "ANDAR"], ["E", action_label]]
+	if aux_label != "": L.append(["B", aux_label])
+	L.append(["ESC", "MENU"]); var x := size.x - 12.0
+	for i in range(L.size() - 1, -1, -1):
+		var fs := 11; var wt := _font.get_string_size(L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x; var wk := maxf(20.0, _font.get_string_size(L[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10.0)
+		x -= wt; var y := size.y - 24.0; draw_string_outline(_font, Vector2(x, y + 14), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0.16, 0.05, 0.03, 0.95)); draw_string(_font, Vector2(x, y + 14), L[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.CREAM)
+		x -= wk + 5.0; draw_rect(Rect2(x - 1, y - 1, wk + 2, 22), Color("2a130a")); draw_rect(Rect2(x, y, wk, 17), Color("e9dcc0")); draw_rect(Rect2(x, y + 17, wk, 3), Color("a8895c"))
+		draw_string(_font, Vector2(x + (wk - _font.get_string_size(L[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x) / 2.0, y + 13), L[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("3a2012")); x -= 12.0
+
 func _draw() -> void:
 	if not active:
 		return
+	if Pc.on(): _teclas_pc(); return
 	# analógico: bolacha de chopp
 	var c := _base() if _stick_idx == -1 else _stick_center
 	var sc := PackedVector2Array()

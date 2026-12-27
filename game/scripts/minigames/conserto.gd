@@ -475,6 +475,7 @@ func _painel(W: float, H: float) -> void:
 	var re: String = {"porca": "SEGURA", "furos": "TAPA", "partida": "CHAVE"}[fase]
 	var rd: String = {"porca": "PUXA", "furos": "TAPA", "partida": "ACELERA"}[fase]
 	for q in [[pe, re], [pd, rd]]: MgUi._letra(self, UiTheme.title_font() if UiTheme.title_font() != null else _font, q[1], Vector2(q[0]) - Vector2((UiTheme.title_font() if UiTheme.title_font() != null else _font).get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x / 2.0, -6), 17, Color.WHITE, 1.0)
+	Pc.tecla(self, pe - Vector2(0, 58), "A"); Pc.tecla(self, pd - Vector2(0, 58), "L")
 	_girada = move_toward(_girada, 0.0, 0.08)
 
 func _medidor(x: float, y: float, w: float, v: float, a: float, b: float, nome: String, enche := -1.0) -> void:
@@ -492,6 +493,7 @@ func _medidor(x: float, y: float, w: float, v: float, a: float, b: float, nome: 
 	_text(nome, Vector2(x + w * 0.5, y + 14), 13, Color(1, 1, 1, 0.9))
 
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))

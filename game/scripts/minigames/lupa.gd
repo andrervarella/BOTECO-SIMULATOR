@@ -323,6 +323,7 @@ func _hud(W: float, H: float) -> void:
 		MgUi.cap(self, _bt_ap, 44.0, Color("c8321e") if ok else Color("7a5a4a"), _flash, fmod(_t * 1.4, 1.0) if ok else 0.0, "hand", "APONTAR")
 
 func _text(s: String, c: Vector2, fs: int, col: Color, meio := true, borda := true) -> void:
+	s = Pc.t(s)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if meio else 0.0
 	if borda: draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))
 	draw_string(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

@@ -258,10 +258,12 @@ func _draw() -> void:
 	MgUi.faixa(self, H - 42, 42, W, 0.6)
 	_text(msg, Vector2(W / 2, H - 18), 15, msg_col)
 	if fala_t < 3.4: MgUi.balao(self, _cab + Vector2(10, -34), fala, 220.0, 15, 0, clampf(fala_t / 0.16, 0.0, 1.0))
-	elif zoa != "" and fase != "mira": MgUi.balao(self, campo.p(Vector2(566, 190)), zoa, 200.0, 14)
+	# a torcida zoa junto, do lado contrário ao dele (antes esperava ele calar e a próxima cobrança chegava primeiro)
+	if zoa != "" and fase != "mira" and _pose_t > 0.7: MgUi.balao(self, campo.p(Vector2(120 if _cab.x > W * 0.5 else 566, 190)), zoa, 190.0, 15, 0, clampf((_pose_t - 0.7) / 0.16, 0.0, 1.0), Color("2f78a8"))
 
 var _cab := Vector2(400, 150)
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:
+	s = Pc.t(s)
 	fs = maxi(fs, 13)
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string_outline(_font, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.8))

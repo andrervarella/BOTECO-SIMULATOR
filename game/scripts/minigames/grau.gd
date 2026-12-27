@@ -165,4 +165,5 @@ func _draw() -> void:
 	var c := Vector2(W - 60, H - 60); _polegar(c, 46, Color("a8261c"), "GRAU", segura)
 	for f: Array in [[0.0, BOM.x, Color(UiTheme.YELLOW, 0.8)], [BOM.x, BOM.y, UiTheme.GREEN], [BOM.y, CAI, UiTheme.RED]]: draw_arc(c, 58, PI + deg_to_rad(float(f[0]) * 1.18), PI + deg_to_rad(float(f[1]) * 1.18), 16, f[2], 9.0)
 	var pa := Vector2.from_angle(PI + deg_to_rad(clampf(ang, 0, CAI) * 1.18)); draw_line(c + pa * 50, c + pa * 72, Color.WHITE, 5.0, true)
+	Pc.tecla(self, c + Vector2(-86, 34), "ESPAÇO")
 	_polegar(Vector2(56, H - 54), 42, Color("2f78a8"), "BUZINA", _buz > 0.2)

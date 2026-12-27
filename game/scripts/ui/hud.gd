@@ -258,6 +258,7 @@ func voa_moedas() -> void:
 var _recent := {}
 var mudo := false   # enquanto o cartão de desfecho já mostra os pontos, o aviso não repete
 func _toast(text: String, kind: String) -> void:
+	text = Pc.t(text)
 	if mudo and kind != "money" and kind != "achv": return
 	var now := Time.get_ticks_msec()
 	if _recent.get(text, 0) > now - 800:
