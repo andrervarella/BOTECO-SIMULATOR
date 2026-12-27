@@ -1,6 +1,6 @@
 # Capas da Steam — BOTECO SIMULATOR
 
-**Pedido do dono (26/12/2026, vale para todos os jogos da AV Games):** deixar pronto tudo o que a Steam pede de imagem, para na hora de publicar só subir. Status: **PENDENTE** (ainda não gerado).
+**Pedido do dono (26/12/2026, vale para todos os jogos da AV Games):** deixar pronto tudo o que a Steam pede de imagem, para na hora de publicar só subir. Status: **MONTADO em 27/12/2026**, aguardando aprovação do dono (`steam/FINAL/` e `steam/ENTREGAS.md`).
 
 ## Método: arte em CAMADAS (para não refazer tudo a cada tamanho)
 O ChatGPT não gera nos tamanhos exatos da Steam. Então:

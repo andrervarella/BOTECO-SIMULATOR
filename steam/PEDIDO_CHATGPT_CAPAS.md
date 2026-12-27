@@ -2,7 +2,7 @@
 
 Repositório `andrervarella/BOTECO-SIMULATOR`, branch `prototype/vertical-slice`. Especificação completa: `steam/CAPAS_STEAM.md`.
 
-**Status: PENDENTE.**
+**Status: ENTREGUE em 27/12/2026** (5 camadas recebidas e aproveitadas).
 
 ## Prompt curto que o André cola no ChatGPT
 ```
