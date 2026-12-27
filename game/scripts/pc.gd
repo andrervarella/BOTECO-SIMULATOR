@@ -10,6 +10,12 @@ static func on() -> bool:
 		if "--celular" in OS.get_cmdline_user_args(): _on = 0
 	return _on == 1
 
+## ?robo=1 (só na web): o jogo se joga sozinho, no ritmo normal, pra tirar foto e filmar.
+static var _foto := -1
+static func foto() -> bool:
+	if _foto < 0: _foto = 1 if OS.has_feature("web") and String(JavaScriptBridge.eval("location.search")).contains("robo=1") else 0
+	return _foto == 1
+
 ## Frases que mudam inteiras (as de dois dedos viram teclas).
 const FRASE := {
 	"PASSO NOVO: DESLIZE O DEDO E GIRE!": "PASSO NOVO: ARRASTE O MOUSE PRO LADO E GIRE!", "PASSO NOVO: OS DOIS POLEGARES JUNTOS!": "PASSO NOVO: AS DUAS SETAS JUNTAS!",
@@ -22,6 +28,8 @@ const FRASE := {
 	"GIRE O DEDO EM CÍRCULO e SOLTE com o aro em cima do bicho": "GIRE O MOUSE (botão apertado) ou SEGURE ESPAÇO, e SOLTE em cima do bicho", "DESLIZE RÁPIDO PRA PUXAR!": "ARRASTE ou bata ESPAÇO pra PUXAR!",
 	"Ande com o dedo na esquerda. Perto das coisas, aperte o botão da direita.": "Ande com WASD ou as setas. Perto das coisas, aperte E ou ENTER.", "Corre atrás dele! O dedo na esquerda anda.": "Corre atrás dele! WASD ou as setas andam.",
 	"Toque no lado do sapato quando ele encostar no tablado!": "Aperte a SETA do lado do sapato quando ele encostar no tablado!",
+	"ele corre pro seu dedo  •  solte no esconderijo": "ele corre pra onde você clicar  •  solte no esconderijo", "TOQUE PRA SOLTAR O TIJOLO": "CLIQUE PRA SOLTAR O TIJOLO",
+	"ARRASTE pra correr. Jogue o Naldo pela PORTA!": "SETAS ou mouse pra correr. Jogue o Naldo pela PORTA!",
 	"ESFREGUE pros lados": "SETAS: esquerda e direita", "DESLIZE pra cima": "SETA pra cima", "DESLIZE pra baixo": "SETA pra baixo", "SEGURE parado": "SEGURE ESPAÇO", "TOQUE": "ESPAÇO",
 }
 ## Tecla de cada botão redondo que no celular é de polegar.

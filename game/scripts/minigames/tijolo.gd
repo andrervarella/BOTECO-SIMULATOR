@@ -67,7 +67,7 @@ func _ready() -> void:
 	_tij = load("res://assets/ui/minigames/tijolo.png")
 	rows = [{"x": 0.22, "w": 0.56}]          # a fiada que já tava lá
 	_novo()
-	msg = "Bate os dedo nas tela que os tijolo cai, patrão! Mira bem nos meio."; Sfx.say("vardeci", "tj_oi")
+	msg = "Crica nos mause que os tijolo cai, patrão! Mira bem nos meio." if Pc.on() else "Bate os dedo nas tela que os tijolo cai, patrão! Mira bem nos meio."; Sfx.say("vardeci", "tj_oi_pc" if Pc.on() else "tj_oi")
 
 func _novo() -> void:
 	t = randf() * 2.0
@@ -152,12 +152,12 @@ func _soltar() -> void:
 	if rows.size() - 1 >= TOTAL or caidos >= 3:
 		done = true
 		var assentados := rows.size() - 1
-		if not autoplay: await get_tree().create_timer(0.9).timeout
+		if not autoplay or Pc.foto(): await get_tree().create_timer(0.9).timeout
 		var ff: Array = FALA_FIM[2 if caidos >= 3 else (0 if bons >= 4 else 1)]
 		msg = ff[0]; _msg_t = 0.0; _vd.sente("susto" if caidos >= 3 else ("ri" if bons >= 4 else "fala")); Sfx.say("vardeci", ff[1])
 		await get_tree().create_timer(0.3).timeout
 		var esp := 0.0
-		while Sfx.voice.playing and esp < 5.0 and not autoplay: await get_tree().process_frame; esp += get_process_delta_time()
+		while Sfx.voice.playing and esp < 5.0 and (not autoplay or Pc.foto()): await get_tree().process_frame; esp += get_process_delta_time()
 		await get_tree().create_timer(0.4).timeout
 		finished.emit({"score": assentados, "bons": bons, "caidos": caidos, "prumo": cur_w / 0.56})
 

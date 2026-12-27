@@ -17,6 +17,8 @@ const K := 1.5
 static func R(x: float, y: float) -> Vector2: return Vector2(x * K, y * K)
 
 # =============================================================== OBJETIVOS
+const BALCAO_PC := "Hora do balcão: clique no isopor ou na pinga, arraste o mouse pra baixo pra virar a garrafa e solte na linha verde. Depois arraste o copo até o freguês que pediu."      # gravação própria (narrador/pc_balcao)
+
 func chapter_title() -> String:
 	var s := GS.step
 	if s == "semana": return "A Semana no Bairro"
@@ -921,7 +923,7 @@ func _to_osvaldo() -> void:
 	M.refresh_objective()
 
 func _atender() -> void:
-	await M.narrate("Hora do balcão: toque no isopor ou na pinga, ARRASTE o dedo pra baixo pra virar a garrafa e solte na linha verde. Depois arraste o copo até o freguês que pediu.")
+	await M.narrate(BALCAO_PC if Pc.on() else "Hora do balcão: toque no isopor ou na pinga, ARRASTE o dedo pra baixo pra virar a garrafa e solte na linha verde. Depois arraste o copo até o freguês que pediu.")
 	var r: Dictionary = await M.run_minigame(Balcao.new(GS.attr("osvaldo", "paciencia"), 4, false, "", ["cerveja", "pinga"]))
 	GS.add_money(r["money"], "osvaldo", "no caixa")
 	GS.add_xp(8 * r["ok"], "atendimento %d/%d" % [r["ok"], r["total"]], "osvaldo")

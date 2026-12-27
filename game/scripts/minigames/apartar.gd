@@ -404,6 +404,7 @@ func _hud(W: float, H: float) -> void:
 	_text("BRIGÔMETRO", Vector2(bx - 62, 38), 14, UiTheme.CREAM)
 	_text("%ds" % int(ceil(maxf(0.0, tempo))), Vector2(bx + bw + 32, 39), 18, UiTheme.CREAM if tempo > 10.0 else UiTheme.RED.lightened(0.3))
 	if _t - _dica_t < 3.2 or done:
+		_dica = Pc.t(_dica)
 		var fs := MgUi.cabe(_dica, W - 260, 17)
 		var w := _font.get_string_size(_dica, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var st := StyleBoxFlat.new(); st.bg_color = Color(0.12, 0.07, 0.04, 0.88); st.set_corner_radius_all(12); st.border_color = UiTheme.YELLOW; st.set_border_width_all(2)

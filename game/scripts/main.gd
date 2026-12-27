@@ -1626,7 +1626,7 @@ func run_minigame(mg: Control) -> Dictionary:
 	state = "busy"
 	touch.release_all()
 	touch.hide()
-	if auto or demo:
+	if auto or demo or Pc.foto():
 		mg.set("autoplay", true)
 	# curva de dificuldade: cada vez que joga o mesmo minigame fica um pouco mais difícil (até 4 vezes)
 	var mk: String = str(mg.get_script().resource_path).get_file().get_basename()

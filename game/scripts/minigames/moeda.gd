@@ -69,7 +69,7 @@ func _vai(f: String) -> void: fase = f; t = 0.0
 func _diz(k: String) -> void:
 	var a: Array = F[k]; var cam := "res://assets/audio/vox/nelsinho/%s.ogg" % a[1]; var dur := 1.8
 	if ResourceLoader.exists(cam): dur = (load(cam) as AudioStream).get_length()
-	if autoplay: dur = 0.1
+	if autoplay and not Pc.foto(): dur = 0.1
 	else: Sfx.say("nelsinho", a[1])
 	_voz_ate = _t + dur + 0.1; _bal = [a[0], _t, _t + dur + 0.3]
 func _calado() -> bool: return _t >= _voz_ate

@@ -485,7 +485,11 @@
   "Domingo à noite. É agora. Uma lata, uma porta de ferro e um bairro inteiro fingindo que só veio tomar uma.": "pt_n7",
   "Adilson saiu bufando. Agora o problema é seu. E tem cliente chegando.": "pt_d1",
   "Tonhão entrou no seu bar com cara de quem vai pedir. Mas antes, fregueses com sede.": "pt_d2",
-  "Sete e meia da noite. Você volta ao bar para cobrar o Tonhão. E acha todo mundo junto.": "pt_d3"
+  "Sete e meia da noite. Você volta ao bar para cobrar o Tonhão. E acha todo mundo junto.": "pt_d3",
+  "O Adilson saiu bufando. E lá vem outro freguês com outro carro atrasado.": "pt_dj1",
+  "Quatro da tarde. O Tonhão te chamou da porta da oficina. Ele tá sorrindo. Isso nunca é bom.": "pt_dj2",
+  "Fim de tarde na oficina. Uma bobina feita de aspirador, fita isolante e fé.": "pt_dj3",
+  "Hora do balcão: clique no isopor ou na pinga, arraste o mouse pra baixo pra virar a garrafa e solte na linha verde. Depois arraste o copo até o freguês que pediu.": "pc_balcao"
  },
  "dico": {
   "Égua, Osvaldo! Tu tá me devendo um pão com mortadela, macho. Vim cobrar.": "vl_zizico",
@@ -600,7 +604,8 @@
   "Pega as cuié e assenta aí. Nóis supervéisiona daqui da rede, que é onde os mestre fica.": "f28_02",
   "Bão sirviço! As outra metade é as comissão do mestre. O mestre é eu.": "f28_03",
   "Brigado, patrão! Nóis vai nas loja agora. Pó dexá que nóis sabe certim o que é pra mim comprá. Mais ou menas.": "f28_04",
-  "Caprichemo nas letra, patrão! Os erro é de propósito, que é pra chamar as atenção.": "mu"
+  "Caprichemo nas letra, patrão! Os erro é de propósito, que é pra chamar as atenção.": "mu",
+  "Crica nos mause que os tijolo cai, patrão! Mira bem nos meio.": "tj_oi_pc"
  },
  "rubao": {
   "É nóis. Toma pra lata. Tchau brigadu.": "fl_1",

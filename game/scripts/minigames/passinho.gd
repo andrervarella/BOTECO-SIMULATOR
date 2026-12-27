@@ -156,7 +156,7 @@ func _draw() -> void:
 	if fase == "vez" and rod < 2:      # cola com os gestos só no começo
 		var S: Array = SABE[rod]
 		for j in S.size():
-			var x := W / 2.0 + (j - (S.size() - 1) / 2.0) * 190.0; MgUi.faixa(self, H - 30, 0, 0); _text("%s = %s" % [PASSO[S[j]][0].trim_suffix("!"), PASSO[S[j]][1]], Vector2(x, H - 10), 13, COR[S[j]].lightened(0.35))
+			var x := W / 2.0 + (j - (S.size() - 1) / 2.0) * 190.0; MgUi.faixa(self, H - 30, 0, 0); _text("%s = %s" % [PASSO[S[j]][0].trim_suffix("!"), Pc.t(PASSO[S[j]][1])], Vector2(x, H - 10), 13, COR[S[j]].lightened(0.35))
 
 func _tampa(c: Vector2, on: bool) -> void:
 	draw_circle(c, 10, Color("2a130a")); draw_circle(c, 8, Color("e0452f") if on else Color(0.3, 0.27, 0.25)); draw_arc(c, 5, PI, PI * 1.6, 8, Color(1, 1, 1, 0.6), 2.0, true)

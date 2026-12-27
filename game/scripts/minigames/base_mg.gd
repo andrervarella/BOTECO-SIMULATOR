@@ -41,7 +41,7 @@ func _diz(quem: String, txt: String, voz: String, fura := true) -> bool:
 	if not fura and not _calado(): return false
 	var dur := 1.6 + txt.length() * 0.02; var cam := "res://assets/audio/vox/%s/%s.ogg" % [quem, voz]
 	if ResourceLoader.exists(cam): dur = (load(cam) as AudioStream).get_length()
-	if autoplay: dur = 0.1
+	if autoplay and not Pc.foto(): dur = 0.1
 	else: Sfx.say(quem, voz)
 	_voz_ate = _t + dur + 0.15; _bal = {quem: [txt, _t, _t + dur + 0.35]}
 	return true

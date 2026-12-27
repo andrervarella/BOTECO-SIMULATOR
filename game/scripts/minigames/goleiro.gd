@@ -70,7 +70,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if ResourceLoader.exists(GENI): _gk = load(GENI)
 	_diz(FALA_ANTES[0]); _iant = 1
-	_proximo(3.9 if not autoplay else 1.3)
+	_proximo(3.9 if not autoplay or Pc.foto() else 1.3)
 
 func _diz(f: Array) -> void:
 	fala = f[0]; fala_t = 0.0; Sfx.say("genivaldo", f[1])
@@ -159,7 +159,7 @@ func _chegou() -> void:
 		await get_tree().create_timer(2.5).timeout
 		finished.emit({"defesas": defesas, "win": defesas >= 3, "score": defesas})
 		return
-	_proximo(1.25 if autoplay else 3.0)
+	_proximo(1.25 if autoplay and not Pc.foto() else 3.0)
 
 func _gui_input(e: InputEvent) -> void:
 	if (e is InputEventMouseButton and e.pressed) or (e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0) or e is InputEventScreenDrag or (e is InputEventScreenTouch and e.pressed):
