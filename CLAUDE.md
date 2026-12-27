@@ -13,5 +13,8 @@
 - Priorize uma demo testável em Android/celular via Web, quando exportação e hospedagem forem viáveis; entregue build ou projeto executável com instruções se houver impedimento. Registre testes reais. Preferir branch prototype/vertical-slice, código em game/ e preservar documentos e imagens do main.
 
 
+## Pedidos pendentes do dono (26/12/2026)
+Ler e aplicar `pedidos-do-dono/2026-12-26_ideias_gamedev_juan.md` (itens PENDENTES, marcar FEITO ao terminar). Capas da Steam em camadas: `steam/CAPAS_STEAM.md` (o ChatGPT gera as camadas; esta conversa monta as 10 imagens).
+
 ## Aprendizados de game dev (ler antes de trabalhar)
 Antes de mexer neste jogo, ler `aprendizados/RECOMENDACOES-DESTE-JOGO.md` (o que aplicar aqui, em ordem de prioridade) e `aprendizados/APRENDIZADOS-GAME-DEV.md` (base completa de 20/12/2026: sensação de jogo, design, pixel art, chefes, recompensas, método com IA e venda). Aplicar uma recomendação por entrega, testada no Android, e registrar no arquivo de decisões do jogo o que foi aplicado ou por que não.
