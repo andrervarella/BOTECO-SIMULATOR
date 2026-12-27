@@ -71,7 +71,7 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # zizico     (NÃO SALVA: limite 30/30 de vozes) André aprovou a "voz 2" = amostra egE7hXPipCI1Lvk0QO1a. Fala "égua, macho". Salvar assim que liberar 1 vaga.
 # zizico(dico) egE7hXPipCI1Lvk0QO1a  Zizico da Vendinha, paraense "égua, macho" — APROVADA 19/12 (voz 2). 12 falas em vox/dico.
 # padre      2y5hHWD0YPBCjyoLY9Wi  Padre Quirino, orador mineiro — APROVADA 19/12 (voz 1). 6 falas em vox/padre.
-# zuleide    uD94QtBQGZaUnQnxtxe6  Dona Zuleide, benzedeira baiana calma — APROVADA 19/12 (voz 1). 11 falas em vox/zuleide.
+# zuleide    (VOZ APAGADA pelo André em 27/12/2026, não existe mais no ElevenLabs; ver o fim deste arquivo) era uD94QtBQGZaUnQnxtxe6  Dona Zuleide, benzedeira baiana calma — APROVADA 19/12 (voz 1). 11 falas em vox/zuleide.
 # lourival   x6w1dEURwrE6u0S0lxdr  Seu Lourival, técnico gaúcho rouco — APROVADA 19/12 (voz 2). 8 falas em vox/lourival.
 # uelinton   (aguardando) 1ª rodada reprovada: tem que ser mais fina e irritante. 2ª rodada: FthtvlhbRBQ66ZEjwvL9 | ctJYP2p6cghY9dCC0bK2 | ItpEmPmTzbLC2tXmfyyu
 #   uelinton 3ª rodada (mais fina ainda): ua51mWAdplAOTWaxjihn | r9lmEsd96cgeEIJPpXqk | LBtuz0CuV7W2ihqJHHBZ
@@ -144,3 +144,8 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # 25/12 noite, lote de dedo: expedito cb_*, adilson cb_*, uelinton gr_*, osvaldo cp_*, genivaldo cp_geni, firmino cc_*, nelsinho cc_nel, vardeci ma_* (jeito 2), tonhao pn_*. Vozes aprovadas, eleven_v4; tom medido, não ouvido. Gritos saem mais agudos (pn_macaco, pn_roda).
 
 # 27/12: vardeci tj_perf3-6, tj_ok3-6, tj_caiu3-6, tj_papo0-7, tj_fim0-2, tj_oi, ma_jan0-3, desc8-15; final secreto ng_* (narrador, beto, cicero, dirceu, osvaldo, firmino), cp0-8 e sinais de fofoca fv*/ff* (narrador). eleven_v4, texto puro, vozes aprovadas, corte pelos tempos de palavra. Tom medido, não ouvido.
+
+# ===== 27/12/2026: DONA ZULEIDE SEM VOZ =====
+# O André apagou a voz da Zuleide no ElevenLabs para abrir vaga. NÃO gravar fala nova dela, NÃO recriar a voz e NÃO usar outra no lugar.
+# O que já está gravado continua no jogo e NÃO pode ser apagado nem trocado (não dá para gravar de novo):
+# 24 falas em game/assets/audio/vox/zuleide/ e mais game/assets/ui/minigames/balcao/vox/zuleide_n02.ogg.

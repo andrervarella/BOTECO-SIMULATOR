@@ -24,7 +24,7 @@ Propostas, ainda sem aprovação do André. Tudo com a tela deitada, dois polega
 | Beto | segura e encaixa girando | bancada da gambiarra |
 | Firmino | esfregar a carta devagar | chorar a carta do truco sem mostrar para o vizinho |
 | Uélinton | segurar para empinar, soltar para descer | grau com a marmita |
-| Dona Zuleide | dois dedos em círculo na bola de cristal | sintonizar a visão no meio do chiado |
+| ~~Dona Zuleide~~ | ~~dois dedos em círculo na bola de cristal~~ | **CANCELADO em 27/12/2026:** a voz dela foi apagada e nada novo é feito com ela |
 | Cícero | abanar com dedo rápido e parar no ponto | brasa sem levantar fumaça no varal da Cotinha |
 | Dona Cotinha | dois dedos abrem a cortina só um pouquinho | espiar a rua sem ser vista |
 | Rubão | seguir o caminho com os dois polegares no ritmo | passinho de eurodance |

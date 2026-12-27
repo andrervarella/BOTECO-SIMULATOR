@@ -21,3 +21,8 @@ Antes de mexer neste jogo, ler `aprendizados/RECOMENDACOES-DESTE-JOGO.md` (o que
 
 ## Nada com cara de foto (27/12/2026, regra do dono)
 Todo minigame e toda cena nasce com personagem e cenário vivos: quem fala mexe a boca e gesticula, o fundo tem gente, bicho, pano e luz se mexendo. Usar `Vivo` (`game/scripts/minigames/vivo.gd`). Ver `docs/CENARIO-VIVO-E-NOVO-JOGO-27-12.md`.
+
+## Dona Zuleide congelada (27/12/2026, regra do dono)
+A voz dela foi apagada do ElevenLabs. **Nada novo com a Zuleide:** nem fala, cena, missão, minigame ou papel na história. Não recriar a voz nem usar outra no lugar.
+O que já existe continua como está (previsão do dia, búzios, balcão, vaneirão das tias e citações de outros personagens), com os áudios já gravados. Não apagar nem trocar esses arquivos: não dá para gravar de novo.
+Se uma ideia antiga pedir algo novo dela, cancelar ou passar para outro personagem com voz ativa. Detalhes no fim de `docs/VOZES-IDS.txt`.
