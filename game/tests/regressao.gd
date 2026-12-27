@@ -534,7 +534,15 @@ func _ready() -> void:
 	ok(CA_.pode() and not CA_.tem_pergunta(), "jogando de novo o Fiado mostra uma prova por dia e a pergunta ainda não existe")
 	GS.setf("ng_provas", 4); ok(CA_.tem_pergunta(), "com quatro provas a pergunta aparece")
 	GS.setf("ng_plus", false); ok(not CA_.tem_pergunta() and not CA_.pode(), "na primeira semana o final secreto não existe")
+	CA_._guarda({"zerou": 1, "fama": 900, "conquistas": ["A", "B"]}); GS.new_game(); GS.achieve("C"); CA_.terminou(); CA_.recomeca()
+	ok(GS.fama == 900 and GS.achievements.has("A") and GS.achievements.has("C"), "zerar outra vez não apaga conquista antiga")
 	CA_._guarda(guardado)
+	Sfx.music("flashback2"); await get_tree().create_timer(1.5).timeout
+	var dz = load("res://scripts/minigames/danca.gd").new("adilson", 3, "naldo"); add_child(dz); dz.size = Vector2(780, 360)
+	await get_tree().process_frame; await get_tree().process_frame
+	ok(dz._now() < 1.0 and dz.miss == 0, "a dança começa do começo mesmo com a música dela já tocando")
+	dz.vazios = 150; dz.hits = dz.notes.size() - 5; var rz := []; dz.finished.connect(func(x): rz.append(x)); dz._finish(); await get_tree().create_timer(2.4).timeout
+	ok(rz.size() == 1 and not rz[0]["win"], "martelar a tela não ganha o baile"); dz.queue_free()
 	var mudos := []
 	for tx_ in CA_.PLANTADA.values() + [CA_.ABRE, CA_.TEXTO_FINAL, CA_.EPILOGO]:
 		if Sfx.vox_do_texto("narrador", tx_) == "": mudos.append(tx_)

@@ -36,7 +36,9 @@ static func achou() -> bool: return bool(meta().get("secreto", false))
 
 static func terminou() -> void:
 	if GS.demo_jogo: return
-	var d := meta(); d["zerou"] = int(d.get("zerou", 0)) + 1; d["fama"] = maxi(GS.fama, int(d.get("fama", 0))); d["conquistas"] = GS.achievements
+	var d := meta(); d["zerou"] = int(d.get("zerou", 0)) + 1; d["fama"] = maxi(GS.fama, int(d.get("fama", 0))); var q: Array = Array(d.get("conquistas", [])).duplicate()
+	for a in GS.achievements: if not q.has(a): q.append(a)
+	d["conquistas"] = q
 	if GS.f("final_nome", "") == FINAL: d["secreto"] = true
 	_guarda(d)
 
@@ -62,10 +64,10 @@ static func pode() -> bool: return ng() and GS.step == "semana" and provas() < 5
 static func aviso() -> void:
 	if pode() and int(GS.f("ng_aviso", 0)) != int(GS.f("dia", 2)):
 		GS.setf("ng_aviso", int(GS.f("dia", 2)))
-		GS.toast.emit("O Fiado tá latindo na sua direção. Ele quer te mostrar alguma coisa.", "info")
+		GS.toast.emit("O Fiado tá latindo lá na rua. Parece que é com você.", "info")
 
 static func fala(S, M) -> void:
-	if pode(): await prova(S, M); return
+	if pode() and M.map_id == "rua": await prova(S, M); return
 	var d: int = int(GS.f("dia", 2))
 	if PLANTADA.has(d) and int(GS.f("cara_dia", 0)) != d:
 		GS.setf("cara_dia", d); await M.narrate(String(PLANTADA[d])); return
@@ -90,24 +92,27 @@ static func prova(_S, M) -> void:
 			Sfx.play("meme_bonk", -6); await _some(M, "beto", b, c + Vector2(420, 20))
 		3:
 			await M.narrate("O Fiado saiu com um espetinho na boca. O Cícero viu tudo e nem correu atrás.")
-			var ja = P.quem(M, "cicero"); var ci = ja
-			if ja == null: ci = await P.entra(M, "cicero", c + Vector2(-250, 8), c + Vector2(-56, 8), 120.0)
+			var ja = P.quem(M, "cicero"); var pc: Vector2 = ja.global_position if ja != null else Vector2.ZERO
+			var ci = await P.entra(M, "cicero", c + Vector2(250, 8), c + Vector2(54, 8), 120.0)
 			await M.say("cicero", "Robano? Robano nada, visse! Esse aí só leva o que é dele. Todo dia, seis da tarde em ponto, desde o tempo de painho.")
-			if ja == null: await _some(M, "cicero", ci, c + Vector2(-420, 20))
+			await _some(M, "cicero", ci, c + Vector2(420, 20), pc)
 		_:
-			var jd = P.quem(M, "dirceu"); var di = jd
-			if jd == null: di = await P.entra(M, "dirceu", c + Vector2(-250, 8), c + Vector2(-56, 8), 90.0)
+			var jd = P.quem(M, "dirceu"); var pd: Vector2 = jd.global_position if jd != null else Vector2.ZERO
+			var di = await P.entra(M, "dirceu", c + Vector2(250, 8), c + Vector2(54, 8), 90.0)
 			await M.say("dirceu", "Quarenta anos de cartório, eu vi cada coisa. A Dona Filomena era dona de tudo isso aqui. Morreu sem filho e deixou o bairro inteiro pro cachorro.")
 			Sfx.play("meme_boom", -6); M.shake(4.0, 0.3)
 			await M.say("dirceu", "E cachorro tem filho, né? O filho teve filho. Esse caramelo aí é a quinta geração. Eu mesmo carimbei a patinha.")
-			if jd == null: await _some(M, "dirceu", di, c + Vector2(-420, 20))
+			await _some(M, "dirceu", di, c + Vector2(420, 20), pd)
 	GS.setf("ng_provas", n + 1)
 	GS.toast.emit(["O Fiado guardou a chave e foi dormir. Amanhã ele mostra mais.", "O Fiado enterrou a lata de novo. Conferiu duas vezes.", "O Fiado bocejou na cara do Beto. O Beto agradeceu.",
 		"O Fiado comeu o espetinho em pé. Dono não tem pressa.", "O Fiado te lambeu a mão. Parece que você passou na prova."][mini(n, 4)], "xp")
 
-static func _some(M, pid: String, a, para: Vector2) -> void:
+## Sai de cena. Quem já morava no mapa volta pro lugar dele (volta); quem só veio pra cena some.
+static func _some(M, pid: String, a, para: Vector2, volta := Vector2.ZERO) -> void:
 	if not P.liga(M) or a == null: return
-	await P.vai(a, para, 150.0); M.remove_npc(pid)
+	await P.vai(a, para, 150.0)
+	if volta != Vector2.ZERO and is_instance_valid(a): a.global_position = volta; a.face("s")
+	else: M.remove_npc(pid)
 
 # ------------------------------------------------------------ Noite da Lata: a pergunta que ninguém fez
 static func tem_pergunta() -> bool: return ng() and provas() >= PRECISA

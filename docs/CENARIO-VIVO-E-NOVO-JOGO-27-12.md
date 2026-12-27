@@ -34,3 +34,11 @@ Como fazer: `Vivo.fundo()` no lugar do desenho parado (zonas em `scripts/minigam
 - Dono jogar no Android (só foi testado em emulação) e ouvir as falas (tom medido e texto conferido por transcrição; ninguém ouviu).
 - Piadas da torcida no goleiro bêbado não aparecem na tela.
 - Camadas da Steam: `steam/ENTREGAS.md` vazio.
+
+## Revisão independente (27/12) e o que foi corrigido
+- A dança já começava perdida se a música dela tocava no bar ou com o Rubão: agora reinicia a faixa.
+- Quem zerou antes desta versão perdia título no "Jogar de novo": agora o save antigo também vale. Conquistas somam, nunca somem.
+- Beto e Tonhão trocados na torcida (truco, dança, sinuca).
+- Martelar a tela ganhava o baile: 10 toques à toa são de graça, depois descontam; soltar cedo não conta o passo.
+- Aviso de passo novo não briga mais com o "MODO". Cartas velhas na mão nova do truco. Cícero e Dirceu vêm até o Fiado e voltam pro lugar.
+- Pendência: desempenho em celular fraco só o aparelho real responde.

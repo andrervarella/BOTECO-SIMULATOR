@@ -1640,7 +1640,7 @@ const MG_PRIMEIRA := {
 	"bingo": ["BINGO DO PADRE", "O Padre canta a pedra. Se ela estiver na sua cartela, toque nela."],
 	"buzios": ["BÚZIOS", "A Dona Zuleide joga as conchas na peneira e elas falam numa ordem. Guarde a ordem e toque nelas igual."],
 	"caminho_casa": ["CAMINHO DE CASA", "Leve o Genivaldo pela sarjeta. Toque nos botões pra escorar ele quando pender."],
-	"danca": ["BAILE", "Toque ESQUERDA ou DIREITA quando o passo chegar na linha."],
+	"danca": ["BAILE", "Toque o lado do passo quando ele chegar no pé. Os outros passos aparecem um por vez."],
 	"bancada": ["BANCADA DA GAMBIARRA", "Dois dedos! Um SEGURA a carcaça, senão ela foge. O outro ARRASTA a peça, que vem balançando: SOLTE no encaixe quando ela ficar reta (verde). Torto também encaixa... e vira defeito."],
 	"cobrador": ["FUGA DO CARNÊ", "Os polegares são as pernas: ESQUERDA, DIREITA, ESQUERDA, DIREITA. Repetiu a mesma perna, tropeça. DESLIZE PRA CIMA pra pular o que tiver na calçada."],
 	"grau": ["GRAU COM A MARMITA", "SEGURE o polegar direito pra empinar e SOLTE pra descer: fique no VERDE. Lombada se passa com a roda no alto. Gato na frente? BUZINA no polegar esquerdo."],

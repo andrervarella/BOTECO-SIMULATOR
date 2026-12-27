@@ -115,7 +115,7 @@ const JEITO_GERAL := {
 }
 var jeito := "invocado"
 ## O PERU: quem fica em volta da mesa dando palpite. verdade = chance de o palpite ser certo (sorteada por partida).
-const PERUS := {"tonhao": 0, "beto": 1, "gumercindo": 2, "nelsinho": 3, "osvaldo": 5}
+const PERUS := {"beto": 0, "tonhao": 1, "gumercindo": 2, "nelsinho": 3, "osvaldo": 5}
 const PERU_CHEIO := {
 	"tonhao": ["Ó o sorriso dele, véi. Ali tem carta.", "Corre, painho, que o homem tá armado!"], "beto": ["Psiu: ele tá montado na carta, porra.", "Essa aí eu não botava um real, véio."],
 	"gumercindo": ["Bah, guri, ali tem coisa grande.", "Tá com a mão mais cheia que churrasco de domingo."], "nelsinho": ["Mermão, o cara tá sinistro de carta.", "Papo reto: sai dessa, rapá."],
@@ -250,7 +250,7 @@ func _ready() -> void:
 	resp_box = HBoxContainer.new()
 	resp_box.set_anchors_preset(Control.PRESET_CENTER)
 	resp_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	resp_box.offset_top = 30
+	resp_box.offset_top = 44
 	add_child(resp_box)
 	resp_box.hide()
 	_sorteia_mesa()
@@ -321,6 +321,7 @@ func _run() -> void:
 			finished.emit({"win": false, "pts": score.duplicate(), "apagao": true})
 			return
 		_deal()
+		_update_buttons(false)
 		queue_redraw()
 		_say_msg("Nova mão! Vira: %s de %s. Manilha: %s." % [RANKS[vira["r"]], SUITS[vira["s"]], RANKS[manilha]], UiTheme.YELLOW)
 		await _wait(0.9)

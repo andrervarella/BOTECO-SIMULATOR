@@ -150,7 +150,7 @@ static func rua_da_porta(ci: CanvasItem, k: float, off: Vector2, t: float, vaos 
 		passante(ci, "rosi", 226.0, 1.0, k, off, t + 9.0, 14.0, 22.0, 200.0, 500.0, Color(0.42, 0.44, 0.56), 64.0, v)
 		passante(ci, "dirceu", 226.0, 1.0, k, off, t + 23.0, 19.0, 15.0, 200.0, 500.0, Color(0.42, 0.44, 0.56), 64.0, v)
 
-## Quem torce, da folha grande (torcida.png): 0 Tonhão, 1 Beto, 2 Gumercindo, 3 Nelsinho, 4 Firmino, 5 Osvaldo. humor: torce | festa | triste | tenso.
+## Quem torce, da folha grande (torcida.png): 0 Beto, 1 Tonhão, 2 Gumercindo, 3 Nelsinho, 4 Firmino, 5 Osvaldo. humor: torce | festa | triste | tenso.
 static func torcedor(ci: CanvasItem, q: int, pe: Vector2, esc: float, k: float, off: Vector2, t: float, humor := "torce", ht := 9.0, espelha := false, mod := Color.WHITE) -> void:
 	var tex := tx("res://assets/ui/minigames/torcida.png"); var a: Array = [0, [0, 1, 2, 1][int(t * 4.0 + q) % 4], 0.0]
 	match humor:

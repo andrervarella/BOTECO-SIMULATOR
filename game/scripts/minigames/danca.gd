@@ -25,7 +25,7 @@ const WIN_PERF := 0.07
 const GRITOS := ["Ô %s, tá parecendo ventilador de teto!", "Desce até o chão, véio! Se não subir, a gente busca!", "Isso é passinho de 1987, rapaz!",
 	"Vai, %s, que a sogra tá filmando!", "Segura o tiozão do pavê!", "Esse aí dança igual geladeira descendo escada!",
 	"Ê lá em casa! Solta o quadril, %s!", "Pede música, %s! Pede música!", "Cuidado que a dentadura voa, hein!"]
-const AULA := {"segura": "PASSO NOVO: SEGURE O DISCO ATÉ O FIM!", "giro": "PASSO NOVO: DESLIZE O DEDO E GIRE!", "palma": "PASSO NOVO: OS DOIS POLEGARES JUNTOS!"}
+const AULA := {"segura": "PASSO NOVO: SEGURE ATÉ O FIM!", "giro": "PASSO NOVO: DESLIZE O DEDO E GIRE!", "palma": "PASSO NOVO: OS DOIS POLEGARES JUNTOS!"}
 const CORES := [Color("ff3d9a"), Color("2fa8ff"), Color("ffd23d"), Color("8c5cff")]
 
 var pid := "adilson"
@@ -58,6 +58,7 @@ var _pose_p := 0
 var _vira := 1.0
 var _gira := 0.0                # giro do dançarino (1..0)
 var _pulo := 0.0
+var vazios := 0
 var _erra := 0.0
 var _bi := -99
 var _shout := ""
@@ -86,10 +87,11 @@ func _abre() -> void:
 		var c := "res://assets/ui/minigames/danca/%s.png" % q
 		_tex[q] = load(c) if ResourceLoader.exists(c) else null
 	for i in 5:
-		if not {0: "tonhao", 1: "beto", 2: "gumercindo", 3: "nelsinho", 4: "firmino"}[i] in [pid, partner]: _povo.append(i)
+		if not {0: "beto", 1: "tonhao", 2: "gumercindo", 3: "nelsinho", 4: "firmino"}[i] in [pid, partner]: _povo.append(i)
 	_povo.shuffle(); _monta()
 	_prev_music = Sfx.current_music; _prev_radio = Sfx.radio_pick; Sfx.radio_pick = ""
 	Sfx.music(MUSIC); _started = true
+	if Sfx.music_on and Sfx.music_a and Sfx.music_a.stream: Sfx.music_a.play(0.0)      # se a faixa já tocava no bar, o baile começa do começo
 
 ## 4 batidas de introdução e 40 de baile. Cada passo novo aparece sozinho antes de misturar.
 func _monta() -> void:
@@ -171,7 +173,7 @@ func _acertou(n: Dictionary, erro: float) -> void:
 		_: _pose = randi() % 4 if pf else 4 + randi() % 4
 	if pf: perf += 1; _diz_msg(["NO PONTO!", "QUE GINGADO!", "ARRASOU!", "ISSO É BAILE!"][randi() % 4], UiTheme.YELLOW)
 	else: _diz_msg(["Boa!", "Tá no compasso!", "Vai, vai!"][randi() % 3], UiTheme.GREEN)
-	if combo == 8 and not fever: fever = true; Sfx.play("meme_tada", -6); _estoura(MODO + "!", Vector2(size.x / 2, size.y * 0.36), 34, Color("ff3f86"), 1.6)
+	if combo == 8 and not fever: fever = true; Sfx.play("meme_tada", -6); _estoura(MODO + "!", Vector2(size.x / 2, size.y * (0.36 if _aula_t <= 0.0 else 0.62)), 34, Color("ff3f86"), 1.6)
 
 func _perto(lane: int, tipos: Array, folga: float) -> Array:
 	var now := _now(); var best = null; var bd := 9.0
@@ -184,7 +186,7 @@ func _perto(lane: int, tipos: Array, folga: float) -> Array:
 func _tap(lane: int) -> void:
 	_pad[lane] = maxf(_pad[lane], 0.6)
 	var a := _perto(lane, ["toque", "palma", "segura"], 1.0)
-	if a[0] == null: return      # toque à toa não pune: é baile, não prova
+	if a[0] == null: vazios += 1; combo = 0; return      # uns toques à toa são de graça; martelar a tela não ganha baile
 	_acertou(a[0], a[1])
 	if a[0]["tipo"] == "segura": a[0]["hit"] = 1; _presa[lane] = a[0]
 func _desliza(lane: int) -> bool:
@@ -195,7 +197,7 @@ func _larga(lane: int) -> void:
 	var p = _presa[lane]
 	if p == null: return
 	_presa[lane] = null
-	if float(p["seg"]) < float(p["dur"]) - 0.22: combo = 0; fever = false; _diz_msg("SOLTOU CEDO!", UiTheme.RED); _erra = 0.7
+	if float(p["seg"]) < float(p["dur"]) - 0.22: combo = 0; fever = false; hits -= 1; _diz_msg("SOLTOU CEDO!", UiTheme.RED); _erra = 0.7
 	else: pontos += 60; _diz_msg("SEGUROU!", UiTheme.GREEN)
 
 func _aperta(id: int, p: Vector2) -> void: var l := 0 if p.x < size.x / 2 else 1; _lado[id] = [l, p, false]; _tap(l)
@@ -213,7 +215,7 @@ func _tecla(k: int, on: bool) -> void:
 			else: _larga(l)
 
 func _finish() -> void:
-	_fechou = true; var total := notes.size(); var pct := float(hits) / float(total); var win := pct >= 0.6
+	_fechou = true; _shout_t = 0.0; _aula_t = 0.0; var total := notes.size(); var pct := clampf((hits - maxf(0.0, vazios - 10) * 0.34) / float(total), 0.0, 1.0); var win := pct >= 0.6
 	_diz_msg(("A PISTA É SUA! %d%% dos passos" if win else "Dançou... mas dançou mal. %d%% dos passos") % int(pct * 100), UiTheme.YELLOW if win else UiTheme.RED)
 	_anima = 1.0 if win else 0.0; _estoura("A PISTA É SUA!" if win else "PISOU NO PÉ!", Vector2(size.x / 2, size.y * 0.38), 40, Color("2fb457") if win else Color("ff5a3c"), 2.2)
 	Sfx.play("vitoria" if win else "meme_trombone", -5)

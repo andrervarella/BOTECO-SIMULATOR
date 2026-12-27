@@ -302,6 +302,7 @@ func ativo() -> bool: return GS.step == "semana"
 
 func resume() -> void:
 	if GS.step == "fim_semana":
+		if not CARA.zerou(): CARA.terminou()      # zerou antes desta versão: o título também vale
 		await M.go_map("bar", "porta", false)
 		M.fader.color.a = 0
 		M.menus.open_ending(_linhas_final(), "FIM DA SEMANA")
