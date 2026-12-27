@@ -32,7 +32,7 @@ static func tecla(ci: CanvasItem, c: Vector2, k: String) -> void:
 	ci.draw_rect(r.grow_individual(1.5, 1.5, 1.5, 4.5), Color("2a130a")); ci.draw_rect(r, Color("e9dcc0")); ci.draw_rect(Rect2(r.position.x, r.end.y, w, 3), Color("a8895c"))
 	ci.draw_string(f, Vector2(c.x - w / 2.0 + 6.0 + maxf(0.0, (w - 12.0 - f.get_string_size(k, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) / 2.0), c.y + 4.0), k, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("3a2012"))
 const TROCA := [["TOQUE RÁPIDO", "CLIQUE RÁPIDO"], ["TOQUE PARA", "CLIQUE PARA"], ["TOQUE", "CLIQUE"], ["Toque", "Clique"], ["toque ", "clique "], ["O DEDO", "O MOUSE"], ["DESLIZE", "ARRASTE"], ["Deslize", "Arraste"], ["Desliza ", "Arrasta "],
-	["o dedo", "o mouse"], ["com um mouse", "com o mouse"]]
+	["seu dedo", "seu mouse"], ["o dedo", "o mouse"], ["toca nele", "clica nele"], ["com um mouse", "com o mouse"]]
 static func t(s: String) -> String:
 	if not on() or s == "": return s
 	if FRASE.has(s): return FRASE[s]

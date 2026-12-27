@@ -152,3 +152,8 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # 23/12 (17h): 40 falas novas da Vassourada (vs_*) nas vozes aprovadas, eleven_v4, texto puro. Textos em game/scripts/minigames/vassourada.gd (FALAS).
 #   Medição contra as aprovadas: timbre dentro da faixa em todos. Tom: Naldo cantando +1%, gemidos/gritos do Naldo +29% (de propósito, está apanhando),
 #   Osvaldo +17% (gritando), Firmino +16%, Genivaldo +5%, Gumercindo +10%, Zé Maria -1%. Naldo (canto) e Genivaldo foram regravados mais calmos.
+
+# 27/12/2026 (pacote de melhorias): 102 falas. narrador pt_* (viradas de turno e troca de personagem), mu (vizinhos do mutirão: cotinha, tonhao, nelsinho, bira, vardeci),
+#   f28_* (falas antigas que só tinham texto), cotinha jn_* (janela), cicero la_* (laço), rubao ps_* (passinho). Vozes aprovadas, eleven_v4, texto puro. Tom medido, NÃO ouvido.
+#   Conferir de ouvido: genivaldo f28_00 e f28_01 (a medição de tom saiu fora; o timbre bateu) e cotinha jn_viu/jn_pego (gritos, mais agudos).
+# nalva (ganhou voz agora, AINDA SEM APROVAÇÃO do André) = voz da neide CtBCttBWGmphUfDdDyOR + rubberband pitch=0.92 formant=shifted tempo=1.05. Arquivos nalva/*.

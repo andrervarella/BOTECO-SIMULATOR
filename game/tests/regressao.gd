@@ -513,6 +513,7 @@ func _ready() -> void:
 		vs.queue_free()
 	# Cotinha, Cícero e Rubão (27/12): sempre terminam, parado perde e quem joga ganha
 	for nm in ["janela", "laco", "passinho"]:
+		GS.setf("mgv_laco", 9); GS.setf("mg_handicap", 0.48)      # com a dificuldade no alto
 		for modo in ["parado", "joga", "joga", "joga"]:
 			var nv3 = load("res://scripts/minigames/%s.gd" % nm).new(); nv3.autoplay = modo == "joga"
 			var res3 := []; nv3.finished.connect(func(r): res3.append(r))
@@ -522,6 +523,7 @@ func _ready() -> void:
 			ok(nv3.done, nm + " sempre termina")
 			if not res3.is_empty(): ok(bool(res3[0].get("win", false)) == (modo == "joga"), "%s %s: resultado certo" % [nm, modo])
 			nv3.queue_free()
+	GS.setf("mg_handicap", 0.0)
 	# todo minigame do cartão PRIMEIRA VEZ tem texto de PC
 	for mk in load("res://scripts/main.gd").MG_PRIMEIRA:
 		var tx3 := String(Pc.COMO.get(mk, load("res://scripts/main.gd").MG_PRIMEIRA[mk][1])).to_lower()

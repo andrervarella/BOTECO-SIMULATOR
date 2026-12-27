@@ -3,13 +3,22 @@ class_name Teatrinho
 ## TEATRINHO (27/12/2026): todo desfecho que não tem ilustração ganha uma ceninha animada do lado do texto.
 ## Lê o próprio cartão: quem é citado vira ator, e a palavra mais forte decide a ação. Nada é lido parado.
 
-const ACOES := [["briga", ["chinelo", "vassoura", "vassourad", "soco", "apanh", "brig", "bolo voou", "tapa"]], ["tombo", ["caiu", "cair", "tropeç", "tombo", "desmai", "rolou", "escorreg", "derrub", "afund"]],
-	["fuga", ["fugiu", "fugir", "foge", "correu", "correndo", "saiu voando", "disparou", "perseg"]], ["danca", ["danç", "samb", "pagode", "passinho", "rebol", "valsa", "baile"]],
-	["foto", ["foto", "filmou", "postou", "vídeo", "manchete", "figurinha"]], ["choro", ["chorou", "chorando", "chorar", "lágrima", "soluç"]], ["bebe", ["cerveja", "pinga", "chope", "gole", "bebeu", "gelada", "saideira"]],
-	["grito", ["gritou", "berrou", "ao vivo", "microfone", "bira fm", "berro", "anunciou"]], ["grana", ["r$", "pagou", "dinheiro", "gorjeta", "troco", "moeda", "lucro", "cobr"]], ["festa", ["palmas", "aplaud", "campe", "comemor", "venceu", "ganhou", "abraç"]]]
+const ACOES := [["briga", "brigas?|brigou|brigando|brigaram|socos?|apanhou|apanhar|tapas?|vassouradas?|bolo voou"], ["tombo", "caiu|caiu de cara|tropeçou|tombo|desmaiou|rolou|escorregou|derrubou|afundou"],
+	["fuga", "fugiu|foge|correu|correndo|saiu voando|disparou|perseguiu|perseguição"], ["danca", "dança|dançou|dançaram|dançando|sambou|samba|pagode|passinho|rebolou|valsa|baile"],
+	["foto", "fotos?|filmou|postou|vídeo|manchete"], ["choro", "chorou|chorando|lágrimas?|soluçou|soluçando"], ["bebe", "cervejas?|pinga|chopes?|goles?|bebeu|gelada|saideira"],
+	["grito", "gritou|berrou|ao vivo|microfone|bira fm|berro|anunciou"], ["grana", "r\\$|pagou|dinheiro|gorjeta|troco|moedas?|lucro|cobrou"], ["festa", "palmas|aplaudiu|aplaudiram|aplaudido|campeão|campeã|comemorou|venceu|ganhou|abraçou|abraçaram"]]
+## Finais e casos em que a leitura automática erra o ator ou o clima: [ação, elenco].
+const FIXO := {"A chave": ["calmo", ["osvaldo", "beto"]], "Perdeu de novo": ["susto", ["osvaldo", "gumercindo"]], "Guerra santa na oficina": ["susto", ["padre"]], "Caminho aberto": ["calmo", []], "Concha de costas": ["calmo", []],
+	"O Tonhão pagou!": ["grana", ["firmino", "tonhao", "genivaldo"]], "Pesca urbana": ["choro", ["jurandir", "cicero"]], "Caiu na semifinal": ["papo", ["", "gumercindo"]], "Hércules de chinelo": ["papo", []], "A OBRA ACABOU!": ["festa", ["adilson"]],
+	"Penitência": ["papo", ["", "padre"]], "Sábado de sofrência": ["danca", ["adilson"]]}
+const NEGA := ["sem", "ninguém", "não", "nem", "quase", "ia", "tentou", "nunca", "nenhuma", "nenhum"]
+static var _re := {}
+static func _acha(txt: String, padrao: String) -> Array:
+	if not _re.has(padrao): _re[padrao] = RegEx.create_from_string("(?<![a-zà-ÿ])(?:%s)(?![a-zà-ÿ])" % padrao)
+	return (_re[padrao] as RegEx).search_all(txt)
 const NOMES := {"adilson": ["Adilson"], "tonhao": ["Tonhão"], "osvaldo": ["Osvaldo"], "nelsinho": ["Nelsinho"], "firmino": ["Firmino"], "genivaldo": ["Genivaldo"], "gumercindo": ["Gumercindo"], "beto": ["Beto"],
 	"naldo": ["Naldo"], "bira": ["Bira"], "zemaria": ["Zé Maria"], "expedito": ["Expedito"], "uelinton": ["Uélinton"], "jurandir": ["Jurandir"], "dico": ["Zizico"], "padre": ["Padre"], "prefeito": ["Prefeito"], "lourival": ["Lourival"],
-	"nalva": ["Nalva"], "rosi": ["Rosimeire"], "dirceu": ["Dirceu"], "cicero": ["Cícero"], "tico": ["Tico"], "rubao": ["Rubão"], "zuleide": ["Zuleide"], "jurema": ["Jurema"]}
+	"nalva": ["Nalva"], "rosi": ["Rosimeire"], "dirceu": ["Dirceu"], "cicero": ["Cícero"], "tico": ["Tico"], "rubao": ["Rubão"], "jurema": ["Jurema"]}
 const FUNDO := {"rua": ["calcada_bg", 0.915], "bar": ["balcao_vazio_bg", 0.785], "oficina": ["desc_oficina", 0.95]}
 
 var elenco := []               # até 3
@@ -33,12 +42,14 @@ static func monta(titulo: String, texto: String, quem: String, mapa: String, sal
 	achou.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	for x: Array in achou:
 		if n.elenco.size() < 3 and ResourceLoader.exists("res://assets/chars/%s.png" % x[1]): n.elenco.append(x[1])
-	# vale a palavra que aparece por último: é na tirada final que está a graça
-	var ult := -1
+	# vale a palavra que aparece por último: é na tirada final que está a graça. Palavra negada ("sem briga", "ninguém chorou") não conta.
+	var ult := -1; var luto := not _acha(b, "velório|viúva|defunto|caixão|enterro|falecido").is_empty()
 	for a: Array in ACOES:
-		for p: String in a[1]:
-			var i := b.rfind(p)
-			if i > ult: ult = i; n.acao = a[0]
+		if luto and a[0] in ["festa", "danca"]: continue
+		for m: RegExMatch in _acha(b, a[1]):
+			var i := m.get_start(); var antes := b.substr(maxi(0, i - 30), mini(30, i)).strip_edges().split(" "); var neg := false
+			for w in antes.slice(maxi(0, antes.size() - 2)): neg = neg or w in NEGA
+			if not neg and i > ult: ult = i; n.acao = a[0]
 	# quem faz a ação é o último citado antes dela ("o Firmino chorou" = Firmino chorando); "você" é o jogador
 	if ult >= 0 and n.acao != "grana":
 		var suj := -1; var qual: String = quem
@@ -48,7 +59,11 @@ static func monta(titulo: String, texto: String, quem: String, mapa: String, sal
 				if i > suj and pid in n.elenco: suj = i; qual = pid
 		if b.rfind("você", ult) > suj: qual = quem
 		n.elenco.erase(qual); n.elenco.push_front(qual)
-	if n.elenco.size() < 2 and n.acao in ["briga", "papo", "grana"]: n.acao = "grana" if n.acao == "grana" else ("festa" if n.bom else "susto")
+	if n.elenco.size() < 2 and n.acao in ["briga", "papo", "grana"]: n.acao = "grana" if n.acao == "grana" else ("calmo" if n.bom else "susto")
+	if FIXO.has(titulo):
+		n.acao = FIXO[titulo][0]; var el := []
+		for p: String in FIXO[titulo][1]: el.append(quem if p == "" else p)
+		if not el.is_empty(): n.elenco = el
 	var f: Array = FUNDO.get(mapa, FUNDO["rua"]); n._bg = load("res://assets/ui/minigames/%s.png" % f[0]); n._chao = f[1]
 	return n
 
@@ -120,8 +135,13 @@ func _draw() -> void:
 			var i := 0
 			for q: String in elenco.slice(0, 2): _sheet(q, Vector2(x if i == 0 else xb, y - absf(sin(t * 6.5 + i * 0.8)) * 13.0), 0, 0); i += 1
 			for j in 14: var u := fposmod(t * 0.5 + j * 0.071, 1.0); draw_rect(Rect2(fposmod(j * 53.0 + 10.0 * sin(t * 3.0 + j), W), H * u, 4, 6), [Color("ffd23d"), Color("ff5a3c"), Color("2fb457"), Color("2fa8ff")][j % 4])
+		"calmo":      # sozinho com a vida: respira, olha pros lados
+			_sheet(a, Vector2(x, y), [0, 0, 3, 0, 1][int(t * 0.8) % 5], 0, 1.0, 0.0, Vector2(1, r))
+			if b != "": _sheet(b, Vector2(xb, y), 3, 0, 1.0, 0.0, Vector2(1, 2.0 - r))
 		"susto":
-			_sheet(a, Vector2(x + 1.6 * sin(t * 42.0), y), 0, 0); MgUi.estouro(self, Vector2(x + 34, y - 88), "!", 30, UiTheme.YELLOW, fposmod(t, 1.2), 1.2)
+			_sheet(a, Vector2(x + 1.6 * sin(t * 42.0), y), 0, 0)
+			if b != "": _sheet(b, Vector2(xb, y), 3, 0, 1.0, 0.0, Vector2(1, r))
+			MgUi.estouro(self, Vector2(x + 34, y - 88), "!", 30, UiTheme.YELLOW, fposmod(t, 1.2), 1.2)
 		_:
 			_sheet(a, Vector2(x, y), 1 if b != "" else 0, 0, 1.0, 0.0, Vector2(1, 1.0 + 0.03 * sin(t * 9.0) * float(c < 1.5)))
 			if b != "": _sheet(b, Vector2(xb, y), 3, 0, 1.0, 0.0, Vector2(1, 1.0 + 0.03 * sin(t * 9.0) * float(c >= 1.5)))

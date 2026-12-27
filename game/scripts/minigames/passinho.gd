@@ -31,12 +31,13 @@ var _bgv: Vivo.Fundo
 var k := 1.0
 var off := Vector2.ZERO
 
-func _init(quem := "") -> void: me = quem if quem in ["adilson", "tonhao", "osvaldo"] else (GS.current if GS.current in ["adilson", "tonhao", "osvaldo"] else "adilson")
+var direto := false            # veio da rua, o Rubão já falou "olha e aprende"
+func _init(quem := "", ja := false) -> void: direto = ja; me = quem if quem in ["adilson", "tonhao", "osvaldo"] else (GS.current if GS.current in ["adilson", "tonhao", "osvaldo"] else "adilson")
 func _abre() -> void:
 	_tex["rub"] = load("res://assets/ui/minigames/danca/rubao.png"); _tex["me"] = load("res://assets/ui/minigames/danca/%s.png" % me); _tex["ic"] = load("res://assets/ui/minigames/passinho/icones.png")
 	_bgv = Vivo.fundo(self, load("res://assets/ui/minigames/rubao_rua_bg.png"), "rubao_rua"); _mede()
 	if not autoplay: Sfx.music(preload("res://scripts/semana/rubao.gd").musica_do_dia())
-	_diz("rubao", "Quer aprender o passinho? Então olha e aprende. Tchau brigadu.", "aprende")
+	if not direto: _diz("rubao", "Quer aprender o passinho? Então olha e aprende. Tchau brigadu.", "aprende")
 func _mede() -> void:
 	k = maxf(size.x / 688.0, size.y / 384.0); off = Vector2((size.x - 688.0 * k) / 2.0, size.y - 384.0 * k)
 func ritmo() -> float: return maxf(0.85, 1.25 - 0.07 * rod + 0.0 * _hand())
@@ -49,11 +50,11 @@ func _passo(d: float) -> void:
 		"mostra":
 			if t >= ritmo() * (i + 1) - ritmo() * 0.7 and i < seq.size():
 				_danca(0, seq[i]); _diz("rubao", VOZ[seq[i]], "ps_m%d" % seq[i]); i += 1
-			if i >= seq.size() and t > ritmo() * seq.size() + 0.35: fase = "vez"; t = 0.0; i = 0; _ocioso = 0.0; Sfx.play("combo", -10); _estoura("SUA VEZ!", _pt(Vector2(344, 96)), 32, UiTheme.YELLOW, 0.9)
+			if i >= seq.size() and t > ritmo() * seq.size() + 0.35: fase = "vez"; t = 0.0; i = 0; _ocioso = 0.0; _herda(); Sfx.play("combo", -10); _estoura("SUA VEZ!", _pt(Vector2(344, 96)), 32, UiTheme.YELLOW, 0.9)
 		"vez":
 			_ocioso += d
-			if not _feito and _dedos.size() > 0 and _t - _tini > 0.5 and _dx < 16.0: _feito = true; _fez(3)
-			if _tk >= 0.0 and _t - _tk > 0.5: _tk = -2.0; _fez(3)
+			if not _feito and _dedos.size() > 0 and _t - _tini > 0.5 and _dx < 16.0 and 3 in SABE[rod]: _feito = true; _fez(3)      # antes de aprender, segurar vale como toque
+			if _tk >= 0.0 and _t - _tk > 0.5 and 3 in SABE[rod]: _tk = -2.0; _fez(3)
 			if autoplay and _ocioso > 0.3: _fez(seq[i])
 			if _ocioso > 9.0: _erra()
 		"certo":
@@ -95,7 +96,12 @@ func _fecha() -> void:
 	_diz("rubao", "Aí sim, agora é nóis. Tchau brigadu." if rod >= 3 else "Tchau brigadu.", "aisim" if rod >= 3 else "tchau")
 
 # ------------------------------------------------------------ GESTOS
+var _antes := false            # dedo já estava na tela quando chegou a vez: só vale se deslizar
+func _herda() -> void:
+	_feito = true; _tk = -1.0
+	if _dedos.size() == 1: _aperta(0, _dedos.values()[0]); _antes = true; _tini = _t + 99.0
 func _aperta(_id: int, p: Vector2) -> void:
+	_antes = false
 	if fase != "vez" or _dedos.size() > 1: return
 	_ini = p; _tini = _t; _feito = false; _vira = 0; _dx = 0.0; _ux = 0.0
 func _arrasta(id: int, p: Vector2) -> void:
@@ -106,11 +112,13 @@ func _arrasta(id: int, p: Vector2) -> void:
 		_ux = m.x
 	var v := p - _ini
 	if _vira >= 2 and _dx > 26.0: _feito = true; _fez(0)
-	elif _vira == 0 and absf(v.y) > 56.0 and absf(v.y) > absf(v.x) * 1.4: _feito = true; _fez(1 if v.y < 0.0 else 4)
-func _solta(_id: int, _p: Vector2) -> void:
+	elif _vira == 0 and absf(v.y) > 44.0 and absf(v.y) > absf(v.x) * 1.4: _feito = true; _fez(1 if v.y < 0.0 else 4)
+func _solta(_id: int, p: Vector2) -> void:
 	if _feito: return
-	_feito = true
+	_feito = true; var v := p - _ini
+	if _sem_foco or _antes and _dx < 16.0: return
 	if _dx < 16.0: _fez(2)
+	elif _vira == 0 and absf(v.y) > 20.0 and absf(v.y) > absf(v.x): _fez(1 if v.y < 0.0 else 4)      # deslize curto também vale
 	else: _estoura("vai e volta!", _pt(Vector2(450, 150)), 18, Color("d8c8a8"), 0.7)
 func _tecla(c: int, on: bool) -> void:
 	if fase != "vez": return

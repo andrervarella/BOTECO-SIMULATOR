@@ -402,7 +402,7 @@ func _draw() -> void:
 		MgUi.estouro(self, Vector2(_px(x), ground - 150), _pop_txt, 28, Color("8a4ce0") if _pop_txt == "CLAC!" else Color("ff5a3c") if _pop_txt == "NHAC!" else Color("2fb457"), 0.9 - _pop, 0.92)
 	if _flash > 0:
 		draw_rect(Rect2(0, 0, W, H), Color(1, 0.2, 0.1, _flash * 0.3))
-	draw_string(ThemeDB.fallback_font, Vector2(0, H - 8), "SEGURE pra andar  •  ele olhou? PARE!  •  na mesa: TOQUE na hora do bote", HORIZONTAL_ALIGNMENT_CENTER, W, 14, Color(UiTheme.CREAM, 0.85))
+	draw_string(ThemeDB.fallback_font, Vector2(0, H - 8), Pc.t("SEGURE pra andar  •  ele olhou? PARE!  •  na mesa: TOQUE na hora do bote"), HORIZONTAL_ALIGNMENT_CENTER, W, 14, Color(UiTheme.CREAM, 0.85))
 	MgUi.combo(self, Vector2(size.x / 2, size.y * 0.30), cseq, cseq_t)
 
 ## Fiado com o espetinho: bote (pra direita no prato, pra esquerda na mesa), fuga e lanche. Quadro de 104, pé na linha 79.

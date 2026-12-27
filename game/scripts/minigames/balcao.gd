@@ -652,7 +652,7 @@ func _toca_brasa(p: Vector2) -> void:
 	for i: int in ordem:
 		if (brasa[i] as Dictionary).is_empty():
 			brasa[i] = {"seg": 0.0, "lados": 0, "vt": 9.0}; Sfx.play("chiado", -6)
-			_diz_msg("Tá assando. Quando gritar VIRA, toca nele. Enquanto isso, faz o resto!", 3.0); return
+			_diz_msg(Pc.t("Tá assando. Quando gritar VIRA, toca nele. Enquanto isso, faz o resto!"), 3.0); return
 	_diz_msg("Ainda tá assando esse lado. Espera gritar VIRA.", 1.8)
 
 # ------------------------------------------------------------------ entrada

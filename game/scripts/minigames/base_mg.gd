@@ -14,6 +14,7 @@ var _est := []
 var _tex := {}
 var _font: Font
 var _so_toque := false
+var _sem_foco := false
 var _dedos := {}               # dedo -> posição
 
 func _ready() -> void:
@@ -75,8 +76,10 @@ func _mexe(id: int, p: Vector2) -> void:
 
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT or w == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		for id in _dedos.keys(): _solta(id, _dedos[id])
-		_dedos.clear()
+		# trocou de app: o dedo some sem valer jogada (os jogos olham _sem_foco no _solta)
+		var ds := _dedos.duplicate(); _dedos.clear(); _sem_foco = true
+		for id in ds: _solta(id, ds[id])
+		_sem_foco = false
 
 # ------------------------------------------------------------ DESENHO
 func _text(s: String, c: Vector2, fs: int, col: Color) -> void:

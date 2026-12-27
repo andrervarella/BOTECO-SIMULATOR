@@ -139,7 +139,7 @@ static func janela(S, M) -> void:
 		GS.setf("fofoca_pts", int(GS.f("fofoca_pts", 0)) + 12)
 		await M.desfecho("Repórter de cortina", "A Dona Cotinha anotou tudo, plastificou e te deu um crachá de papelão. Manchete do dia: \"%s\"" % mch, {asp: 12, "moral": 4})
 	elif int(r.get("pegos", 0)) >= 2:
-		await M.desfecho("Ia chover", "Te viram atrás da cortina mais de uma vez. Nas duas você disse que tava olhando o tempo. Fazia sol. Agora a rua inteira fala baixo quando você passa.", {asp: 3, "moral": -5})
+		await M.desfecho("Ia chover", "Te viram atrás da cortina mais de uma vez. Em todas você disse que tava olhando o tempo. Fazia sol. Agora a rua inteira fala baixo quando você passa.", {asp: 3, "moral": -5})
 	else:
 		await M.desfecho("Edição criativa", "Faltou pedaço, sobrou imaginação. A Dona Cotinha espalhou assim: \"%s\" Metade do bairro acreditou. A outra metade pediu detalhes." % mch, {asp: 5, "moral": -2})
 	await S._acao("espiou com a Dona Cotinha")

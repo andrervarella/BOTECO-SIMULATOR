@@ -126,7 +126,7 @@ static func zap_tela(M) -> void:
 		mi += 1 + randi() % 6
 		var h := UiTheme.label("%02d:%02d" % [hora, mi % 60], 9, Color("8a8078")); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; bv.add_child(h)
 		body.add_child(b)
-	var hint := UiTheme.label("toque para continuar", 10, Color("6a6058")); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var hint := UiTheme.label(Pc.t("toque para continuar"), 10, Color("6a6058")); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	body.add_child(hint)
 	card.scale = Vector2(0.9, 0.9)
 	card.resized.connect(func(): card.pivot_offset = card.size / 2)
@@ -174,7 +174,7 @@ static func caderneta_tela(M) -> void:
 	v.add_child(UiTheme.label("TOTAL PENDURADO: %s" % GS.brl(total), 17, Color("7a1e1e")))
 	for pid in ["adilson", "tonhao", "osvaldo"]:
 		if apelido(pid) != "": v.add_child(UiTheme.label("Obs.: %s agora atende por \"%s\"." % [String(GS.NAMES[pid]).split(" ")[0], apelido(pid)], 14, Color("3a3a3a")))
-	var hint := UiTheme.label("toque para continuar", 10, Color("6a6058")); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var hint := UiTheme.label(Pc.t("toque para continuar"), 10, Color("6a6058")); hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(hint)
 	Sfx.play("carta", -4)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP

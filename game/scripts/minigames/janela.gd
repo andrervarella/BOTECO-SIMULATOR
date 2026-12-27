@@ -118,7 +118,7 @@ func _robo() -> void:
 func _leva(p: Vector2) -> void: lente = ((p - Vector2(0, 34)) - off) / k
 func _aperta(_id: int, p: Vector2) -> void:
 	aberta = true; _leva(p)
-	if fase == "nota" and t > 0.8: t = 9.0; _voz_ate = 0.0
+	if fase == "nota" and t > 0.8: t = 9.0; _voz_ate = 0.0; _bal.clear(); Sfx.cala()
 func _arrasta(_id: int, p: Vector2) -> void: _leva(p)
 func _solta(_id: int, _p: Vector2) -> void: aberta = not _dedos.is_empty()
 

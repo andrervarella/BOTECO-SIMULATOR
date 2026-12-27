@@ -23,6 +23,7 @@ var rodou := 0.0               # ângulo do laço em cima da cabeça
 var voo := -1.0
 var vx := 0.0
 var preso := {}
+var _alvo := {}                # bicho que estava embaixo do aro na hora de soltar
 var puxa := 0
 var puxa_t := 0.0
 var pegou := 0
@@ -75,6 +76,7 @@ func _joga(d: float) -> void:
 		if b["q"] != "fiado": erros += 1; Sfx.play("fracasso", -12); _estoura("ESCAPOU!", _pt(Vector2(90, 250)), 24, Color("ff5a3c"), 0.9)
 	if voo >= 0.0:
 		voo += d / 0.42
+		if not _alvo.is_empty() and _alvo in bichos: vx = float(_alvo["x"])
 		if voo >= 1.0: _cai()
 	if not preso.is_empty(): _briga(d)
 	if _prox >= ORDEM.size() and bichos.is_empty() and preso.is_empty() and voo < 0.0:
@@ -84,16 +86,25 @@ func _solta_bicho() -> void:
 	var o: Array = ORDEM[_prox]; _prox += 1; _espera = 0.7
 	bichos.append({"q": o[0], "x": -40.0, "v": float(o[1]) * (1.0 + 0.18 * _hand()), "dir": 1.0, "volta": randf_range(250.0, 385.0), "preso": false})
 	if o[0] == "bode": _c("bode"); Sfx.play("ooh", -8)
-	elif o[0] == "fiado": Sfx.play("latido", -8); _solta_bicho()
+	elif o[0] == "fiado": Sfx.play("latido", -8); _solta_bicho(); bichos[-1]["x"] = -130.0      # a galinha vem atrás dele, com espaço pra mirar
 	else: Sfx.play("meme_boing", -14)
 
+## Quem está embaixo do aro agora (o mais perto do centro). O laço soltado em cima dele cai nele.
+func _embaixo() -> Dictionary:
+	var m := {}; var dm := folga()
+	for b: Dictionary in bichos:
+		var a := absf(float(b["x"]) - mira())
+		if a < dm: dm = a; m = b
+	return m
 func _lanca() -> void:
 	girando = false
 	if voo >= 0.0 or not preso.is_empty() or fase != "joga" or carga < 0.05: return
-	voo = 0.0; vx = mira(); laçadas += 1; Sfx.play("desliza", -6)
+	voo = 0.0; vx = mira(); _alvo = _embaixo(); laçadas += 1; Sfx.play("desliza", -6)
 
 func _cai() -> void:
 	voo = -1.0; carga = 0.0; var melhor := {}; var dm := folga()
+	if not _alvo.is_empty() and _alvo in bichos: melhor = _alvo; dm = 0.0
+	_alvo = {}
 	for b: Dictionary in bichos:
 		var a := absf(float(b["x"]) - vx) * (0.8 if b["q"] == "bode" else 1.0)
 		if a < dm: dm = a; melhor = b
@@ -134,9 +145,10 @@ func _robo(d: float) -> void:
 	for b: Dictionary in bichos:
 		if b["q"] != "fiado" and float(b["x"]) > 40.0: alvo = b
 	if alvo.is_empty(): girando = false; carga = 0.0; return
-	girando = true; var fut := float(alvo["x"]) + float(alvo["v"]) * float(alvo["dir"]) * 0.42; var q := clampf((CX - fut - PERTO) / (LONGE - PERTO), 0.06, 1.0)
+	girando = true; var fut := float(alvo["x"]);      # joga como a instrução ensina: aro em cima, solta
+	var q := clampf((CX - fut - PERTO) / (LONGE - PERTO), 0.06, 1.0)
 	carga = move_toward(carga, q, d * 0.9)
-	if absf(carga - q) < 0.02: _lanca()
+	if absf(carga - q) < 0.02 and _embaixo() == alvo: _lanca()
 
 func _aperta(_id: int, p: Vector2) -> void: _u = p; _dir = Vector2.ZERO; _p0 = p
 func _arrasta(_id: int, p: Vector2) -> void:
@@ -149,11 +161,14 @@ func _arrasta(_id: int, p: Vector2) -> void:
 		var a := absf(_dir.angle_to(m))
 		if a < 2.2: carga = minf(1.0, carga + a * 0.052); girando = true
 	_dir = m
-func _solta(_id: int, _p: Vector2) -> void: _lanca()
+func _solta(_id: int, _p: Vector2) -> void:
+	if _sem_foco: girando = false
+	else: _lanca()
 func _tecla(c: int, on: bool) -> void:
 	if not c in [KEY_SPACE, KEY_E, KEY_ENTER]: return
-	if not preso.is_empty():
+	if not preso.is_empty() or voo >= 0.0 and not on:
 		if on: _puxou()
+		_tecla_on = false
 		return
 	if _tecla_on and not on: _tecla_on = false; _lanca()
 	else: _tecla_on = on and fase != "fim"; girando = girando or _tecla_on
@@ -176,8 +191,7 @@ func _draw() -> void:
 	Vivo.passante(self, "nalva", 252.0, 0.95, k, off, _t, 10.0, 26.0, 20.0, 330.0, Color(0.86, 0.8, 0.92))
 	# onde o laço vai cair
 	if fase == "joga" and voo < 0.0 and preso.is_empty() and carga > 0.03:
-		var c := _pt(Vector2(mira(), PE)); var em := false
-		for b: Dictionary in bichos: em = em or (absf(float(b["x"]) - mira()) < folga() and b["q"] != "fiado")
+		var c := _pt(Vector2(mira(), PE)); var sob := _embaixo(); var em: bool = not sob.is_empty() and sob["q"] != "fiado"
 		_aro(c, folga() * k, 10.0 * k, Color("6fe07a") if em else UiTheme.YELLOW, 3.0 * k)
 	for b: Dictionary in bichos: _bicho(b)
 	var cx := CX - cic; var pe := _pt(Vector2(cx, PE)); var s := 1.12 * k; Vivo.elipse(self, pe, 30.0 * k, 7.0 * k)
