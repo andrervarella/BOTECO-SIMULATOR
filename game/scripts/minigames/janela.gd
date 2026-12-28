@@ -1,20 +1,24 @@
 extends "res://scripts/minigames/base_mg.gd"
 ## OLHO NA JANELA (27/12/2026): a Dona Cotinha empresta o binóculo. SEGURE e siga quem está FALANDO pra ouvir o pedaço da fofoca;
-## quando alguém olhar pra janela, SOLTE que a cortina fecha. O que não deu pra ouvir, a Cotinha completa do jeito dela.
+## quando alguém olhar pra janela, SOLTE que a cortina fecha. O que não deu pra ouvir direito, a Cotinha entende errado, tipo telefone sem fio.
 ## Uma novidade por rodada: parados; andando e desconfiados; andando rápido e desconfiados duas vezes.
 
-## [quem, quem, [verdade, invenção] x3] — qualquer mistura forma uma frase
+## [quem, quem, [o que falaram, o que a Cotinha ENTENDEU] x3]: telefone sem fio (pedido do André, 27/12).
+## O errado soa parecido com o certo, e qualquer mistura forma uma frase.
 const CONVERSAS := [
-	["tonhao", "beto", [["O Tonhão vendeu", "O Tonhão enterrou"], ["três pneus carecas", "três padres carecas"], ["pra pagar o dentista.", "pra fugir com o circo."]]],
-	["firmino", "gumercindo", [["O Firmino perdeu", "O Firmino engoliu"], ["a chave de casa", "o radinho do vizinho"], ["na fila do postinho.", "no meio da missa."]]],
-	["naldo", "rosi", [["O Naldo escreveu", "O Naldo roubou"], ["uma música nova", "uma peruca usada"], ["pra ex do Adilson.", "pra revender na feira."]]],
-	["nelsinho", "dirceu", [["O Nelsinho alugou", "O Nelsinho sequestrou"], ["uma bicicleta", "uma bisavó"], ["até sexta-feira.", "até ela confessar."]]],
-	["genivaldo", "padre", [["O Genivaldo pediu", "O Genivaldo batizou"], ["um copo d'água", "um garrafão de pinga"], ["em nome da saúde.", "em nome da sogra."]]],
-	["expedito", "bira", [["O Expedito filmou", "O Expedito casou com"], ["a antena da rádio", "a sogra do Prefeito"], ["pra matéria das seis.", "pra não pagar aluguel."]]],
+	["tonhao", "beto", [["O Tonhão vendeu", "O Tonhão lambeu"], ["três pneus carecas", "três ateus de cueca"], ["pra pagar o dentista.", "pra paquerar o dentista."]]],
+	["firmino", "gumercindo", [["O Firmino perdeu", "O Firmino mordeu"], ["a chave de casa", "a nave da NASA"], ["na fila do postinho.", "na pia do vizinho."]]],
+	["naldo", "rosi", [["O Naldo escreveu", "O Naldo ferveu"], ["uma música nova", "uma múmia idosa"], ["pra ex do Adilson.", "pro chá do Adilson."]]],
+	["nelsinho", "dirceu", [["O Nelsinho alugou", "O Nelsinho adubou"], ["uma bicicleta", "uma vice-prefeita"], ["até sexta-feira.", "até virar freira."]]],
+	["genivaldo", "padre", [["O Genivaldo pediu", "O Genivaldo pariu"], ["um copo d'água", "um porco d'água"], ["em nome da saúde.", "em nome do açude."]]],
+	["expedito", "bira", [["O Expedito filmou", "O Expedito fritou"], ["a antena da rádio", "a hiena da rádio"], ["pra matéria das seis.", "pra bactéria das seis."]]],
+	["rubao", "jurandir", [["O Rubão consertou", "O Rubão converteu"], ["a descarga do bar", "a lagarta do mar"], ["com arame e chiclete.", "com salame e croquete."]]],
+	["nalva", "lourival", [["A Nalva comprou", "A Nalva encerou"], ["um fogão de segunda", "um pavão na corcunda"], ["na loja do centro.", "com a sogra lá dentro."]]],
+	["cicero", "dico", [["O Cícero temperou", "O Cícero pendurou"], ["a carne do almoço", "a Carmem do poço"], ["com sal e limão.", "no varal do João."]]],
 ]
 const V := {"oi": "Segura esse binóculo, meu filho. É pra ver passarinho. O passarinho tá ali, de boné, falando mal dos outros.", "viu": "Fecha, fecha, fecha! Rega a planta!",
-	"pego": "Eu tava só vendo se ia chover! Dentro da sua casa!", "ok": "Ai, que coisa boa! Digo... que coisa horrível!", "inv": "Essa parte eu não ouvi, mas eu completo. É experiência, meu filho.",
-	"fim_ok": "Fofoca completa, com começo, meio e vergonha! Vou ligar pra minha irmã.", "fim_ruim": "Ouviu pouco? Melhor. Sobra espaço pra minha criatividade."}
+	"pego": "Eu tava só vendo se ia chover! Dentro da sua casa!", "ok": "Ai, que coisa boa! Digo... que coisa horrível!", "inv": "Foi isso mesmo que ele falou, meu filho! Meu ouvido é uma beleza, limpei no Natal.",
+	"fim_ok": "Fofoca completa, com começo, meio e vergonha! Vou ligar pra minha irmã.", "fim_ruim": "Se não foi isso que eles falaram, deviam ter falado. Ficou muito melhor."}
 const DUR := 4.0               # segundos de cada pedaço
 const RAIO := 58.0
 const PE := 318.0
@@ -64,12 +68,12 @@ func _passo(d: float) -> void:
 			if t > 0.8 and (_calado() or aberta): _nova()
 		"espia": _espia(d)
 		"nota":
-			if t > 1.2 and (_calado() and t > 3.2 or autoplay):
+			if t > 1.2 and (_calado() and t > 4.0 or autoplay):
 				rod += 1
 				if rod >= 3: _fecha()
 				else: _nova()
 		"fim":
-			if t > 1.5 and (_calado() or autoplay): _acaba({"win": total >= 6, "score": total, "pegos": pegos, "manchete": frase(2)})
+			if t > 1.5 and (_calado() or autoplay): _acaba({"win": total >= 6, "score": total, "pegos": pegos, "manchete": manchete(), "torta": " ".join(CONVERSAS[_lista[2]][2].map(func(q): return q[1])), "inteiras": ouviu.filter(func(o): return not (false in o)).size()})
 
 func _nova() -> void:
 	if aberta and not _calado(): Sfx.cala(); _voz_ate = 0.0; _bal.clear()      # abriu a cortina no meio da explicação: ela cala e o jogo começa limpo
@@ -108,6 +112,13 @@ func frase(r: int) -> String:
 	var L := []
 	for i in 3: L.append(CONVERSAS[_lista[r]][2][i][0 if ouviu[r][i] else 1])
 	return " ".join(L)
+
+## Manchete do dia: a conversa mais torta que ela entendeu (se ouviu tudo certo, a última).
+func manchete() -> String:
+	var m := 2; var pior := 0
+	for r in ouviu.size():
+		if ouviu[r].count(false) > pior: pior = ouviu[r].count(false); m = r
+	return frase(m)
 
 func _fecha() -> void:
 	fase = "fim"; t = 0.0; _est.clear()
@@ -159,7 +170,7 @@ func _draw() -> void:
 	var msg := "SEGURE e bote o binóculo em quem tá FALANDO"
 	var cor := UiTheme.CREAM
 	if olha >= 0.0: msg = "OLHOU PRA CÁ! SOLTE!"; cor = Color("ff7a5a") if int(_t * 8.0) % 2 == 0 else UiTheme.YELLOW
-	elif fase == "nota": msg = "O que a Cotinha vai contar por aí:"; cor = UiTheme.YELLOW
+	elif fase == "nota": msg = "O que a Cotinha entendeu:"; cor = UiTheme.YELLOW
 	elif fase == "fim": msg = "Pedaços ouvidos: %d de 9" % total; cor = UiTheme.YELLOW
 	elif _castigo > 0.0: msg = "Disfarça..."
 	_topo(msg, cor)
@@ -202,7 +213,7 @@ func _pessoa(pid: String, x: float, i: int) -> void:
 			var o := p + Vector2(5.0 * s2, -47.0) * esc; draw_circle(o, 4.4 * k, Color(1, 0.95, 0.6, 0.85)); draw_circle(o, 1.8 * k, Color(0.5, 0.05, 0.05))
 
 func _bilhete(W: float, H: float) -> void:
-	var pop := clampf(t / 0.18, 0.0, 1.0); var r := Rect2(W * 0.5 - 235, H * 0.24, 470, 150)
+	var pop := clampf(t / 0.18, 0.0, 1.0); var r := Rect2(W * 0.5 - 275, H * 0.15, 490, 146)
 	draw_set_transform(r.get_center() * (1.0 - pop), 0, Vector2(pop, pop))
 	draw_rect(Rect2(r.position + Vector2(5, 7), r.size), Color(0, 0, 0, 0.4)); draw_rect(r, Color("fff3c4")); draw_rect(r, Color("5a3a1a"), false, 3.0)
 	for i in 4: draw_line(r.position + Vector2(14, 40 + i * 32), r.position + Vector2(r.size.x - 14, 40 + i * 32), Color(0.4, 0.6, 0.85, 0.5), 1.5)
@@ -211,5 +222,8 @@ func _bilhete(W: float, H: float) -> void:
 		if t < 0.3 + i * 0.5 and not autoplay: break
 		var ok: bool = ouviu[rod][i]; var s: String = conversa()[2][i][0 if ok else 1]; var y := r.position.y + 35 + i * 32
 		draw_string(f, Vector2(r.position.x + 22, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("22334a") if ok else Color("c0281a"))
-		if not ok: draw_string(f, Vector2(r.position.x + 30 + f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x, y), "(ela acha)", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.75, 0.16, 0.1, 0.8))
+		# o certo aparece riscado logo depois, pra piada do ouvido torto bater
+		if not ok and (autoplay or t > 0.75 + i * 0.5):
+			var certo: String = conversa()[2][i][0]; var x0 := r.position.x + 32 + f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x; var fs := MgUi.cabe(certo, r.end.x - x0 - 10.0, 14); var lw := f.get_string_size(certo, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			draw_string(f, Vector2(x0, y), certo, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.25, 0.3, 0.4, 0.75)); draw_line(Vector2(x0 - 2, y - 5), Vector2(x0 + lw + 2, y - 5), Color(0.75, 0.16, 0.1, 0.8), 1.5)
 	draw_set_transform(Vector2.ZERO)

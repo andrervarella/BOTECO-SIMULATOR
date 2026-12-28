@@ -66,7 +66,7 @@ const COMO := {
 	"bancada": "SEGURE ESPAÇO pra firmar a carcaça e ARRASTE a peça com o mouse: SOLTE no encaixe quando ela ficar reta (verde).",
 	"danca": "SETAS no lado do passo quando ele chegar no pé. Os outros passos aparecem um por vez.",
 	"vassourada": "SETAS ou mouse pra correr com o Osvaldo. Perto do Naldo ele bate sozinho, e o Naldo voa pro lado contrário: mande ele pela PORTA antes da música acabar.",
-	"janela": "SEGURE o botão do mouse pra abrir a cortina e leve o binóculo até quem tá FALANDO. Alguém olhou pra janela? SOLTE! O que você não ouvir, a Dona Cotinha inventa.",
+	"janela": "SEGURE o botão do mouse pra abrir a cortina e leve o binóculo até quem tá FALANDO. Alguém olhou pra janela? SOLTE! O que você perder, a Dona Cotinha entende tudo errado.",
 	"moeda": "Escolha cara ou coroa. SEGURE A pra tirar a nota da boca do Fiado, arraste o mouse pra girar a moeda e CLIQUE pra bater a mão quando o seu lado estiver de frente. Demorou demais, ela deita e é do Nelsinho.",
 	"goleiro": "Leve o mouse com o botão apertado e bote a CARA do Genivaldo na frente da bola.",
 	"equilibra": "Arraste o mouse, ou use A e D, pra deixar o Adilson bem embaixo da pilha. Torceu demais, cai garrafa. E garrafa quebrada sai do seu bolso.",

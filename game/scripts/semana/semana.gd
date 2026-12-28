@@ -789,6 +789,19 @@ func _ouvir(fonte: String, r := 0, gasta_acao := true) -> void:
 	await M.desfecho(tit, txt, {asp: 5 * CT.RARO_MULT[rr]})
 	if gasta_acao: await _acao("ficou sabendo de uma fofoca quente")
 
+## Prêmio da janela: quem ouviu uma conversa inteira ganha uma fofoca GARANTIDA (a verdade não é sorteada).
+func _fofoca_quente() -> void:
+	var L := _fofocas_novas(GS.current, "cotinha").filter(func(x): return int(x.get("r", 0)) <= 1)
+	if L.is_empty(): return
+	var x: Dictionary = L[randi() % L.size()]
+	var d: Dictionary = GS.f("fof_v", {}).duplicate(); d[x["id"]] = true; GS.setf("fof_v", d)
+	await M.say("cotinha", "Essa aqui é quente e é verdade, que eu ouvi com esses dois ouvidos.")
+	await M.say("cotinha", x["t"])
+	var kk: Array = known().duplicate(); kk.append(x["id"]); GS.setf("fofocas", kk)
+	_fofoca_add(5 * CT.RARO_MULT[int(x.get("r", 0))])
+	Sfx.play("ooh", -4)
+	GS.toast.emit("Fofoca VERDADEIRA guardada! Pode espalhar na rádio sem medo.", "xp")
+
 func _espalhar() -> void:
 	var esp: Array = GS.f("fofocas_espalhadas", [])
 	var opts := []

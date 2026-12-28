@@ -357,9 +357,10 @@
   "Fecha, fecha, fecha! Rega a planta!": "jn_viu",
   "Eu tava só vendo se ia chover! Dentro da sua casa!": "jn_pego",
   "Ai, que coisa boa! Digo... que coisa horrível!": "jn_ok",
-  "Essa parte eu não ouvi, mas eu completo. É experiência, meu filho.": "jn_inv",
   "Fofoca completa, com começo, meio e vergonha! Vou ligar pra minha irmã.": "jn_fim_ok",
-  "Ouviu pouco? Melhor. Sobra espaço pra minha criatividade.": "jn_fim_ruim"
+  "Foi isso mesmo que ele falou, meu filho! Meu ouvido é uma beleza, limpei no Natal.": "jn_inv",
+  "Se não foi isso que eles falaram, deviam ter falado. Ficou muito melhor.": "jn_fim_ruim",
+  "Essa aqui é quente e é verdade, que eu ouvi com esses dois ouvidos.": "jn_quente"
  },
  "gumercindo": {
   "Mas bah, tchê! Repete isso aqui fora, vivente, que eu te ensino o que é um bagual!": "n21_01",

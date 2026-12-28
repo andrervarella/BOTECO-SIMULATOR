@@ -1677,7 +1677,7 @@ const MG_PRIMEIRA := {
 	"goleiro": ["GOLEIRO", "ARRASTE o dedo e bote a cara do Genivaldo na frente da bola."],
 	"equilibra": ["CERVEJA NA CABEÇA", "ARRASTE o dedo pra deixar o Adilson bem embaixo da pilha. Torceu demais, cai garrafa. E garrafa quebrada sai do seu bolso."],
 	"vassourada": ["VASSOURADA", "ARRASTE o dedo pra correr com o Osvaldo. Perto do Naldo ele bate sozinho, e o Naldo voa pro lado contrário: mande ele pela PORTA antes da música acabar."],
-	"janela": ["OLHO NA JANELA", "SEGURE o dedo pra abrir a cortina e leve o binóculo até quem tá FALANDO. Alguém olhou pra janela? SOLTE! O que você não ouvir, a Dona Cotinha inventa."],
+	"janela": ["OLHO NA JANELA", "SEGURE o dedo pra abrir a cortina e leve o binóculo até quem tá FALANDO. Alguém olhou pra janela? SOLTE! O que você perder, a Dona Cotinha entende tudo errado."],
 	"laco": ["LAÇO DO CÍCERO", "GIRE o dedo em círculo: quanto mais gira, mais longe o laço vai. SOLTE com o aro em cima da galinha e DESLIZE pra puxar. O Fiado não!"],
 	"passinho": ["PASSINHO DO RUBÃO", "O Rubão mostra os passos e você repete DE CABEÇA, na mesma ordem. Cada passo é um gesto: toque, deslize, esfregue ou segure."],
 	"tijolo": ["OBRA", "Toque na tela pra soltar o tijolo bem em cima da fiada de baixo."],
@@ -1690,7 +1690,7 @@ func _mg_primeira(mk: String) -> void:
 	var root := Control.new(); root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.add_child(root)
-	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.78); bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.add_child(bg)
+	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.78); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.add_child(bg)
 	var v := VBoxContainer.new(); v.anchor_left = 0.1; v.anchor_right = 0.9; v.anchor_top = 0.22; v.anchor_bottom = 0.9
 	v.add_theme_constant_override("separation", 8); root.add_child(v)
 	var a := UiTheme.label("PRIMEIRA VEZ", 15, UiTheme.YELLOW, 3)

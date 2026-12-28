@@ -155,6 +155,7 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 
 # 27/12/2026 (pacote de melhorias): 102 falas. narrador pt_* (viradas de turno e troca de personagem), mu (vizinhos do mutirão: cotinha, tonhao, nelsinho, bira, vardeci),
 #   f28_* (falas antigas que só tinham texto), cotinha jn_* (janela), cicero la_* (laço), rubao ps_* (passinho). Vozes aprovadas, eleven_v4, texto puro. Tom medido, NÃO ouvido.
+# 27/12 21h: cotinha jn_inv e jn_fim_ruim regravadas (telefone sem fio) e jn_quente nova. Mesma voz aprovada, tom medido, NÃO ouvido.
 #   Conferir de ouvido: genivaldo f28_00 e f28_01 (a medição de tom saiu fora; o timbre bateu) e cotinha jn_viu/jn_pego (gritos, mais agudos).
 # nalva (ganhou voz agora, AINDA SEM APROVAÇÃO do André) = voz da neide CtBCttBWGmphUfDdDyOR + rubberband pitch=0.92 formant=shifted tempo=1.05. Arquivos nalva/*.
 # 27/12 (18h): narrador pt_dj1-3 (trocas de personagem da demo) e pc_balcao (tutorial do balcão no PC); vardeci tj_oi_pc (obra no PC). Vozes aprovadas, eleven_v4. Tom medido, NÃO ouvido.

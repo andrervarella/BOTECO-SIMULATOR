@@ -137,11 +137,12 @@ static func janela(S, M) -> void:
 	var mch: String = String(r.get("manchete", ""))
 	if r.get("win", false):
 		GS.setf("fofoca_pts", int(GS.f("fofoca_pts", 0)) + 12)
-		await M.desfecho("Repórter de cortina", "A Dona Cotinha anotou tudo, plastificou e te deu um crachá de papelão. Manchete do dia: \"%s\"" % mch, {asp: 12, "moral": 4})
+		await M.desfecho("Repórter de cortina", "Você ouviu quase tudo, e a Dona Cotinha ligou pra irmã na mesma hora. A irmã é meio surda e já espalhou assim: \"%s\"" % String(r.get("torta", mch)), {asp: 12, "moral": 4})
 	elif int(r.get("pegos", 0)) >= 2:
 		await M.desfecho("Ia chover", "Te viram atrás da cortina mais de uma vez. Em todas você disse que tava olhando o tempo. Fazia sol. Agora a rua inteira fala baixo quando você passa.", {asp: 3, "moral": -5})
 	else:
-		await M.desfecho("Edição criativa", "Faltou pedaço, sobrou imaginação. A Dona Cotinha espalhou assim: \"%s\" Metade do bairro acreditou. A outra metade pediu detalhes." % mch, {asp: 5, "moral": -2})
+		await M.desfecho("Edição criativa", "O que a Dona Cotinha não ouviu direito, ela entendeu torto. E espalhou assim: \"%s\" Metade do bairro acreditou. A outra metade pediu detalhes." % mch, {asp: 5, "moral": -2})
+	if int(r.get("inteiras", 0)) > 0: await S._fofoca_quente()      # conversa inteira = uma fofoca que é verdade, pra usar na rádio
 	await S._acao("espiou com a Dona Cotinha")
 
 # ------------------------------------------------------------------ LAÇO DO CÍCERO (bico, uma vez por dia)
