@@ -458,6 +458,11 @@ func _ready() -> void:
 	for dir in ["res://scripts", "res://scripts/semana", "res://scripts/minigames", "res://scripts/ui"]:
 		for arq in DirAccess.get_files_at(dir):
 			if arq.ends_with(".gd"): fonte += FileAccess.open(dir + "/" + arq, FileAccess.READ).get_as_text()
+	# Cotinha na janela: as 8 misturas de cada conversa são ditas em voz alta
+	for cv2 in load("res://scripts/minigames/janela.gd").CONVERSAS:
+		for m2 in 8:
+			var fr := " ".join([cv2[2][0][(m2 >> 2) & 1], cv2[2][1][(m2 >> 1) & 1], cv2[2][2][m2 & 1]])
+			fonte += "\n" + fr; ok(Sfx.vox_do_texto("cotinha", fr) != "", "Cotinha tem voz pra: " + fr)
 	var orfas := []
 	for p3 in todas_falas:
 		if todas_falas[p3] is Dictionary:

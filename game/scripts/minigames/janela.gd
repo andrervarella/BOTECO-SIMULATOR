@@ -70,7 +70,8 @@ func _passo(d: float) -> void:
 			if t > 0.8 and (_calado() or aberta): _nova()
 		"espia": _espia(d)
 		"nota":
-			if t > 1.2 and (_calado() and t > 4.0 or autoplay):
+			if not _comentou and _calado(): _comenta()
+			if t > 1.2 and (_comentou and _calado() and t > _dur_f + 1.8 or autoplay and not Pc.foto()):
 				rod += 1
 				if rod >= 3: _fecha()
 				else: _nova()
@@ -106,8 +107,23 @@ func _espia(d: float) -> void:
 	if tp >= DUR or prog >= 1.0 and tp > 1.2:
 		var ok := prog >= 1.0; ouviu[rod][ped] = ok; total += 1 if ok else 0; ped += 1
 		if ped >= 3:
-			fase = "nota"; t = 0.0; Sfx.play("carta", -4); _c("ok" if false not in ouviu[rod] else "inv")
+			fase = "nota"; t = 0.0; Sfx.play("carta", -4); _le()
 		else: _pedaco()
+
+## Ela lê o bilhete em voz alta, do jeito que entendeu (as 8 misturas de cada conversa estão gravadas). O texto está no bilhete, então não repete no balão.
+var _dur_f := 2.4
+var _comentou := false
+var _ja := {}
+func _le() -> void:
+	_comentou = false; _dur_f = 2.4; var f := frase(rod); var v := Sfx.vox_do_texto("cotinha", f)
+	var cam := "res://assets/audio/vox/cotinha/%s.ogg" % v
+	if v != "" and ResourceLoader.exists(cam): _dur_f = (load(cam) as AudioStream).get_length()
+	if autoplay and not Pc.foto(): _dur_f = 0.1
+	elif v != "": Sfx.say("cotinha", v)
+	_bal.clear(); _voz_ate = _t + _dur_f + 0.1
+func _comenta() -> void:
+	_comentou = true; var q := "ok" if false not in ouviu[rod] else "inv"
+	if not _ja.has(q): _ja[q] = true; _c(q)      # o comentário só na primeira vez; depois a frase basta
 
 func frase(r: int) -> String:
 	if r >= ouviu.size(): return ""
@@ -131,7 +147,7 @@ func _robo() -> void:
 func _leva(p: Vector2) -> void: lente = ((p - Vector2(0, 34)) - off) / k
 func _aperta(_id: int, p: Vector2) -> void:
 	aberta = true; _leva(p)
-	if fase == "nota" and t > 0.8: t = 9.0; _voz_ate = 0.0; _bal.clear(); Sfx.cala()
+	if fase == "nota" and t > 0.8: t = 99.0; _comentou = true; _voz_ate = 0.0; _bal.clear(); Sfx.cala()
 func _arrasta(_id: int, p: Vector2) -> void: _leva(p)
 func _solta(_id: int, _p: Vector2) -> void: aberta = not _dedos.is_empty()
 
@@ -221,11 +237,11 @@ func _bilhete(W: float, H: float) -> void:
 	for i in 4: draw_line(r.position + Vector2(14, 40 + i * 32), r.position + Vector2(r.size.x - 14, 40 + i * 32), Color(0.4, 0.6, 0.85, 0.5), 1.5)
 	var f := ThemeDB.fallback_font
 	for i in 3:
-		if t < 0.3 + i * 0.5 and not autoplay: break
+		if t < 0.1 + _dur_f * [0.0, 0.32, 0.62][i] and (not autoplay or Pc.foto()): break
 		var ok: bool = ouviu[rod][i]; var s: String = conversa()[2][i][0 if ok else 1]; var y := r.position.y + 35 + i * 32
 		draw_string(f, Vector2(r.position.x + 22, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("22334a") if ok else Color("c0281a"))
 		# o certo aparece riscado logo depois, pra piada do ouvido torto bater
-		if not ok and (autoplay or t > 0.75 + i * 0.5):
+		if not ok and (autoplay and not Pc.foto() or t > _dur_f + 0.15 + i * 0.3):
 			var certo: String = conversa()[2][i][0]; var x0 := r.position.x + 32 + f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x; var fs := MgUi.cabe(certo, r.end.x - x0 - 10.0, 14); var lw := f.get_string_size(certo, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			draw_string(f, Vector2(x0, y), certo, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.25, 0.3, 0.4, 0.75)); draw_line(Vector2(x0 - 2, y - 5), Vector2(x0 + lw + 2, y - 5), Color(0.75, 0.16, 0.1, 0.8), 1.5)
 	draw_set_transform(Vector2.ZERO)

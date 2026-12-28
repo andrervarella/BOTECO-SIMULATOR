@@ -6,6 +6,7 @@ Pedido do André: vassourada no jogo, Fiado igual ao retrato, versão de PC, aca
 - **Olho na janela (Dona Cotinha, de quarta em diante, uma vez por dia).** Segurar abre a cortina, binóculo em quem fala, soltar quando olham. O que não se ouve ela inventa. 9 pedaços, ganha com 6. Três desfechos.
   - Atualizado às 21h: o que se perde a Cotinha ENTENDE ERRADO (telefone sem fio, soa parecido); o certo aparece riscado. 9 conversas. Ouvir uma conversa inteira dá uma fofoca verdadeira garantida pra usar na rádio.
   - Regra do André (22h54): o errado tem que soar parecido e ser fofoca de bairro que PODERIA ser verdade, só mais absurda. Sem devaneio (NASA, múmia).
+  - 23h: ela lê o bilhete em voz alta. As 72 misturas possíveis estão gravadas.
 - **Laço do Cícero (bico, uma vez por dia).** Girar carrega, soltar joga, deslizar puxa. R$ 2,50 por bicho (hipótese). Laçar o Fiado conta contra.
 - **Passinho do Rubão.** Memória com 5 gestos, no lugar da dança do Rubão. A dança do flashback do Naldo continua como era.
 - **Narrador** nas viradas de turno (terça a domingo) e nas trocas de personagem.
