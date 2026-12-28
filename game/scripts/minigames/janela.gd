@@ -3,19 +3,21 @@ extends "res://scripts/minigames/base_mg.gd"
 ## quando alguém olhar pra janela, SOLTE que a cortina fecha. O que não deu pra ouvir direito, a Cotinha entende errado, tipo telefone sem fio.
 ## Uma novidade por rodada: parados; andando e desconfiados; andando rápido e desconfiados duas vezes.
 
-## [quem, quem, [o que falaram, o que a Cotinha ENTENDEU] x3]: telefone sem fio (pedido do André, 27/12).
-## O errado soa parecido com o certo, e qualquer mistura forma uma frase.
+## [quem conversa, com quem, [o que falaram, o que a Cotinha ENTENDEU] x3]: telefone sem fio (André, 27/12).
+## Regra dele: o errado soa parecido e é fofoca de bairro que PODERIA ser verdade, só que mais absurda. Nada de devaneio (NASA, múmia).
+## Quem fala nunca é o assunto da fofoca. Qualquer mistura de certo e errado forma uma frase.
 const CONVERSAS := [
-	["tonhao", "beto", [["O Tonhão vendeu", "O Tonhão lambeu"], ["três pneus carecas", "três ateus de cueca"], ["pra pagar o dentista.", "pra paquerar o dentista."]]],
-	["firmino", "gumercindo", [["O Firmino perdeu", "O Firmino mordeu"], ["a chave de casa", "a nave da NASA"], ["na fila do postinho.", "na pia do vizinho."]]],
-	["naldo", "rosi", [["O Naldo escreveu", "O Naldo ferveu"], ["uma música nova", "uma múmia idosa"], ["pra ex do Adilson.", "pro chá do Adilson."]]],
-	["nelsinho", "dirceu", [["O Nelsinho alugou", "O Nelsinho adubou"], ["uma bicicleta", "uma vice-prefeita"], ["até sexta-feira.", "até virar freira."]]],
-	["genivaldo", "padre", [["O Genivaldo pediu", "O Genivaldo pariu"], ["um copo d'água", "um porco d'água"], ["em nome da saúde.", "em nome do açude."]]],
-	["expedito", "bira", [["O Expedito filmou", "O Expedito fritou"], ["a antena da rádio", "a hiena da rádio"], ["pra matéria das seis.", "pra bactéria das seis."]]],
-	["rubao", "jurandir", [["O Rubão consertou", "O Rubão converteu"], ["a descarga do bar", "a lagarta do mar"], ["com arame e chiclete.", "com salame e croquete."]]],
-	["nalva", "lourival", [["A Nalva comprou", "A Nalva encerou"], ["um fogão de segunda", "um pavão na corcunda"], ["na loja do centro.", "com a sogra lá dentro."]]],
-	["cicero", "dico", [["O Cícero temperou", "O Cícero pendurou"], ["a carne do almoço", "a Carmem do poço"], ["com sal e limão.", "no varal do João."]]],
+	["dirceu", "jurema", [["O Tonhão vendeu", "O Tonhão perdeu"], ["três pneus carecas", "três dentes e a cueca"], ["pra pagar o dentista.", "pra mulher do dentista."]]],
+	["gumercindo", "zemaria", [["O Firmino perdeu", "O Firmino esqueceu"], ["a chave e a carteira", "a calça e a carteira"], ["na fila da farmácia.", "na casa da Acácia."]]],
+	["lourival", "rubao", [["O Naldo gravou", "O Naldo largou"], ["uma música nova", "a mulher e a nora"], ["na garagem do primo.", "pra viajar com o primo."]]],
+	["beto", "tico", [["O Nelsinho alugou", "O Nelsinho enrolou"], ["uma bicicleta", "a Dona Elisabete"], ["até sexta-feira.", "atrás da feira."]]],
+	["padre", "jurema", [["O Genivaldo parou", "O Genivaldo gostou"], ["de beber cerveja", "de beijar a Teresa"], ["por ordem do doutor.", "na horta do doutor."]]],
+	["bira", "dirceu", [["O Expedito filmou", "O Expedito afanou"], ["a obra do canil", "a sobra do pernil"], ["pra passar no jornal.", "pra assar no Natal."]]],
+	["jurandir", "firmino", [["O Rubão consertou", "O Rubão trancou"], ["a porta do banheiro", "a porta do barbeiro"], ["com arame e chiclete.", "com a Mara e a Ivete."]]],
+	["rosi", "lourival", [["A Nalva comprou", "A Nalva beijou"], ["um fogão de segunda", "um garçom na segunda"], ["na loja do centro.", "na moto do Bento."]]],
+	["genivaldo", "dico", [["O Cícero temperou", "O Cícero derrubou"], ["a carne do almoço", "a carne de pescoço"], ["com sal e limão.", "e serviu do chão."]]],
 ]
+
 const V := {"oi": "Segura esse binóculo, meu filho. É pra ver passarinho. O passarinho tá ali, de boné, falando mal dos outros.", "viu": "Fecha, fecha, fecha! Rega a planta!",
 	"pego": "Eu tava só vendo se ia chover! Dentro da sua casa!", "ok": "Ai, que coisa boa! Digo... que coisa horrível!", "inv": "Foi isso mesmo que ele falou, meu filho! Meu ouvido é uma beleza, limpei no Natal.",
 	"fim_ok": "Fofoca completa, com começo, meio e vergonha! Vou ligar pra minha irmã.", "fim_ruim": "Se não foi isso que eles falaram, deviam ter falado. Ficou muito melhor."}
