@@ -41,7 +41,7 @@ document.getElementById('cheia').onclick=function(){var d=document.documentEleme
 </script>
 ''')
 r("statusProgress.value = current;","statusProgress.value = current; if (window.abrePct) abrePct(Math.min(1, current / total));")
-r("			setStatusMode('hidden');\n			const sons","			setStatusMode('hidden'); abreFim();\n			const sons")
+r("			setStatusMode('hidden');\n			const sons","			setStatusMode('hidden'); abreFim(); if (window.demoMarca) demoMarca('carregou');\n			const sons")
 r("		console.error(err);","		console.error(err); if (window.abreFim && document.getElementById('abre')) abreFim();")
 r("An unknown error occurred.","O boteco não abriu. Recarregue a página.")
 open('index.html','w').write(s)

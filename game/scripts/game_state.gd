@@ -83,7 +83,10 @@ var demo := false   # gravação de trailer
 var current := "adilson"
 var chars := {}
 var flags := {}
-var step := "a1_intro"
+var step := "a1_intro":
+	set(v):
+		step = v
+		if demo_jogo: load("res://scripts/demo.gd").parte(v)      # contador da demo: até onde a pessoa chegou
 var minutes := 14 * 60   # 14:00
 var fiado := {}
 var achievements: Array = []

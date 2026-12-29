@@ -121,6 +121,11 @@ func _ready() -> void:
 		if typeof(q) == TYPE_STRING and q.contains("cena="):
 			_debug_scene(q.split("cena=")[1].split("&")[0])
 			return
+	if OS.has_feature("web") and not GS.demo_jogo:      # link só dos minigames: abre direto na lista (28/12)
+		var so = JavaScriptBridge.eval("(window.SO_MINIS||/[?&]minis=1/.test(location.search))?'sim':'nao'")
+		if typeof(so) == TYPE_STRING and so == "sim":
+			state = "title"; fader.color.a = 0.0; menus.open_minis()
+			return
 	# abertura: vinheta AV Games + vídeo do jogo, depois a tela de START
 	var intro := preload("res://scripts/ui/intro.gd").new()
 	root_ui.add_child(intro)

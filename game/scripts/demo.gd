@@ -20,6 +20,12 @@ static func R(x: float, y: float) -> Vector2: return Vector2(x * 1.5, y * 1.5)
 ## Passos: "jogou" (tocou em começar), "terminou", "compartilhou", "de-novo". Anônimo; a página soma cada um 1 vez por visita.
 static func marca(passo: String) -> void:
 	if GS.demo_jogo and OS.has_feature("web"): JavaScriptBridge.eval("window.demoMarca&&demoMarca('%s')" % passo, true)
+	elif GS.demo_jogo: print("MARCA ", passo)      # fora da web só aparece no teste
+
+## Até onde a pessoa chegou (28/12/2026): conta quando cada parte COMEÇA. Numerado pra ler em ordem no painel; entre um número e o seguinte está quem desistiu.
+const PARTES := {"a1_mala": "p01-mala", "a1_cueca": "p02-cueca", "a1_intro": "p03-rua", "a1_bico": "p04-osvaldo", "a1_crates": "p05-engradados", "a1_pagar": "p06-pagamento", "a1_cobrar": "p07-cobrar-tonhao", "dj_desculpa": "p08-desculpa", "dj_tico": "p09-tico", "dj_sargento": "p10-sargento", "dj_goleiro": "p11-goleiro", "dj_moeda": "p12-moeda", "dj_conserto": "p13-delrey", "dj_final": "p14-final"}
+static func parte(passo: String) -> void:
+	if PARTES.has(passo): marca(PARTES[passo])
 
 # ------------------------------------------------------------------ PLACAR (pra dizer que figura do bairro é o jogador)
 static func soma(k: String, n := 1) -> void: GS.setf("dj_n_" + k, int(GS.f("dj_n_" + k, 0)) + n)
