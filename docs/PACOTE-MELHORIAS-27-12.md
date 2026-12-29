@@ -29,3 +29,8 @@ Regressão automática, emulação de celular no navegador, mouse e teclado no n
 - Teatrinho: palavra inteira, ignora frase negada, sem festa em velório, finais com cena fixa, sem a Dona Zuleide.
 - Regressão com 0 falhas e duas semanas inteiras jogadas pelo robô com 0 erros.
 - RESOLVIDO: as três trocas de personagem da demo têm voz do narrador.
+
+## Cotinha em tamanho certo e animada (28/12/2026, pedido do André)
+Ela estava pequena (132 px) e era o retrato balançando. Agora ocupa 78% da altura, na esquerda da janela, com folha própria `assets/ui/minigames/janela/cotinha.png` (8 colunas de 256): parada, falando, escutando com a mão na orelha, susto, assobio de disfarce e gargalhada (só visual, sem risada gravada). Feita no PixelLab (`animate_image_pixminimax`) a partir do retrato aprovado; a 2ª metade do susto foi descartada (terceiro braço).
+Quem conversa na rua veio pro centro, os balões passam por cima da moldura e o bilhete se ajusta à largura da tela.
+PENDÊNCIA: a captura 11 da Steam mostra a Cotinha antiga; refazer. PixelLab: gerações do plano acabaram, renovam em 16/01/2027 (sobram bônus diário e US$ 4,11).

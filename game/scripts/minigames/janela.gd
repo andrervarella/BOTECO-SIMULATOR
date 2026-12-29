@@ -37,10 +37,10 @@ var fala_i := 0                # quem fala agora: 0 ou 1
 var olha := -1.0               # >=0: alguém desconfiou (0-1 avisa, 1-2 encara)
 var _olhadas := 0
 var _castigo := 0.0
-var lente := Vector2(344, 230)
+var lente := Vector2(394, 230)
 var aberta := false
 var cort := 1.0
-var px := [270.0, 420.0]
+var px := [298.0, 430.0]
 var _lista := []
 var _bgv: Vivo.Fundo
 var k := 1.0
@@ -48,7 +48,7 @@ var off := Vector2.ZERO
 var _ho := 0.0
 
 func _abre() -> void:
-	_pega("janela", ["moldura"]); _tex["cot"] = load("res://assets/portraits/cotinha.png")
+	_pega("janela", ["moldura"]); _tex["cot"] = load("res://assets/ui/minigames/janela/cotinha.png")
 	_lista = range(CONVERSAS.size()); _lista.shuffle()
 	_bgv = Vivo.fundo(self, load("res://assets/ui/minigames/calcada_bg.png"), "calcada")
 	_mede(); _c("oi")
@@ -65,6 +65,7 @@ func _passo(d: float) -> void:
 	_mede(); _castigo = maxf(0.0, _castigo - d); _ho += d
 	cort = move_toward(cort, 0.0 if (espiando() or fase == "nota" and false) else 1.0, d * 5.0)
 	if autoplay: _robo()
+	_cotinha(d)
 	match fase:
 		"oi":
 			if t > 0.8 and (_calado() or aberta): _nova()
@@ -80,7 +81,7 @@ func _passo(d: float) -> void:
 
 func _nova() -> void:
 	if aberta and not _calado(): Sfx.cala(); _voz_ate = 0.0; _bal.clear()      # abriu a cortina no meio da explicação: ela cala e o jogo começa limpo
-	fase = "espia"; t = 0.0; ped = 0; _olhadas = 0; ouviu.append([false, false, false]); px = [262.0, 428.0]; _pedaco()
+	fase = "espia"; t = 0.0; ped = 0; _olhadas = 0; ouviu.append([false, false, false]); px = [298.0, 430.0]; _pedaco()
 func _pedaco() -> void:
 	tp = 0.0; prog = 0.0; fala_i = ped % 2 if rod == 0 else (1 - fala_i if randf() < 0.7 else fala_i)
 
@@ -88,7 +89,7 @@ func _espia(d: float) -> void:
 	# quem conversa também anda, da 2ª rodada em diante
 	var v: float = [0.0, 30.0, 52.0][rod]
 	if v > 0.0 and olha < 0.0:
-		px[0] = 262.0 + sin(_t * v / 60.0) * 60.0; px[1] = 428.0 + sin(_t * v / 47.0 + 1.3) * (60.0 if rod == 1 else 84.0)
+		px[0] = 296.0 + sin(_t * v / 28.0) * 26.0; px[1] = 422.0 + sin(_t * v / 32.0 + 1.3) * (30.0 if rod == 1 else 42.0)
 	if olha >= 0.0:
 		olha += d
 		if olha >= 1.0 and olha < 2.0 and espiando():
@@ -142,6 +143,32 @@ func _fecha() -> void:
 	fase = "fim"; t = 0.0; _est.clear()
 	Sfx.play("vitoria" if total >= 6 else "meme_trombone", -6); _c("fim_ok" if total >= 6 else "fim_ruim")
 
+## O que a Cotinha está fazendo agora. Folha: 8 quadros por linha (parada, falando x2, escutando, susto, assobio, festa).
+var _gesto := ""
+var _tg := 0.0
+var _qc := Vector2i.ZERO
+func _cotinha(d: float) -> void:
+	var falando: bool = Sfx.voice.playing and not _calado()
+	var g := "parada"
+	if olha >= 0.0 and olha < 1.0: g = "susto"
+	elif olha >= 1.0 or _castigo > 0.0: g = "assobio"
+	elif fase == "fim" and total >= 6: g = "festa"
+	elif falando: g = "falando"
+	elif fase == "espia" and espiando(): g = "escuta"
+	if g != _gesto: _gesto = g; _tg = 0.0
+	_tg += d
+	match g:
+		"parada": _qc = Vector2i(int(_tg * 7.0) % 8, 0)
+		"falando": var q := int(_tg * 11.0) % 16; _qc = Vector2i(q % 8, 1 + q / 8)
+		"escuta": _qc = Vector2i(_vaivem(int(_tg * 9.0), 2, 7), 3)
+		"susto": _qc = Vector2i(_vaivem(int(_tg * 12.0), 2, 6), 4)
+		"assobio": _qc = Vector2i(int(_tg * 9.0) % 8, 5)
+		"festa": _qc = Vector2i(_vaivem(int(_tg * 11.0), 1, 7), 6)
+## Entra pelos primeiros quadros e depois vai e volta entre a e b, sem pulo.
+func _vaivem(i: int, a: int, b: int) -> int:
+	if i <= b: return i
+	var m := (i - b) % ((b - a) * 2); return b - m if m <= b - a else a + (m - (b - a))
+
 func _robo() -> void:
 	aberta = olha < 0.0; lente = Vector2(px[fala_i], 262)
 func _leva(p: Vector2) -> void: lente = ((p - Vector2(0, 34)) - off) / k
@@ -160,6 +187,7 @@ func _draw() -> void:
 	Vivo.passaros(self, k, off, _t, 48.0)
 	Vivo.passante(self, "uelinton", 300.0, 1.35, k, off, _t, 8.0, 44.0, 40.0, 660.0, Color(0.9, 0.9, 0.94))
 	Vivo.fiado(self, 332.0, 170.0, 520.0, 1.0, k, off, _t, 30.0)
+	_balf = []
 	if fase != "oi" and fase != "fim":
 		var c := conversa()
 		for i in 2: _pessoa(c[i], px[i], i)
@@ -178,12 +206,13 @@ func _draw() -> void:
 		_pano(Rect2(_pt(Vector2(48, 28)), Vector2(lw, 326.0 * k)), 1.0); _pano(Rect2(_pt(Vector2(640, 28)) - Vector2(lw, 0), Vector2(lw, 326.0 * k)), -1.0)
 	draw_texture_rect(_tex["moldura"], Rect2(off, Vector2(688, 384) * k), false)
 	for i in 3:
-		var u := fposmod(_t * 0.4 + i / 3.0, 1.0); _text("z", _pt(Vector2(588 + 14 * u + i * 3, 318 - 34 * u)), int((10 + 7 * u) * k), Color(1, 1, 1, 1.0 - u))
+		var u := fposmod(_t * 0.4 + i / 3.0, 1.0); _text("z", _pt(Vector2(588 + 22 * u, 318 - 58 * u)), int((10 + 7 * u) * k), Color(1, 1, 1, 1.0 - u))
 	if fase == "nota": _bilhete(W, H)
-	# a Cotinha ali do lado, falando
-	var fala := Sfx.voice.playing and not _calado(); var b := (absf(sin(_t * 11.0)) * 5.0 if fala else 1.5 + 1.5 * sin(_t * 2.2)); var s := minf(H * 0.34, 132.0)
-	draw_texture_rect(_tex["cot"], Rect2(W - s - 6, H - s + b, s, s - b), false)
-	_fala_em("cotinha", Vector2(W - s * 0.55, H - s - 2), 175.0 if fase == "espia" else 250.0, 0, Color("a03a6a"))
+	elif cort < 0.98: _balao_rua()
+	# a Cotinha debruçada na janela, do tamanho dela, sempre fazendo alguma coisa (sprite inteiro, 28/12)
+	var s := H * 0.78
+	draw_texture_rect_region(_tex["cot"], Rect2(-s * 0.03, H - s + 2, s, s), Rect2(_qc.x * 256, _qc.y * 256, 256, 256))
+	_fala_em("cotinha", Vector2(s * 0.80, H - s * 0.47), 200.0 if fase == "espia" else 300.0, 1, Color("a03a6a"))
 	_por_cima()
 	var msg := "SEGURE e bote o binóculo em quem tá FALANDO"
 	var cor := UiTheme.CREAM
@@ -224,14 +253,20 @@ func _pessoa(pid: String, x: float, i: int) -> void:
 	if fala and olha < 0.0:
 		var txt: String = conversa()[2][ped][0]; var n := int(txt.length() * clampf(prog, 0.0, 1.0))
 		var s: String = txt.substr(0, n) + ("" if n >= txt.length() else ("..." if int(_t * 3.0) % 2 == 0 else ".."))
-		if cort < 0.5 or prog > 0.0: MgUi.balao(self, _pt(Vector2(x, PE - 112.0)), s, 220.0, 16, 0, 1.0, Color("2f78a8") if i == 0 else Color("c8692a"))
-		else: MgUi.balao(self, _pt(Vector2(x, PE - 112.0)), "psiu psiu", 160.0, 16)
+		_balf = [i, x, s]; return      # o balão vai por cima da moldura (ver _balao_rua)
 	elif olha >= 1.0 and i == fala_i:
 		for s2: float in [-1.0, 1.0]:      # olhar de quem percebeu
 			var o := p + Vector2(5.0 * s2, -47.0) * esc; draw_circle(o, 4.4 * k, Color(1, 0.95, 0.6, 0.85)); draw_circle(o, 1.8 * k, Color(0.5, 0.05, 0.05))
 
+var _balf := []
+func _balao_rua() -> void:
+	if _balf.is_empty(): return
+	var i: int = _balf[0]; var x: float = _balf[1]; var s: String = _balf[2]
+	if cort < 0.5 or prog > 0.0: MgUi.balao(self, _pt(Vector2(x, PE - 112.0)), s, 220.0, 16, 0, 1.0, Color("2f78a8") if i == 0 else Color("c8692a"))
+	else: MgUi.balao(self, _pt(Vector2(x, PE - 112.0)), "psiu psiu", 160.0, 16)
+
 func _bilhete(W: float, H: float) -> void:
-	var pop := clampf(t / 0.18, 0.0, 1.0); var r := Rect2(W * 0.5 - 275, H * 0.15, 490, 146)
+	var pop := clampf(t / 0.18, 0.0, 1.0); var r := Rect2(W - minf(490.0, W - H * 0.67 - 14.0) - 14.0, H * 0.12, minf(490.0, W - H * 0.67 - 14.0), 146)
 	draw_set_transform(r.get_center() * (1.0 - pop), 0, Vector2(pop, pop))
 	draw_rect(Rect2(r.position + Vector2(5, 7), r.size), Color(0, 0, 0, 0.4)); draw_rect(r, Color("fff3c4")); draw_rect(r, Color("5a3a1a"), false, 3.0)
 	for i in 4: draw_line(r.position + Vector2(14, 40 + i * 32), r.position + Vector2(r.size.x - 14, 40 + i * 32), Color(0.4, 0.6, 0.85, 0.5), 1.5)
