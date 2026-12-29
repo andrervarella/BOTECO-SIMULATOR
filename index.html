@@ -10,7 +10,7 @@ window.demoMarca=m;if(/[?&]semconta/.test(location.search))window.va('beforeSend
 })();</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>
-(function(){var of=window.fetch.bind(window),N={"index.pck": "v/5dfa2a54ef.index.pck.gz", "sons.pck": "v/72769c59c3.sons.pck.gz", "index.wasm": "v/8ca11ee88e.index.wasm.gz"};
+(function(){var of=window.fetch.bind(window),N={"index.pck": "v/0bfbbbdd63.index.pck.gz", "sons.pck": "v/d532dc1adb.sons.pck.gz", "index.wasm": "v/909ffeff9e.index.wasm.gz"};
 function abre(n,tipo){return of(N[n]).then(function(r){if(!r.ok)throw new Error(n);return r.blob();}).then(function(b){return new Response(b.stream().pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':tipo}});});}
 window.fetch=function(u,i){var s=(typeof u==='string')?u:((u&&u.url)||'');for(var n in N)if(new RegExp(n.replace('.','\\.')+'(\\?|$)').test(s))return abre(n,n==='index.wasm'?'application/wasm':'application/octet-stream');return of(u,i);};})();
 </script>
@@ -151,7 +151,7 @@ document.getElementById('cheia').onclick=function(){var d=document.documentEleme
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27779040,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27790720,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -250,7 +250,7 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
-			setStatusMode('hidden'); abreFim();
+			setStatusMode('hidden'); abreFim(); if (window.demoMarca) demoMarca('carregou');
 			const sons = (n) => fetch('sons.pck').then((r) => r.arrayBuffer()).then((b) => engine.copyToFS('/tmp/sons.pck', b)).catch((e) => { console.warn('sons', e); if (n < 5) setTimeout(() => sons(n + 1), 3000 * n); });
 			sons(1);
 		}, displayFailureNotice);
