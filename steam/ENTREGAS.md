@@ -79,3 +79,5 @@ Refazer: `steam/montagem/` (`recorta.py`, `logo.py`, `monta.py`).
 **Usar só estas:** 16 imagens em `steam/FINAL/capturas/` e na pasta do Drive "CAPTURAS PC (27-12-2026, usar estas)": https://drive.google.com/drive/folders/1LyUoeKk-YPv7VF62mzNpInP9UwXDJ0MV
 As 12 da tabela acima (celular) ficaram no Drive só como histórico. Entraram: laço do Cícero, vassourada, passinho do Rubão e bar cheio; a 11 agora é o Olho na janela.
 Gameplay real do jogo se jogando sozinho (`?pc=1&robo=1`), sem retoque. APROVADAS pelo André em 27/12/2026, 23h07.
+
+**29/12/2026:** captura 11 refeita com a Cotinha grande e animada (jogo rodando, sem retoque). No Drive, a anterior ficou como `ANTIGA_nao_usar_...`.

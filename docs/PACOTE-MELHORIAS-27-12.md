@@ -33,4 +33,4 @@ Regressão automática, emulação de celular no navegador, mouse e teclado no n
 ## Cotinha em tamanho certo e animada (28/12/2026, pedido do André)
 Ela estava pequena (132 px) e era o retrato balançando. Agora ocupa 78% da altura, na esquerda da janela, com folha própria `assets/ui/minigames/janela/cotinha.png` (8 colunas de 256): parada, falando, escutando com a mão na orelha, susto, assobio de disfarce e gargalhada (só visual, sem risada gravada). Feita no PixelLab (`animate_image_pixminimax`) a partir do retrato aprovado; a 2ª metade do susto foi descartada (terceiro braço).
 Quem conversa na rua veio pro centro, os balões passam por cima da moldura e o bilhete se ajusta à largura da tela.
-PENDÊNCIA: a captura 11 da Steam mostra a Cotinha antiga; refazer. PixelLab: gerações do plano acabaram, renovam em 16/01/2027 (sobram bônus diário e US$ 4,11).
+Captura 11 da Steam refeita em 29/12. PixelLab: gerações do plano acabaram, renovam em 16/01/2027 (sobram bônus diário e US$ 4,11).
