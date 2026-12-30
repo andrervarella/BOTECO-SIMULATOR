@@ -30,3 +30,5 @@ Servidor de pagamento que confirma o Pix e guarda a compra (hoje ela fica só no
 ## Revisão independente (29/12)
 10 achados, 10 corrigidos: português do cartão, desempate por rapidez no espetinho e no pênalti, dificuldade igual pra todos no fliperama, promessa da loja, botão de sair do Dia do Genivaldo, final x escolha, pintura ao descer do carro, aviso de teste na trava, pacote desconta o que já foi levado, link com `?venda=1`.
 Regressão: 0 falhas. Dia do Genivaldo completo pelo robô, sem erro.
+
+Link privado de teste: https://claude.ai/artifact/PLKMCnXy1RWsXnH4u1bkP4 (scripts de pacote só na sessão do Claude).
