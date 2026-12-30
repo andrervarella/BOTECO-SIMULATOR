@@ -6,6 +6,7 @@ const StoryScript := preload("res://scripts/story.gd")
 const Menus := preload("res://scripts/ui/menus.gd")
 const MO := preload("res://scripts/semana/momentos.gd")
 const TR := preload("res://scripts/semana/trilha.gd")
+const Venda := preload("res://scripts/venda/venda.gd")
 
 var world: Node2D
 var map_id := ""
@@ -78,7 +79,9 @@ func _ready() -> void:
 		else: _banner("FAMA DE MALANDRO SUBIU!", t))
 	touch.action_pressed.connect(_on_action)
 	touch.aux_pressed.connect(_on_aux)
-	hud.pause_pressed.connect(func(): if state == "play": menus.open_pause())
+	hud.pause_pressed.connect(func():
+		if state == "play": menus.open_pause()
+		elif load("res://scripts/venda/dia_genivaldo.gd").dentro(): load("res://scripts/venda/dia_genivaldo.gd").pausa(self))
 	hud.map_pressed.connect(func():
 		if state != "play": return
 		if Mutirao.ativo() and not Mutirao.hoje().is_empty(): mostra_mutirao()
@@ -126,6 +129,8 @@ func _ready() -> void:
 		if typeof(so) == TYPE_STRING and so == "sim":
 			state = "title"; fader.color.a = 0.0; menus.open_minis()
 			return
+	if Venda.on() and not Venda.desafio_do_link().is_empty():      # chegou por um desafio: joga na hora, de graça
+		state = "title"; fader.color.a = 0.0; menus.open_flip(Venda.desafio_do_link()); return
 	# abertura: vinheta AV Games + vídeo do jogo, depois a tela de START
 	var intro := preload("res://scripts/ui/intro.gd").new()
 	root_ui.add_child(intro)
@@ -135,6 +140,7 @@ func _ready() -> void:
 
 ## Volta pra tela de início sem recarregar a cena.
 func volta_titulo() -> void:
+	GS.sem_salvar = false
 	sessao += 1
 	state = "title"
 	touch.release_all()
@@ -153,6 +159,15 @@ func _debug_scene(c: String) -> void:
 	if c.begins_with("dj_"):      # demo a partir de uma etapa
 		GS.demo_jogo = true; GS.step = c; GS.current = "adilson"; GS.give("Cueca da sorte", "adilson")
 		await _begin(); await story.resume(); return
+	if c.begins_with("vd_"):      # experiência de venda: ?cena=vd_loja | vd_acabou | vd_flip | vd_geni[0-5] | vd_casa | vd_trava
+		Venda._on = 1; fader.color.a = 0.0
+		if c == "vd_loja": menus.open_loja(); return
+		if c == "vd_flip": menus.open_flip(); return
+		if c.begins_with("vd_geni"): menus.joga_genivaldo(int(c.trim_prefix("vd_geni"))); return
+		if c == "vd_acabou": GS.sem_salvar = true; Venda.zera(); await _begin(); await Venda.trava(self); print("TRAVA OK"); return
+		GS.sem_salvar = true; GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok"); GS.setf("casa_nivel", 5 if c != "vd_casa0" else 0); await _begin()
+		Venda.dados()["tem"] = ["casa"]; Venda.dados()["enf"] = Venda.ENFEITES.keys(); Venda.dados()["pint"] = "rosa"
+		await go_map("rua", "", false); state = "play"; player.global_position = Vector2(330 if not c.ends_with("carro") else 900, 372); camera.reset_smoothing(); return
 	match c:
 		"oficina": GS.current = "tonhao"; GS.step = "t2_chave"
 		"bar", "atender": GS.current = "osvaldo"; GS.step = "o1_atender"
@@ -641,17 +656,20 @@ func _debug_scene(c: String) -> void:
 
 # ================================================================= FLUXO
 func new_game() -> void:
+	GS.sem_salvar = false
 	GS.new_game()
 	await _begin()
 	await story.start()
 
 ## Jogar de novo depois de zerar: título e conquistas ficam (ver caramelo.gd).
 func new_game_plus() -> void:
+	GS.sem_salvar = false
 	preload("res://scripts/semana/caramelo.gd").recomeca()
 	await _begin()
 	await story.start()
 
 func continue_game() -> void:
+	GS.sem_salvar = false
 	GS.load_game()
 	await _begin()
 	await story.resume()
@@ -1688,7 +1706,7 @@ const MG_PRIMEIRA := {
 	"tijolo": ["OBRA", "Toque na tela pra soltar o tijolo bem em cima da fiada de baixo."],
 	"truco": ["TRUCO", "Cada mão tem até 3 rodadas: a carta maior ganha, e quem fizer 2 leva o ponto. Ganhou as duas primeiras? Acabou, nem tem a 3ª. Mão boa, peça TRUCO; mão fraca, corra."],
 }
-func _mg_primeira(mk: String) -> void:
+func _mg_primeira(mk: String, facil := true) -> void:
 	var info: Array = MG_PRIMEIRA[mk]
 	state = "busy"
 	touch.release_all()
@@ -1701,7 +1719,7 @@ func _mg_primeira(mk: String) -> void:
 	var a := UiTheme.label("PRIMEIRA VEZ", 15, UiTheme.YELLOW, 3)
 	var b := UiTheme.label(String(info[0]), 22, UiTheme.CREAM, 4)
 	var c := UiTheme.label(Pc.como(mk, String(info[1])), 17, UiTheme.CREAM, 4); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var d := UiTheme.label(Pc.t("Hoje tá mais fácil, pra pegar o jeito. Toque pra começar."), 15, UiTheme.GREEN, 4); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var d := UiTheme.label(Pc.t("Hoje tá mais fácil, pra pegar o jeito. Toque pra começar." if facil else "Toque pra começar."), 15, UiTheme.GREEN, 4); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for x in [a, b, c, d]: v.add_child(x)
 	root.modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(root, "modulate:a", 1.0, 0.3)

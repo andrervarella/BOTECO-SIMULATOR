@@ -96,6 +96,7 @@ static func _rua() -> Dictionary:
 	ca.offset = Vector2(-ca.texture.get_width() / 2.0, -ca.texture.get_height()); ca.position = Vector2(200, 390)
 	ys.add_child(ca)
 	CAm.poe_placa(ca)
+	load("res://scripts/venda/venda.gd").enfeita(ca)
 	prop(ys, "fachada_bar", Vector2(570, 390))
 	prop(ys, "fachada_oficina", Vector2(1010, 390))
 	prop(ys, "fachada_mercearia", Vector2(1420, 390))

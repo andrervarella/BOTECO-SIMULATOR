@@ -75,13 +75,17 @@ func open_title(start := false) -> void:
 	L.add_child(v)
 	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 150, not GS.has_save())
 	var novo := _btn(v, "Novo jogo", _new_game_pressed, 150)
+	if main.Venda.on():
+		_btn(v, "Vendinha do Zizico", open_loja, 150)
+		_btn(v, "Fliperama", open_flip, 150)
+		_btn(v, "Dia do Genivaldo", abre_genivaldo, 150)
 	_btn(v, "Opções (som)", open_options_title, 150)
-	if not GS.demo_jogo:
+	if not GS.demo_jogo and not main.Venda.on():
 		_btn(v, "Rádio do Boteco", open_radio, 150)
 		_btn(v, "Minigames (teste)", open_minis, 150)
-	_btn(v, "Créditos", open_credits, 150)
+	if not main.Venda.on(): _btn(v, "Créditos", open_credits, 150)
 	if Pc.on() and not OS.has_feature("web"): _btn(v, "Sair", func(): get_tree().quit(), 150)
-	var tag := UiTheme.label("DEMO" if GS.demo_jogo else "VERSÃO DE TESTE • protótipo", 9, Color(UiTheme.CREAM, 0.75), 3)
+	var tag := UiTheme.label("DEMO" if GS.demo_jogo else ("EXPERIÊNCIA DE VENDA • teste, ninguém paga" if main.Venda.on() else "VERSÃO DE TESTE • protótipo"), 9, Color(UiTheme.CREAM, 0.75), 3)
 	L.add_child(tag)
 	tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 6)
 	Sfx.music("bar")
@@ -412,6 +416,7 @@ func open_options_title() -> void:
 	page.offset_left = 24; page.offset_top = 12; page.offset_right = -24; page.offset_bottom = -12
 	L.add_child(page)
 	var v: VBoxContainer = page.get_child(0)
+	if main.Venda.on(): _btn(v, "Créditos", open_credits, 160)
 	_btn(v, "Voltar", open_title, 160)
 
 func open_radio() -> void:
@@ -732,3 +737,16 @@ func manda_demo(aviso: Label) -> void:
 		if r == "copiou": aviso.text = "CONVITE COPIADO! Cole no grupo e mande junto o print desta tela."; return
 		if r == "nao": aviso.text = "Tire um print desta tela e mande no grupo com o link do jogo."; return
 		if r == "foi": return
+
+# ------------------------------------------------------------------ EXPERIÊNCIA DE VENDA (29/12/2026)
+func open_loja() -> void:
+	var L := _dim(1.0); var l = load("res://scripts/venda/loja.gd").new(); l.M = main; L.add_child(l)
+	l.saiu.connect(func(): open_title())
+func open_flip(desafio := {}) -> void:
+	var L := _dim(1.0); var f = load("res://scripts/venda/flip.gd").new(); f.M = main; f.lista = _minis(); f.desafio = desafio; L.add_child(f)
+	f.saiu.connect(func(): open_title()); f.quer_loja.connect(open_loja)
+func abre_genivaldo() -> void:
+	if main.Venda.tem("genivaldo"): joga_genivaldo(int(main.Venda.dados()["geni"].get("e", 0)))
+	else: open_loja()
+func joga_genivaldo(etapa := 0) -> void:
+	_clear(); await load("res://scripts/venda/dia_genivaldo.gd").joga(main, etapa)

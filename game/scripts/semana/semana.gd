@@ -7,6 +7,7 @@ extends RefCounted
 ## cliente da oficina, cobrança de fiado, chato do bar, futebol e política (prefeito fictício).
 ## Valores de XP, chances e preços são hipóteses de balanceamento (ver docs/SEMANA-NO-BAIRRO.md).
 
+const Venda := preload("res://scripts/venda/venda.gd")
 const Sinuca := preload("res://scripts/minigames/sinuca.gd")
 const Truco := preload("res://scripts/minigames/truco.gd")
 const Conserto := preload("res://scripts/minigames/conserto.gd")
@@ -312,6 +313,10 @@ func resume() -> void:
 	M.fader.color.a = 0
 	M.refresh_objective()
 	M.state = "busy"
+	if t == 0 and int(_f("dia")) == 2 and Venda.on() and not Venda.tem("jogo"):      # parou no fim da parte de graça
+		await Venda.trava(M)
+		await M.narrate("Adilson de manhã, Tonhão à tarde, Osvaldo à noite. 3 ações cada um. Conversar é de graça.")
+		await MT.abre_quadro(self, M); GS.save_game()
 	await Jornal.recap(M)   # ficou uns dias sem jogar? lembra onde parou
 	M.state = "play"
 	if int(_f("acoes")) <= 0:
@@ -386,7 +391,9 @@ func _abertura(t: int) -> void:
 	var d: int = _f("dia")
 	if t == 0:
 		await ARCO.abre(self, M, d)
-	if t == 0 and d == 2: await Abre.terca(self, M)
+	if t == 0 and d == 2:
+		await Abre.terca(self, M)
+		await Venda.trava(M)
 	if t == 0: MO.aviso_bico()
 	if d == 4 and t == 0: GS.toast.emit("Campeonato de truco aberto no bar: fale com o Seu Firmino", "info")
 	if t == 2 and MO.evento_hoje() != "" and int(_f("evento_aviso", 0)) != d:

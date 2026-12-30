@@ -110,7 +110,16 @@
   "Só um golinho, Osvaldo... é pra equilibrar o peso.": "cp_geni",
   "Tá bom... vinte. Era do gás. O gás espera. Você não.": "f28_00",
   "Que música linda... toma trinta. Era do aluguel. Vale a pena.": "f28_01",
-  "Ô Adilson... o Tonhão é bom mecânico. O problema é que ele é melhor ainda contando desculpa.": "f28_02"
+  "Ô Adilson... o Tonhão é bom mecânico. O problema é que ele é melhor ainda contando desculpa.": "f28_02",
+  "Ói... quem foi que acendeu o sol, piá?": "gd_0",
+  "Ontem? Ontem foi que dia, daí?": "gd_1",
+  "Um chinelo só, piá. Ou eu perdi um, ou eu achei um.": "gd_2",
+  "Essa luva é minha? Cabe a mão. Cabe até a cabeça.": "gd_3",
+  "Bingo? Eu ganhei ou eu só gritei, seu padre?": "gd_4",
+  "Eu cantei, piá? Cantei o quê? Cantei quem?": "gd_5",
+  "Agora eu lembrei! Esse dinheiro não é meu, daí. É do bar!": "gd_6",
+  "Feliz aniversário, Osvaldo. Eu ia embrulhar, mas dormi em cima.": "gd_7",
+  "Dinheiro? Que dinheiro, piá? Eu nem tenho bolso, daí.": "gd_8"
  },
  "uelinton": {
   "ADILSON! Essa bicicleta é MINHA! O Nelsinho 'pegou emprestado' na segunda e te alugou. Tô fazendo entrega A PÉ desde segunda! Perdi quatro quilos e dois clientes!": "n21_01",
@@ -196,7 +205,10 @@
   "Isso aqui é bandeja com cheiro de chope. Vou cobrar pelo cheiro.": "cp_ruim",
   "Beto, antes de contar a lata: no papel... esse bar é de quem?": "ng_o1",
   "Trinta anos pagando aluguel pro Beto. E o dono dormindo no meu tapete!": "ng_o2",
-  "Então é isso. Que o Beto conte devagar.": "f28_00"
+  "Então é isso. Que o Beto conte devagar.": "f28_00",
+  "Levanta, campeão! O bairro inteiro só fala de ontem!": "gd_0",
+  "Eu não conto nada. Vai tu descobrir, que eu quero é ver a tua cara.": "gd_1",
+  "Isso aqui não é choro, não. É cebola. Eu ia cortar uma cebola amanhã.": "gd_2"
  },
  "tonhao": {
   "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01",
@@ -345,7 +357,8 @@
   "Uma coxinha e uma pinguinha, meu filho. Uma pro corpo, outra pro sermão.": "bc_dupla",
   "Milagre, meu filho! O Osvaldo acertou o pedido!": "bc_bom",
   "Meu filho, isso aqui é penitência. E olha que hoje eu nem pequei.": "bc_ruim",
-  "Vocês acusaram inocente por causa de vassoura. Eu vim só abençoar. De longe.": "fl28_10"
+  "Vocês acusaram inocente por causa de vassoura. Eu vim só abençoar. De longe.": "fl28_10",
+  "Meu filho, ontem cê gritou bingo onze vezes. O jogo nem tinha começado, uai!": "gd_0"
  },
  "cotinha": {
   "Tonhão, você que é mecânico entende de remendo. Isso aqui no meu bolo foi remendado? Credo, tem pão de forma no recheio!": "n21_01",
@@ -499,7 +512,8 @@
   "Geladeira?! Eu não tenho nem água gelada!": "cb_corre",
   "Ai, minha canela!": "cb_canela",
   "Desculpa, dona! É emergência financeira!": "cb_dona",
-  "Tonhão, o Del Rey tá no pátio do guincho. Me ajuda a tirar ele de lá.": "f28_00"
+  "Tonhão, o Del Rey tá no pátio do guincho. Me ajuda a tirar ele de lá.": "f28_00",
+  "Eu te levei pra casa ontem, Genivaldo. Três vezes! Ocê voltava antes de mim!": "gd_0"
  },
  "narrador": {
   "Fim da linha. Duas da tarde, um sol de rachar. O ônibus vai embora e deixa pra trás um homem, uma mala e uma chave de carro.": "abertura",
@@ -566,7 +580,10 @@
  },
  "dico": {
   "Égua, Osvaldo! Tu tá me devendo um pão com mortadela, macho. Vim cobrar.": "vl_zizico",
-  "Égua! Seis balas! Isso aqui é moeda forte. Chega aqui, que quem compra fiado conta a vida toda...": "f28_00"
+  "Égua! Seis balas! Isso aqui é moeda forte. Chega aqui, que quem compra fiado conta a vida toda...": "f28_00",
+  "Égua, macho! Entra! Aqui tem de tudo. O que não tem, eu digo que chega amanhã.": "vd_entra",
+  "Acabou a parte de graça, macho. Mas eu faço bonito: paga uma vez só e leva o bairro inteiro.": "vd_acabou",
+  "Nota eu não tenho, macho. Tenho bala. Obrigado pela preferência!": "vd_nota"
  },
  "expedito": {
   "Secretário! O povo quer saber: cadê o metrô? A Dona Cotinha já comprou o bilhete!": "vl_metro",
@@ -597,7 +614,8 @@
   "Sem dinheiro? Então a gente joga com a de sempre: a de capotão remendada com fita isolante.": "f28_01",
   "Prometer churrasco sem dinheiro? Isso é coisa do Prefeito. Aqui não.": "f28_02",
   "...Rapaz. Nunca ninguém tinha pensado nisso. Vamo tentar.": "f28_03",
-  "Tá de gracinha? Vai aquecer! Dez voltas no campo! No campo, não, no bairro!": "f28_04"
+  "Tá de gracinha? Vai aquecer! Dez voltas no campo! No campo, não, no bairro!": "f28_04",
+  "Bah, guri, tu não lembra? Tu entrou pra história! Pela janela do vestiário!": "gd_0"
  },
  "prefeito": {
   "Meu povo! Eu soube que a prefeitura tem conta neste bar. Vim usar!": "vl_contapref",
@@ -619,7 +637,8 @@
   "Sem inscrição não entra, meu ouvinte. A Bira FM vive de amor, mas o gerador vive de gasolina.": "f28_01",
   "Atenção, bairro! Uma dedicatória do Adilson... ex-Del Rey, ex-marido, ex-tudo... pra Sandra Furacão: 'te espero no flashback'. Que lindo. Que triste. Que lindo.": "f28_02",
   "Fofoca velha não dá audiência! Traz coisa nova!": "f28_03",
-  "Meu ouvinte, essa jukebox só toca sofrência. A ficha entra, a lágrima sai.": "mu"
+  "Meu ouvinte, essa jukebox só toca sofrência. A ficha entra, a lágrima sai.": "mu",
+  "Ontem foi histórico, meu querido ouvinte! Tirei o microfone da tua mão três vezes. Na quarta, eu pedi autógrafo.": "gd_0"
  },
  "vardeci": {
   "Patrão! O sinhô chegô cedo. Nóis tamém chegamo. Nas rede.": "vd_1",

@@ -10,7 +10,8 @@ signal toast(text: String, kind: String)
 ## A demo (link separado) tem save próprio: nunca mexe no jogo principal.
 var demo_jogo := false
 var SAVE_PATH: String:
-	get: return "user://boteco_demo.json" if demo_jogo else "user://boteco_save.json"
+	get: return "user://boteco_demo.json" if demo_jogo else ("user://boteco_venda.json" if load("res://scripts/venda/venda.gd").on() else "user://boteco_save.json")
+var sem_salvar := false      # fliperama e dia do Genivaldo: jogam só na memória
 
 ## Curva de XP geral (hipótese de protótipo): XP acumulado para cada nível (1 a 10).
 const LEVELS := [0, 60, 150, 260, 400, 560, 750, 980, 1250, 1600]
@@ -23,6 +24,7 @@ const TITLES := {
 		"Cirurgião de Del Rey", "Mestre da Chave 13", "Oráculo do Carburador", "Lenda da Graxa", "Santo Padroeiro da Lataria"],
 	"osvaldo": ["Balconista Cansado", "Dono do Balcão", "Guardião do Freezer", "Fiscal do Fiado", "Xerife da Caderneta",
 		"Barão da Cerveja Gelada", "Prefeito Informal", "Pai de Todos os Bêbados", "Monumento do Bairro", "Lenda Viva do Boteco"],
+	"genivaldo": ["Homem de Um Chinelo", "Dono do Chão", "Quase Lembrando", "Goleiro de Ontem", "Voz do Bairro", "O Mais Querido", "O Mais Querido", "O Mais Querido", "O Mais Querido", "O Mais Querido"],
 }
 
 ## Aspectos: cada escolha dá ou tira XP de um ou mais deles. Cada aspecto tem 6 níveis com título próprio.
@@ -32,6 +34,7 @@ const ASPECTS := {
 	"adilson": ["labia", "paquera", "coragem", "moral"],
 	"tonhao": ["gambiarra", "labia", "marra", "moral"],
 	"osvaldo": ["pulso", "resenha", "paciencia", "moral"],
+	"genivaldo": ["resenha", "coragem", "moral"],
 }
 const ASP_ALIAS := {"malandragem": "labia", "honestidade": "moral", "negociacao": "pulso"}
 
@@ -316,6 +319,7 @@ static func brl(v: float, signed := false) -> String:
 
 # ---------- Save ----------
 func save_game() -> void:
+	if sem_salvar: return
 	var data := {"fama": fama, "current": current, "chars": chars, "flags": flags, "step": step, "minutes": minutes,
 		"fiado": fiado, "achievements": achievements, "log": log_choices, "v": 1}
 	var fh := FileAccess.open(SAVE_PATH, FileAccess.WRITE)

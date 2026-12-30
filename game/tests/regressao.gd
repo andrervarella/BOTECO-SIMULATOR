@@ -455,7 +455,7 @@ func _ready() -> void:
 	ok(sem.is_empty(), "toda fala do manifesto tem gravação " + str(sem))
 	# texto do balão mudou e o manifesto ficou pra trás = fala muda (aconteceu com o Uélinton)
 	var fonte := ""
-	for dir in ["res://scripts", "res://scripts/semana", "res://scripts/minigames", "res://scripts/ui"]:
+	for dir in ["res://scripts", "res://scripts/semana", "res://scripts/minigames", "res://scripts/ui", "res://scripts/venda"]:
 		for arq in DirAccess.get_files_at(dir):
 			if arq.ends_with(".gd"): fonte += FileAccess.open(dir + "/" + arq, FileAccess.READ).get_as_text()
 	# Cotinha na janela: as 8 misturas de cada conversa são ditas em voz alta

@@ -23,6 +23,7 @@ func chapter_title() -> String:
 	var s := GS.step
 	if s == "semana": return "A Semana no Bairro"
 	if s.begins_with("dj_"): return String(Demo.TITULOS.get(s, "Demo"))
+	if s.begins_with("gd_"): return "Um dia na pele do Genivaldo"
 	if s == "fim_semana": return "Fim da semana"
 	if s.begins_with("a1"): return "Capítulo 1 — Adilson: Seis meses sem carro"
 	if s.begins_with("t"): return "Capítulo 2 — Tonhão: Tá pronto, só falta montar"
@@ -93,7 +94,7 @@ func layout(map: String) -> Array:
 	var act1 := s.begins_with("a1")
 	var act2 := s.begins_with("t")
 	var act3 := s.begins_with("o")
-	var fin := s.begins_with("f") or s == "livre" or s.begins_with("dj_")
+	var fin := s.begins_with("f") or s == "livre" or s.begins_with("dj_") or s.begins_with("gd_")
 	if map == "rua":
 		if act1 and not GS.f("bike"):
 			L.append({"pid": "nelsinho", "pos": Vector2(330, 576), "face": "w"})
@@ -148,7 +149,7 @@ func decorate(map: String, ys: Node2D) -> void:
 			Maps.prop(ys, "picape_beto", Vector2(1150, 470), 1.0)
 			Maps.wall(M.map_data["node"], Rect2(1046, 432, 210, 38))
 		if (s == "livre" or s == "semana" or s.begins_with("dj_")) and GS.f("delrey_ok") and not M.in_car and not GS.f("dr_guinchado"):
-			Maps.prop(ys, "delrey", Vector2(1010, 470), K)
+			Maps.prop(ys, "delrey", Vector2(1010, 470), K).texture = M.Venda.carro_tex()
 			Maps.wall(M.map_data["node"], Rect2(908, 432, 206, 38)).name = "delrey_wall"
 		if s.begins_with("a1") and not GS.f("bike"):
 			Maps.prop(ys, "bicicleta", Vector2(372, 584), 1.1)
@@ -1373,7 +1374,7 @@ func enter_car() -> void:
 	M.in_car = true
 	if M.on_bike: M.set_bike(false)
 	var s := Sprite2D.new(); s.name = "car"
-	s.texture = load("res://assets/props/delrey.png")
+	s.texture = M.Venda.carro_tex()
 	s.scale = Vector2(1.4, 1.4); s.position = Vector2(0, -26)
 	M.player.add_child(s)
 	M.player.sprite.visible = false
@@ -1387,7 +1388,7 @@ func leave_car() -> void:
 	M.player.sprite.visible = true
 	var pos: Vector2 = M.player.global_position
 	var car := Maps.prop(M.map_data["ysort"], "delrey", pos, K)
-	car.name = "delrey"
+	car.name = "delrey"; car.texture = M.Venda.carro_tex()
 	M.player.global_position = pos + Vector2(0, 34)
 	Sfx.play("porta", -6)
 

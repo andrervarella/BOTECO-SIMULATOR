@@ -10,7 +10,7 @@ var demo := "--demo" in OS.get_cmdline_user_args()
 var pk := PCKPacker.new()
 var n := 0
 func _init() -> void:
-	pk.pck_start("res://../build/%s/sons.pck" % ("web_demo" if demo else "web_art"))
+	pk.pck_start("res://../build/%s/sons.pck" % ("web_demo" if demo else ("web_venda" if "--venda" in OS.get_cmdline_user_args() else "web_art")))
 	for d in ["res://assets/audio/vox", "res://assets/audio/music"]: _pasta(d)
 	pk.flush()
 	print("sons no pacote: ", n)

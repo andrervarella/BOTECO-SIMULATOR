@@ -160,3 +160,5 @@ cotinha P6rdNjFE1BzJf1bnIhec fofoqueira da janela (aprovada pelo André)
 # nalva (APROVADA pelo André em 27/12/2026: voz fixa, não trocar) = voz da neide CtBCttBWGmphUfDdDyOR + rubberband pitch=0.92 formant=shifted tempo=1.05. Arquivos nalva/*.
 # 27/12 (18h): narrador pt_dj1-3 (trocas de personagem da demo) e pc_balcao (tutorial do balcão no PC); vardeci tj_oi_pc (obra no PC). Vozes aprovadas, eleven_v4. Tom medido, NÃO ouvido.
 # 27/12 23h: cotinha jc_00 a jc_87 = as 72 frases da janela (conversa 0-8 x mistura 0-7; o binário da mistura diz quais pedaços ela entendeu errado). Mudou texto em CONVERSAS (janela.gd)? Regravar as 8 da conversa. Tom medido, NÃO ouvido.
+
+# 29/12/2026 (experiência de venda, ramo experiencia/venda): 19 falas. genivaldo gd_0-8, dico vd_entra/vd_acabou/vd_nota, osvaldo gd_0-2, lourival/padre/bira/adilson gd_0. Vozes aprovadas, texto puro. Tom medido, NÃO ouvido.
