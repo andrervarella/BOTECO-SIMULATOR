@@ -666,8 +666,12 @@ func continue_game() -> void:
 	await story.resume()
 
 var sessao := 0   # muda a cada jogo novo/continuado: cena velha que acorda não mexe no jogo novo
+## Contador do link de TESTE (a página define testeMarca; em qualquer outro lugar não faz nada).
+func _conta(passo: String) -> void:
+	if not GS.demo_jogo and OS.has_feature("web"): JavaScriptBridge.eval("window.testeMarca&&testeMarca('%s')" % passo, true)
+
 func _begin() -> void:
-	sessao += 1
+	sessao += 1; _conta("jogou")
 	state = "busy"
 	hud.show(); touch.show()
 	_make_player(GS.current)
@@ -695,7 +699,7 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 			c.queue_free()
 	npcs.clear()
 	cam_alvo = Vector2.INF
-	map_id = id
+	map_id = id; _conta("lugar-" + id)
 	map_data = Maps.build(id)
 	world.add_child(map_data["node"])
 	world.move_child(map_data["node"], 0)
@@ -767,6 +771,10 @@ func _tom() -> Color:
 		if map_id != "rua": col = col.lerp(Color(1, 0.97, 0.9), 0.6)
 	if _clima == "tensao": col = col.lerp(Color(0.62, 0.76, 1.0), 0.55)
 	return col
+func hora_mudou() -> void:
+	if _tw_clima: _tw_clima.kill()
+	_tw_clima = create_tween(); _tw_clima.tween_property(tint, "color", _tom(), 1.5)
+	Luzes.poe(self)
 ## Muda o tom no meio de uma cena, devagar. "tensao" esfria; "" volta ao normal (o desfecho e a troca de mapa também voltam).
 func clima(qual := "", t := 0.8) -> void:
 	if qual == _clima: return

@@ -30,7 +30,9 @@ func _cenario() -> void:
 				ok(g.size() == Freguesia.lugares("bar").size(), "fregueses: de noite o bar enche")
 				var a := Actor0.new(); a.position = g[0].position; f.map_data["ysort"].add_child(a); f.npcs["x"] = a
 				f.map_data["node"].get_node("freguesia")._vez(true)
-				ok(not g[0].visible and g[1].visible, "fregueses: personagem com nome chega e o figurante sai do lugar")
+				ok(g[0].modulate.a == 0.0 and g[1].modulate.a == 1.0, "fregueses: personagem com nome chega e o figurante sai do lugar")
+				a.position = g[0].position - Vector2(0, 30); g[0].saiu = false; g[0].modulate.a = 1.0; f.map_data["node"].get_node("freguesia")._vez(true)
+				ok(g[0].modulate.a == 0.0, "fregueses: não tapam quem tem nome e está logo atrás")
 				ok(f.map_data["node"].has_node("toalha"), "toalha na mesa do bar")
 			f.free()
 class Actor0 extends Node2D: pass

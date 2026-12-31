@@ -63,7 +63,7 @@ static func palco(M) -> void:
 static func cena(S, M) -> void:
 	if GS.f("fila_feita", false): return
 	GS.setf("fila_feita", true)
-	await palco(M)
+	await palco(M); Freguesia.livra_balcao(M)
 	var L := escolhe(candidatos())
 	if L.is_empty():
 		await M.narrate("Domingo, sete e meia. A lata em cima do balcão. O Osvaldo olhou pra porta a noite toda. Só entrou vento. O vento também não botou nada.")

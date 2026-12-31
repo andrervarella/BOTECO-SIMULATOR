@@ -1,7 +1,7 @@
 extends Node2D
 class_name Luzes
 ## LUZ VIVA (23/12/2026): poste, letreiro, janela, TV, jukebox e varal, cada um no seu ritmo.
-## Só brilho somado em cima da arte (barato no celular). Luz calculada, só as duas do balcão (_ponto).
+## Só brilho somado em cima da arte (barato no celular): nada de sombra nem de luz calculada.
 
 var L: Array = []   # [sprite, tipo, fase, força]
 var t := 0.0
@@ -54,18 +54,15 @@ func _rua(n: float) -> void:
 	_luz(Vector2(1930, 570), Vector2(150, 100), Color("ffcf7a"), 0.4 * n)
 	if int(GS.f("casa_nivel", 0)) >= 3: _luz(Vector2(200, 320), Vector2(130, 90), Color("ffd28a"), 0.45 * n)
 
-## Luz de verdade (31/12/2026): SÓ no balcão, duas e sem sombra projetada. Clareia e tinge quem chega perto. Não espalhar pelo jogo.
-func _ponto(p: Vector2, tam: Vector2, cor: Color, forca: float, tipo: String) -> void:
-	var l := PointLight2D.new(); l.texture = brilho(); l.position = p; l.scale = tam / 64.0; l.color = cor; l.energy = forca; l.shadow_enabled = false
-	add_child(l); L.append([l, tipo, randf() * 10.0, forca])
-
+## Luz do balcão (31/12/2026): lâmpada amarela e neon rosa clareando quem chega perto. SÓ aqui; não espalhar pelo jogo.
+## Medido: com PointLight2D o bar perdia um terço dos quadros por segundo. O brilho somado dá o mesmo clima quase de graça.
 func _balcao(n: float) -> void:
 	var K := 1.5
-	_ponto(Vector2(84, 66) * K, Vector2(330, 210), Color("ffc05a"), 0.22 + 0.5 * n, "fixa")
+	_luz(Vector2(84, 70) * K, Vector2(330, 190), Color("ffb040"), 0.1 + 0.24 * n)
 	var nv := Sprite2D.new(); nv.name = "neon"; nv.texture = load("res://assets/cenario/neon.png"); nv.scale = Vector2(K, K); nv.position = Vector2(214, 44) * K
 	nv.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; nv.z_index = -20; nv.z_as_relative = true; add_child(nv); L.append([nv, "neon", 3.0, 1.0])
 	_luz(Vector2(214, 44) * K, Vector2(120, 52), Color("ff4896"), 0.3 + 0.35 * n, "neon"); (L[-1] as Array)[2] = 3.0
-	_ponto(Vector2(212, 84) * K, Vector2(210, 170), Color("ff5aa0"), 0.2 + 0.5 * n, "neon"); (L[-1] as Array)[2] = 3.0
+	_luz(Vector2(212, 84) * K, Vector2(190, 160), Color("ff4896"), 0.08 + 0.2 * n, "neon"); (L[-1] as Array)[2] = 3.0
 
 func _bar(n: float) -> void:
 	var K := 1.5
@@ -95,5 +92,4 @@ func _process(d: float) -> void:
 				l[0].modulate = Color.from_hsv(fmod(p * 0.12, 1.0), 0.55, 1.0, l[0].modulate.a)
 			"neon": f = 0.25 if fmod(p, 9.0) < 0.07 or (fmod(p, 9.0) > 0.16 and fmod(p, 9.0) < 0.21) else 0.95 + 0.05 * sin(p * 5.0)
 			"pisca": f = 1.0 if fmod(p, 1.6) < 1.1 else 0.25
-		if l[0] is PointLight2D: l[0].energy = float(l[3]) * f
-		else: l[0].modulate.a = float(l[3]) * f
+		l[0].modulate.a = float(l[3]) * f

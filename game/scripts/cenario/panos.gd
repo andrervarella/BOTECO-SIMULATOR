@@ -29,7 +29,7 @@ static func _rua(root: Node2D) -> void:
 	for i in roupa.size():
 		var k := (i + 0.6) / roupa.size(); var t: Texture2D = load(ART % ("roupa_" + roupa[i]))
 		var p := c.ponto(k); pano(g, "roupa_" + roupa[i], p + Vector2(-t.get_width() / 2.0, -4), 1.0, 3.0, 5.0, 1.5)
-	for f in [[Vector2(298, 240), Vector2(408, 206), 16.0, 7, -1], [Vector2(466, 236), Vector2(676, 236), 7.0, 13, -1], [Vector2(2110, 250), Vector2(2248, 236), 14.0, 9, -1], [Vector2(1974, 520), Vector2(2064, 606), 12.0, 7, 1]]:
+	for f in [[Vector2(298, 240), Vector2(408, 206), 16.0, 7, -1], [Vector2(466, 236), Vector2(676, 236), 7.0, 13, -1], [Vector2(2110, 250), Vector2(2248, 236), 14.0, 9, -1]]:
 		var x := Corda.new(); x.a = f[0]; x.b = f[1]; x.barriga = f[2]; x.n = f[3]; x.z_index = int(f[4]) + 1; g.add_child(x)
 
 class Corda extends Node2D:
