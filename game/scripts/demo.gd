@@ -135,6 +135,7 @@ static func _sargento(S, M) -> void:
 	var os = P.quem(M, "osvaldo")
 	M.player.global_position = R(96, 132); M.player.face("n")
 	if os: os.face("s")
+	M.clima("tensao")
 	await M.say("adilson", "Osvaldo! Me esconde! O sargento tá vindo com o mandado da pensão! Três meses atrasada!", "x02")
 	await M.say("osvaldo", "Três meses? Tu deve mais pra mim do que pra tua ex! ...Tá, entra. Mas isso vai pra caderneta.", "x15")
 	await M.say("genivaldo", "Pega a caixa de fantasia do carnaval, Adilson! Vira enfeite. Enfeite ninguém cobra.", "pz_caixa")

@@ -1,6 +1,7 @@
 extends CharacterBody2D
 ## Personagem (jogador ou NPC). Folha: 4 linhas (sul, leste, norte, oeste) x 5 colunas (parado + 4 passos).
 
+const Contato := preload("res://scripts/cenario/contato.gd")
 const DIRS := ["s", "e", "n", "w"]
 ## Altura relativa (fichas: Adilson 1,83 m; Tonhão 1,64 m...). Escala aplicada ao sprite 64 px.
 const SCALE := {
@@ -34,9 +35,8 @@ func setup(p: String) -> void:
 	col.rotation = PI / 2
 	add_child(col)
 	shadow = Sprite2D.new()
-	shadow.texture = _shadow_tex()
-	shadow.modulate = Color(0, 0, 0, 0.28)
-	shadow.scale = Vector2(TAM, TAM)
+	shadow.texture = Contato.sombra(); shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shadow.scale = Vector2(TAM * Contato.de(p), TAM)
 	add_child(shadow)
 	sprite = AnimatedSprite2D.new()
 	sprite.sprite_frames = _frames(p)
@@ -91,20 +91,6 @@ static func _frames(p: String) -> SpriteFrames:
 			sf.add_frame("danca", a3)
 	_frame_cache[p] = sf
 	return sf
-
-static var _sh: ImageTexture
-static func _shadow_tex() -> ImageTexture:
-	if _sh:
-		return _sh
-	var img := Image.create(24, 8, false, Image.FORMAT_RGBA8)
-	for y in 8:
-		for x in 24:
-			var dx := (x - 11.5) / 12.0
-			var dy := (y - 3.5) / 4.0
-			if dx * dx + dy * dy <= 1.0:
-				img.set_pixel(x, y, Color.WHITE)
-	_sh = ImageTexture.create_from_image(img)
-	return _sh
 
 func face(d: String) -> void:
 	facing = d

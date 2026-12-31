@@ -8,6 +8,33 @@ func ok(cond: bool, nome: String) -> void:
 	print(("  OK   " if cond else "  FALHOU ") + nome)
 	if not cond: falhas += 1
 
+class PalcoFalso extends Node:
+	var auto := false
+	var map_id := "bar"
+	var map_data := {}
+	var npcs := {}
+	var player: Node2D = null
+## cenário vivo (31/12): fregueses por peças, panos e o lugar reservado de quem tem nome
+func _cenario() -> void:
+	GS.new_game(); GS.step = "semana"
+	for h in [600, 900, 1200]:
+		for mp in ["bar", "rua"]:
+			GS.minutes = h
+			var f := PalcoFalso.new(); add_child(f); f.map_id = mp; f.map_data = Maps.build(mp); f.add_child(f.map_data["node"])
+			Panos.poe(f); Freguesia.poe(f)
+			var g: Array = f.map_data["node"].get_node("freguesia").gente
+			var ids := {}
+			for q in g: ids[q.cab * 9 + q.corpo * 3 + q.camisa] = true
+			ok(ids.size() == g.size(), "fregueses: ninguém repetido (%s %dh, %d pessoas)" % [mp, h / 60, g.size()])
+			if h == 1200 and mp == "bar":
+				ok(g.size() == Freguesia.lugares("bar").size(), "fregueses: de noite o bar enche")
+				var a := Actor0.new(); a.position = g[0].position; f.map_data["ysort"].add_child(a); f.npcs["x"] = a
+				f.map_data["node"].get_node("freguesia")._vez(true)
+				ok(not g[0].visible and g[1].visible, "fregueses: personagem com nome chega e o figurante sai do lugar")
+				ok(f.map_data["node"].has_node("toalha"), "toalha na mesa do bar")
+			f.free()
+class Actor0 extends Node2D: pass
+
 func _ready() -> void:
 	print("== testes de regressão ==")
 	# 1) som com tom variado e onomatopeia ligada ao efeito
@@ -30,6 +57,7 @@ func _ready() -> void:
 	ok(GS.chars[pid]["rep"] == 100, "moral para em 100")
 	GS.add_rep(-900, pid)
 	ok(GS.chars[pid]["rep"] == -100, "moral para em -100")
+	_cenario()
 	# flow (22/12): vantagens de nível e Mutirão da Lata
 	for p in ["adilson", "tonhao", "osvaldo"]:
 		var todas := true
@@ -455,7 +483,7 @@ func _ready() -> void:
 	ok(sem.is_empty(), "toda fala do manifesto tem gravação " + str(sem))
 	# texto do balão mudou e o manifesto ficou pra trás = fala muda (aconteceu com o Uélinton)
 	var fonte := ""
-	for dir in ["res://scripts", "res://scripts/semana", "res://scripts/minigames", "res://scripts/ui"]:
+	for dir in ["res://scripts", "res://scripts/semana", "res://scripts/minigames", "res://scripts/ui", "res://scripts/cenario"]:
 		for arq in DirAccess.get_files_at(dir):
 			if arq.ends_with(".gd"): fonte += FileAccess.open(dir + "/" + arq, FileAccess.READ).get_as_text()
 	# Cotinha na janela: as 8 misturas de cada conversa são ditas em voz alta

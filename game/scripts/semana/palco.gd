@@ -40,8 +40,11 @@ static func pula(a, vezes := 2, alt := 14.0) -> void:
 	var y: float = a.position.y
 	for i in vezes:
 		var tw: Tween = a.create_tween()
+		var sb = a.shadow if "shadow" in a else null      # a sombra fica no chão enquanto ele sobe
 		tw.tween_property(a, "position:y", y - alt, 0.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		if sb: tw.parallel().tween_property(sb, "position:y", alt, 0.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		tw.tween_property(a, "position:y", y, 0.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		if sb: tw.parallel().tween_property(sb, "position:y", 0.0, 0.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		await tw.finished
 		if not is_instance_valid(a): return
 

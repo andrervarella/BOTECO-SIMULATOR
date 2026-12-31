@@ -12,7 +12,7 @@ static func carne_pode(d: int) -> bool:
 
 static func carne(S, M) -> void:
 	var volta: bool = GS.f("carne_feito", false)
-	GS.setf("carne_feito", true)
+	GS.setf("carne_feito", true); M.clima("tensao")
 	if volta:
 		GS.setf("carne_volta", true)
 		await M.narrate("Sábado. O Expedito voltou. Dessa vez ele alongou, tomou água e trouxe o sobrinho pra segurar o fio do microfone.")

@@ -1414,6 +1414,7 @@ func _fuga_brutao() -> void:
 	if _f("brutao_visto") > 0:
 		return
 	_sf("brutao_visto", 1)
+	M.clima("tensao")
 	await M.narrate("Oito da noite. A porta do bar abre devagar. Entra um homem de terno preto, óculos escuro e pescoço do tamanho da sua cintura.")
 	await M.say("osvaldo", "Ih. É o Brutão. Namorado da Sandra. Segurança do mercado atacadista.", "x14")
 	await M.say("adilson", "Ai, meu Deus... onde é que eu me escondo?", "aideus")
@@ -1436,7 +1437,7 @@ const PAISAGEM_PERDEU := {
 	"abajur": "O sargento puxou a cordinha e o abajur xingou. Não acendeu, mas esclareceu tudo."}
 
 func _pensao() -> void:
-	_sf("pensao_feita", 1)
+	_sf("pensao_feita", 1); M.clima("tensao")
 	await M.narrate("Quinta, oito da noite. O Adilson entra no bar correndo, branco que nem guardanapo.")
 	await M.say("adilson", "Osvaldo! Me esconde! O sargento tá vindo com o mandado da pensão! Três meses atrasada!", "x02")
 	await M.say("osvaldo", "Três meses? Tu deve mais pra mim do que pra tua ex! ...Tá, entra. Mas isso vai pra caderneta.", "x15")
