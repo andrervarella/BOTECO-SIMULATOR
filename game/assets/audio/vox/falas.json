@@ -163,7 +163,20 @@
   "E que BUM foi aquele agora há pouco? Tu tá consertando carro ou fazendo bomba?": "f28_00",
   "Amanhã eu volto. E volto com advogado. Que é meu cunhado, mas é advogado.": "f28_01",
   "Esqueceu?! ...Pelo menos é sincero. Vai, faz. Tô olhando.": "f28_02",
-  "Tá roncando mais que o Osvaldo depois do almoço... mas anda. Trinta e cinco e olhe lá.": "f28_03"
+  "Tá roncando mais que o Osvaldo depois do almoço... mas anda. Trinta e cinco e olhe lá.": "f28_03",
+  "Antes de contar a lata, assina aqui, véio. É só um papelzinho. Coisa pouca, porra.": "bf_0",
+  "Que letra miúda, porra? Isso aí é sujeira do papel, meu!": "bf_1",
+  "Assinou! Obrigado pela preferência, véio!": "bf_2",
+  "Então vai na base da capinha! Toma! Toma! Três por dez!": "bf_3",
+  "Ô, cuidado com a mercadoria, porra!": "bf_4",
+  "Chega! Vim buscar o bigode! Vinte e oito anos afiando essa navalha!": "bf_5",
+  "Quem... quem te contou isso, meu?": "bf_6",
+  "Tá bom! Tá bom, porra! Conta essa lata logo.": "bf_7",
+  "É assim que se fecha negócio, véio. Agora eu conto a lata do meu jeito.": "bf_8",
+  "Eu lavava copo aqui, Osvaldo. Tinha dezenove anos. Minha mãe fritava pastel ali atrás.": "bf_10",
+  "Naquela noite tu me chamou de trapaceiro na frente do bairro inteiro e me botou pra fora. Eu não tinha marcado carta nenhuma, meu.": "bf_11",
+  "Tá frio esse pastel. Tá igualzinho o da minha mãe, porra.": "bf_12",
+  "Pode rir. Eu já fui embora daqui uma vez. Sei o caminho.": "bf_13"
  },
  "osvaldo": {
   "Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?": "n21_01",
@@ -196,7 +209,8 @@
   "Isso aqui é bandeja com cheiro de chope. Vou cobrar pelo cheiro.": "cp_ruim",
   "Beto, antes de contar a lata: no papel... esse bar é de quem?": "ng_o1",
   "Trinta anos pagando aluguel pro Beto. E o dono dormindo no meu tapete!": "ng_o2",
-  "Então é isso. Que o Beto conte devagar.": "f28_00"
+  "Então é isso. Que o Beto conte devagar.": "f28_00",
+  "Eu sei, Beto. Quem fugiu fui eu. Era mais fácil te chamar de ladrão do que perder o bigode.": "bf_o1"
  },
  "tonhao": {
   "TRIIIIM! TRIIIIM! ...Oxe, é a Nalva. Se eu não atender é pior, meu rei. Se eu atender também.": "n21_01",
@@ -583,7 +597,9 @@
   "Pegamos! Adilson, fala aqui pro povo: vai ser no Pix ou na vergonha?": "cb_pega",
   "Cortamos... a transmissão... O repórter... precisa... de água.": "cb_cansa",
   "Rapaz, o bairro tá tão parado que hoje eu vou entrevistar o Fiado.": "f28_00",
-  "PARA TUDO! O Zé Maria?! O homem que zoa o bairro inteiro?! Atenção, bairro... o feitiço virou contra o feiticeiro! Toma, cachê de furo!": "f28_01"
+  "PARA TUDO! O Zé Maria?! O homem que zoa o bairro inteiro?! Atenção, bairro... o feitiço virou contra o feiticeiro! Toma, cachê de furo!": "f28_01",
+  "Para tudo! Isso é furo! Repete, minha senhora, repete devagar!": "cb_furo",
+  "Isso não é notícia, minha senhora, isso é conversa de fila!": "cb_bobo"
  },
  "lourival": {
   "Bah, eu procurei a noite inteira quem fez aquele golaço. Tu tava lá, tchê. Me diz o nome do guri!": "vl_craque",
@@ -715,7 +731,9 @@
   "Opa. Quem foi que quebrou isso?": "sg3",
   "Magrinho, bigode e devendo. Ninguém viu, né?": "sg4",
   "Achei! O mandado é da pensão, meu filho. Não é do fiado.": "sg6",
-  "No banheiro desse bar eu não entro. Nem com reforço.": "sg7"
+  "No banheiro desse bar eu não entro. Nem com reforço.": "sg7",
+  "Que cheiro é esse? Café passado agora?": "cafe0",
+  "Um golinho só. Eu tô em serviço, mas o café não tá.": "cafe1"
  },
  "trigemeos": {
   "Ô tio! Pega essa!": "cg1",

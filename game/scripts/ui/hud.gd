@@ -7,6 +7,9 @@ var lvl_l: Label
 var xp_bar: ProgressBar
 var title_l: Label
 var money_l: Label
+var poder_bar: ProgressBar      # CARA DE PAU: enche com trapalhada (donos/poderes.gd)
+var _poder_st: StyleBoxFlat
+var _poder_tw: Tween
 var lata_box: VBoxContainer
 var lata_l: Label
 var lata_bar: ProgressBar
@@ -43,7 +46,7 @@ func _ready() -> void:
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(h)
-	p.custom_minimum_size = Vector2(176, 56)
+	p.custom_minimum_size = Vector2(176, 63)
 	# o cartão acompanha o nome/título (letra maior não pode vazar da moldura)
 	h.minimum_size_changed.connect(func(): p.custom_minimum_size.x = maxf(176, h.get_combined_minimum_size().x + 18); p.size.x = p.custom_minimum_size.x)
 	h.position = Vector2(6, 5)
@@ -78,11 +81,15 @@ func _ready() -> void:
 	xp_bar.show_percentage = false
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(xp_bar)
+	poder_bar = ProgressBar.new(); poder_bar.show_percentage = false; poder_bar.custom_minimum_size = Vector2(96, 6); poder_bar.max_value = 100; poder_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_poder_st = StyleBoxFlat.new(); _poder_st.bg_color = Color("e0483a"); _poder_st.set_corner_radius_all(2)
+	var pbg := StyleBoxFlat.new(); pbg.bg_color = Color(0, 0, 0, 0.55); pbg.set_corner_radius_all(2)
+	poder_bar.add_theme_stylebox_override("fill", _poder_st); poder_bar.add_theme_stylebox_override("background", pbg); v.add_child(poder_bar)
 	# etiqueta "FICHA" pendurada no card, para ficar claro que dá pra tocar
 	var tab := PanelContainer.new()
 	tab.add_theme_stylebox_override("panel", RelevoBox.novo(UiTheme.B_PADRAO, false, false, 8, 2, 8, 5, 7, 3.0))
 	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tab.position = Vector2(112, 47)
+	tab.position = Vector2(112, 54)
 	p.resized.connect(func(): tab.position.x = p.size.x - tab.size.x - 4)
 	p.add_child(tab)
 	var tl := _tit("FICHA +", 12, Color.WHITE)
@@ -132,7 +139,7 @@ func _ready() -> void:
 	# --- objetivo
 	# missão: painel que pisca de leve, com "!" e "MAPA"; tocar abre o mapa do bairro
 	obj_panel = PanelContainer.new()
-	obj_panel.position = Vector2(6, 76)
+	obj_panel.position = Vector2(6, 83)
 	obj_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	obj_panel.add_theme_stylebox_override("panel", RelevoBox.novo(UiTheme.B_CREME, false, false, 10, 5, 10, 9))
 	obj_panel.gui_input.connect(func(e): if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed): map_pressed.emit())
@@ -190,6 +197,11 @@ func refresh() -> void:
 		xp_bar.max_value = pr[1]; xp_bar.value = 0
 	if _xp_tw and _xp_tw.is_valid(): _xp_tw.kill()
 	_xp_tw = create_tween(); _xp_tw.tween_property(xp_bar, "value", float(pr[0]), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var pb := Poderes.barra(pid)
+	poder_bar.visible = Poderes.ativo() and (pb > 0 or GS.f("poder_ensinou", false))
+	if _poder_tw and _poder_tw.is_valid(): _poder_tw.kill()
+	_poder_tw = create_tween(); _poder_tw.tween_property(poder_bar, "value", float(pb), 0.5).set_ease(Tween.EASE_OUT)
+	if Poderes.ativo() and pb >= Poderes.CHEIA: title_l.text = Poderes.P[pid]["n"] + " pronto!"
 	_mostra_dinheiro(float(ch["money"]), pid)
 	clock_l.text = GS.clock()
 	if lata_box:
@@ -294,6 +306,7 @@ var obj_head: Label
 func _process(d: float) -> void:
 	if _ficha_tab:
 		_pulse += d * 3.0
+		if poder_bar and poder_bar.visible: _poder_st.bg_color = Color("e0483a").lerp(Color("ffd23a"), 0.5 + 0.5 * sin(_pulse * 2.0)) if poder_bar.value >= 99.0 else Color("e0483a")
 		_ficha_tab.scale = Vector2.ONE * (1.0 + 0.06 * maxf(0.0, sin(_pulse)))
 
 

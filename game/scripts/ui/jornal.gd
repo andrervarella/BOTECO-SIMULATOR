@@ -119,8 +119,14 @@ static func mostra(M, d: int, final := false) -> void:
 	Sfx.play("tumtss", -6)
 	M.create_tween().tween_property(pb, "value", minf(DP.lata(), DP.META), 0.8).set_ease(Tween.EASE_OUT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	# MANDAR NO ZAP: a manchete vira cartão (31/12)
+	var bz := Button.new(); bz.text = "MANDAR\nNO ZAP"; UiTheme.relevo(bz, UiTheme.B_OK, 8, 6, 8, 10); bz.add_theme_font_size_override("font_size", 16); bz.focus_mode = Control.FOCUS_NONE
+	M.overlay.add_child(bz); bz.size = Vector2(96, 62); bz.position = Vector2(M.overlay.size.x - 104, M.overlay.size.y - 74)
+	var az := UiTheme.label("", 14, UiTheme.YELLOW, 5); az.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; az.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; az.size = Vector2(108, 90); az.position = Vector2(M.overlay.size.x - 112, M.overlay.size.y - 176); M.overlay.add_child(az)
+	bz.pressed.connect(func(): Sfx.play("clique", -6); M._conta("manchete"); Zap.manda(M, Zap.jornal(String(E["m"]), String(E["s"]), art, String(E["quem"]), "ÚLTIMA HORA" if final else String(DIAS.get(d, ""))), "Saiu no Linguarudo: \"%s\". E a sua manchete, qual foi?" % E["m"], az))
 	await M.wait(0.4)
 	await M._tap_on(dim, cc, card)
+	bz.queue_free(); az.queue_free()
 	dim.queue_free(); cc.queue_free()
 
 static func _l(t: String, s: int, cor: Color, titulo := false) -> Label:

@@ -70,7 +70,7 @@ static func liga(S, M) -> void:
 		await M.desfecho(String(L["bem_a"][0]), String(L["bem_a"][1]), {"moral": 8, "honestidade": 5}, "família", "tonhao")
 		GS.setf("familia_pontos", int(GS.f("familia_pontos", 0)) + 1)
 	else:
-		var ok: bool = S._check("tonhao", "labia", 0.4, 0.08, "Enrolar a Nalva")
+		var ok: bool = await S._check("tonhao", "labia", 0.4, 0.08, "Enrolar a Nalva")
 		if ok:
 			if id == "juninho": S._amz(3, "buscou o Juninho")
 			await M.desfecho(String(L["bem_b"][0]), String(L["bem_b"][1]), {"labia": 10, "moral": 2}, "família", "tonhao")

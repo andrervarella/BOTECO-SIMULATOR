@@ -48,6 +48,7 @@ func setup(p: String) -> void:
 	_um_quadro = sprite.sprite_frames.get_frame_count("walk_s") <= 1
 	add_child(sprite)
 	add_child(extra)
+	Itens.veste(self)
 	extra.position = Vector2(0, -62 * sc)
 	play_idle()
 

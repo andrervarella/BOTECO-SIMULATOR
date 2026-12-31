@@ -203,7 +203,7 @@ static func lata_roubada(S, M) -> void:
 	var c: int = await M.choose("osvaldo", "Tem %s aí dentro. E o cachorro tá olhando pra porta." % GS.brl(tem), opts)
 	var perde := leva
 	if c == 0:
-		var pegou: bool = S._check("osvaldo", "pulso", 0.42, 0.1, "Pegar o Fiado")
+		var pegou: bool = await S._check("osvaldo", "pulso", 0.42, 0.1, "Pegar o Fiado")
 		if f != null and is_instance_valid(f):
 			var meu: Vector2 = M.player.global_position
 			for pt in [P.R(210, 225), P.R(150, 140), P.R(60, 140), P.R(128, 215)]:

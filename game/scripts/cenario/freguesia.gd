@@ -32,6 +32,13 @@ static func poe(m) -> void:
 	if m.auto: return
 	var f := Freguesia.new(); f.name = "freguesia"; f.M = m; m.map_data["node"].add_child(f); f._monta()
 
+## O bar esvazia (fim de noite de domingo).
+static func fecha(m) -> void:
+	var f = m.map_data["node"].get_node_or_null("freguesia")
+	if f == null: return
+	for g in f.gente: if is_instance_valid(g): g.queue_free()
+	f.gente.clear(); f.queue_free()
+
 func _monta() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([M.map_id, GS.f("dia", 1), int(GS.minutes / 300.0), GS.step if GS.step != "semana" else ""])      # a turma muda por dia e por turno, não a cada porta

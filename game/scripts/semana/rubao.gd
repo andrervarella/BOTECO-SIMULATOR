@@ -162,7 +162,7 @@ static func _encara(S, M) -> void:
 	var at: String = {"adilson": "coragem", "tonhao": "marra", "osvaldo": "pulso"}[me]
 	await diz(M, "encarada")
 	await M.narrate("Vocês ficam se encarando. Ele não pisca. A caixinha de som continua tocando. Um cachorro atravessa a rua e volta, assustado.")
-	if S._check(me, at, 0.35, 0.1, "Encarada do Rubão"):
+	if await S._check(me, at, 0.35, 0.1, "Encarada do Rubão"):
 		GS.setf("rubao_amigo", true)
 		await diz(M, "aisim")
 		await M.desfecho("Empate de encarada", "Depois de dois minutos ninguém piscou. O Rubão deu um aceno curto de respeito, coisa rara. Ele te adicionou no zap e agora você recebe o passinho todo dia de manhã. De presente: a encarada dele fica à sua disposição.", {at: 12, "moral": 6})
@@ -194,7 +194,7 @@ static func fim_correntao(S, M) -> void:
 			GS.setf("rubao_amigo", true)
 		_:
 			var at: String = {"adilson": "coragem", "tonhao": "marra", "osvaldo": "pulso"}[me]
-			if S._check(me, at, 0.25, 0.08, "Encarada no correntão"):
+			if await S._check(me, at, 0.25, 0.08, "Encarada no correntão"):
 				GS.setf("rubao_correntao_ok", true)
 				await diz(M, "encarada")
 				await M.desfecho("Correntão de aluguel", "Vocês se encararam até o sol mudar de lugar. No fim, o Rubão propôs um acordo: o correntão fica com você até domingo, mas você tem que dançar com ele no zap. O vídeo já tem mais visualização que o Prefeito.", {at: 10, "moral": 2})

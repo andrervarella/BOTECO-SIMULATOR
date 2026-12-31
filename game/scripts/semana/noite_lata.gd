@@ -48,7 +48,7 @@ static func bicicleta(S, M) -> void:
 	if c == 0:
 		GS.take("Bicicleta emprestada", "adilson")
 		await M.desfecho("Devolvida (com pneu furado)", "O Adilson devolveu. O pneu tava furado, o banco torto e tinha um chiclete no guidão. O Uélinton saiu pedalando e chorando. De alegria ou de raiva, ninguém sabe.", {"honestidade": 12, "moral": 4}, "a bicicleta", "adilson")
-	elif S._check("adilson", "labia", 0.4, 0.08, "Sociedade das entregas"):
+	elif await S._check("adilson", "labia", 0.4, 0.08, "Sociedade das entregas"):
 		GS.setf("bike_socio", true)
 		await M.desfecho("Delivery Del Rey", "Sociedade fechada: o Adilson pedala, o Uélinton grita o endereço da garupa. É o delivery mais lento e mais barulhento do Brasil. Os clientes pedem só pra ver passar.", {"labia": 12, "malandragem": 8}, "a bicicleta", "adilson")
 	else:
@@ -118,6 +118,17 @@ static func noite(S, M) -> bool:
 	if not M.auto and M.npc("beto") != null: preload("res://scripts/semana/beto_rondas.gd")._na_mao(M.npc("beto"), "letreiro")
 	await M.narrate("Domingo, oito da noite. O Beto do Rolo entra no bar com uma calculadora de feira e o letreiro 'BETO CELULARES & CAPINHAS' debaixo do braço. O bairro inteiro tá de plateia.")
 	await M.say("beto", "Boa noite, povo. Vim contar a lata. E vim buscar uma coisa que me devem desde mil novecentos e noventa e oito, porra!")
+	# o último Dono do Pedaço: antes de contar, ele tenta levar no papo, na capinha e na navalha
+	await Chefes.entrada(M, "beto")
+	var bt: Dictionary = await M.run_minigame(load("res://scripts/donos/chefe_beto.gd").new())
+	Chefes.sai(M); Sfx.music("truco")
+	var abalado: bool = bt.get("win", false)
+	GS.setf("beto_abalado", abalado)
+	if abalado:
+		GS.setf("lata_bar", DP.lata() + 30.0); GS.toast.emit("Caíram R$ 30,00 do bolso do Beto. Direto na lata.", "money"); Sfx.play("moedas", -2)
+		await Chefes.vence(M, "beto", "osvaldo")
+	else: GS.toast.emit("O Beto tá cheio de si: começa o truco na frente.", "loss")
+	salvo = DP.salvo()
 	if salvo:
 		await M.say("beto", "Duzentos e... duzentos e quarenta... duzentos e cinquenta... Deu. DEU, desgraça. Tinha até figurinha da Copa aqui dentro, porra, meu!")
 	else:
@@ -171,7 +182,9 @@ static func noite(S, M) -> bool:
 			salvo = true
 		"truco":
 			await M.say("firmino", "Eu dou as cartas, sô! E dessa vez ninguém marca nada, que eu tô de olho. De um olho só, mas tô.")
-			var r: Dictionary = await M.run_minigame(Truco.new(4, false, "O BIGODE" if salvo else "O BAR E O BIGODE"))
+			var tr = Truco.new(4, false, "O BIGODE" if salvo else "O BAR E O BIGODE")
+			tr.score = [1, 0] if abalado else [0, 1]      # quem ganhou a encarada larga com um ponto
+			var r: Dictionary = await M.run_minigame(tr)
 			if r.get("win", false):
 				Sfx.play("vitoria", -2)
 				await _pula(M, "firmino", 2)
@@ -187,7 +200,33 @@ static func noite(S, M) -> bool:
 		_:
 			await M.desfecho("A chave", "O Osvaldo entregou a chave, o avental e um copo que era dele desde 1989. O Beto tentou abraçar. O Osvaldo não deixou.", {"moral": -2}, "noite da lata", "osvaldo")
 			salvo = false
+	if id != "dono": await passado(S, M, salvo)
 	return salvo
+
+# ------------------------------------------------------------------ por que o Beto odeia o bar (31/12)
+## Em 98 o Beto tinha dezenove anos e lavava copo aqui. O Osvaldo perdeu o truco, gritou "carta marcada" e botou ele pra fora.
+## Duas saídas, nenhuma marcada como certa: a cadeira ou o microfone. Muda o epílogo.
+static func passado(_S, M, salvo: bool) -> void:
+	if not M.auto:
+		await M.fade_out(); Sfx.music("sofrencia")
+		for k in M.npcs.keys(): if not k in ["osvaldo", "genivaldo"]: M.remove_npc(k)      # quase vazio: sobrou o Genivaldo, claro
+		Freguesia.fecha(M)
+		await M.fade_in()
+	await M.narrate("Dez e meia. O bar quase vazio. O Beto volta pela porta dos fundos, sem calculadora e sem pressa.")
+	await _anda(M, "beto", _R(128, 236), _R(112, 118), 45.0)
+	await M.say("beto", "Eu lavava copo aqui, Osvaldo. Tinha dezenove anos. Minha mãe fritava pastel ali atrás.")
+	await M.say("beto", "Naquela noite tu me chamou de trapaceiro na frente do bairro inteiro e me botou pra fora. Eu não tinha marcado carta nenhuma, meu.")
+	await M.say("osvaldo", "Eu sei, Beto. Quem fugiu fui eu. Era mais fácil te chamar de ladrão do que perder o bigode.")
+	var c: int = await M.choose("osvaldo", "O Beto tá em pé, no mesmo lugar de noventa e oito. O microfone do Bira ficou ligado em cima da mesa.", [
+		{"t": "Puxar uma cadeira pra ele"}, {"t": "Pegar o microfone e contar isso pro bairro inteiro"}])
+	GS.setf("beto_fim", "cadeira" if c == 0 else "microfone")
+	if c == 0:
+		await M.say("beto", "Tá frio esse pastel. Tá igualzinho o da minha mãe, porra.")
+		await M.desfecho("A cadeira do Beto", "O Beto sentou, comeu três pastéis e chorou em dois. Pagou com capinha." + (" Toda terça ele lava os copos. Ninguém pode elogiar, senão ele cobra." if salvo else " O bar continua dele no papel. Mas ele deixou uma mesa pro povo, sem cobrar. Quase sem cobrar."), {"moral": 14, "paciencia": 10}, "noite da lata", "osvaldo")
+	else:
+		await M.say("beto", "Pode rir. Eu já fui embora daqui uma vez. Sei o caminho.")
+		GS.add_money(40.0, "osvaldo", "o bairro voltou pra ouvir de novo")
+		await M.desfecho("Ao vivo na Bira FM", "O terror do comércio lavava copo de avental florido. O bairro riu até segunda, voltou pro bar pra ouvir de novo e deixou R$ 40,00. O Beto saiu devagar, pela porta da frente. Dessa vez ninguém correu.", {"resenha": 16, "pulso": 6, "moral": -4}, "noite da lata", "osvaldo")
 
 # ------------------------------------------------------------------ epílogos
 static func epilogos(S, M) -> void:
@@ -207,5 +246,8 @@ static func epilogos(S, M) -> void:
 	else: o += "o bigode continua intacto, penteado com pente de bolso toda manhã, na frente do espelho do banheiro, onde agora mora o letreiro do Beto."
 	if GS.f("dono_bairro", false): o = CARA.EPILOGO
 	await M.narrate(o)
+	match String(GS.f("beto_fim", "")):
+		"cadeira": await M.narrate("BETO: fechou a loja às terças. Diz que é balanço. É copo. O bairro inteiro sabe e ninguém fala, porque ele lava bem.")
+		"microfone": await M.narrate("BETO: abriu outra loja, bem em frente ao bar. Na porta tem um banco com a placa 'RESERVADO PRA QUEM FOI MANDADO EMBORA'. Vive cheio.")
 	var fe: String = preload("res://scripts/semana/gags.gd").epilogo()
 	if fe != "": await M.narrate(fe)

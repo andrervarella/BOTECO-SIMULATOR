@@ -51,7 +51,15 @@ var b_spot := -1
 var susp := 0.0
 var b_fala := ""
 var b_fala_t := 99.0
-var distrai_usado := false
+## GRITAR (31/12): três gritos, um uso cada. Um distrai pouco, um chama ele e um acerta o ponto fraco: ciúme.
+const GRITOS := {"truco": "TRUCO!", "rapa": "OLHA O RAPA!", "naldo": "O NALDO TÁ LIGANDO PRA SANDRA!"}
+const PISTA := "Se aquele tal de Naldo ligar pra Sandra de novo..."
+var gritos := ["truco", "rapa", "naldo"]
+var aberto := false
+var _ops := []
+var _calma := 0.0
+var _manso := 1.0              # depois do ciúme ele anda de coração partido
+var _pistou := false
 var _btn := Rect2()
 var _t := 0.0
 var _intro := 1.8
@@ -80,6 +88,7 @@ func _ready() -> void:
 		if ResourceLoader.exists(q[1]): _tex[q[0]] = load(q[1])
 	var xs := [205.0, 412.0, 566.0]
 	xs.shuffle()
+	gritos.shuffle()
 	for i in 3: itens.append({"x": xs[i], "i": i, "pego": false})
 	_avisa("Pegue suas 3 coisas e saia pela porta da ESQUERDA!", UiTheme.YELLOW, 4.0)
 	Sfx.play("porta", -4)
@@ -99,6 +108,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _passo(d: float) -> void:
+	_calma = maxf(0.0, _calma - d)
 	_t += d; _msg_t += d; b_fala_t += d; _intro = maxf(0.0, _intro - d)
 	_shake = maxf(0.0, _shake - d * 3.0)
 	for e in _est: e["t"] = float(e["t"]) + d
@@ -160,6 +170,11 @@ func _na_luz() -> bool:
 
 func _brutao(d: float) -> void:
 	b_t += d
+	if b_est == "ciume":
+		susp = 0.0
+		if b_t > 3.4 and b_t - d <= 3.4: _bfala("Serenata?! De BREGA?! No MEU celular?!")
+		if b_t > 7.5: b_est = "olha"; b_t = 0.0; _bfala("Sandra, me perdoa... CADÊ O MAGRELO?!")
+		return
 	if b_est != "corre":
 		if _na_luz():
 			var perto := absf(ax - bx) < 90.0
@@ -192,7 +207,7 @@ func _brutao(d: float) -> void:
 
 func _anda_ate(x: float, v: float, d: float) -> void:
 	if absf(x - bx) > 1.0: b_dir = signf(x - bx)
-	bx = move_toward(bx, x, v * d)
+	bx = move_toward(bx, x, v * _manso * d)
 
 func _novo_rumo() -> void:
 	# vai e volta pelo salão; nunca para em cima do Adilson
@@ -209,7 +224,8 @@ func _decide() -> void:
 		if b_spot == escondido: _avisa("ELE VEM AÍ! Troca de esconderijo!", UiTheme.RED)
 		return
 	b_est = "anda"; _novo_rumo()
-	if randf() < 0.45: _bfala(FALAS[randi() % FALAS.size()])
+	if not _pistou: _pistou = true; _bfala(PISTA)
+	elif randf() < 0.45: _bfala(FALAS[randi() % FALAS.size()])
 
 func _viu() -> void:
 	b_est = "corre"; b_t = 0.0; susp = 1.0
@@ -250,9 +266,21 @@ func _fim(win: bool) -> void:
 	await get_tree().create_timer(2.0).timeout
 	if is_inside_tree(): finished.emit({"win": win, "rounds": pegos})
 
+func _grita(q: String) -> void:
+	if not q in gritos or done or _pego_t > 0.0 or _intro > 0.0 or _calma > 0.0: return
+	gritos.erase(q); aberto = false; _calma = 4.0
+	match q:
+		"truco": _distrai()
+		"rapa":
+			b_est = "anda"; susp = 0.0; b_alvo = clampf(ax, 40.0, 650.0); b_dir = signf(b_alvo - bx + 0.01)
+			_bfala("Rapa? Eu SOU o rapa!"); _avisa("Ele veio na direção do grito. Sai daí!", UiTheme.RED); Sfx.play("meme_trombone", -8)
+		"naldo":
+			b_est = "ciume"; b_t = 0.0; susp = 0.0; _manso = 0.72; b_spot = -1; Chefes.descobriu("brutao")
+			_bfala("ALÔ, SANDRA?! QUEM É NALDO?!"); _avisa("CIÚME! Corre, que ele só tem olho pro celular!", UiTheme.GREEN, 3.0)
+			_estoura("PONTO FRACO!", bx, CHAO - 178.0, 32, Color("2fb457"), 1.4); Sfx.play("meme_boom", -4); Input.vibrate_handheld(60)
+
 func _distrai() -> void:
-	if distrai_usado or done or _pego_t > 0.0 or _intro > 0.0: return
-	distrai_usado = true; b_est = "anda"; susp = 0.0
+	b_est = "anda"; susp = 0.0
 	b_alvo = 640.0 if ax < 340.0 else 60.0
 	b_dir = signf(b_alvo - bx)
 	_bfala("QUEM GRITOU TRUCO?!"); _avisa("O Firmino gritou TRUCO! e ele olhou pro lado errado.", UiTheme.GREEN)
@@ -260,6 +288,7 @@ func _distrai() -> void:
 
 func _robo() -> void:
 	if destino >= 0.0 or _pego_t > 0.0 or _intro > 0.0: return
+	if b_est == "corre" and _calma <= 0.0 and not gritos.is_empty(): _grita(gritos[0])
 	var alvo := SAIDA
 	if pegos < 3:
 		alvo = 9999.0
@@ -295,7 +324,11 @@ func _gui_input(e: InputEvent) -> void:
 		var id: int = e.index if e is InputEventScreenTouch else 0
 		accept_event()
 		if e.pressed:
-			if _btn.grow(8).has_point(e.position): _distrai(); return
+			if aberto:
+				for o in _ops:
+					if (o[1] as Rect2).grow(3).has_point(e.position): _grita(o[0]); return
+				aberto = false; return
+			if _btn.grow(8).has_point(e.position): aberto = _calma <= 0.0 and not gritos.is_empty(); return
 			_dedo = id; _mira(e.position)       # sempre vale o último dedo que encostou
 		elif id == _dedo:
 			_dedo = -99
@@ -389,7 +422,7 @@ func _coisa(it: Dictionary) -> void:
 	draw_texture_rect(t, Rect2(c - Vector2(sz.x / 2, sz.y), sz), false)
 
 func _lanterna() -> void:
-	if _pego_t > 0.0 or done: return
+	if _pego_t > 0.0 or done or b_est == "ciume": return
 	var o := _p(Vector2(bx + b_dir * 48.0, CHAO - 62.0 if b_est != "revista" else CHAO - 40.0))
 	var al := (_alcance() - 48.0) * _k
 	var cor := Color(1.0, 0.92, 0.55).lerp(Color(1.0, 0.35, 0.2), susp if b_est != "corre" else 1.0)
@@ -418,6 +451,7 @@ func _corpo_brutao() -> void:
 	elif b_est == "revista": ln = 1; q = clampi(int(b_t / 1.15 * 9.0), 0, 8)
 	elif b_est == "olha": ln = 1; q = [0, 1, 2, 2, 1, 0, 8, 8][clampi(int(b_t / 1.15 * 8.0), 0, 7)]
 	elif b_est == "achou": ln = 1; q = 8
+	elif b_est == "ciume": ln = 1; q = 3 + int(_t * 6.0) % 3
 	_sombra(pe, 36.0)
 	draw_set_transform(pe, 0.08 * b_dir if b_est == "corre" else 0.0, Vector2(b_dir, 1))
 	draw_texture_rect_region(_tex["b"], Rect2(-CH * esc / 2, -(CA - 3.0) * esc, CH * esc, CA * esc), Rect2(q * CH, ln * CA, CH, CA))
@@ -443,7 +477,12 @@ func _hud(W: float, H: float) -> void:
 	for i in 3:
 		var c2 := Vector2(W - 26 - i * 28, 24)
 		draw_circle(c2, 11, Color("2a130a")); draw_circle(c2, 9, Color("e0483a") if i < vidas else Color("4a3a30"))
-	UiTheme.desenha_botao(self, _btn, "DISTRAIR (1x)" if not distrai_usado else "já usou", UiTheme.B_PERIGO, 16, distrai_usado)
+	_ops = []
+	if aberto and not done:
+		for i in gritos.size():
+			var ro := Rect2(12, 54 + i * 44, 306, 39); _ops.append([gritos[i], ro])
+			UiTheme.desenha_botao(self, ro, GRITOS[gritos[i]], UiTheme.B_PADRAO, 15)
+	else: UiTheme.desenha_botao(self, _btn, "GRITAR (%d)" % gritos.size() if not gritos.is_empty() else "sem voz", UiTheme.B_PERIGO, 16, gritos.is_empty() or _calma > 0.0)
 	if _msg_t < 0.0:
 		var fs := MgUi.cabe(_msg, W - 60, 17)
 		var w := _font.get_string_size(_msg, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

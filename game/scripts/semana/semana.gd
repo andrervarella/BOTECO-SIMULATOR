@@ -97,7 +97,7 @@ func nivel_bebado(pid: String) -> int:
 	return 0 if d == 0 else (1 if d <= 2 else (2 if d == 3 else 3))
 func ressaca(pid: String) -> int: return int(_f(pid + "_ressaca", 0))
 func barriga(pid: String) -> int: return int(_f(pid + "_barriga", 2))
-func handicap(pid: String) -> float: return 0.5 * ressaca(pid) + (0.5 if barriga(pid) == 0 else 0.0) - VT.soma(pid, "mao")
+func handicap(pid: String) -> float: return 0.5 * ressaca(pid) + (0.5 if barriga(pid) == 0 else 0.0) - VT.soma(pid, "mao") + Itens.soma(pid, "mao")
 
 func _beber(pid: String, n := 1) -> void:
 	var antes := nivel_bebado(pid)
@@ -206,14 +206,22 @@ func _check(pid: String, attr: String, base: float, per := 0.1, label := "") -> 
 	if MO.sorte() != 0: chance += 0.07 * MO.sorte(); bonus += (" +benzido" if MO.sorte() > 0 else " -olho gordo")
 	if barriga(pid) == 0 and pid != "osvaldo": chance -= 0.05; bonus += " -fome"
 	if VT.teste(pid, attr) > 0.0: chance += VT.teste(pid, attr); bonus += " +nível"
+	var bug := Itens.teste(pid, attr)      # bugiganga: ajuda de um lado, atrapalha do outro
+	if bug != 0.0: chance += bug; bonus += " +bugiganga" if bug > 0.0 else " -bugiganga"
 	var azar := int(_f("azar_" + pid, 0))
 	if azar > 0: chance += 0.08 * mini(azar, 3); bonus += " +maré virando"
 	chance = clampf(chance, 0.05, 0.92)
 	var ok := randf() < chance
+	if not ok and Itens.segunda(pid):
+		ok = randf() < chance
+		GS.toast.emit("A CUECA DA SORTE te deu outra chance!", "level")
 	_sf("azar_" + pid, 0 if ok else azar + 1)
 	if not ok and nb == 3 and attr == "paquera":
 		GS.toast.emit("Bêbado demais: levou um fora!", "loss")
 	GS.toast.emit("%s (%s %d%s → %d%%): %s" % [label if label != "" else "Teste", GS.ATTR_NAMES.get(attr, attr), lv, bonus, int(chance * 100), "deu certo!" if ok else "não colou"], "xp" if ok else "loss")
+	if not ok:
+		if pid == "adilson" and await Poderes.oferece(M, pid): ok = true
+		else: Poderes.enche(M, pid, 25)
 	return ok
 
 
@@ -250,7 +258,7 @@ func _louco_faz(key: String) -> bool:
 	var L: Array = LOUCO_MENU[key]
 	_sf("lm_" + key, int(_f("dia")))
 	var attr: String = MO.CORAGEM[me]
-	var ok := _check(me, attr, 0.42, 0.1, "Mete o louco")
+	var ok := await _check(me, attr, 0.42, 0.1, "Mete o louco")
 	await CenasLouco.menu(M, key, ok, String(_f("chato", "")))
 	if ok: VO.agenda_louco(key, me)
 	if ok:
@@ -350,7 +358,7 @@ func _comecar_turno() -> void:
 		if nd == PR.ABRE_NO_DIA:
 			GS.toast.emit("NOVO LUGAR NO MAPA: Casa das Primas!", "level")
 		AB.anuncia()
-	_sf("acoes", ACOES_POR_TURNO + int(VT.soma(pid, "acao")))
+	_sf("acoes", ACOES_POR_TURNO + int(VT.soma(pid, "acao")) + int(Itens.soma(pid, "acao")))
 	if t == 0: MT.novo_dia()
 	if t == 2: MT.noite()
 	CT.na_rua()
@@ -422,6 +430,7 @@ func _abertura(t: int) -> void:
 		if d == 5: GS.toast.emit("SEXTOU! Bar cheio: tudo dá mais grana e mais confusão", "level")
 		if d == 4 and _f("pensao_feita") == 0:
 			await _pensao()
+		if d == 6 and int(_f("brutao_visto", 0)) == 0: await _fuga_brutao()      # quem não mandou dedicatória encontra ele no baile
 		if d == 6 and not DP.salvo(): await _pagode_feijoada()
 		if d == 5: await VO.lata_roubada(self, M)
 		await _lata_osvaldo()
@@ -463,9 +472,10 @@ func _fim_dia() -> void:
 	await NL.zap_rosi(MO, M)
 	await MO.zap_tela(M)
 	await Jornal.mostra(M, d)
+	await Gancho.mostra(M, d)
 	await M.fade_out()
 	_sf("dia", d + 1); _sf("turno", 0)
-	var manha := _virada_vida()
+	var manha := (_virada_vida() + " " + Itens.manha()).strip_edges()
 	if manha != "":
 		await M.narrate(manha)
 	await _comecar_turno()
@@ -871,7 +881,7 @@ func _bira() -> void:
 		"espalhar": await _espalhar()
 		"ouvir": await _ouvir("bira")
 		"dedica":
-			var ok := _check("adilson", "paquera", 0.25, 0.1, "Paquera")
+			var ok := await _check("adilson", "paquera", 0.25, 0.1, "Paquera")
 			if ok:
 				Sfx.play("risada", -4)
 				await M.desfecho("A Sandra ligou na rádio", "Ao vivo: 'Adilson, eu ouvi. Passa aqui às oito.' O bairro inteiro gritou. O Del Rey buzinou sozinho de emoção.", {"paquera": 25, "coragem": 10})
@@ -1240,7 +1250,7 @@ func _obra() -> void:
 				await M.desfecho("Patrão compreensivo", "O Vardeci te deu um abraço de cimento. A camisa nunca mais foi a mesma. A obra também não andou.", {"moral": 1})
 			else:
 				var asp2 := VD.asp(VD.ASP_PRENSA, me)
-				if _check(me, asp2, 0.35, 0.09, "Prensa no pedreiro"):
+				if await _check(me, asp2, 0.35, 0.09, "Prensa no pedreiro"):
 					var pk := randi() % VD.PRENSA_OK.size()
 					Sfx.say("vardeci", "pok%d" % pk)
 					await M.say("vardeci", VD.PRENSA_OK[pk])
@@ -1334,7 +1344,7 @@ func _primas() -> void:
 			_pagar(me, PR.ENTRADA, "", "entrada da Casa das Primas")
 			await M.say("paredao", "Pode passar. E limpa o pé, que a Tia Neide encerou o chão.", "passa")
 		"penetra":
-			if _check(me, asp_f, 0.35, 0.09, "Penetra"):
+			if await _check(me, asp_f, 0.35, 0.09, "Penetra"):
 				await M.say("paredao", "Zzzz... hã? ...zzzz.", "cochila")
 				GS.toast.emit("Passou de penetra! Economizou %s" % GS.brl(PR.ENTRADA), "xp")
 			else:
@@ -1365,7 +1375,7 @@ func _primas() -> void:
 			await M.say("katia", "Ê, patrão! Tia Neide, solta o brega aí que hoje o moço tá pagando!", "patrao")
 			await M.desfecho("Rei da noite (e da conta)", "As primas cantaram parabéns pra você. Não era teu aniversário. A Tia Neide te chamou de 'patrão' a noite inteira, e a tua carteira chorou baixinho.", {asp_c: 12, "moral": 3})
 		"papo":
-			if _check(me, asp_c, 0.3, 0.1, "Conquista"):
+			if await _check(me, asp_c, 0.3, 0.1, "Conquista"):
 				_inc("st_primas")
 				await M.say("katia", "Tu é engraçado, sabia? Diferente dos outros. Não, sério... dos outros de hoje.", "engracado")
 				await M.desfecho("Namorador do bairro", PR.CONQUISTA_OK[randi() % PR.CONQUISTA_OK.size()], {asp_c: 20, "moral": 5})
@@ -1377,7 +1387,7 @@ func _primas() -> void:
 		"fuga":
 			_beber(me, 2)
 			await M.say("neide", "Duas geladas e uma porção de amendoim. Tá anotado: quarenta conto.", "anotado")
-			if _check(me, asp_f, 0.3, 0.09, "Fuga"):
+			if await _check(me, asp_f, 0.3, 0.09, "Fuga"):
 				_inc("st_primas_fuga")
 				await M.desfecho("Saiu à francesa", PR.FUGA_OK[randi() % PR.FUGA_OK.size()], {asp_f: 18, "moral": -3})
 			else:
@@ -1418,11 +1428,14 @@ func _fuga_brutao() -> void:
 	await M.narrate("Oito da noite. A porta do bar abre devagar. Entra um homem de terno preto, óculos escuro e pescoço do tamanho da sua cintura.")
 	await M.say("osvaldo", "Ih. É o Brutão. Namorado da Sandra. Segurança do mercado atacadista.", "x14")
 	await M.say("adilson", "Ai, meu Deus... onde é que eu me escondo?", "aideus")
+	await Chefes.entrada(M, "brutao")
 	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/fuga.gd").new())
+	Chefes.sai(M)
 	if r.get("win", false):
 		Sfx.play("risada", -4)
 		await M.desfecho("Fuga do século", "O Brutão revirou o bar, pediu uma Coca e foi embora achando que o Adilson era lenda urbana. O Osvaldo cobrou a diária do freezer.", {"coragem": 10, "malandragem": 15})
 		GS.record("Fugiu do Brutão, o namorado da Sandra")
+		await Chefes.vence(M, "brutao", "adilson")
 	else:
 		Sfx.play("fracasso", -2)
 		await M.desfecho("Pego pelo Brutão", "O Brutão não bateu. Fez pior: levou o Adilson até a Bira FM pra pedir desculpa ao vivo, cantando. O áudio já tá em todos os grupos do bairro.", {"coragem": 5, "paquera": -10, "moral": -5})
@@ -1452,12 +1465,15 @@ func _pensao() -> void:
 			await M.desfecho("Pensão em dia", "Pagou tudo em nota de cinco e moeda. O sargento contou três vezes, aceitou um cafezinho e foi embora. A ex mandou um 'ok' sem ponto. Vitória.", {"moral": 15, "coragem": 5}, "", "adilson")
 			GS.record("Pagou a pensão em dia (milagre)")
 			return
+	await Chefes.entrada(M, "moreira")
 	var r: Dictionary = await M.run_minigame(load("res://scripts/minigames/pensao.gd").new())
+	Chefes.sai(M)
 	if r.get("win", false):
 		Sfx.play("risada", -4)
 		GS.setf("pensao_escondido", true)
-		await M.desfecho("O bar protege os seus", "O sargento pendurou o quepe em você, olhou de longe, achou bonito e foi embora careca. O quepe ficou no bar. O Osvaldo anotou 'enfeite' na caderneta e cobrou aluguel.", {"paciencia": 10, "malandragem": 10, "moral": -5})
+		await M.desfecho("O bar protege os seus", "O sargento pendurou o quepe em você, olhou de longe, achou bonito e foi embora careca. O quepe ficou com você. O Osvaldo anotou 'enfeite' na caderneta e cobrou aluguel.", {"paciencia": 10, "malandragem": 10, "moral": -5})
 		GS.record("Escondeu o Adilson do sargento da pensão")
+		await Chefes.vence(M, "moreira", "adilson")
 	else:
 		Sfx.play("fracasso", -2)
 		await M.desfecho("Pensão não perdoa", String(PAISAGEM_PERDEU.get(String(r.get("disfarce", "")), PAISAGEM_PERDEU["santo"])) + " O bar fez vaquinha e pagou. Agora o Adilson deve pro bar inteiro, e a ex mandou print no grupo da família.", {"paciencia": 5, "moral": 5})
@@ -1552,7 +1568,7 @@ func _resgate_guincho(me: String) -> void:
 			await M.desfecho("Pátio do Detran", "Três horas de fila, duas senhas e um carimbo. O Del Rey voltou com um adesivo novo: 'VEÍCULO RECOLHIDO'. O Adilson achou bonito e deixou.", {"moral": 8})
 			await _acao("tirou o Del Rey do pátio")
 		"muro":
-			if _check("tonhao", "gambiarra", 0.5, 0.08, "Mete o louco"):
+			if await _check("tonhao", "gambiarra", 0.5, 0.08, "Mete o louco"):
 				GS.setf("delrey_resgatado", true); GS.setf("dr_guinchado", false)
 				Sfx.play("risada", -4)
 				await M.desfecho("Resgate na gambiarra", "O Tonhão pulou o muro do pátio, fez ligação direta com um grampo de cabelo e saiu buzinando. O segurança acenou. Achou que era o dono. Tecnicamente era.", {"moral": -5, String(MO.CORAGEM[me]): 14})
@@ -1575,13 +1591,13 @@ func _adilson_cobra_delrey() -> void:
 		if int(_f("tonhao_deve", 0)) > 0:
 			var c: int = await M.choose("adilson", "O Tonhão te deve %s." % GS.brl(_f("tonhao_deve")), [{"t": "Cobrar o empréstimo", "tag": "DUVIDO!"}, {"t": "Deixa, é amigo."}, {"t": "Levar o macaco hidráulico dele de garantia", "tag": "METE O LOUCO"}])
 			if c == 2:
-				if _check("adilson", "coragem", 0.4, 0.1, "Mete o louco"):
+				if await _check("adilson", "coragem", 0.4, 0.1, "Mete o louco"):
 					await M.desfecho("Macaco refém", "Você saiu da oficina arrastando o macaco hidráulico. O Tonhão prometeu pagar amanhã. O macaco tá no teu quarto, de castigo.", {"coragem": 12, "moral": 4})
 				else:
 					Sfx.play("fracasso", -6)
 					await M.desfecho("Macaco pesado", "O macaco pesa quarenta quilos. Você carregou dois metros e pediu ajuda pro próprio Tonhão pra botar de volta.", {"coragem": 4, "moral": -5})
 			if c == 0:
-				if _check("adilson", "labia", 0.3, 0.1, "DUVIDO!"):
+				if await _check("adilson", "labia", 0.3, 0.1, "DUVIDO!"):
 					var pg := minf(float(_f("tonhao_deve")), GS.c("tonhao")["money"])
 					GS.add_money(pg, "adilson"); GS.add_money(-pg, "tonhao")
 					_sf("tonhao_deve", int(float(_f("tonhao_deve")) - pg))
@@ -1608,7 +1624,7 @@ func _adilson_cobra_delrey() -> void:
 	var id := await _menu_l("delrey_cobra", "adilson", "O Del Rey amanheceu %s. O Tonhão tá deitado embaixo de outro carro. Dormindo." % defeito, opts, "__louco")
 	match id:
 		"pressao":
-			if _check("adilson", "labia", 0.3, 0.1, "DUVIDO!"):
+			if await _check("adilson", "labia", 0.3, 0.1, "DUVIDO!"):
 				await M.say("tonhao", "Tá bom, tá bom! Faço agora, mas vinte conto e ninguém fala comigo por dez minutos.", "v19_01")
 				_pagar("adilson", 20.0, "tonhao", "conserto do Del Rey")
 				_consertado()
@@ -1726,7 +1742,7 @@ func _falar_osvaldo() -> void:
 				await _osvaldo_serve("adilson", id)
 			"pendura":
 				Sfx.say("adilson", "pendura")
-				if _check("adilson", "malandragem", 0.35, 0.08, "Pendura"):
+				if await _check("adilson", "malandragem", 0.35, 0.08, "Pendura"):
 					GS.fiado["Adilson"] = dv + 9.0
 					Sfx.say("osvaldo", "caderneta")
 					_beber("adilson")
@@ -1735,7 +1751,7 @@ func _falar_osvaldo() -> void:
 					await M.desfecho("Fiado só amanhã", "O Osvaldo apontou pra placa. Você leu em voz alta. O bar inteiro repetiu em coro.", {"moral": -5, "malandragem": 3})
 				await _acao("tentou pendurar no bar")
 			"fuga":
-				if _check("adilson", "malandragem", 0.25, 0.08, "Fuga"):
+				if await _check("adilson", "malandragem", 0.25, 0.08, "Fuga"):
 					_inc("st_fugas")
 					await M.desfecho("Saiu à francesa", "Você saiu de lado, igual caranguejo, assobiando. Ninguém viu. Só o Fiado. E o Fiado não fala.", {"malandragem": 25, "coragem": 10})
 				else:
@@ -1764,7 +1780,7 @@ func _falar_osvaldo() -> void:
 		var id2 := await _menu_l("bar_tonhao2", "osvaldo", "Tonhão. Tua página na caderneta tem mais tinta que a Bíblia.", opts2)
 		match id2:
 			"pendura":
-				if _check("tonhao", "labia", 0.3, 0.08, "Lábia"):
+				if await _check("tonhao", "labia", 0.3, 0.08, "Lábia"):
 					GS.fiado["Tonhão"] = dvt + 9.0
 					await M.desfecho("Gelada no fiado", "O Osvaldo serviu e escreveu na caderneta: 'Tonhão — de novo'. Ele já tem um carimbo pra isso.", {"labia": 10, "marra": 5})
 				else:
@@ -1859,7 +1875,7 @@ func _pastel() -> void:
 			else:
 				await M.say(me, "Só falaram do preço do óleo. O bairro tá sem assunto.")
 		2:
-			if _check(me, asp if me != "tonhao" else "labia", 0.3, 0.1, "Reclamação"):
+			if await _check(me, asp if me != "tonhao" else "labia", 0.3, 0.1, "Reclamação"):
 				await M.desfecho("Pastel de vento recheado", "O pasteleiro ficou com vergonha e te deu um de carne de graça. Você comeu olhando nos olhos dele.", {asp: 15})
 			else:
 				Sfx.play("risada", -4)
@@ -1940,7 +1956,7 @@ func _tonhao_cobra_adilson() -> void:
 		{"t": "Cobrar em serviço: o magrelo lava a oficina inteira", "tag": "METE O LOUCO"},
 	])
 	if c == 4:
-		if _check("tonhao", "marra", 0.4, 0.1, "Mete o louco"):
+		if await _check("tonhao", "marra", 0.4, 0.1, "Mete o louco"):
 			_sf("adilson_deve_tonhao", int(maxf(0.0, float(dv) - 10.0)))
 			await M.desfecho("Oficina brilhando", "O Adilson lavou a oficina com a mangueira e a camisa dele. Achou a chave treze, duas notas de dois e um sanduíche de 2019. Você abateu dez da conta.", {"marra": 12, "moral": 5})
 		else:
@@ -1958,7 +1974,7 @@ func _tonhao_cobra_adilson() -> void:
 			else:
 				await M.desfecho("Bolso furado", "O Adilson virou os bolsos: dois clipes e um bilhete do jogo do bicho. 'Deu cachorro ontem, quase.'", {"labia": 3})
 		1:
-			if _check("tonhao", "marra", 0.3, 0.1, "Marra"):
+			if await _check("tonhao", "marra", 0.3, 0.1, "Marra"):
 				var p2 := minf(float(dv) * 1.3, GS.c("adilson")["money"])
 				if p2 <= 0.0:
 					await M.desfecho("Juros sobre o nada", "Você calculou juros com toda a pompa. O Adilson não tinha um centavo. Agora ele te deve a dívida, os juros e um pedido de desculpas.", {"marra": 5})
@@ -2004,7 +2020,7 @@ func _tonhao_enrola_adilson() -> void:
 	match id:
 		"enrola":
 			Sfx.say("tonhao", "montar")
-			if _check("tonhao", "labia", 0.35, 0.08, "Enrolação"):
+			if await _check("tonhao", "labia", 0.35, 0.08, "Enrolação"):
 				_inc("st_enrolacoes")
 				await M.desfecho("Só falta montar (desde 2019)", "O Adilson saiu convencido de que a peça vem 'do Paraguai, via Japão'. E ainda te pagou um café.", {"labia": 15, "honestidade": -10})
 				var cafe := minf(3.0, GS.c("adilson")["money"])
@@ -2144,20 +2160,20 @@ func _cobrar(pid: String) -> void:
 	var pago := 0.0
 	match id:
 		"edu":
-			if _check("osvaldo", "negociacao", 0.4, 0.08, "Negociação"):
+			if await _check("osvaldo", "negociacao", 0.4, 0.08, "Negociação"):
 				pago = snappedf(valor * 0.4, 0.5)
 				await M.desfecho("Pagou um pedaço", "%s pagou %s 'pra não perder o costume'. O resto ficou pra 'quando o rolo render'." % [GS.NAMES[pid], GS.brl(pago)], {"negociacao": 10, "paciencia": 5})
 			else:
 				await M.desfecho("Chorou e não pagou", "%s chorou, contou a vida toda e no fim pediu mais uma. Você quase serviu." % GS.NAMES[pid], {"paciencia": 10, "negociacao": -3})
 		"duvido":
-			if _check("osvaldo", "negociacao", 0.2, 0.1, "DUVIDO!"):
+			if await _check("osvaldo", "negociacao", 0.2, 0.1, "DUVIDO!"):
 				pago = valor
 				await M.desfecho("Caderneta zerada", "%s pagou tudo, contando moeda por moeda na frente do bar inteiro. Teve aplauso. Teve choro. Teve gente pedindo fiado pra comemorar." % GS.NAMES[pid], {"negociacao": 20, "pulso": 10})
 			else:
 				Sfx.play("fracasso", -2)
 				await M.desfecho("Duvidou e perdeu", "%s virou os bolsos: um bilhete de jogo do bicho perdido e um sorriso. 'Duvidou? Tá aí.'" % GS.NAMES[pid], {"negociacao": -5, "moral": -3})
 		"ameaca":
-			if _check("osvaldo", "pulso", 0.3, 0.1, "Pulso"):
+			if await _check("osvaldo", "pulso", 0.3, 0.1, "Pulso"):
 				pago = snappedf(valor * 0.7, 0.5)
 				await M.desfecho("O medo da Bira FM", "%s pagou %s na hora. Ninguém aguenta a Bira FM falando do próprio nome. Nem a Bira aguenta." % [GS.NAMES[pid], GS.brl(pago)], {"pulso": 15, "moral": -5})
 			else:
@@ -2194,12 +2210,12 @@ func _chato(pid: String) -> void:
 	var id := await _menu_l("chato", "osvaldo", "Resolver o %s:" % GS.NAMES[pid], opts, "__louco")
 	match id:
 		"moral":
-			if _check("osvaldo", "paciencia", 0.35, 0.1, "Paciência"):
+			if await _check("osvaldo", "paciencia", 0.35, 0.1, "Paciência"):
 				await M.desfecho("Saiu na boa", "%s foi embora agradecendo, apertou a mão de todo mundo e voltou pra buscar o boné. Duas vezes." % GS.NAMES[pid], {"paciencia": 15, "moral": 5})
 			else:
 				await M.desfecho("Voltou mais animado", "%s entendeu 'tá na hora do bis'. Agora tá pior." % GS.NAMES[pid], {"paciencia": 5, "resenha": 5})
 		"resenha":
-			if _check("osvaldo", "resenha", 0.35, 0.1, "Resenha"):
+			if await _check("osvaldo", "resenha", 0.35, 0.1, "Resenha"):
 				Sfx.play("risada", -2)
 				await M.desfecho("Expulso na piada", "Você contou a do papagaio. O bar riu tanto que o %s foi embora com vergonha de não ter entendido." % GS.NAMES[pid], {"resenha": 20, "moral": 5})
 			else:
@@ -2548,7 +2564,7 @@ func _jurandir() -> void:
 			await M.say("jurandir", "Pastel de queijo? Homem de visão! Hoje a rua é tua. Amanhã a gente volta a ser inimigo, que amizade longa estraga o negócio.", "trato")
 			await M.desfecho("Trégua da latinha", "Hoje o Jurandir não cata na tua frente. Ele ficou no banco da praça comendo pastel e narrando tua catação igual jogo de futebol.", {"moral": 6, "labia": 4}, "", me)
 		"papo":
-			if _check(me, "labia", 0.3, 0.1, "Disputa de ponto"):
+			if await _check(me, "labia", 0.3, 0.1, "Disputa de ponto"):
 				_inc("latas", 3); _inc("latas_total", 3)
 				await M.desfecho("Ponto conquistado", "Você falou em 'livre concorrência'. O Jurandir não entendeu, ficou com medo de ser palavrão e te deu três latinhas pra você ir embora.", {"labia": 10}, "", me)
 			else:
@@ -2620,7 +2636,7 @@ func _vend_balanca(me: String) -> void:
 	])
 	match c:
 		0:
-			if _check(me, _asp_papo(me), 0.4, 0.1, "Papo no fiscal"):
+			if await _check(me, _asp_papo(me), 0.4, 0.1, "Papo no fiscal"):
 				GS.add_money(10.0, me, "gratidão do Zizico")
 				await M.desfecho("Fiscal sem prancheta", "Você falou de futebol, de sogra e do preço do açaí. O fiscal foi embora feliz e esqueceu a prancheta no balcão. O Zizico já tá vendendo a prancheta.", {_asp_papo(me): 12, "moral": 3}, "", me)
 			else:
@@ -2647,7 +2663,7 @@ func _vend_vencido(me: String) -> void:
 	])
 	match c:
 		0:
-			if _check(me, _asp_papo(me), 0.35, 0.1, "Vendedor de relíquia"):
+			if await _check(me, _asp_papo(me), 0.35, 0.1, "Vendedor de relíquia"):
 				GS.add_money(15.0, me, "comissão do 'vintage'")
 				Sfx.play("moedas", -4)
 				await M.desfecho("Biscoito de colecionador", "Você vendeu o biscoito da Copa de 2014 como 'relíquia do sete a um'. O Gumercindo comprou dois pra chorar em casa. Comissão no bolso.", {_asp_papo(me): 14, "moral": -4}, "", me)
@@ -2681,7 +2697,7 @@ func _vend_praca(me: String) -> void:
 	if ResourceLoader.exists(VN.ART_PRACA): M.DESFECHO_ART_EXTRA["Praça de uma placa só"] = VN.ART_PRACA
 	match c:
 		0:
-			if _check(me, _asp_papo(me), 0.45, 0.08, "Abaixo-assinado"):
+			if await _check(me, _asp_papo(me), 0.45, 0.08, "Abaixo-assinado"):
 				_sf("vend_final", "salva")
 				await M.desfecho("O bairro assinou", "Quarenta assinaturas. Trinta são do Nelsinho com letras diferentes, mas o Prefeito não sabe contar. A vendinha fica. A balança também, infelizmente.", {_asp_papo(me): 12, "moral": 10}, "", me)
 			else:
@@ -2722,14 +2738,14 @@ func _prefeito() -> void:
 		"emenda":
 			_sf("pref_emenda", true)
 			await M.say("prefeito", "EMENDA?! Falou a palavra mágica, maninho! Emenda eu sei fazer! Chama o rapaz da câmera! A gente não veio pra ajudar, a gente veio pra filmar!")
-			if _check(me, _asp_papo(me), 0.45, 0.1, "Emenda pro Dirceu"):
+			if await _check(me, _asp_papo(me), 0.45, 0.1, "Emenda pro Dirceu"):
 				await M.desfecho("Emenda parlamentar", "O Prefeito colou o óculos do Dirceu com durepoxi, ao vivo, com fogos, discurso e placa: 'ÓCULOS REVITALIZADO PELA GESTÃO ZÉ PROMESSA'. O Dirceu enxerga torto, mas agradeceu na câmera.", {"moral": 6, _asp_papo(me): 8})
 			else:
 				Sfx.play("meme_trombone", -4)
 				await M.desfecho("Verba desviada", "A emenda saiu: oitocentos reais pro óculos. O óculos chegou colado com fita crepe. O resto da verba virou um outdoor do Prefeito segurando o óculos.", {"moral": -3, _asp_papo(me): 4})
 			await _acao("pediu uma emenda pro Prefeito")
 		"asfalto":
-			if _check(me, _asp_papo(me), 0.3, 0.1, "Cobrar o Prefeito"):
+			if await _check(me, _asp_papo(me), 0.3, 0.1, "Cobrar o Prefeito"):
 				GS.add_money(10.0, me, "'ajuda de custo' do Prefeito")
 				await M.desfecho("Verba de esquecimento", "Você apertou tanto que o Prefeito suou a faixa. Ele te deu dez reais de 'ajuda de custo' pra você esquecer o assunto. Você pegou. E não esqueceu.", {_asp_papo(me): 12, "moral": 4}, "", me)
 			else:
@@ -2750,7 +2766,7 @@ func _prefeito() -> void:
 				{"t": "Quero os quarenta e uma rua com o meu nome", "tag": "METE O LOUCO"},
 			])
 			if c == 2:
-				if _check(me, String(MO.CORAGEM[me]), 0.4, 0.1, "Mete o louco"):
+				if await _check(me, String(MO.CORAGEM[me]), 0.4, 0.1, "Mete o louco"):
 					GS.add_money(10.0, me, "o Prefeito arredondou")
 					await M.narrate("O Prefeito assinou num guardanapo: 'Travessa %s'. É um beco sem saída atrás da vendinha, mas tem placa. E ele ainda arredondou o cala-boca." % String(GS.NAMES[me]).split(" ")[0])
 					c = 0

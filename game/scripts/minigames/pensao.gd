@@ -75,6 +75,7 @@ var acertos := 0
 var falhas := 0
 var ajudou := false
 var distrai := 0.0                  # segundos que ele ainda fica de costas
+var cafe_usado := false
 var win := false
 var done := false
 var sx := -60.0
@@ -148,7 +149,7 @@ func _comeca() -> void:
 func _abre_passo() -> void:
 	tempo_max = clampf((8.0 if volta == 0 else 5.2) - 0.6 * _hand(), 4.0, 9.0); tempo = tempo_max
 	t = 0.0; cartas = []
-	if volta > 0 and passo == 1: _diz("moreira", S_ANDA[volta - 1])
+	if volta > 0 and passo == 1: _diz("moreira", S_ANDA[volta - 1] if volta != 1 or cafe_usado else S_CAFE[0])      # a pista
 	match _passo():
 		"lugar":
 			lugar = ""
@@ -245,6 +246,7 @@ func _encara(d: float) -> void:
 		Sfx.play({"mosca": "meme_grilo", "espirro": "desliza", "caramelo": "latido"}[coceira["tipo"]], -10)
 	if not coceira.is_empty():
 		coceira["p"] = float(coceira["p"]) + d / float(coceira["dur"])
+		if autoplay and vapor() and randf() < 0.01: _cafe(); return
 		if autoplay and na_hora() and randf() < 0.2: _segura()
 		elif float(coceira.get("p", 0.0)) >= 1.0: _mexeu(36.0)
 	_confere()
@@ -283,6 +285,27 @@ func _passa() -> void:
 	if volta == 1: _diz("moreira", S_BANHEIRO)
 	_avisa("Ele foi conferir o banheiro.", UiTheme.GREEN)
 
+## PONTO FRACO (31/12): a garrafa térmica no palquinho solta vapor de vez em quando. Tocou com vapor, ele vai atrás do cafezinho.
+const TERMICA := Vector2(214.0, 330.0)
+const S_CAFE := [["Que cheiro é esse? Café passado agora?", "cafe0"], ["Um golinho só. Eu tô em serviço, mas o café não tá.", "cafe1"]]
+func vapor() -> bool: return not cafe_usado and fase in ["encara", "anda"] and fposmod(_t, 4.2) < 2.3
+func _cafe() -> void:
+	if fase != "encara" or cafe_usado or distrai > 0.0: return
+	if not vapor(): _avisa("A garrafa tá fechada. Espera sair o vapor.", UiTheme.CREAM); Sfx.play("clique", -10); return
+	cafe_usado = true; distrai = 4.6; desconfia = maxf(0.0, desconfia - 45.0); coceira = {}; Chefes.descobriu("moreira")
+	_diz("moreira", S_CAFE[1], true); Sfx.play("derrama", -4); Input.vibrate_handheld(50)
+	_estoura("PONTO FRACO!", Vector2(_livre(), 170), 36, Color("2fb457"), 1.4); _avisa("CAFEZINHO! Ele esqueceu até o mandado.", UiTheme.GREEN)
+
+func _termica() -> void:
+	var c := _p(TERMICA); var s := 58.0 * _k; var tx := Itens.tex("itens")
+	draw_circle(c + Vector2(0, 1) * _k, 9.0 * _k, Color(0, 0, 0, 0.25))
+	if vapor(): draw_texture_rect_region(tx, Rect2(c - Vector2(s / 2, s), Vector2(s, s)), Rect2(11 * 64, 0, 64, 64))
+	else: draw_texture_rect_region(tx, Rect2(c - Vector2(s / 2, s * 0.72), Vector2(s, s * 0.72)), Rect2(11 * 64, 18, 64, 46))
+	if vapor():
+		for i in 3:
+			var f := fposmod(_t * 0.7 + i * 0.33, 1.0)
+			draw_circle(c + Vector2(sin(_t * 3.0 + i) * 6.0, -52.0 - 36.0 * f) * _k, (3.0 + 5.0 * f) * _k, Color(1, 1, 1, 0.35 * (1.0 - f)))
+
 func _ajuda() -> void:
 	if fase != "encara" or ajudou or _V()["ajuda"] == "" or distrai > 0.0: return
 	ajudou = true
@@ -310,7 +333,8 @@ func _toca(p: Vector2) -> void:
 		if t < 0.25: return                                # toque repetido não escolhe sem querer
 		for i in _rects.size(): if (_rects[i] as Rect2).has_point(p): _escolhe(i); return
 	elif fase == "encara":
-		if not ajudou and _V()["ajuda"] != "" and _btn.grow(6).has_point(p): _ajuda()
+		if not cafe_usado and p.distance_to(_p(TERMICA + Vector2(0, -26))) < 36.0 * _k: _cafe()
+		elif not ajudou and _V()["ajuda"] != "" and _btn.grow(6).has_point(p): _ajuda()
 		else: _segura()
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -339,7 +363,7 @@ func _draw() -> void:
 	var sh := Vector2(randf_range(-5, 5), randf_range(-4, 4)) * _shake; _off += sh
 	_bgv.poe(_off, _k); Vivo.ventilador(self, _k, _off, Vector2(199, 78), t0v(), 36.0, 5.0); Vivo.ventilador(self, _k, _off, Vector2(453, 86), t0v(), 36.0, 6.0)
 	Vivo.poeira(self, Rect2(150, 110, 380, 170), _k, _off, t0v()); Vivo.mosca(self, _k, _off, Vector2(330, 170), t0v())
-	_adilson()
+	_termica(); _adilson()
 	_sargento()
 	if _dog > 0.0: _caramelo()
 	_amigo()

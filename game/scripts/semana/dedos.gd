@@ -28,15 +28,18 @@ static func carne(S, M) -> void:
 			return
 		await M.narrate("Você abriu a carteira. Saiu um grampo e uma foto três por quatro. Sobrou correr.")
 	elif c == 2:
-		if S._check("adilson", "coragem", 0.4, 0.1, "Fiadora ao vivo"):
+		if await S._check("adilson", "coragem", 0.4, 0.1, "Fiadora ao vivo"):
 			GS.setf("carne_escapou", false)
 			await M.desfecho("Transferência de dívida", "O Expedito ligou pra ela no ar. Ela atendeu. Ela gritou tanto que a loja perdoou a parcela, a multa e o repórter. O Expedito pediu férias.", {"coragem": 14, "moral": 6, "malandragem": 4})
 			return
 		await M.narrate("O Expedito ligou pra ex. Ela disse que não conhece nenhum Adilson. E que ele ronca. Sobrou correr.")
+	if not volta: await Chefes.entrada(M, "expedito")
 	var r: Dictionary = await M.run_minigame(load(MG % "cobrador").new())
+	if not volta: Chefes.sai(M)
 	if r.get("win", false):
 		GS.setf("carne_escapou", not volta)
 		await M.desfecho("Notícia de última hora", "O Expedito parou no meio da rua, sem ar, e terminou a reportagem deitado. Manchete: 'DEVEDOR FOGE A PÉ, REPÓRTER FICA A PÉ'. Você ganhou %s." % ("a semana inteira de paz" if volta else "dois dias de paz"), {"coragem": 10, "malandragem": 6, "moral": 3})
+		if not volta: await Chefes.vence(M, "expedito", "adilson")
 	else:
 		GS.setf("carne_escapou", false)
 		var p2: float = minf(15.0, float(GS.c("adilson")["money"]))

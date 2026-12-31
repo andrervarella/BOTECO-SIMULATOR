@@ -66,17 +66,18 @@ func open_title(start := false) -> void:
 	t3.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t3.anchor_left = 1.0; t3.anchor_right = 1.0; t3.anchor_top = 1.0; t3.anchor_bottom = 1.0
-	t3.offset_left = -172; t3.offset_right = -6; t3.offset_top = -302; t3.offset_bottom = -268
+	t3.offset_left = -172; t3.offset_right = -6; t3.offset_top = -302 if GS.demo_jogo else -342; t3.offset_bottom = -268 if GS.demo_jogo else -308
 	L.add_child(t3)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
 	v.anchor_left = 1.0; v.anchor_right = 1.0; v.anchor_top = 1.0; v.anchor_bottom = 1.0
-	v.offset_left = -164; v.offset_right = -14; v.offset_top = -264; v.offset_bottom = -8
+	v.offset_left = -164; v.offset_right = -14; v.offset_top = -264 if GS.demo_jogo else -304; v.offset_bottom = -8
 	L.add_child(v)
 	var cont := _btn(v, "Continuar", func(): _clear(); main.continue_game(), 150, not GS.has_save())
 	var novo := _btn(v, "Novo jogo", _new_game_pressed, 150)
 	_btn(v, "Opções (som)", open_options_title, 150)
 	if not GS.demo_jogo:
+		_btn(v, "Causo do Dia" + ("" if Causo.valeu(Causo.dia()) else " !"), func(): Causo.abre(self), 150)
 		_btn(v, "Rádio do Boteco", open_radio, 150)
 		_btn(v, "Minigames (teste)", open_minis, 150)
 	_btn(v, "Créditos", open_credits, 150)
@@ -254,7 +255,7 @@ func _pause_root(page := "missao") -> void:
 	_btn(v, "Álbum de Causos", func(): show.call(_page_album), 170)
 	_btn(v, "Opções", func(): show.call(_page_opcoes), 170)
 	_btn(v, "Salvar e ir pro menu inicial", func(): GS.save_game(); main.volta_titulo(), 170)
-	show.call(_page_hab if page == "hab" else _page_missao)
+	show.call(_page_hab if page == "hab" else (_page_inv if page == "inv" else _page_missao))
 	v.get_child(1).grab_focus()
 
 var _content: Control
@@ -354,8 +355,27 @@ func _page_inv() -> Control:
 	var r := _scroll(); var v: VBoxContainer = r[1]
 	var ch: Dictionary = GS.c()
 	_wl(v, "%s — %s" % [GS.NAMES[GS.current], GS.brl(ch["money"])], 15, UiTheme.YELLOW)
+	_wl(v, "Bugigangas: até %d no corpo. Toda ajuda, toda atrapalha." % Itens.VAGAS, 11, UiTheme.BLUE)
+	var av := UiTheme.label("", 14, UiTheme.ORANGE)
 	for it in ch["inv"]:
-		_wl(v, "• " + it)
+		if not Itens.I.has(it): continue
+		var d: Dictionary = Itens.I[it]; var on := Itens.tem(GS.current, it)
+		var pc := PanelContainer.new(); pc.add_theme_stylebox_override("panel", UiTheme.tex("panel_gold" if on else "panel", 8, 6, 5, 6, 6)); v.add_child(pc)
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); pc.add_child(h)
+		var ic := TextureRect.new(); ic.texture = Itens.icone(it); ic.custom_minimum_size = Vector2(46, 46); ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(ic)
+		var tx := VBoxContainer.new(); tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL; tx.add_theme_constant_override("separation", 0); h.add_child(tx)
+		for q in [[it, 15, UiTheme.YELLOW], ["+ " + String(d["bom"]), 13, UiTheme.GREEN], ["- " + String(d["ruim"]), 13, UiTheme.RED.lightened(0.25)]]:
+			var l := UiTheme.label(q[0], q[1], q[2]); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(200, 0); tx.add_child(l)
+		var b := _btn(h, "Tirar" if on else "Usar", func():
+			var e := Itens.alterna(GS.current, it)
+			if e != "": av.text = e; Sfx.play("fracasso", -10)
+			else: _pause_root("inv"), 74)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	v.add_child(av)
+	var resto: Array = (ch["inv"] as Array).filter(func(x) -> bool: return not Itens.I.has(x))
+	if not resto.is_empty(): _wl(v, "Nos bolsos: " + ", ".join(resto) + ".", 12)
+	_wl(v, "DONOS DO PEDAÇO: %d de 4" % Chefes.quantos(), 15, UiTheme.YELLOW)
+	for k in Chefes.C: _wl(v, "%s  %s. Ponto fraco: %s" % ["OK" if Chefes.venceu(k) else "•", String(Chefes.C[k]["n"]).capitalize() if GS.f("dono_visto_" + k, false) else "???", Chefes.C[k]["fr"] if Chefes.sabe(k) else "ninguém sabe"], 12, UiTheme.GREEN if Chefes.venceu(k) else UiTheme.CREAM)
 	return r[0]
 
 func _page_fiado() -> Control:

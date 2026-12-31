@@ -492,7 +492,7 @@ func _ready() -> void:
 	ok(sem.is_empty(), "toda fala do manifesto tem gravação " + str(sem))
 	# texto do balão mudou e o manifesto ficou pra trás = fala muda (aconteceu com o Uélinton)
 	var fonte := ""
-	for dir in ["res://scripts", "res://scripts/semana", "res://scripts/minigames", "res://scripts/ui", "res://scripts/cenario"]:
+	for dir in ["res://scripts", "res://scripts/semana", "res://scripts/minigames", "res://scripts/ui", "res://scripts/cenario", "res://scripts/donos"]:
 		for arq in DirAccess.get_files_at(dir):
 			if arq.ends_with(".gd"): fonte += FileAccess.open(dir + "/" + arq, FileAccess.READ).get_as_text()
 	# Cotinha na janela: as 8 misturas de cada conversa são ditas em voz alta
@@ -645,6 +645,7 @@ func _ready() -> void:
 		if tqx.peru == GS.current or tqx.peru == "firmino": falhas += 1
 		tqx.free()
 	ok(jeitos.size() == 4 and perus.size() >= 4, "truco sorteia o jeito do adversário e quem fica dando palpite")
+	_donos()
 	GS.new_game()
 	print("== falhas: %d ==" % falhas)
 	get_tree().quit(falhas)
@@ -660,3 +661,33 @@ class _FalsoMain extends RefCounted:
 	var _niveis := []
 
 func story_pontes() -> Array: return load("res://scripts/semana/semana.gd").PONTES.values()
+
+
+## Donos do Pedaço (31/12): poderes, bugigangas, chefes, Causo do Dia
+func _donos() -> void:
+	GS.new_game(); GS.step = "semana"
+	Poderes.enche(null, "adilson", 60); ok(Poderes.barra("adilson") == 60 and not Poderes.cheio("adilson"), "trapalhada enche a barra")
+	Poderes.enche(null, "adilson", 60); ok(Poderes.cheio("adilson"), "barra cheia para em 100")
+	Poderes.gasta("adilson"); ok(Poderes.barra("adilson") == 0, "usar o poder esvazia a barra")
+	ok(Poderes.perdeu({"win": false}) and not Poderes.perdeu({"win": true}) and Poderes.perdeu({"score": 1, "tries": 3}) and not Poderes.perdeu({"win": false, "apagao": true}), "poder sabe o que é derrota")
+	ok(Poderes.remenda("conserto", {"score": 0, "tries": 3})["score"] == 3 or Poderes.remenda("conserto", {"score": 0, "tries": 3})["score"] == 2, "gambiarra segura o conserto")
+	GS.give("Mala", "adilson"); GS.give("Cueca da sorte", "adilson"); GS.give("Óculos do Brutão", "adilson")
+	ok(Itens.alterna("adilson", "Mala") == "" and Itens.alterna("adilson", "Cueca da sorte") == "", "cabem duas bugigangas")
+	ok(Itens.alterna("adilson", "Óculos do Brutão") != "", "a terceira não cabe")
+	ok(is_equal_approx(Itens.teste("adilson", "labia"), 0.08) and Itens.teste("adilson", "coragem") < 0.0, "bugiganga ajuda e atrapalha")
+	ok(Itens.segunda("adilson") and not Itens.segunda("adilson"), "cueca da sorte vale uma vez por dia")
+	GS.take("Mala", "adilson"); ok(is_equal_approx(Itens.teste("adilson", "labia"), 0.0), "item perdido para de valer")
+	for n in Itens.I:
+		var d: Dictionary = Itens.I[n]; if String(d["bom"]) == "" or String(d["ruim"]) == "": ok(false, "item sem defeito: " + n)
+	for k in Chefes.C: ok(ResourceLoader.exists(Chefes.C[k]["arte"]) and (Chefes.C[k]["item"] == "" or Itens.I.has(Chefes.C[k]["item"])), "dono completo: " + k)
+	var CB = load("res://scripts/donos/chefe_beto.gd"); var mud := []
+	for k in CB.L: if not ResourceLoader.exists("res://assets/audio/vox/beto/%s.ogg" % CB.L[k][1]) or Sfx.vox_do_texto("beto", CB.L[k][0]) != CB.L[k][1]: mud.append(k)
+	ok(mud.is_empty(), "falas do Beto chefe gravadas: " + str(mud))
+	for r in CB.CONTRATO: ok(r.filter(func(x): return x[1] != "").size() == 1, "cada contrato tem uma pegadinha só")
+	var vistos := {}
+	for i in Causo.L.size(): vistos[Causo.de(20000 + i)["t"]] = 1
+	ok(vistos.size() == Causo.L.size(), "causo do dia passa por todos antes de repetir")
+	ok(Causo.de(20001) == Causo.de(20001), "o causo é igual pra todo mundo no mesmo dia")
+	for x in Causo.L: ok(ResourceLoader.exists(Causo.MG % x[2]), "minigame do causo existe: " + x[2])
+	ok(Emocao.de("adilson", "Ai, meu Deus... onde é que eu me escondo?") == "susto" and Emocao.de("osvaldo", "Bom dia.") == "", "rosto só muda com sinal claro")
+	for d in Gancho.G: for q in Gancho.G[d][0]: ok(Gancho.ARTE.has(q) or Chefes.C.has(q), "gancho tem silhueta: " + q)

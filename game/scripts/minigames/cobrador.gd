@@ -36,6 +36,14 @@ var _at := 0.0
 var auto_ritmo := 0.2         # robô: segundos entre passadas
 var auto_pulo := 0.75
 var _aviso := false
+## PONTO FRACO (31/12): notícia melhor que a dívida. A vizinhança solta manchete no ar; pule nela. BOMBA para o Expedito, bobagem não.
+const BOMBAS := ["O PREFEITO USA PERUCA!", "O PADRE GANHOU NO BICHO!", "A COTINHA TEM NAMORADO!", "O NALDO CANTOU AFINADO!"]
+const BOBAGENS := ["O PÃO SUBIU 2 CENTAVOS", "TALVEZ CHOVA", "O FIADO LATIU", "HOJE TEM FEIRA"]
+const E_FURO := ["Para tudo! Isso é furo! Repete, minha senhora, repete devagar!", "cb_furo"]
+const E_BOBO := ["Isso não é notícia, minha senhora, isso é conversa de fila!", "cb_bobo"]
+var anota := 0.0
+var _nn := 0
+var furos := 0
 
 func _abre() -> void:
 	_pega("cobrador", ["adilson", "reporter", "cansado", "bacia", "galinha", "cadeira", "muro", "lixo", "bicicleta", "geladeira", "carne"])
@@ -53,7 +61,7 @@ func _passo(d: float) -> void:
 		"corre": _corre(d)
 		"ganhou", "pego":
 			v = move_toward(v, 0.0, d * 9.0); x += v * d
-			if t > 1.6 and _calado(): _acaba({"win": fase == "ganhou", "score": pulou, "tombos": tombos, "folga": folga})
+			if t > 1.6 and _calado(): _acaba({"win": fase == "ganhou", "score": pulou, "tombos": tombos, "furos": furos, "folga": folga})
 	_anim += v * d * 1.55; _anim_e += (v if fase != "corre" else vel_rep()) * d * 1.5
 
 func _corre(d: float) -> void:
@@ -62,16 +70,23 @@ func _corre(d: float) -> void:
 	if ar >= 0.0:
 		ar += d
 		if ar > PULO: ar = -1.0; Sfx.play("desliza", -16)
-	folga = minf(15.0, folga + (v - vel_rep()) * d * (1.0 if t > 1.5 else 0.3))
+	anota = maxf(0.0, anota - d)
+	folga = minf(15.0, folga + (v - vel_rep() * (0.25 if anota > 0.0 else 1.0)) * d * (1.0 if t > 1.5 else 0.3))
 	# obstáculos: só depois dos primeiros metros; a geladeira fecha a pista
 	if x > 20.0 and _prox < PISTA - 12.0 and x + 16.0 > _prox:
 		obs.append({"x": _prox, "tipo": ["bacia", "galinha", "cadeira", "muro", "lixo", "bicicleta"][randi() % 6], "bateu": false})
+		if _nn == 0 or randf() < 0.55:      # manchete no meio do vão, na altura do pulo; a primeira é sempre bomba
+			var bomba := _nn == 0 or randf() < 0.5; var L: Array = BOMBAS if bomba else BOBAGENS
+			obs.append({"x": _prox + 6.0, "tipo": "noticia", "bateu": false, "txt": L[(_nn + int(_prox)) % L.size()], "bomba": bomba}); _nn += 1; _prox += 2.5
 		_prox += randf_range(11.5, 15.0) - 1.6 * clampf(_hand(), -0.6, 1.0)
 	elif x + 16.0 > PISTA - 7.0 and (obs.is_empty() or obs[-1]["tipo"] != "geladeira"): obs.append({"x": PISTA - 5.0, "tipo": "geladeira", "bateu": false})
 	for o: Dictionary in obs:
 		if o["bateu"] or absf(float(o["x"]) - x) > 0.75: continue
+		if o["tipo"] == "noticia":
+			if altura() > 0.3: o["bateu"] = true; _noticia(o)
+			continue
 		o["bateu"] = true
-		if altura() > (0.42 if o["tipo"] != "geladeira" else 0.5): pulou += 1; Sfx.play("combo", -10); _estoura("PULOU!", Vector2(size.x * 0.72, size.y * 0.40), 22, Color("2fb457"), 0.6)
+		if altura() > (0.42 if o["tipo"] != "geladeira" else 0.5): pulou += 1; Sfx.play("combo", -10); _estoura("PULOU!", Vector2(size.x * 0.76, size.y * 0.58), 22, Color("2fb457"), 0.6)
 		else:
 			tombos += 1; tropeca = 0.55; v *= 0.35; folga -= 2.2; Input.vibrate_handheld(70); ar = -1.0
 			Sfx.play({"galinha": "meme_boing", "bacia": "derrama", "muro": "caixa_quebra"}.get(o["tipo"], "meme_bonk"), -3)
@@ -86,6 +101,12 @@ func _corre(d: float) -> void:
 	if folga <= 0.0: fase = "pego"; t = 0.0; folga = 0.0; _diz("expedito", PEGA[0], PEGA[1]); Sfx.play("meme_trombone", -6); _est.clear(); _estoura("AO VIVO!", Vector2(size.x * 0.76, size.y * 0.42), 34, Color("ff5a3c"), 2.0)
 	elif x >= PISTA: fase = "ganhou"; t = 0.0; _diz("expedito", CANSA[0], CANSA[1]); Sfx.play("vitoria", -6); _est.clear(); _estoura("ESCAPOU!", Vector2(size.x * 0.74, size.y * 0.42), 34, Color("2fb457"), 2.0)
 
+func _noticia(o: Dictionary) -> void:
+	if o["bomba"]:
+		anota = 1.9; furos += 1; folga = minf(15.0, folga + 1.0); Chefes.descobriu("expedito"); Input.vibrate_handheld(50)
+		Sfx.play("meme_boom", -8); _estoura("FURO DE REPORTAGEM!", Vector2(size.x * 0.7, size.y * 0.36), 28, Color("2fb457"), 1.3); _diz("expedito", E_FURO[0], E_FURO[1])
+	else: folga -= 0.6; Sfx.play("meme_grilo", -6); _estoura("BOBAGEM!", Vector2(size.x * 0.72, size.y * 0.38), 24, Color("ff9a1f"), 0.9); _diz("expedito", E_BOBO[0], E_BOBO[1], false)
+
 func altura() -> float: return sin(clampf(ar / PULO, 0, 1) * PI) if ar >= 0.0 else 0.0
 
 func _auto(d: float) -> void:
@@ -93,7 +114,7 @@ func _auto(d: float) -> void:
 	if _at >= auto_ritmo: _at = 0.0; _perna(1 - maxi(ult, 0))
 	for o: Dictionary in obs:
 		var f: float = float(o["x"]) - x
-		if not o["bateu"] and f > 0.0 and f < v * PULO * 0.5 and randf() < auto_pulo: _pula()
+		if not o["bateu"] and (o["tipo"] != "noticia" or o["bomba"]) and f > 0.0 and f < v * PULO * 0.5 and randf() < auto_pulo: _pula()
 
 ## Uma passada. Trocar de perna empurra; repetir a mesma perna faz tropeçar.
 func _perna(q: int) -> void:
@@ -123,6 +144,13 @@ func _draw() -> void:
 	var W := size.x; var H := size.y; var m := 34.0         # pixels por metro
 	var chao := _rua(_tex["rua"], x * m); var ax := W * 0.56
 	for o: Dictionary in obs:
+		if o["tipo"] == "noticia":
+			if o["bateu"]: continue
+			var nx := ax + (float(o["x"]) - x) * m; var ny := chao - 150.0 + 5.0 * sin(_t * 5.0); var g: String = o["txt"]
+			draw_set_transform(Vector2(nx, ny), 0.12 * sin(_t * 7.0), Vector2.ONE); draw_texture_rect_region(Itens.tex("itens"), Rect2(-26, -26, 52, 52), Rect2(13 * 64, 0, 64, 64)); draw_set_transform(Vector2.ZERO)
+			var gw := _font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 18.0; var gr := Rect2(nx - gw / 2, ny - 56, gw, 25)
+			draw_rect(gr.grow(2), Color("2a130a")); draw_rect(gr, Color("fff3d8")); draw_string(_font, gr.position + Vector2(9, 18), g, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("2a130a"))
+			continue
 		var tx: Texture2D = _tex[o["tipo"]]; var s := tx.get_size() * (1.45 if o["tipo"] == "geladeira" else 1.0)
 		var ox := ax + (float(o["x"]) - x) * m; var rot := 0.0
 		if o["bateu"] and tropeca > 0.0 and absf(float(o["x"]) - x) < 2.0: rot = 0.4 * sin(_t * 30.0)
@@ -133,7 +161,8 @@ func _draw() -> void:
 	_sombra(rx, chao, 46)
 	# parado também respira e gesticula: quem fala balança mais
 	var par := v <= 0.4 and fase != "ganhou"; var rb := (absf(sin(_t * 7.0)) * 5.0 if Sfx.voice.playing else 1.5 + 1.5 * sin(_t * 2.6)) if par else 0.0; var ab := 1.5 + 1.5 * sin(_t * 3.4 + 1.0) if par and ar < 0.0 else 0.0
-	if fase == "ganhou": _quadro("cansado", int(_t * 5.0) % 6, 192, Rect2(rx - 96, chao - 172, 192, 192))
+	if anota > 0.0 and fase == "corre": _quadro("cansado", int(_t * 9.0) % 3, 192, Rect2(rx - 96, chao - 172, 192, 192))
+	elif fase == "ganhou": _quadro("cansado", int(_t * 5.0) % 6, 192, Rect2(rx - 96, chao - 172, 192, 192))
 	else: _quadro("reporter", (int(_anim_e) % 8) if v > 0.4 or fase == "corre" else 3, 192, Rect2(rx - 96, chao - 172 + rb, 192, 192 - rb))
 	# o Adilson
 	var al := altura() * 74.0
@@ -144,7 +173,7 @@ func _draw() -> void:
 	_fala_em("expedito", Vector2(clampf(rx + 20, 90, W - 120), chao - 168), 268.0, 0, Color("2f78a8")); _fala_em("adilson", Vector2(ax + 20, chao - 150 - al), 200.0, 0, Color("c8692a"))
 	_por_cima()
 	# HUD: a corrida numa linha, do carnê até o bar
-	var msg := "POLEGARES: esquerda, direita, esquerda, direita!" if x < 18.0 else ("DESLIZE PRA CIMA pra pular!" if pulou + tombos < 2 else ("O BAR TÁ LOGO ALI!" if x > PISTA * 0.75 else "Corre! Não deixa o microfone encostar!"))
+	var msg := "POLEGARES: esquerda, direita, esquerda, direita!" if x < 18.0 else ("DESLIZE PRA CIMA pra pular!" if pulou + tombos < 2 else ("Manchete boa no ar? PULE nela!" if furos == 0 and _nn > 0 else "O BAR TÁ LOGO ALI!" if x > PISTA * 0.75 else "Corre! Não deixa o microfone encostar!"))
 	_topo(msg, UiTheme.YELLOW if pulou + tombos < 2 and x >= 18.0 else UiTheme.CREAM)
 	var r := Rect2(W * 0.24, 42, W * 0.52, 9); _barra(r, x / PISTA, UiTheme.GREEN)
 	draw_texture_rect(_tex["geladeira"], Rect2(r.end.x + 6, 32, 24, 32), false)

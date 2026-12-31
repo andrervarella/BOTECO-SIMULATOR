@@ -110,7 +110,9 @@ func show_line(pid: String, who: String, text: String) -> void:
 	var path := "res://assets/portraits/%s.png" % preload("res://scripts/actor.gd").skin(pid)
 	port_frame.visible = pid != "" and ResourceLoader.exists(path)
 	if port_frame.visible:
-		portrait.texture = load(path)
+		var emo := Emocao.de(pid, text)
+		portrait.texture = load(Emocao.arte(pid, emo) if emo != "" else path)
+		Emocao.mexe(self, emo)
 	var st: StyleBox = panel.get_theme_stylebox("panel")
 	st.content_margin_left = 128 if port_frame.visible else 16
 	name_l.text = who

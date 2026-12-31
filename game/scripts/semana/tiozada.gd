@@ -65,7 +65,7 @@ static func dirceu(S, M) -> void:
 				else:
 					await M.desfecho("Moleque educado", "O Dirceu ficou tão emocionado que contou a história do teste no Flamengo. Duas vezes. Na segunda versão o joelho já estourava no primeiro minuto.", {"moral": 4})
 			"louco":
-				if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Sogrão" if ad else "Flamengo"):
+				if await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Sogrão" if ad else "Flamengo"):
 					GS.add_money(10.0, me, "o Seu Dirceu deu dez")
 					if ad: await M.desfecho("Sogrão", "Ele ficou roxo, depois riu, depois quase chorou. 'Sogrão é o instrutor, rapaz!' Mas te deu dez reais 'pra comprar um pouco de vergonha'.", {"moral": 2, String(CORAGEM[me]): 8})
 					else: await M.desfecho("Ouvinte oficial", "Ele contou a história inteira com gestos, chute no ar e o joelho estalando no lance decisivo. No fim te deu dez reais, 'porque ninguém nunca perguntou'.", {"moral": 3, String(CORAGEM[me]): 8})
@@ -135,7 +135,7 @@ static func poste(S, M) -> void:
 		{"t": "Tirar a foto com o dedo na frente", "id": "dedo"},
 		{"t": "Entrar na foto fazendo joinha", "id": "joinha", "tag": "METE O LOUCO"}])
 	if fim == "ok": certos += 1
-	elif fim == "joinha" and S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Roubar a foto"): certos += 1
+	elif fim == "joinha" and await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Roubar a foto"): certos += 1
 	if certos >= 3:
 		await M.say("dirceu", "Ó eu trabalhando! Essa vai pro grupo da família. Legenda: o Dirceu resolvendo, sem ajuda de ninguém.", "n03")
 		GS.setf("fofoca_beto", true)
@@ -165,14 +165,14 @@ static func negocio(S, M) -> void:
 			await M.say("dirceu", "Concordou? Assim, de primeira? Nem pra brigar você presta, rapaz. Toma, toma esse café.", "n05")
 			await M.desfecho("Desarmado", "Sem briga, o Seu Dirceu ficou sem assunto. Passou a tarde contando que o genro novo tem medo de cachorro e não sabe trocar pneu. No fundo, ele também não gosta muito do instrutor.", {"moral": 5})
 		"discutir":
-			if S._check(me, S._asp_papo(me), 0.45, 0.1, "Plantar a dúvida"):
+			if await S._check(me, S._asp_papo(me), 0.45, 0.1, "Plantar a dúvida"):
 				await M.say("dirceu", "Quatro vezes?! Ele reprovou você quatro vezes e aprovou a minha filha de primeira? Hm. Isso tá estranho. Vou ficar de olho nesse instrutor.", "n06")
 				await M.desfecho("Desconfiança plantada", "No almoço de domingo, o Seu Dirceu fez o instrutor estacionar o carro na frente da família inteira. Três tentativas. A sua ex mandou um áudio de doze minutos.", {"moral": 3, S._asp_papo(me): 10})
 			else:
 				await M.say("dirceu", "Reprovou porque você dirige que nem joga bola: torto e com medo! Vai, vai!", "n07")
 				await M.desfecho("Torto e com medo", "Ele contou essa frase pra rua inteira. O Zé Maria transformou em música. O Bira tocou na rádio.", {"moral": -3, S._asp_papo(me): 4})
 		_:
-			if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Pelada com o ex-sogro"):
+			if await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Pelada com o ex-sogro"):
 				await M.say("dirceu", "Pelada? Comigo? Rapaz, eu quase fui do Flamengo! ...tá bom, tá bom, hoje não, que vai chover. O joelho tá avisando.", "n08")
 				await M.desfecho("Adiado pela chuva", "Choveu mesmo, cinco minutos depois. O joelho dele acerta mais que a previsão do tempo. Ele saiu dizendo que você amarelou. Você saiu seco.", {"moral": 4, String(CORAGEM[me]): 12})
 			else:
@@ -203,7 +203,7 @@ static func sermao(S, M) -> void:
 			await M.say("dirceu", "Não conto. Não conto pra ninguém. Só pro grupo da família, que não é ninguém, é família.", "n11")
 			await M.desfecho("Viralizou na família", "Em dez minutos, a família inteira sabia a hora que você chegou. A Dona Cotinha mandou áudio de oração. O Bira leu no ar.", {"moral": -2})
 		_:
-			if S._check(me, String(CORAGEM[me]), 0.45, 0.1, "Bingo dos idosos"):
+			if await S._check(me, String(CORAGEM[me]), 0.45, 0.1, "Bingo dos idosos"):
 				await M.say("dirceu", "Não fala alto, rapaz! Se a Dona Neusa descobre, eu durmo no sofá até o Natal! Tá bom, tá bom. Ninguém viu ninguém.", "n12")
 				await M.desfecho("Acordo de cavalheiros", "Vocês fecharam um pacto de silêncio. Você não conta do bingo, ele não conta da madrugada. A Dona Neusa sabe de tudo mesmo assim.", {"moral": 2, String(CORAGEM[me]): 8})
 			else:
@@ -252,7 +252,7 @@ static func capeta(S, M) -> void:
 	GS.setf("cicero_capeta", true)
 	await M.say("cicero", "O espeto do capeta, papai! Picanha do sertão afogada na pimenta bico-de-capeta, que nem passarinho come... e um torresmo no topo, pra dar coragem. Comeu sem chorar, não paga. Chorou, paga dez e ainda vira vídeo!", "n07")
 	await M.narrate("O bar inteiro saiu na porta. O Seu Osvaldo trouxe o rolo de papel higiênico, 'por precaução'. O Zé Maria já estava rindo antes de começar.")
-	if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Espeto do Capeta"):
+	if await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Espeto do Capeta"):
 		await M.say(me, "...hm. Hmmm. Eu... eu gosto. EU GOSTO! Chega me arrepiei todinho... EU GOSTO!")
 		await M.say("cicero", "ÓIA! ÓIA! Olha de novo! Esse é dos meu, papai! É DIFERENTE! O povo do sertão te saúda!", "n08")
 		DP_lata(me, 15.0)
@@ -279,7 +279,7 @@ static func bueiro(S, M) -> void:
 			await M.say("cicero", "PEGUEI! PEGUEI, PAPAI! Óia o tamanho dele! ...ah. É o chinelo do Jurandir. Mas tá inteiro, visse?", "n10")
 			await M.desfecho("Pesca urbana", "Não era caranguejo. Era o chinelo do Jurandir, perdido desde o carnaval. Ele chorou de emoção e pagou uma rodada de cajuína. O Cícero jura que o caranguejo fugiu pro bueiro do vizinho.", {"moral": 5})
 		"louco":
-			if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Braço no bueiro"):
+			if await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Braço no bueiro"):
 				GS.add_money(20.0, me, "achado do bueiro")
 				await M.say("cicero", "Óia! Óia! Óia! Tirou o quê?! Tirou DINHEIRO?! Eita, chama! Esse bueiro é diferenciado, papai!", "n11")
 				await M.desfecho("Bueiro premiado", "Você enfiou o braço até o pescoço e saiu com uma nota de vinte, um pouco molhada e muito fedida. Dinheiro é dinheiro. O Cícero quer sociedade no bueiro.", {"moral": 3, String(CORAGEM[me]): 12})
@@ -455,7 +455,7 @@ static func pechincha(S, M, it: Dictionary) -> void:
 				preco = maxf(5.0, preco * 0.5)
 				await M.say("tico", "Caro?! Pô, tu não tem coração. Tá... %s. Abaixo disso eu tô pagando pra trabalhar." % GS.brl(preco))
 			"pastel":
-				if S._check(me, S._asp_papo(me), 0.4, 0.1, "Pastel por bagulho"):
+				if await S._check(me, S._asp_papo(me), 0.4, 0.1, "Pastel por bagulho"):
 					fechou = 0.0
 					await M.say("tico", "...meio pastel? É de carne? ...dá aqui, dá aqui. Me deu uma fome do nada. É nós, cachorro.", "n06")
 				else:
@@ -524,7 +524,7 @@ static func _fim_cachorro(S, M) -> void:
 		{"t": "Cobrar 'resgate' do Osvaldo pelo próprio cachorro", "id": "louco", "tag": "METE O LOUCO"}])
 	if a == "dev":
 		await M.desfecho("Cão de guarda devolvido", "O Osvaldo pagou uma gelada pelo 'resgate do Fiado' e jurou vingança contra o Tico. O Fiado, agradecido, roubou um espetinho do Cícero e deixou no seu pé.", {"moral": 8})
-	elif S._check(me, String(CORAGEM[me]), 0.45, 0.1, "Resgate do Fiado"):
+	elif await S._check(me, String(CORAGEM[me]), 0.45, 0.1, "Resgate do Fiado"):
 		GS.add_money(15.0, me, "resgate do Fiado")
 		await M.desfecho("Sequestro relâmpago", "O Osvaldo pagou quinze reais de resgate, xingando você até a terceira geração. O Fiado nem percebeu que foi sequestrado. Ele achou que era passeio.", {"moral": -3, String(CORAGEM[me]): 10})
 	else:
@@ -540,7 +540,7 @@ static func _fim_colchao(S, M) -> void:
 	if a == "dev":
 		GS.setf("fofoca_beto", true)
 		await M.desfecho("Colchão devolvido", "Ele aceitou o colchão de volta e, de gratidão, te contou uma fofoca: 'o Beto do Rolo deve três meses de pensão pra ex-sogra. Guarda isso pro domingo.' Depois reclamou que você devolveu torto.", {"moral": 6})
-	elif S._check(me, S._asp_papo(me), 0.45, 0.1, "Colchão escolhido"):
+	elif await S._check(me, S._asp_papo(me), 0.45, 0.1, "Colchão escolhido"):
 		await M.desfecho("O colchão escolheu", "Você convenceu o Dirceu que o colchão 'tem memória e escolheu um dono novo'. Ele ficou tão impressionado que te deu o travesseiro também. Agora ele dorme na rede e conta pra todo mundo do colchão místico, que no tempo dele colchão não escolhia ninguém.", {"moral": 2, S._asp_papo(me): 10})
 	else:
 		await M.desfecho("Colchão de volta pra casa", "O Dirceu levou o colchão nas costas, joelho estalando a cada passo, contando pra rua inteira que você é 'receptador de colchão'. Choveu no caminho. O colchão também.", {"moral": -4})
@@ -556,7 +556,7 @@ static func _fim_caderneta(S, M) -> void:
 		{"t": "Apagar a sua dívida antes de devolver", "id": "louco", "tag": "METE O LOUCO"}])
 	if a == "dev":
 		await M.desfecho("Herói do fiado", "Quando entendeu, o Osvaldo te deu um abraço de urso e apagou metade da sua dívida. A outra metade ele dobrou, 'pelo susto'. Mas apagou metade.", {"moral": 10})
-	elif S._check(me, S._asp_papo(me), 0.4, 0.1, "Borracha no fiado"):
+	elif await S._check(me, S._asp_papo(me), 0.4, 0.1, "Borracha no fiado"):
 		await M.desfecho("A borracha da sorte", "Você apagou o seu nome com a borracha do lápis e devolveu sorrindo. O Osvaldo nem percebeu. Só vai perceber quando for cobrar e achar uma página em branco escrito 'Deus pagará'.", {"moral": 3, S._asp_papo(me): 10})
 	else:
 		await M.desfecho("Pego no flagra", "O Osvaldo viu você apagando. Ele tomou a caderneta, reescreveu a sua dívida em caneta vermelha e embaixo colocou: 'ESSE APAGA'. Agora é o primeiro nome do caderno.", {"moral": -5})
@@ -574,7 +574,7 @@ static func prefeito_volta(S, M) -> bool:
 	if a == "conf":
 		await M.say("prefeito", "Comprou do Tico?! Então é meu eleitor, maninho! Fica com ele, fica! Mas no domingo tu vota em mim, que eu te dou o carregador!", "tico_asp1")
 		await M.desfecho("Aspirador eleitoral", "Você ficou com um soprador de folha, um boné de campanha e a promessa de um carregador que não existe. Pelo menos foi honesto. O Prefeito achou isso esquisitíssimo.", {"moral": 6})
-	elif S._check(me, S._asp_papo(me), 0.45, 0.1, "Jogar a culpa no Beto"):
+	elif await S._check(me, S._asp_papo(me), 0.45, 0.1, "Jogar a culpa no Beto"):
 		await M.desfecho("Escândalo no bairro", "O Prefeito foi direto pro Beto do Rolo com o Expedito filmando: 'COMPRADOR DE ASPIRADOR PÚBLICO!'. O Beto passou a tarde explicando. Ninguém acreditou nele. Você dormiu feito anjo.", {"moral": 3, S._asp_papo(me): 10})
 	else:
 		Sfx.play("meme_trombone", -4)

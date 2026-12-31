@@ -235,12 +235,12 @@ static func velorio(S, M) -> void:
 			S._comer(me, 2)
 			await M.desfecho("Coxinha de velório", "Você abraçou a viúva, falou 'ele era um homem bom' e comeu sete coxinhas. Ninguém acreditou na primeira parte. A segunda, todo mundo viu.", {"moral": 8})
 		"discurso":
-			if S._check(me, S._asp_papo(me), 0.4, 0.1, "Discurso no velório"):
+			if await S._check(me, S._asp_papo(me), 0.4, 0.1, "Discurso no velório"):
 				await M.desfecho("Não ficou um olho seco", "Você falou tão bonito que até quem veio cobrar chorou. O Nelsinho perdoou a dívida. Depois lembrou que era ele que devia.", {"moral": 14, S._asp_papo(me): 12})
 			else:
 				await M.desfecho("Nome errado do defunto", "Você chamou o Juvêncio de 'Jurandir' três vezes. O Jurandir, vivo, do lado de fora, se benzeu e foi embora correndo.", {"moral": -8, S._asp_papo(me): 4})
 		"cobrar":
-			if S._check(me, String(CORAGEM[me]), 0.35, 0.1, "Cobrar a viúva"):
+			if await S._check(me, String(CORAGEM[me]), 0.35, 0.1, "Cobrar a viúva"):
 				GS.add_money(20.0, me, "a viúva pagou pra você ir embora")
 				await M.desfecho("Cobrador de defunto", "A viúva tirou vinte reais do sutiã e falou: 'toma, e some'. Você foi o único que recebeu. O bairro nunca vai esquecer. Nem perdoar.", {"moral": -12, String(CORAGEM[me]): 12})
 			else:
@@ -289,7 +289,7 @@ static func padre(S, M) -> void:
 			return
 		"ouvir":
 			GS.setf("confessou_dia", d)
-			if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Ouvir o confessionário"):
+			if await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Ouvir o confessionário"):
 				await M.narrate("Você sentou do lado do padre, puxou a cortina e engrossou a voz. Entrou gente. Muita gente. Esse bairro peca que é uma beleza.")
 				await S._ouvir("padre", 2, false)
 				var g: String = await S._menu(me, "E agora, com o pecado dos outros na mão?", [{"t": "Guardar o segredo. Isso é coisa de confessionário.", "id": "guarda"},
@@ -352,7 +352,7 @@ static func zuleide(S, M) -> void:
 				await M.desfecho("Concha de costas", "As conchas viraram todas de costas pra você. A Dona Zuleide falou 'nunca vi isso' com uma calma que deu mais medo ainda.", {"moral": -3})
 			await S._acao("jogou os búzios da Dona Zuleide")
 		"simpatia":
-			if S._check(me, S._asp_papo(me), 0.4, 0.1, "Simpatia do truco"):
+			if await S._check(me, S._asp_papo(me), 0.4, 0.1, "Simpatia do truco"):
 				GS.setf("sorte_dia", d); GS.setf("sorte_val", 2)
 				await M.desfecho("Simpatia do zap", "Ela mandou você dormir com o zap debaixo do travesseiro e uma cueca virada do avesso. Não faz sentido nenhum. Mas você tá se sentindo invencível.", {"moral": 2, S._asp_papo(me): 10})
 			else:
@@ -408,7 +408,7 @@ static func uelinton(S, M) -> void:
 		alts.shuffle()
 		var r: String = await S._menu("uelinton", "Entrega %d: \"%s\"" % [i + 1, String(e[0])], alts)
 		var acertou := (r == "ok")
-		if louco and acertou and not S._check(me, String(CORAGEM[me]), 0.45, 0.1, "Pedalar de olho fechado"): acertou = false
+		if louco and acertou and not await S._check(me, String(CORAGEM[me]), 0.45, 0.1, "Pedalar de olho fechado"): acertou = false
 		# a entrega acontece na tela: ele pedala até o endereço que você escolheu e o narrador conta no que deu
 		var esc: String = String(e[1])
 		for al in alts:
@@ -454,7 +454,7 @@ static func lourival(S, M) -> void:
 			return
 		GS.setf("var_inscrito", true)
 		if id0 == "louco":
-			if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Pedir a dez"):
+			if await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Pedir a dez"):
 				GS.setf("var_capitao", true); GS.setf("var_time", forca() + 1)
 				await M.desfecho("Camisa dez", "O Lourival te deu a dez. Ela é a única camisa que sobrou, é tamanho P e tem o nome 'Marlene'. Mas é a dez.", {"moral": 6, String(CORAGEM[me]): 10})
 			else:
@@ -482,7 +482,7 @@ static func lourival(S, M) -> void:
 	match id:
 		"conv":
 			GS.setf("var_conv", d * 3 + int(GS.f("turno", 0)))
-			if S._check(me, S._asp_papo(me), 0.45, 0.1, "Convocar o time"):
+			if await S._check(me, S._asp_papo(me), 0.45, 0.1, "Convocar o time"):
 				GS.setf("var_time", mini(5, forca() + 1)); GS.setf("var_torcida", mini(5, torcida() + 1))
 				await M.desfecho("Reforço de peso", ["O Gumercindo topou jogar de zagueiro. Avisou que não corre, só encara.", "O Nelsinho topou ser ponta. Disse que já jogou no Bangu. Ninguém conferiu.", "O Naldo Serenata entrou no time. Vai cantar o hino e bater os escanteios."][randi() % 3], {"moral": 5, S._asp_papo(me): 10})
 			else:
@@ -527,7 +527,7 @@ static func jogo(S, M) -> void:
 	var p: String = await S._menu(me, "A preleção do Lourival pede uma resposta:", [{"t": "Pode deixar, professor. A gente vai honrar a camisa.", "id": "ok"},
 		{"t": "Professor, e se a gente jogasse... bem?", "id": "louco", "tag": "METE O LOUCO"}])
 	if p == "louco":
-		if S._check(me, pap, 0.4, 0.1, "Responder o professor"):
+		if await S._check(me, pap, 0.4, 0.1, "Responder o professor"):
 			bonus += 1
 			await M.say("lourival", "...Rapaz. Nunca ninguém tinha pensado nisso. Vamo tentar.")
 		else:
@@ -538,7 +538,7 @@ static func jogo(S, M) -> void:
 	await M.narrate("LANCE DE VÁRZEA: " + String(l[0]))
 	var q: String = await S._menu(me, "O que você faz?", [{"t": String(l[2]), "id": "ok"}, {"t": String(l[1]), "id": "louco", "tag": "METE O LOUCO"}])
 	if q == "louco":
-		if S._check(me, String(CORAGEM[me]), 0.45, 0.1, "Lance de várzea"):
+		if await S._check(me, String(CORAGEM[me]), 0.45, 0.1, "Lance de várzea"):
 			bonus += 1
 			GS.toast.emit("Deu certo! O time se animou.", "xp")
 		else:
@@ -577,13 +577,13 @@ static func jogo(S, M) -> void:
 			else:
 				GS.toast.emit("Não deu pra segurar: virou voadora pra todo lado.", "loss"); briga = true
 		"segura":
-			if torcida() >= 3 or S._check(me, pap, 0.5, 0.1, "Segura eu"):
+			if torcida() >= 3 or await S._check(me, pap, 0.5, 0.1, "Segura eu"):
 				GS.toast.emit("Seguraram você. Ufa. Era o plano.", "xp")
 			else:
 				GS.toast.emit("Ninguém segurou. Você teve que ir.", "loss"); briga = true
 		"louco":
 			briga = true
-	if briga and not S._check(me, String(CORAGEM[me]), 0.35, 0.1, "Voadora"):
+	if briga and not await S._check(me, String(CORAGEM[me]), 0.35, 0.1, "Voadora"):
 		S._fundo_fora()
 		Sfx.music("")
 		zap_add("Expedito", "PLANTÃO: jogo do Unidos do Fiado termina em pancadaria. O %s deu uma voadora e acertou a própria torcida." % String(GS.NAMES[me]).split(" ")[0])
@@ -633,9 +633,9 @@ static func apagao_truco(S, M, valor: float) -> void:
 		"melar":
 			await M.desfecho("Apagão honesto", "Vocês melaram o jogo. A luz voltou e as cartas do Firmino eram todas da mesma cor. De outro baralho. Ninguém comentou.", {"moral": 5})
 		"jurar":
-			await S._resultado_aposta(me, S._check(me, S._asp_papo(me), 0.45, 0.1, "Jurar no escuro"), valor, "truco", "Seu Firmino")
+			await S._resultado_aposta(me, await S._check(me, S._asp_papo(me), 0.45, 0.1, "Jurar no escuro"), valor, "truco", "Seu Firmino")
 		"mao":
-			if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Mão no escuro"):
+			if await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Mão no escuro"):
 				GS.add_money(valor, me, "sumiu da mesa no apagão")
 				await M.desfecho("Mão leve no escuro", "Quando a luz voltou, o dinheiro da mesa tinha sumido. Todo mundo olhou pro Nelsinho. Coitado. Dessa vez não foi ele.", {"moral": -6, String(CORAGEM[me]): 12})
 			else:
@@ -722,7 +722,7 @@ static func vassoura(S, M) -> void:
 			await M.say("padre", "Meu filho... foi um empréstimo. Um empréstimo de fé. A igreja tava imunda e a vassoura do Osvaldo já viu mais pecado que a minha.", "vas")
 			await M.desfecho("Detetive de boteco", "Caso resolvido! O Padre devolveu a vassoura benta e lavada. O Osvaldo pagou a recompensa e reclamou que agora ela não assusta mais ninguém.", {"moral": 12, S._asp_papo(me): 12})
 		"cotinha":
-			if S._check(me, String(CORAGEM[me]), 0.25, 0.08, "Acusar a Cotinha"):
+			if await S._check(me, String(CORAGEM[me]), 0.25, 0.08, "Acusar a Cotinha"):
 				await M.desfecho("Acusou e acertou por tabela", "A Cotinha ficou tão ofendida que entregou o Padre na hora, com data, hora e a cor da meia dele. Caso resolvido pelo método errado.", {"moral": 4, String(CORAGEM[me]): 14})
 			else:
 				await M.desfecho("Processado pela Cotinha", "Você acusou a Dona Cotinha. Em dez minutos o bairro inteiro sabia de três segredos seus. Dois eram verdade. O terceiro ela inventou na hora, e é o que pegou.", {"moral": -14, String(CORAGEM[me]): 4})
@@ -746,13 +746,13 @@ static func disjuntor(S, M) -> void:
 		"paz":
 			await M.desfecho("Paz de quinze minutos", "Você religou e pediu calma. Durou quinze minutos. Depois o Padre descobriu o botão do grave. Mas a Cotinha viu o fim da novela, e isso salvou vidas.", {"moral": 10})
 		"junta":
-			if S._check(me, S._asp_papo(me), 0.4, 0.1, "Juntar os dois sons"):
+			if await S._check(me, S._asp_papo(me), 0.4, 0.1, "Juntar os dois sons"):
 				GS.add_money(12.0, me, "caixinha do forró de igreja")
 				await M.desfecho("Forró de sacristia", "Deu certo: o paredão tocou hino em ritmo de forró. O Padre dançou. Disse que era 'louvor com movimento'. A novena nunca arrecadou tanto.", {"moral": 14, S._asp_papo(me): 12})
 			else:
 				await M.desfecho("Microfonia do além", "Você ligou um som no outro. Deu uma microfonia que estourou três lâmpadas e fez o Fiado uivar em lá menor. Os dois lados agora brigam com você.", {"moral": -8, S._asp_papo(me): 4})
 		"louco":
-			if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Vender gelada no escuro"):
+			if await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Vender gelada no escuro"):
 				GS.add_money(25.0, me, "gelada no apagão")
 				await M.desfecho("Rei do apagão", "Você vendeu gelada pelo dobro pro pessoal do paredão e pra novena ao mesmo tempo. No escuro ninguém viu o preço. Nem o troco. Nem que metade era guaraná.", {"moral": -5, String(CORAGEM[me]): 14})
 			else:
@@ -902,7 +902,7 @@ static func louco_bar(S, M, pid: String) -> void:
 	var me: String = GS.current
 	GS.setf("louco_" + pid, int(GS.f("dia", 2)))
 	var L: Array = LOUCO_BAR[pid]
-	var deu: bool = S._check(me, String(CORAGEM[me]), 0.42, 0.1, "Mete o louco")
+	var deu: bool = await S._check(me, String(CORAGEM[me]), 0.42, 0.1, "Mete o louco")
 	await CenasLouco.antes(M, pid)
 	# cobrança no megafone: a cena do carro do ovo na porta do bar, com o recado no talo
 	if pid == "nelsinho":
@@ -963,11 +963,11 @@ static func firmino(S, M) -> void:
 					await M.desfecho("A Cotinha sabia", "A Dona Cotinha sabia onde tava. Sabia a hora, o copo e quem tava do lado. Cobrou uma fofoca em troca. Agora o bairro sabe que você procura dentadura dos outros.", {"moral": 4, S._asp_papo(me): 6})
 				"louco":
 					if me == "osvaldo":
-						if S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Emprestar a dentadura"):
+						if await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Emprestar a dentadura"):
 							await M.desfecho("Sorriso emprestado", "O Firmino passou o dia com o seu sorriso. Ganhou três partidas de truco e xingou os fregueses com a sua voz. Você atendeu o balcão de boca fechada. Ninguém notou a diferença.", {"moral": 6, String(CORAGEM[me]): 14})
 						else:
 							await M.desfecho("Banguela no balcão", "O Firmino sumiu com a sua dentadura e foi visto sorrindo na missa. Você passou a noite cobrando fiado sem conseguir falar 'fiado'. Saiu 'fiafo'. Ninguém pagou.", {"moral": -8, String(CORAGEM[me]): 4})
-					elif S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Pegar a dentadura do Osvaldo"):
+					elif await S._check(me, String(CORAGEM[me]), 0.4, 0.1, "Pegar a dentadura do Osvaldo"):
 						await M.desfecho("Dentadura emprestada", "O Firmino passou o dia com o sorriso do Osvaldo. Ganhou três partidas de truco e xingou os fregueses com a voz dele. Ninguém notou. Nem o Osvaldo.", {"moral": -4, String(CORAGEM[me]): 14})
 					else:
 						await M.desfecho("Pego com a boca na botija", "O Osvaldo te pegou com a mão no copo dele. Não deu pra explicar. Não tem explicação que comece com 'eu só queria a sua dentadura'.", {"moral": -12, String(CORAGEM[me]): 4})
@@ -981,12 +981,12 @@ static func firmino(S, M) -> void:
 					await M.say("firmino", "Ocê é um minino de fé. Por isso eu vou contar a parte que eu nunca conto: a onça me devia dinheiro.", "m_onca_fe")
 					await M.desfecho("Ouvinte oficial", "Você ouviu o causo inteiro. Duas horas. No fim a onça já falava, jogava truco e tinha ficha no bar. O Firmino te considera família.", {"moral": 8, S._asp_papo(me): 10})
 				"duvida":
-					if S._check(me, S._asp_papo(me), 0.4, 0.1, "Duvidar do Firmino"):
+					if await S._check(me, S._asp_papo(me), 0.4, 0.1, "Duvidar do Firmino"):
 						await M.desfecho("Pegou o Firmino na mentira", "Você perguntou a cor da onça. Ele disse 'malhada'. Depois 'preta'. Depois 'era de noite'. O bar inteiro riu. O Firmino riu mais que todo mundo.", {"moral": 6, S._asp_papo(me): 12})
 					else:
 						await M.desfecho("Desmentido pelo Gumercindo", "O Gumercindo levantou e confirmou a história: 'eu vi a onça, tchê'. Ele nem tava em Minas em noventa e dois. Mas agora são dois contra um.", {"moral": -5, S._asp_papo(me): 4})
 				"louco":
-					if S._check(me, S._asp_papo(me), 0.35, 0.1, "Aumentar o causo"):
+					if await S._check(me, S._asp_papo(me), 0.35, 0.1, "Aumentar o causo"):
 						GS.add_money(10.0, me, "rodada paga pelo Firmino")
 						await M.desfecho("Parceiro de causo", "Vocês dois contaram a história juntos, cada um aumentando um pouco. Terminou com quatro onças, um helicóptero e o Firmino pagando uma rodada de emoção.", {"moral": 10, S._asp_papo(me): 14})
 					else:
@@ -1000,14 +1000,14 @@ static func firmino(S, M) -> void:
 				"pisca":
 					await M.desfecho("Truco honesto, quase", "Você piscou. O Firmino achou que era flerte e ficou sem graça. Perdeu a mão, mas ganhou a partida no grito. O Prefeito prometeu o asfalto. De novo.", {"moral": 5, S._asp_papo(me): 8})
 				"tosse":
-					if S._check(me, S._asp_papo(me), 0.45, 0.1, "Sinal de truco"):
+					if await S._check(me, S._asp_papo(me), 0.45, 0.1, "Sinal de truco"):
 						GS.add_money(15.0, me, "parte do Firmino na aposta")
 						await M.say("firmino", "Truco! Seis! Nove! Doze, ladrão! Pode asfaltar a rua, seu Prefeito, que véio é véio, uai!", "m_ganhou")
 						await M.desfecho("Sinaleiro profissional", "Três tosses, uma coçada e o Firmino limpou a mesa. O Prefeito assinou um papel prometendo o asfalto. O papel era o cardápio do bar, mas tá assinado.", {"moral": 8, S._asp_papo(me): 14})
 					else:
 						await M.desfecho("Tosse comprida", "Você tossiu tanto que o Padre veio dar a extrema-unção. O Prefeito desconfiou, virou a cadeira e viu você atrás dele com um espelhinho.", {"moral": -8, S._asp_papo(me): 4})
 				"louco":
-					if S._check(me, String(CORAGEM[me]), 0.3, 0.1, "Gritar a carta"):
+					if await S._check(me, String(CORAGEM[me]), 0.3, 0.1, "Gritar a carta"):
 						GS.add_money(20.0, me, "o Prefeito pagou pra acabar")
 						await M.desfecho("Truco no grito", "O Prefeito ficou tão nervoso que correu da mão, da mesa e do bar. Deixou vinte reais e a faixa. O Firmino usou a faixa de guardanapo.", {"moral": 4, String(CORAGEM[me]): 16})
 					else:

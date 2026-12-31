@@ -113,7 +113,7 @@ static func rolo_telha(S, M) -> void:
 	GS.setf("casa_pref_tentou", true)
 	await M.say(me, "Prefeito, a casa do Adilson tá sem telhado. É um caso social, prefeito. É foto boa pra campanha.")
 	await M.say("prefeito", "FOTO, maninho? Falou a minha língua! Programa 'Minha Telha, Minha Vida'! Só tem uma condiçãozinha...")
-	if S._check(me, S._asp_papo(me), 0.4, 0.1, "Telha da prefeitura"):
+	if await S._check(me, S._asp_papo(me), 0.4, 0.1, "Telha da prefeitura"):
 		GS.setf("casa_kit_2", true); GS.setf("casa_placa_prefeito", true)
 		await M.desfecho("Minha Telha, Minha Vida", "O caminhão da prefeitura descarregou as telhas na porta. Junto veio uma placa: 'OBRA DA GESTÃO ZÉ PROMESSA'. O Prefeito tirou foto em cima do monte de areia. A telha é sua. A casa, segundo a placa, é dele.", {"moral": 6, S._asp_papo(me): 10}, "", me)
 	else:

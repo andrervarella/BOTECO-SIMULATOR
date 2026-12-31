@@ -154,12 +154,43 @@ func _debug_scene(c: String) -> void:
 	if c.begins_with("dj_"):      # demo a partir de uma etapa
 		GS.demo_jogo = true; GS.step = c; GS.current = "adilson"; GS.give("Cueca da sorte", "adilson")
 		await _begin(); await story.resume(); return
+	if c.begins_with("don_"):      # Donos do Pedaço (31/12): ?cena=don_brutao|don_moreira|don_expedito|don_beto|don_poder|don_olho|don_gancho|don_causo|don_inv|don_jornal|don_passado
+		GS.sem_salvar = true; GS.step = "semana"; GS.setf("dia", 5); GS.setf("turno", 2); GS.minutes = 1200; GS.setf("lata_bar", 120.0); await _begin()
+		var tq := c.trim_prefix("don_"); GS.current = "osvaldo" if tq in ["olho", "beto", "passado"] else "adilson"
+		for it in Itens.I: GS.chars["adilson"]["inv"].append(it)
+		GS.chars["adilson"]["eq"] = ["Quepe do Sargento", "Correntão de ferradura"]
+		await go_map("bar", "porta", false, false); state = "busy"; var se = story.semana
+		if auto: Engine.time_scale = 12.0; Impacto.base = 12.0
+		match tq:
+			"brutao": await Chefes.entrada(self, "brutao"); await run_minigame(load("res://scripts/minigames/fuga.gd").new())
+			"moreira": await Chefes.entrada(self, "moreira"); await run_minigame(load("res://scripts/minigames/pensao.gd").new())
+			"expedito": await Chefes.entrada(self, "expedito"); await run_minigame(load("res://scripts/minigames/cobrador.gd").new())
+			"beto": GS.setf("beto_pistas", 2); await Chefes.entrada(self, "beto"); await run_minigame(load("res://scripts/donos/chefe_beto.gd").new())
+			"bigode": GS.setf("beto_pistas", 2); GS.setf("mgv_chefe_beto", 1); var cb = load("res://scripts/donos/chefe_beto.gd").new(); cb.pula = "bigode"; await run_minigame(cb)
+			"menu": volta_titulo(); return
+			"card":
+				var a1 := Zap.jornal("Correu do cachorro errado", "Dona Cotinha viu tudo. Até o que o Adilson ainda não fez.", "", "adilson", "SEXTA"); var a2 := Causo.cartao(Causo.de(Causo.dia()), 72)
+				for x in [[a1, 60.0], [a2, 430.0]]: ui.add_child(x[0]); x[0].scale = Vector2(0.285, 0.285); x[0].position = Vector2(x[1], 2)
+				return
+			"poder": Poderes.enche(self, "adilson", 100); await wait(3.0); await Poderes.oferece(self, "adilson")
+			"olho": GS.setf("poder_osvaldo", 100); GS.setf("mgv_balcao", 1); await run_minigame(load("res://scripts/minigames/balcao.gd").new(3, 6))
+			"gancho": for d in [6, 3, 4]: await Gancho.mostra(self, d)
+			"causo": Causo.abre(menus); return
+			"inv": state = "play"; menus.open_pause("inv"); return
+			"jornal": GS.setf("burrada", {"dia": 5, "quem": "adilson", "t": "Correu do cachorro errado", "moral": -8}); await Jornal.mostra(self, 5)
+			"passado": await se.NL.passado(se, self, true)
+			"noite": GS.current = "osvaldo"; GS.setf("beto_pistas", 2); GS.setf("lata_bar", 255.0); await se.NL.noite(se, self)
+		if auto: print("FIM ", c); get_tree().quit()
+		state = "play"; return
 	if c == "cenario": GS.sem_salvar = true
 	if c == "cenario":            # ?cena=cenario&mapa=rua&min=1200&x=642&y=420&clima=tensao&dia=3 : vê o cenário em qualquer hora e lugar
 		var q := {}
 		for par in (String(JavaScriptBridge.eval("location.search")) if OS.has_feature("web") else "").trim_prefix("?").split("&"):
 			if "=" in par: q[par.split("=")[0]] = par.split("=")[1]
 		GS.step = "semana"; GS.current = q.get("quem", "adilson"); GS.setf("dia", int(q.get("dia", "3"))); GS.minutes = int(q.get("min", "1200")); GS.setf("turno", 2 if GS.minutes >= 1080 else (1 if GS.minutes >= 720 else 0))
+		GS.setf("lata_bar", float(q.get("lata", "0")))
+		if q.has("eq"):
+			for k in q["eq"].split(","): var nm: String = Itens.I.keys()[int(k)]; GS.chars[GS.current]["inv"].append(nm); GS.chars[GS.current]["eq"] = GS.chars[GS.current].get("eq", []) + [nm]
 		await _begin(); await go_map(q.get("mapa", "bar"), "", false, false); state = "play"
 		if q.has("x"): player.global_position = Vector2(float(q["x"]), float(q.get("y", "440"))); camera.reset_smoothing()
 		if q.has("clima"): clima(q["clima"], 0.1)
@@ -753,6 +784,7 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 		"bar": Sfx.music(bar_music()); Sfx.amb("amb_bar")
 		"oficina": Sfx.music("oficina"); Sfx.amb("")
 		"casa": Sfx.amb("")
+	Chuva.poe(self); Reforma.poe(self)
 	if on_bike and id != "rua":
 		set_bike(false)
 	_exit_cool = 0.6
@@ -1361,6 +1393,9 @@ const DESFECHO_ART := {
 ## Economiza sprites: o resultado das escolhas é narrado aqui, não encenado.
 func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid := "") -> void:
 	text = Variado.cartao(title, text)
+	var pq: String = pid if pid != "" else GS.current
+	if int(deltas.get("moral", 0)) < 0 and Itens.liga(pq, "eco"): deltas = deltas.duplicate(); deltas["moral"] = int(deltas["moral"]) * 2      # microfone sempre ligado
+	if int(deltas.get("moral", 0)) < 0: Poderes.enche(self, pq, 30)
 	clima("")
 	hud.mudo = not auto
 	var lines: Array = GS.mexe(deltas, reason if reason != "" else title, pid)
@@ -1683,6 +1718,7 @@ func run_minigame(mg: Control) -> Dictionary:
 		elif sem.barriga(GS.current) == 0 and GS.current != "osvaldo": GS.toast.emit("Com fome: a mão treme", "loss")
 	else:
 		GS.setf("mg_bebado", 0); GS.setf("mg_handicap", 0.0)
+	var causo: Dictionary = GS.f("causo", {})      # Causo do Dia: dificuldade igual pra todo mundo
 	state = "busy"
 	touch.release_all()
 	touch.hide()
@@ -1694,15 +1730,18 @@ func run_minigame(mg: Control) -> Dictionary:
 	# progressão gradual: na 1ª vez o minigame vem explicado, mais fácil e sem surpresa no meio
 	var hc: float = float(GS.f("mg_handicap", 0.0)) + 0.12 * mini(vezes, 4)
 	if vezes == 0: hc -= 0.6
+	if not causo.is_empty(): hc = float(causo["hc"]); GS.setf("mg_bebado", int(causo["beb"]))
 	GS.setf("mg_handicap", hc)
 	if vezes == 0 and not auto and not demo and MG_PRIMEIRA.has(mk):
 		await _mg_primeira(mk)
 	overlay.add_child(mg); _mg_atual = mg
+	Poderes.poe_olho(self, mg, mk)
 	if not auto and vezes > 0: _mg_surpresa(mg, mk)
 	var r: Dictionary = await mg.finished
 	_mg_atual = null; mg.queue_free()
 	touch.show()
 	GS.setf("mgv_" + mk, vezes + 1)
+	r = await Poderes.depois(self, mk, r)
 	if GS.demo_jogo: story.Demo.placar(mk, r)
 	elif not auto: _mg_recorde(mk, r)
 	MO.dopamina(self, mk, r)
@@ -1724,6 +1763,7 @@ const MG_PRIMEIRA := {
 	"caminho_casa": ["CAMINHO DE CASA", "Leve o Genivaldo pela sarjeta. Toque nos botões pra escorar ele quando pender."],
 	"danca": ["BAILE", "Toque o lado do passo quando ele chegar no pé. Os outros passos aparecem um por vez."],
 	"bancada": ["BANCADA DA GAMBIARRA", "Dois dedos! Um SEGURA a carcaça, senão ela foge. O outro ARRASTA a peça, que vem balançando: SOLTE no encaixe quando ela ficar reta (verde). Torto também encaixa... e vira defeito."],
+	"chefe_beto": ["BETO DO ROLO", "Três fases. 1: toque na cláusula com pegadinha. 2: rebata as capinhas e deixe os copos passarem. 3: escolha uma verdade e jogue quando o anel ficar VERDE."],
 	"cobrador": ["FUGA DO CARNÊ", "Os polegares são as pernas: ESQUERDA, DIREITA, ESQUERDA, DIREITA. Repetiu a mesma perna, tropeça. DESLIZE PRA CIMA pra pular o que tiver na calçada."],
 	"grau": ["GRAU COM A MARMITA", "SEGURE o polegar direito pra empinar e SOLTE pra descer: fique no VERDE. Lombada se passa com a roda no alto. Gato na frente? BUZINA no polegar esquerdo."],
 	"bandeja": ["BANDEJA DO SAMBA", "Cada polegar é uma mão do Osvaldo: deslize pra CIMA e pra BAIXO e deixe a bandeja reta. Apareceu a mão do Genivaldo? LEVANTE as duas."],
