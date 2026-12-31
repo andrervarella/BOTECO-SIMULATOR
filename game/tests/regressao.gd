@@ -10,6 +10,7 @@ func ok(cond: bool, nome: String) -> void:
 
 class PalcoFalso extends Node:
 	var auto := false
+	var leve := false
 	var map_id := "bar"
 	var map_data := {}
 	var npcs := {}
@@ -26,6 +27,10 @@ func _cenario() -> void:
 			var ids := {}
 			for q in g: ids[q.cab * 9 + q.corpo * 3 + q.camisa] = true
 			ok(ids.size() == g.size(), "fregueses: ninguém repetido (%s %dh, %d pessoas)" % [mp, h / 60, g.size()])
+			var livre := true      # ninguém parado em cima de porta, chegada ou coisa de mexer
+			var L: Array = f.map_data["spots"].map(func(x): return x["pos"]) + f.map_data["spawns"].values() + f.map_data["exits"].map(func(x): return x["rect"].get_center())
+			for q in g: for v in L: if q.position.distance_to(v) < 26.0: livre = false; print("    perto demais: ", q.position, " ", v)
+			ok(livre, "fregueses: não barram porta nem coisa de mexer (%s %dh)" % [mp, h / 60])
 			if h == 1200 and mp == "bar":
 				ok(g.size() == Freguesia.lugares("bar").size(), "fregueses: de noite o bar enche")
 				var a := Actor0.new(); a.position = g[0].position; f.map_data["ysort"].add_child(a); f.npcs["x"] = a
@@ -33,6 +38,8 @@ func _cenario() -> void:
 				ok(g[0].modulate.a == 0.0 and g[1].modulate.a == 1.0, "fregueses: personagem com nome chega e o figurante sai do lugar")
 				a.position = g[0].position - Vector2(0, 30); g[0].saiu = false; g[0].modulate.a = 1.0; f.map_data["node"].get_node("freguesia")._vez(true)
 				ok(g[0].modulate.a == 0.0, "fregueses: não tapam quem tem nome e está logo atrás")
+				Freguesia.metade(f); Panos.para(f)
+				ok(g.filter(func(q): return q.fora).size() == g.size() / 2 and f.map_data["node"].get_node("toalha").material == null, "modo leve: metade dos fregueses e panos parados")
 				ok(f.map_data["node"].has_node("toalha"), "toalha na mesa do bar")
 			f.free()
 class Actor0 extends Node2D: pass

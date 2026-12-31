@@ -27,7 +27,13 @@ if __name__ == '__main__':
         molde(r, bx)
         for i in range(9):
             f = s.crop((i * 64, r * 64, i * 64 + 64, r * 64 + 64)); e, ox, oy = acha(f); print(r, i, e, ox, oy); cabo(f, ox, oy); s.paste(f, (i * 64, r * 64))
-    if len(sys.argv) > 1:      # vista de lado redesenhada no PixelLab; o outro lado é o espelho
-        for i in range(9):
-            f = Image.open(P / f'jurema_lado/{i}.png').convert('RGBA'); s.paste(f, (i * 64, 64)); s.paste(f.transpose(Image.FLIP_LEFT_RIGHT), (i * 64, 192))
+    # de lado: ela sem vassoura (PixelLab) e a vassoura no ombro, por trás, pra não tapar o rosto
+    f0 = s.crop((0, 0, 64, 64)); v = Image.new('RGBA', (15, 58)); v.paste(f0.crop((3, 3, 18, 24)), (0, 0))
+    for y in range(21, 58): v.paste(f0.crop((8, 45, 13, 46)), (5, y))
+    for x in range(5, 10): v.putpixel((x, 57), (20, 10, 8, 255))
+    g = Image.new('RGBA', (120, 120)); g.paste(v, (52, 31)); g = g.rotate(42, Image.NEAREST, center=(60, 60))
+    for i in range(9):
+        a = Image.open(P / f'jurema_sem/{i}.png').convert('RGBA'); f = Image.new('RGBA', (64, 64))
+        f.alpha_composite(g.crop((60 - 31, 60 - 28, 60 - 31 + 64, 60 - 28 + 64))); f.alpha_composite(a)
+        s.paste(f, (i * 64, 64)); s.paste(f.transpose(Image.FLIP_LEFT_RIGHT), (i * 64, 192))
     s.save(sys.argv[1] if len(sys.argv) > 1 else '/tmp/ju/s.png')

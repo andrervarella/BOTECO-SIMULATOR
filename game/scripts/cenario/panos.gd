@@ -7,10 +7,17 @@ const ART := "res://assets/cenario/%s.png"
 
 static func poe(M) -> void:
 	var root: Node2D = M.map_data["node"]
+	if M.leve: para.bind(M).call_deferred()
 	if M.map_id == "rua": _rua(root)
 	elif M.map_id == "bar":
 		# por cima do desenho do chão e por baixo de todo mundo
 		var t := pano(root, "toalha", Vector2(179.5, 175) * K, K, 2.0, 26.0, 1.3); root.move_child(t, root.get_node("ysort").get_index())
+
+## Modo leve (celular fraco): os panos ficam parados no lugar.
+static func para(M) -> void:
+	for s in M.map_data["node"].find_children("*", "Sprite2D", true, false):
+		if s.material is ShaderMaterial and s.material.shader.resource_path.ends_with("balanco.gdshader"): s.material = null
+	for c in M.map_data["node"].find_children("*", "Node2D", true, false): if c is Corda: c.n_para()
 
 static func pano(pai: Node, nome: String, pos: Vector2, esc: float, amp: float, preso := 0.0, vel := 1.6, tira := 0.0) -> Sprite2D:
 	var s := Sprite2D.new(); s.name = nome; s.texture = load(ART % nome); s.centered = false; s.position = pos; s.scale = Vector2(esc, esc)
@@ -47,6 +54,9 @@ class Corda extends Node2D:
 		if n == 0: set_process(false); return
 		var v := VisibleOnScreenNotifier2D.new(); v.rect = Rect2(a, Vector2.ZERO).expand(b).grow(30.0); add_child(v)
 		v.screen_entered.connect(set_process.bind(true)); v.screen_exited.connect(set_process.bind(false)); set_process(false)
+	func n_para() -> void:
+		for v in get_children(): v.queue_free()
+		set_process(false)
 	func _process(d: float) -> void:
 		t += d; tick += d
 		if tick >= 0.14: tick = 0.0; queue_redraw()

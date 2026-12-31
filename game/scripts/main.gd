@@ -667,6 +667,20 @@ func continue_game() -> void:
 
 var sessao := 0   # muda a cada jogo novo/continuado: cena velha que acorda não mexe no jogo novo
 ## Contador do link de TESTE (a página define testeMarca; em qualquer outro lugar não faz nada).
+## Mede a velocidade no aparelho de quem testa: 12 s jogando em cada lugar, manda a faixa pro contador. Ex.: /fps-bar-50
+## Se o celular não der conta (menos de 28), liga o modo leve: panos param e ficam só metade dos fregueses.
+var leve := false
+var _fps_t := 0.0
+var _fps_n := 0
+var _fps_feito := {}
+func _mede_fps(d: float) -> void:
+	if state != "play" or _mg_atual != null or auto or d > 0.5: return      # d grande = o celular trocou de aba
+	_fps_t += d; _fps_n += 1
+	if _fps_t < 12.0: return
+	var f := _fps_n / _fps_t; _fps_t = 0.0; _fps_n = 0
+	if not _fps_feito.has(map_id):
+		_fps_feito[map_id] = f; _conta("fps-%s-%s" % [map_id, "50" if f >= 50.0 else ("35" if f >= 35.0 else ("28" if f >= 28.0 else ("20" if f >= 20.0 else "menos-de-20")))])
+	if f < 28.0 and not leve: leve = true; _conta("modo-leve"); Panos.para(self); Freguesia.metade(self)
 func _conta(passo: String) -> void:
 	if not GS.demo_jogo and OS.has_feature("web"): JavaScriptBridge.eval("window.testeMarca&&testeMarca('%s')" % passo, true)
 
@@ -726,7 +740,7 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 	camera.limit_right = int(b.end.x); camera.limit_bottom = int(b.end.y)
 	camera.global_position = player.global_position
 	camera.reset_smoothing()
-	_clima = ""
+	_clima = ""; _fps_t = 0.0; _fps_n = 0
 	_apply_light()
 	Luzes.poe(self)
 	if not auto: Panos.poe(self)
@@ -913,6 +927,7 @@ func mostra_niveis() -> void:
 	_mostrando_nivel = false
 	refresh_objective()
 
+func _process(delta: float) -> void: _mede_fps(delta)
 func _physics_process(delta: float) -> void:
 	if not _niveis.is_empty() and state == "play" and not _mostrando_nivel: mostra_niveis()
 	_atualiza_seta()

@@ -18,10 +18,13 @@ Ramo `cenario/vivo`, a partir de `prototype/vertical-slice` (`ed6e7b1`). A vers�
 
 **Ver em qualquer hora:** `?cena=cenario&mapa=bar|rua&min=1200&x=192&y=300&clima=tensao`.
 
-**Link de teste:** https://boteco-simulator-teste.vercel.app (projeto `boteco-simulator-teste`, ramo `teste-publico`). Contador por visita: `/` abriu, `/carregou`, `/jogou`, `/lugar-rua`, `/lugar-bar`, `/lugar-oficina`, `/lugar-casa`. Com `?semconta` não conta. Atualizar: exportar `WebArtifact`, `pacote_sons.gd`, `tools_teste/monta_vercel_teste.py`, enviar pro ramo.
+**Link de teste:** https://boteco-simulator-teste.vercel.app (projeto `boteco-simulator-teste`, ramo `teste-publico`). Contador por visita: `/` abriu, `/carregou`, `/jogou`, `/lugar-rua`, `/lugar-bar`, `/lugar-oficina`, `/lugar-casa`, `/fps-*`, `/modo-leve`. Com `?semconta` não conta. Atualizar: exportar `WebArtifact`, `pacote_sons.gd`, `tools_teste/monta_vercel_teste.py`, enviar pro ramo.
+
+## Pendências resolvidas (31/12, mesmo dia)
+- **Jurema de lado:** redesenhada sem nada na frente do rosto; a vassoura vai no ombro, por trás, cerda para cima.
+- **Figurante transparente:** acabou. Agora ele barra o jogador; se uma cena puser alguém bem ali, ele sai. Teste confere que ninguém fica em cima de porta, chegada ou coisa de mexer.
+- **Celular fraco:** o jogo mede os quadros por segundo de quem joga (12 s em cada lugar). Abaixo de 28, liga o modo leve: panos parados e metade dos fregueses. No link de teste o contador recebe `/fps-<lugar>-<faixa>` (50, 35, 28, 20, menos-de-20) e `/modo-leve`.
+- **Junção:** entrou em `prototype/vertical-slice` e em `experiencia/venda`. A cópia `guardado/versao-2026-12-29` segue sem isto.
 
 ## Pendências
-- Testar em Android de verdade (peso e legibilidade).
-- De lado, a cerda da vassoura da Jurema ainda passa na frente do rosto em alguns passos (já era assim).
-- Figurante fica meio transparente quando o jogador para no mesmo lugar.
-- Juntar este ramo ao jogo principal e à versão de venda depois da aprovação.
+- Ler no contador a velocidade medida no Android do André (só ele pode abrir no aparelho dele).

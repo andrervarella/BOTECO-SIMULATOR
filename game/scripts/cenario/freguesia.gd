@@ -1,7 +1,7 @@
 extends Node2D
 class_name Freguesia
 ## FREGUESES DE FUNDO (31/12/2026): montados na hora com 3 cabeças x 3 corpos x 3 camisas (27 pessoas) de UM atlas só.
-## São só cenário: não conversam, não têm colisão e não entram em M.npcs. Quem tem nome sempre tem a vez: se um
+## São só cenário: não conversam e não entram em M.npcs. Só barram o jogador (cena anda por cima de colisão, então nada trava). Quem tem nome sempre tem a vez: se um
 ## personagem da história chega no lugar deles, eles somem. Arte e recorte: arte-fonte/figurantes.py
 const TAM := 1.2                       # mesmo tamanho dos personagens
 const FRENTE := 0
@@ -39,6 +39,7 @@ func _monta() -> void:
 	for i in range(26, 0, -1):
 		var j := rng.randi_range(0, i); var x: int = saco[i]; saco[i] = saco[j]; saco[j] = x
 	sorteio = saco; _chega(true)
+	if M.leve: metade(M)
 
 ## Quem já chegou nesta hora. Se o tempo passa com o jogador lá dentro, os novos entram devagar e a luz acompanha.
 func _chega(ja: bool) -> void:
@@ -61,12 +62,14 @@ func _process(d: float) -> void:
 	ver = 0.2; _vez(false)
 	if GS.minutes != hora and M.state == "play": _chega(false); M.hora_mudou()
 
+static func metade(m) -> void:
+	var f = m.map_data["node"].get_node_or_null("freguesia")
+	if f: for i in f.gente.size(): if i % 2 == 1: var p = f.gente[i]; p.fora = true; p.alvo = 0.0; p.barra(false)
 ## Cena que usa o balcão (fila e noite da lata): os fregueses de lá saem antes.
 static func livra_balcao(m) -> void:
 	var f = m.map_data["node"].get_node_or_null("freguesia") if m.map_data.has("node") else null
-	if f: for p in f.gente: if p.position.y < 160.0: p.fora = true; p.alvo = 0.0
+	if f: for p in f.gente: if p.position.y < 160.0: p.fora = true; p.alvo = 0.0; p.barra(false)
 ## Quem tem nome tem a vez, inclusive de não ser tapado. Quem saiu só volta fora da vista, pra ninguém piscar no meio da cena.
-## O jogador passando na frente só deixa o figurante meio transparente.
 func _vez(ja: bool) -> void:
 	for p in gente:
 		if not is_instance_valid(p): continue
@@ -75,8 +78,8 @@ func _vez(ja: bool) -> void:
 		for pid in M.npcs:
 			var n = M.npcs[pid]
 			if is_instance_valid(n) and n.visible and _tapa(n.global_position, p.global_position): a = 0.0; p.saiu = true; break
-		if a > 0.0 and M.player and M.player.is_inside_tree() and _perto(M.player.global_position, p.global_position, 26.0, 16.0): a = 0.35
-		p.alvo = a
+		if a > 0.0 and M.player and M.player.is_inside_tree() and _perto(M.player.global_position, p.global_position, 14.0, 9.0): a = 0.0; p.saiu = true      # a história pôs o jogador bem ali: o figurante dá o lugar
+		p.barra(a > 0.0); p.alvo = a
 		if ja: p.modulate.a = a
 func _na_tela(p: Vector2) -> bool:
 	var c = M.get("camera")
@@ -95,6 +98,7 @@ class Fregues extends Node2D:
 	var corta := 0
 	var alvo := 1.0
 	var saiu := false
+	var corpo_fis: StaticBody2D      # quem está sentado atrás da mesa já é barrado pela mesa
 	var fora := false      # foi embora até o mapa abrir de novo
 	var pose := 0          # 0 copo no peito, 1 bebendo, 2 gesticulando
 	var rindo := false
@@ -109,6 +113,11 @@ class Fregues extends Node2D:
 			var s := Sprite2D.new(); s.texture = M_SOMBRA.sombra(); s.show_behind_parent = true; s.scale = Vector2(M_SOMBRA.LARGURA_FREGUES[corpo], 1.0); s.position = Vector2(4 if vista == LADO else 0, 0); add_child(s)
 		var v := VisibleOnScreenNotifier2D.new(); v.rect = Rect2(-34, -66, 68, 70); add_child(v)
 		v.screen_entered.connect(set_process.bind(true)); v.screen_exited.connect(func(): set_process(false); modulate.a = alvo)
+		if corta == 0:
+			corpo_fis = StaticBody2D.new(); var cs := CollisionShape2D.new(); var cp := CapsuleShape2D.new(); cp.radius = 5.0; cp.height = 15.0
+			cs.shape = cp; cs.rotation = PI / 2; cs.position = Vector2(0, -2); corpo_fis.add_child(cs); corpo_fis.collision_mask = 0; add_child(corpo_fis)
+	func barra(sim: bool) -> void:
+		if corpo_fis: corpo_fis.collision_layer = 1 if sim else 0
 	func _process(d: float) -> void:
 		if modulate.a != alvo: modulate.a = move_toward(modulate.a, alvo, d * 4.0)      # nunca visible=false: escondido, o aviso de "está na tela" falharia
 		t -= d; r += d
