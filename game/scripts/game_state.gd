@@ -11,6 +11,7 @@ signal toast(text: String, kind: String)
 var demo_jogo := false
 var SAVE_PATH: String:
 	get: return "user://boteco_demo.json" if demo_jogo else "user://boteco_save.json"
+var sem_salvar := false      # fliperama e dia do Genivaldo: jogam só na memória
 
 ## Curva de XP geral (hipótese de protótipo): XP acumulado para cada nível (1 a 10).
 const LEVELS := [0, 60, 150, 260, 400, 560, 750, 980, 1250, 1600]
@@ -316,6 +317,7 @@ static func brl(v: float, signed := false) -> String:
 
 # ---------- Save ----------
 func save_game() -> void:
+	if sem_salvar: return
 	var data := {"fama": fama, "current": current, "chars": chars, "flags": flags, "step": step, "minutes": minutes,
 		"fiado": fiado, "achievements": achievements, "log": log_choices, "v": 1}
 	var fh := FileAccess.open(SAVE_PATH, FileAccess.WRITE)

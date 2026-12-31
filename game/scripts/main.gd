@@ -135,6 +135,7 @@ func _ready() -> void:
 
 ## Volta pra tela de início sem recarregar a cena.
 func volta_titulo() -> void:
+	GS.sem_salvar = false
 	sessao += 1
 	state = "title"
 	touch.release_all()
@@ -153,6 +154,7 @@ func _debug_scene(c: String) -> void:
 	if c.begins_with("dj_"):      # demo a partir de uma etapa
 		GS.demo_jogo = true; GS.step = c; GS.current = "adilson"; GS.give("Cueca da sorte", "adilson")
 		await _begin(); await story.resume(); return
+	if c == "cenario": GS.sem_salvar = true
 	if c == "cenario":            # ?cena=cenario&mapa=rua&min=1200&x=642&y=420&clima=tensao&dia=3 : vê o cenário em qualquer hora e lugar
 		var q := {}
 		for par in (String(JavaScriptBridge.eval("location.search")) if OS.has_feature("web") else "").trim_prefix("?").split("&"):
