@@ -54,11 +54,22 @@ func _rua(n: float) -> void:
 	_luz(Vector2(1930, 570), Vector2(150, 100), Color("ffcf7a"), 0.4 * n)
 	if int(GS.f("casa_nivel", 0)) >= 3: _luz(Vector2(200, 320), Vector2(130, 90), Color("ffd28a"), 0.45 * n)
 
+## Luz do balcão (31/12/2026): lâmpada amarela e neon rosa clareando quem chega perto. SÓ aqui; não espalhar pelo jogo.
+## Medido: com PointLight2D o bar perdia um terço dos quadros por segundo. O brilho somado dá o mesmo clima quase de graça.
+func _balcao(n: float) -> void:
+	var K := 1.5
+	_luz(Vector2(84, 70) * K, Vector2(330, 190), Color("ffb040"), 0.1 + 0.24 * n)
+	var nv := Sprite2D.new(); nv.name = "neon"; nv.texture = load("res://assets/cenario/neon.png"); nv.scale = Vector2(K, K); nv.position = Vector2(214, 44) * K
+	nv.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; nv.z_index = -20; nv.z_as_relative = true; add_child(nv); L.append([nv, "neon", 3.0, 1.0])
+	_luz(Vector2(214, 44) * K, Vector2(120, 52), Color("ff4896"), 0.3 + 0.35 * n, "neon"); (L[-1] as Array)[2] = 3.0
+	_luz(Vector2(212, 84) * K, Vector2(190, 160), Color("ff4896"), 0.08 + 0.2 * n, "neon"); (L[-1] as Array)[2] = 3.0
+
 func _bar(n: float) -> void:
 	var K := 1.5
+	_balcao(n)
 	var mel: Array = GS.f("mut_melhorias", [])
 	if n > 0.0:
-		for x in [40, 212]: _luz(Vector2(x, 22) * K, Vector2(150, 130), Color("ffc163"), 0.5 * n)
+		for x in [64, 192]: _luz(Vector2(x, 21) * K, Vector2(150, 130), Color("ffc163"), 0.5 * n)
 		_luz(Vector2(88, 170) * K, Vector2(230, 130), Color("ffd98a"), 0.3 * n)       # lâmpada da sinuca
 		_luz(Vector2(214, 72) * K, Vector2(110, 80), Color("ffb347"), 0.4 * n)         # estufa
 	_luz(Vector2(168 if mel.has("tv") else 160, 26) * K, Vector2(110, 90), Color("8fd0ff"), 0.22 + 0.4 * n, "tv")
@@ -79,5 +90,6 @@ func _process(d: float) -> void:
 			"jukebox":
 				f = 0.7 + 0.3 * sin(p * 4.0)
 				l[0].modulate = Color.from_hsv(fmod(p * 0.12, 1.0), 0.55, 1.0, l[0].modulate.a)
+			"neon": f = 0.25 if fmod(p, 9.0) < 0.07 or (fmod(p, 9.0) > 0.16 and fmod(p, 9.0) < 0.21) else 0.95 + 0.05 * sin(p * 5.0)
 			"pisca": f = 1.0 if fmod(p, 1.6) < 1.1 else 0.25
 		l[0].modulate.a = float(l[3]) * f

@@ -113,6 +113,7 @@ static func noite(S, M) -> bool:
 	Sfx.music("truco")
 	Sfx.play("porta", -4)
 	await preload("res://scripts/semana/fila_lata.gd").palco(M)
+	Freguesia.livra_balcao(M)
 	await _anda(M, "beto", _R(128, 236), _R(112, 112), 70.0)
 	if not M.auto and M.npc("beto") != null: preload("res://scripts/semana/beto_rondas.gd")._na_mao(M.npc("beto"), "letreiro")
 	await M.narrate("Domingo, oito da noite. O Beto do Rolo entra no bar com uma calculadora de feira e o letreiro 'BETO CELULARES & CAPINHAS' debaixo do braço. O bairro inteiro tá de plateia.")

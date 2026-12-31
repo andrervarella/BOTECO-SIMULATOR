@@ -258,7 +258,7 @@ static func terca(S, M) -> void:
 	await P.olha(M, Vector2(600, 420), 0.7)
 	var b = await P.entra(M, "beto", porta + Vector2(250, 20), porta + Vector2(-4, 4), 120.0)
 	b.face("n")
-	Sfx.play("carta", -2)
+	Sfx.play("carta", -2); M.clima("tensao")
 	var av := P.objeto(M, "aviso", porta + Vector2(-46, -52), 26.0); av.z_index = 3
 	await P.pula(b, 1, 6.0)
 	Sfx.say("beto", "aviso")
@@ -269,7 +269,7 @@ static func terca(S, M) -> void:
 	P.grita(M, o, "...", 0.7)
 	await M.wait(0.8)
 	P.vira(o, b)
-	Sfx.play("soco_mesa", -4); av.queue_free()
+	Sfx.play("soco_mesa", -4); av.queue_free(); M.clima("")
 	P.grita(M, o, "CAPINHA?!", 1.2, Color("ff9d6b"))
 	await P.pula(o, 2)
 	P.grita(M, b, "Domingo, hein!", 1.0)

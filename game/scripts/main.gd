@@ -168,6 +168,16 @@ func _debug_scene(c: String) -> void:
 		GS.sem_salvar = true; GS.current = "adilson"; GS.step = "livre"; GS.setf("delrey_ok"); GS.setf("casa_nivel", 5 if c != "vd_casa0" else 0); await _begin()
 		Venda.dados()["tem"] = ["casa"]; Venda.dados()["enf"] = Venda.ENFEITES.keys(); Venda.dados()["pint"] = "rosa"
 		await go_map("rua", "", false); state = "play"; player.global_position = Vector2(330 if not c.ends_with("carro") else 900, 372); camera.reset_smoothing(); return
+	if c == "cenario": GS.sem_salvar = true
+	if c == "cenario":            # ?cena=cenario&mapa=rua&min=1200&x=642&y=420&clima=tensao&dia=3 : vê o cenário em qualquer hora e lugar
+		var q := {}
+		for par in (String(JavaScriptBridge.eval("location.search")) if OS.has_feature("web") else "").trim_prefix("?").split("&"):
+			if "=" in par: q[par.split("=")[0]] = par.split("=")[1]
+		GS.step = "semana"; GS.current = q.get("quem", "adilson"); GS.setf("dia", int(q.get("dia", "3"))); GS.minutes = int(q.get("min", "1200")); GS.setf("turno", 2 if GS.minutes >= 1080 else (1 if GS.minutes >= 720 else 0))
+		await _begin(); await go_map(q.get("mapa", "bar"), "", false, false); state = "play"
+		if q.has("x"): player.global_position = Vector2(float(q["x"]), float(q.get("y", "440"))); camera.reset_smoothing()
+		if q.has("clima"): clima(q["clima"], 0.1)
+		return
 	match c:
 		"oficina": GS.current = "tonhao"; GS.step = "t2_chave"
 		"bar", "atender": GS.current = "osvaldo"; GS.step = "o1_atender"
@@ -675,8 +685,26 @@ func continue_game() -> void:
 	await story.resume()
 
 var sessao := 0   # muda a cada jogo novo/continuado: cena velha que acorda não mexe no jogo novo
+## Contador do link de TESTE (a página define testeMarca; em qualquer outro lugar não faz nada).
+## Mede a velocidade no aparelho de quem testa: 12 s jogando em cada lugar, manda a faixa pro contador. Ex.: /fps-bar-50
+## Se o celular não der conta (menos de 28), liga o modo leve: panos param e ficam só metade dos fregueses.
+var leve := false
+var _fps_t := 0.0
+var _fps_n := 0
+var _fps_feito := {}
+func _mede_fps(d: float) -> void:
+	if state != "play" or _mg_atual != null or auto or d > 0.5: return      # d grande = o celular trocou de aba
+	_fps_t += d; _fps_n += 1
+	if _fps_t < 12.0: return
+	var f := _fps_n / _fps_t; _fps_t = 0.0; _fps_n = 0
+	if not _fps_feito.has(map_id):
+		_fps_feito[map_id] = f; _conta("fps-%s-%s" % [map_id, "50" if f >= 50.0 else ("35" if f >= 35.0 else ("28" if f >= 28.0 else ("20" if f >= 20.0 else "menos-de-20")))])
+	if f < 28.0 and not leve: leve = true; _conta("modo-leve"); Panos.para(self); Freguesia.metade(self)
+func _conta(passo: String) -> void:
+	if not GS.demo_jogo and OS.has_feature("web"): JavaScriptBridge.eval("window.testeMarca&&testeMarca('%s')" % passo, true)
+
 func _begin() -> void:
-	sessao += 1
+	sessao += 1; _conta("jogou")
 	state = "busy"
 	hud.show(); touch.show()
 	_make_player(GS.current)
@@ -704,7 +732,7 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 			c.queue_free()
 	npcs.clear()
 	cam_alvo = Vector2.INF
-	map_id = id
+	map_id = id; _conta("lugar-" + id)
 	map_data = Maps.build(id)
 	world.add_child(map_data["node"])
 	world.move_child(map_data["node"], 0)
@@ -731,8 +759,11 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 	camera.limit_right = int(b.end.x); camera.limit_bottom = int(b.end.y)
 	camera.global_position = player.global_position
 	camera.reset_smoothing()
+	_clima = ""; _fps_t = 0.0; _fps_n = 0
 	_apply_light()
 	Luzes.poe(self)
+	if not auto: Panos.poe(self)
+	Freguesia.poe(self)
 	if id == "rua": Vida.poe(self)
 	match id:
 		"rua": Sfx.music("praca" if player and player.global_position.x > 1820 else "rua"); Sfx.amb("")
@@ -753,15 +784,36 @@ func go_map(id: String, spawn: String = "", fade := true, run_enter := true) -> 
 			state = "play"
 		refresh_objective()
 
+## Tom da cena: por hora (fim de tarde dourado, noite fria na rua e quente no boteco) e por situação (tensão esfria).
+var _clima := ""
+var _tw_clima: Tween
 func _apply_light() -> void:
+	if _tw_clima: _tw_clima.kill()
+	tint.color = _tom()
+func _tom() -> Color:
 	var h := GS.minutes / 60.0
 	var col := Color(1, 1, 1)
-	if h >= 19.0: col = Color(0.54, 0.58, 0.86)
-	elif h >= 17.5: col = Color(1.0, 0.84, 0.72)
-	elif h >= 16.0: col = Color(1.0, 0.95, 0.86)
-	if map_id != "rua":
-		col = col.lerp(Color(1, 0.97, 0.9), 0.6)
-	tint.color = col
+	if map_id == "bar":
+		if h >= 18.5: col = Color(1.0, 0.84, 0.68)
+		elif h >= 17.0: col = Color(1.0, 0.92, 0.8)
+		else: col = Color(1, 0.98, 0.94)
+	else:
+		if h >= 19.0: col = Color(0.54, 0.58, 0.86)
+		elif h >= 17.5: col = Color(1.0, 0.84, 0.72)
+		elif h >= 16.0: col = Color(1.0, 0.95, 0.86)
+		if map_id != "rua": col = col.lerp(Color(1, 0.97, 0.9), 0.6)
+	if _clima == "tensao": col = col.lerp(Color(0.62, 0.76, 1.0), 0.55)
+	return col
+func hora_mudou() -> void:
+	if _tw_clima: _tw_clima.kill()
+	_tw_clima = create_tween(); _tw_clima.tween_property(tint, "color", _tom(), 1.5)
+	Luzes.poe(self)
+## Muda o tom no meio de uma cena, devagar. "tensao" esfria; "" volta ao normal (o desfecho e a troca de mapa também voltam).
+func clima(qual := "", t := 0.8) -> void:
+	if qual == _clima: return
+	_clima = qual
+	if _tw_clima: _tw_clima.kill()
+	_tw_clima = create_tween(); _tw_clima.tween_property(tint, "color", _tom(), t)
 
 ## Rádio do bar: de dia o forró do bar; à noite, na semana, revezam brega, sertanejo sofrência e flashback.
 func bar_music() -> String:
@@ -894,6 +946,7 @@ func mostra_niveis() -> void:
 	_mostrando_nivel = false
 	refresh_objective()
 
+func _process(delta: float) -> void: _mede_fps(delta)
 func _physics_process(delta: float) -> void:
 	if not _niveis.is_empty() and state == "play" and not _mostrando_nivel: mostra_niveis()
 	_atualiza_seta()
@@ -1325,6 +1378,7 @@ const DESFECHO_ART := {
 ## Economiza sprites: o resultado das escolhas é narrado aqui, não encenado.
 func desfecho(title: String, text: String, deltas: Dictionary, reason := "", pid := "") -> void:
 	text = Variado.cartao(title, text)
+	clima("")
 	hud.mudo = not auto
 	var lines: Array = GS.mexe(deltas, reason if reason != "" else title, pid)
 	hud.mudo = false
