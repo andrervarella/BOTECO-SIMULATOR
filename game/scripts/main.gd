@@ -1796,7 +1796,7 @@ func _mg_primeira(mk: String) -> void:
 	var a := UiTheme.label("PRIMEIRA VEZ", 15, UiTheme.YELLOW, 3)
 	var b := UiTheme.label(String(info[0]), 22, UiTheme.CREAM, 4)
 	var c := UiTheme.label(Pc.como(mk, String(info[1])), 17, UiTheme.CREAM, 4); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var d := UiTheme.label(Pc.t("Hoje tá mais fácil, pra pegar o jeito. Toque pra começar."), 15, UiTheme.GREEN, 4); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var d := UiTheme.label(Pc.t("Hoje tá mais fácil, pra pegar o jeito. Toque pra começar." if (GS.f("causo", {}) as Dictionary).is_empty() else "Tá valendo. Toque pra começar."), 15, UiTheme.GREEN, 4); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for x in [a, b, c, d]: v.add_child(x)
 	root.modulate.a = 0.0
 	var tw := create_tween(); tw.tween_property(root, "modulate:a", 1.0, 0.3)

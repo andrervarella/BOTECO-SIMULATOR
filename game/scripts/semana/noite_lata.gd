@@ -204,7 +204,7 @@ static func noite(S, M) -> bool:
 	return salvo
 
 # ------------------------------------------------------------------ por que o Beto odeia o bar (31/12)
-## Em 98 o Beto tinha dezenove anos e lavava copo aqui. O Osvaldo perdeu o truco, gritou "carta marcada" e botou ele pra fora.
+## Em 98 o Beto tinha dezenove anos e lavava copo aqui. O Osvaldo perdeu o truco, gritou "carta marcada", fugiu e, no outro dia, botou ele pra fora.
 ## Duas saídas, nenhuma marcada como certa: a cadeira ou o microfone. Muda o epílogo.
 static func passado(_S, M, salvo: bool) -> void:
 	if not M.auto:
@@ -215,7 +215,7 @@ static func passado(_S, M, salvo: bool) -> void:
 	await M.narrate("Dez e meia. O bar quase vazio. O Beto volta pela porta dos fundos, sem calculadora e sem pressa.")
 	await _anda(M, "beto", _R(128, 236), _R(112, 118), 45.0)
 	await M.say("beto", "Eu lavava copo aqui, Osvaldo. Tinha dezenove anos. Minha mãe fritava pastel ali atrás.")
-	await M.say("beto", "Naquela noite tu me chamou de trapaceiro na frente do bairro inteiro e me botou pra fora. Eu não tinha marcado carta nenhuma, meu.")
+	await M.say("beto", "Tu gritou que eu marcava carta e fugiu. No outro dia, me botou pra fora na frente do bairro inteiro. Eu não tinha marcado nada, meu.")
 	await M.say("osvaldo", "Eu sei, Beto. Quem fugiu fui eu. Era mais fácil te chamar de ladrão do que perder o bigode.")
 	var c: int = await M.choose("osvaldo", "O Beto tá em pé, no mesmo lugar de noventa e oito. O microfone do Bira ficou ligado em cima da mesa.", [
 		{"t": "Puxar uma cadeira pra ele"}, {"t": "Pegar o microfone e contar isso pro bairro inteiro"}])
@@ -226,7 +226,7 @@ static func passado(_S, M, salvo: bool) -> void:
 	else:
 		await M.say("beto", "Pode rir. Eu já fui embora daqui uma vez. Sei o caminho.")
 		GS.add_money(40.0, "osvaldo", "o bairro voltou pra ouvir de novo")
-		await M.desfecho("Ao vivo na Bira FM", "O terror do comércio lavava copo de avental florido. O bairro riu até segunda, voltou pro bar pra ouvir de novo e deixou R$ 40,00. O Beto saiu devagar, pela porta da frente. Dessa vez ninguém correu.", {"resenha": 16, "pulso": 6, "moral": -4}, "noite da lata", "osvaldo")
+		await M.desfecho("Ao vivo na Bira FM", "O terror do comércio lavava copo de avental florido. O bairro riu até segunda, voltou pra ouvir de novo e deixou R$ 40,00. " + ("O Beto saiu devagar, pela porta da frente. Dessa vez ninguém correu." if salvo else "O Beto ficou no balcão, que agora é dele, lavando o mesmo copo até de manhã."), {"resenha": 16, "pulso": 6, "moral": -4}, "noite da lata", "osvaldo")
 
 # ------------------------------------------------------------------ epílogos
 static func epilogos(S, M) -> void:
@@ -248,6 +248,7 @@ static func epilogos(S, M) -> void:
 	await M.narrate(o)
 	match String(GS.f("beto_fim", "")):
 		"cadeira": await M.narrate("BETO: fechou a loja às terças. Diz que é balanço. É copo. O bairro inteiro sabe e ninguém fala, porque ele lava bem.")
+		"microfone" when not GS.f("bar_salvo", true): await M.narrate("BETO: ficou com o ponto e pendurou um banco na porta: 'RESERVADO PRA QUEM FOI MANDADO EMBORA'. O primeiro a sentar foi o Osvaldo.")
 		"microfone": await M.narrate("BETO: abriu outra loja, bem em frente ao bar. Na porta tem um banco com a placa 'RESERVADO PRA QUEM FOI MANDADO EMBORA'. Vive cheio.")
 	var fe: String = preload("res://scripts/semana/gags.gd").epilogo()
 	if fe != "": await M.narrate(fe)

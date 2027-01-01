@@ -134,7 +134,7 @@ func _process(d: float) -> void:
 ## Olhar de Dono: o bar cala a boca, a música some e volta.
 func volume_musica_baixa(on: bool) -> void:
 	if music_a == null: return
-	if _xf and _xf.is_valid(): _xf.kill()
+	if _xf and _xf.is_valid(): _xf.kill(); music_b.stop()
 	_xf = create_tween().set_ignore_time_scale(true)
 	_xf.tween_property(music_a, "volume_db", (-34.0 if on else -10.0) + g("Musica"), 0.25)
 

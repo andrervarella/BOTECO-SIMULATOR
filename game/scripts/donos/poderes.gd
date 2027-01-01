@@ -43,9 +43,10 @@ static func oferece(M, pid: String) -> bool:
 	if M.auto:
 		if randf() < 0.6: gasta(pid); print("  PODER: ", P[pid]["n"]); return true
 		return false
+	M.hud.toasts.hide()      # aviso não tapa o botão
 	var b := Aperta.new(); b.pid = pid; M.overlay.add_child(b)
 	var ok: bool = await b.fim
-	b.queue_free()
+	b.queue_free(); M.hud.toasts.show()
 	if ok:
 		gasta(pid); Sfx.play(String(P[pid]["som"]), -2); M.shake(7.0, 0.4); Input.vibrate_handheld(90)
 		Estouro.solta(M.overlay, M.overlay.size * Vector2(0.5, 0.42), String(P[pid]["grito"]))
@@ -62,12 +63,14 @@ static func perdeu(r: Dictionary) -> bool:
 static func remenda(mk: String, r: Dictionary) -> Dictionary:
 	r = r.duplicate(); r["win"] = true; r["gambiarra"] = true
 	match mk:
-		"conserto": r["score"] = maxi(int(r.get("score", 0)), int(ceil(float(r.get("tries", 3)) * 0.67)))
+		"conserto": r["score"] = maxi(int(r.get("score", 0)), int(r.get("tries", 3)) - 1)
 		"sinuca": r["me"] = maxi(int(r.get("me", 0)), int(r.get("opp", 0)) + 1)
 		"penalti": r["gols"] = maxi(int(r.get("gols", 0)), 2); r["score"] = r["gols"]
 		"desculpa", "chorar": r["score"] = maxi(int(r.get("score", 0)), 1); r["pontos"] = maxi(int(r.get("pontos", 0)), 1)
 		"grau": r["marmitas"] = maxi(int(r.get("marmitas", 0)), 2); r["emocao"] = maxf(float(r.get("emocao", 0.0)), 0.45); r["score"] = r["marmitas"]
-		"pneu", "massa", "lupa": r["score"] = maxi(int(r.get("score", 0)), 2)
+		"bancada":      # vende mais um aparelho, com fita e fé
+			r["vendidos"] = mini(int(r.get("total", 3)), int(r.get("vendidos", 0)) + 1); r["money"] = float(r.get("money", 0.0)) + 5.0; r["score"] = maxi(int(r.get("score", 0)), 1)
+		"pneu", "massa": r["score"] = maxi(int(r.get("score", 0)), 2)
 		"goleiro": r["defesas"] = maxi(int(r.get("defesas", 0)), 3); r["score"] = r["defesas"]
 		"truco":
 			var p: Array = (r.get("pts", [0, 0]) as Array).duplicate()
@@ -75,7 +78,7 @@ static func remenda(mk: String, r: Dictionary) -> Dictionary:
 			r["pts"] = p
 	return r
 
-const SEM := ["moeda", "bingo", "buzios", "chefe_beto"]      # sorte pura e chefe final: poder não resolve
+const SEM := ["moeda", "bingo", "buzios", "chefe_beto", "lupa"]      # sorte pura e chefe final: poder não resolve
 static func depois(M, mk: String, r: Dictionary) -> Dictionary:
 	var pid: String = GS.current
 	if not ativo() or not perdeu(r): return r
@@ -173,13 +176,12 @@ class Olho extends Control:
 	func _draw() -> void:
 		var W := size.x; var H := size.y
 		if usando > 0.0:
-			var k := clampf(minf((DUR - usando) / 0.2, usando / 0.3), 0, 1)
-			draw_rect(Rect2(0, 0, W, H), Color(0.12, 0.08, 0.03, 0.22 * k))
+			var k := clampf(minf((DUR - usando) / 0.15, (1.0 - (DUR - usando)) / 0.2), 0, 1)      # os olhos passam em 1 s: não pode tapar o pedido
+			draw_rect(Rect2(0, 0, W, H), Color(0.12, 0.08, 0.03, 0.16))
 			var fh := H * 0.2 * k      # os olhos dele cobrem o alto da tela, como em duelo de faroeste
 			var lg := H * 1.18; draw_rect(Rect2(0, 0, W, fh), Color("1a0d08")); draw_texture_rect_region(_r, Rect2((W - lg) / 2.0, 0, lg, fh), Rect2(96, 67.8 - 7.8 * k, 88, 15.0 * k), Color(1, 0.95, 0.85))
-			draw_rect(Rect2(0, fh, W, 4), Color("2a130a"))
-			_txt("SILÊNCIO! O dono tá olhando.", Vector2(W / 2, fh + 24), 18, UiTheme.YELLOW)
-			draw_rect(Rect2(W * 0.3, fh + 32, W * 0.4 * usando / DUR, 5), UiTheme.YELLOW)
+			if k > 0.0: draw_rect(Rect2(0, fh, W, 4), Color("2a130a")); _txt("SILÊNCIO!", Vector2(W / 2, fh + 26), 22, UiTheme.YELLOW)
+			for lado in 2: draw_rect(Rect2(0 if lado == 0 else W - 7, H * (1.0 - usando / DUR), 7, H * usando / DUR), UiTheme.YELLOW)      # quanto falta, nas beiradas
 		if gasto: return
 		var c := _c(); var pu := 1.0 + 0.06 * sin(t * 6.0)
 		draw_circle(c + Vector2(0, 3), 25 * pu, Color(0, 0, 0, 0.5)); draw_circle(c, 25 * pu, Color("2a130a")); draw_circle(c, 22 * pu, Color("8a5a1e"))
@@ -195,6 +197,6 @@ class Olho extends Control:
 		draw_string_outline(_f, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0, 0, 0, 0.9)); draw_string(_f, c - Vector2(w / 2, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 static func poe_olho(M, mg: Control, mk: String) -> void:
-	if not ativo() or GS.current != "osvaldo" or not cheio("osvaldo") or mk in ["moeda", "bingo", "buzios", "truco"]: return
+	if not ativo() or GS.current != "osvaldo" or not cheio("osvaldo") or mk in SEM or mk == "truco": return
 	if M.auto or M.demo: return
 	var o := Olho.new(); o.M = M; mg.add_child(o)

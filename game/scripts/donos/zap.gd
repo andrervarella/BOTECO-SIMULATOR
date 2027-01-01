@@ -50,6 +50,6 @@ static func jornal(manchete: String, sub: String, art: String, quem: String, dia
 		_c(P, Rect2(66, 516, 948, 488), Color("b9a988"))
 		var e := "res://assets/portraits/emo/%s_susto.png" % quem; if not ResourceLoader.exists(e): e = "res://assets/portraits/%s.png" % quem
 		if ResourceLoader.exists(e): _i(P, load(e), Rect2(66, 516, 948, 488), TextureRect.STRETCH_KEEP_ASPECT_CENTERED, Color(0.97, 0.9, 0.77))
-	_t(P, sub, Rect2(60, 1022, 960, 150), 44, TI, false)
+	_t(P, sub, Rect2(60, 1022, 960, 150), 44 if sub.length() < 75 else 34, TI, false)
 	_c(P, Rect2(0, 1190, 1080, 160), Color("7a1e1e")); _t(P, "BOTECO SIMULATOR", Rect2(40, 1200, 1000, 76), 62, UiTheme.YELLOW); _t(P, "E a sua, qual foi a manchete de hoje?", Rect2(40, 1276, 1000, 56), 38, UiTheme.CREAM)
 	return P

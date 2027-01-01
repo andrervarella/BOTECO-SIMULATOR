@@ -169,14 +169,14 @@
   "Assinou! Obrigado pela preferência, véio!": "bf_2",
   "Então vai na base da capinha! Toma! Toma! Três por dez!": "bf_3",
   "Ô, cuidado com a mercadoria, porra!": "bf_4",
-  "Chega! Vim buscar o bigode! Vinte e oito anos afiando essa navalha!": "bf_5",
   "Quem... quem te contou isso, meu?": "bf_6",
   "Tá bom! Tá bom, porra! Conta essa lata logo.": "bf_7",
   "É assim que se fecha negócio, véio. Agora eu conto a lata do meu jeito.": "bf_8",
   "Eu lavava copo aqui, Osvaldo. Tinha dezenove anos. Minha mãe fritava pastel ali atrás.": "bf_10",
-  "Naquela noite tu me chamou de trapaceiro na frente do bairro inteiro e me botou pra fora. Eu não tinha marcado carta nenhuma, meu.": "bf_11",
   "Tá frio esse pastel. Tá igualzinho o da minha mãe, porra.": "bf_12",
-  "Pode rir. Eu já fui embora daqui uma vez. Sei o caminho.": "bf_13"
+  "Pode rir. Eu já fui embora daqui uma vez. Sei o caminho.": "bf_13",
+  "Tu gritou que eu marcava carta e fugiu. No outro dia, me botou pra fora na frente do bairro inteiro. Eu não tinha marcado nada, meu.": "bf_11",
+  "Chega de papo! Vinte e oito anos afiando essa navalha! Adivinha pra quê!": "bf_5"
  },
  "osvaldo": {
   "Eu sabia que essa história ia voltar. Fala logo, Beto. É o bigode, né?": "n21_01",

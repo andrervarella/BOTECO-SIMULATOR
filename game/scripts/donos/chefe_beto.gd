@@ -12,7 +12,7 @@ const CONTRATO := [
 const FRACAS := ["Conta a lata e fecha essa boca", "Capinha rosa não combina contigo", "Tu tá suando, Beto", "O letreiro tá com erro", "Nem o Fiado te cumprimenta"]
 const L := {"abre": ["Antes de contar a lata, assina aqui, véio. É só um papelzinho. Coisa pouca, porra.", "bf_0"], "miuda": ["Que letra miúda, porra? Isso aí é sujeira do papel, meu!", "bf_1"],
 	"assinou": ["Assinou! Obrigado pela preferência, véio!", "bf_2"], "capa": ["Então vai na base da capinha! Toma! Toma! Três por dez!", "bf_3"], "ai": ["Ô, cuidado com a mercadoria, porra!", "bf_4"],
-	"bigode": ["Chega! Vim buscar o bigode! Vinte e oito anos afiando essa navalha!", "bf_5"], "doeu": ["Quem... quem te contou isso, meu?", "bf_6"],
+	"bigode": ["Chega de papo! Vinte e oito anos afiando essa navalha! Adivinha pra quê!", "bf_5"], "doeu": ["Quem... quem te contou isso, meu?", "bf_6"],
 	"perdeu": ["Tá bom! Tá bom, porra! Conta essa lata logo.", "bf_7"], "ganhou": ["É assim que se fecha negócio, véio. Agora eu conto a lata do meu jeito.", "bf_8"]}
 const VIDAS := 5
 const N_CAPAS := 14

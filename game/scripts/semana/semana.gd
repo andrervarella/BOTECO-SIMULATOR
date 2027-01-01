@@ -1424,6 +1424,7 @@ func _fuga_brutao() -> void:
 	if _f("brutao_visto") > 0:
 		return
 	_sf("brutao_visto", 1)
+	var antes := GS.current; GS.current = "adilson"; GS.changed.emit()      # a encrenca é do Adilson, mesmo no turno do Osvaldo
 	M.clima("tensao")
 	await M.narrate("Oito da noite. A porta do bar abre devagar. Entra um homem de terno preto, óculos escuro e pescoço do tamanho da sua cintura.")
 	await M.say("osvaldo", "Ih. É o Brutão. Namorado da Sandra. Segurança do mercado atacadista.", "x14")
@@ -1440,6 +1441,7 @@ func _fuga_brutao() -> void:
 		Sfx.play("fracasso", -2)
 		await M.desfecho("Pego pelo Brutão", "O Brutão não bateu. Fez pior: levou o Adilson até a Bira FM pra pedir desculpa ao vivo, cantando. O áudio já tá em todos os grupos do bairro.", {"coragem": 5, "paquera": -10, "moral": -5})
 		GS.record("Foi pego pelo Brutão e cantou desculpa na rádio")
+	GS.current = antes; GS.changed.emit()
 
 ## Quinta à noite: o sargento vem com o mandado da pensão atrasada do Adilson. O bar inteiro ajuda a esconder.
 ## como o disfarce caiu (minigame "vira paisagem")
